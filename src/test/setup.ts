@@ -17,5 +17,6 @@ if (!window.matchMedia) {
 afterEach(() => {
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';
+  delete document.documentElement.dataset.theme;
   window.localStorage.clear();
 });

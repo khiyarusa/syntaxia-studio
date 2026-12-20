@@ -38,6 +38,9 @@ describe('localization formatting', () => {
     expect(toLatinDigits('۰۱۲۳۴۵۶۷۸۹')).toBe('0123456789');
     expect(formatNumber(42, 'en')).toBe('42');
     expect(formatNumber(42, 'fa')).toBe('۴۲');
+    expect(formatNumber(42, 'fa', false)).toBe('42');
+    expect(formatNumber(42, 'en', true)).toBe('۴۲');
+    expect(formatNumber(42, 'fa', true)).toBe('۴۲');
   });
 
   it('sets direction per language', () => {
@@ -58,5 +61,13 @@ describe('localization formatting', () => {
     expect(enDate).toContain('2026');
     expect(faDate).toMatch(/[۰-۹]/);
     expect(faDate).not.toBe(enDate);
+
+    // The Persian numerals preference works in both directions.
+    const faTimeLatinDigits = formatTime(date, 'fa', false);
+    expect(faTimeLatinDigits).toMatch(/\d/);
+    expect(faTimeLatinDigits).not.toMatch(/[۰-۹]/);
+    const enDatePersianDigits = formatDate(date, 'en', true);
+    expect(enDatePersianDigits).toMatch(/[۰-۹]/);
+    expect(formatDate(date, 'fa', false)).not.toMatch(/[۰-۹]/);
   });
 });

@@ -1,0 +1,85 @@
+import { useI18n } from '../i18n/I18nProvider';
+import type { ThemePreference } from '../design/theme';
+import { Modal } from './Modal';
+import { CloseIcon, MoonIcon, MonitorIcon, SunIcon } from './Icons';
+
+interface PreferencesDialogProps {
+  onClose: () => void;
+}
+
+const THEME_OPTIONS: Array<{
+  value: ThemePreference;
+  labelKey: 'themeSystem' | 'themeLight' | 'themeDark';
+  Icon: typeof SunIcon;
+}> = [
+  { value: 'system', labelKey: 'themeSystem', Icon: MonitorIcon },
+  { value: 'light', labelKey: 'themeLight', Icon: SunIcon },
+  { value: 'dark', labelKey: 'themeDark', Icon: MoonIcon },
+];
+
+export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
+  const { t, theme, setTheme, persianDigits, setPersianNumerals } = useI18n();
+
+  return (
+    <Modal titleId="preferences-title" onClose={onClose} className="preferences-dialog">
+      <div className="dialog-heading">
+        <h2 id="preferences-title">{t('settingsTitle')}</h2>
+        <button
+          type="button"
+          className="icon-button icon-button--small"
+          onClick={onClose}
+          aria-label={t('shortcutsClose')}
+        >
+          <CloseIcon size={18} />
+        </button>
+      </div>
+
+      <fieldset className="field field-fieldset">
+        <legend className="field-label">{t('themeLegend')}</legend>
+        <div className="segmented segmented--theme">
+          {THEME_OPTIONS.map(({ value, labelKey, Icon }) => (
+            <label
+              key={value}
+              className={`segmented__option ${theme === value ? 'is-selected' : ''}`}
+            >
+              <input
+                type="radio"
+                name="theme-preference"
+                value={value}
+                checked={theme === value}
+                onChange={() => setTheme(value)}
+              />
+              <Icon size={16} />
+              <span>{t(labelKey)}</span>
+            </label>
+          ))}
+        </div>
+        <p className="field-hint">{t('themeHint')}</p>
+      </fieldset>
+
+      <label className="switch-row" htmlFor="preference-persian-numerals">
+        <span className="switch">
+          <input
+            id="preference-persian-numerals"
+            type="checkbox"
+            checked={persianDigits}
+            onChange={(event) => setPersianNumerals(event.target.checked)}
+          />
+          <span className="switch__track" aria-hidden="true">
+            <span className="switch__thumb" />
+          </span>
+        </span>
+        <span className="switch-row__text">
+          <span className="switch-row__label">{t('numeralsLabel')}</span>
+          <span className="field-hint">{t('numeralsHint')}</span>
+        </span>
+      </label>
+
+      <div className="dialog-actions">
+        <button type="button" className="btn btn-primary" onClick={onClose}>
+          {t('settingsDone')}
+        </button>
+      </div>
+    </Modal>
+  );
+}

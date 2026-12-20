@@ -20,47 +20,71 @@ export function toLatinDigits(input: string): string {
   );
 }
 
-export function formatNumber(value: number | string, lang: FormatLang): string {
+function normalizeDigits(input: string, persian: boolean): string {
+  return persian ? toPersianDigits(toLatinDigits(input)) : toLatinDigits(input);
+}
+
+/**
+ * Formats a number. By default Persian uses Persian digits and English uses
+ * Latin digits; the explicit `persianDigits` argument follows the user's
+ * numerals preference from Display settings.
+ */
+export function formatNumber(
+  value: number | string,
+  lang: FormatLang,
+  persianDigits: boolean = lang === 'fa',
+): string {
   const text = typeof value === 'number' ? String(value) : value;
-  return lang === 'fa' ? toPersianDigits(text) : text;
+  return normalizeDigits(text, persianDigits);
 }
 
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : String(value);
 }
 
-export function formatTime(date: Date, lang: FormatLang): string {
+export function formatTime(
+  date: Date,
+  lang: FormatLang,
+  persianDigits: boolean = lang === 'fa',
+): string {
   try {
-    return new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', {
+    const formatted = new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: lang === 'en',
     }).format(date);
+    return normalizeDigits(formatted, persianDigits);
   } catch {
     const fallback = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
-    return lang === 'fa' ? toPersianDigits(fallback) : fallback;
+    return normalizeDigits(fallback, persianDigits);
   }
 }
 
-export function formatDate(date: Date, lang: FormatLang): string {
+export function formatDate(
+  date: Date,
+  lang: FormatLang,
+  persianDigits: boolean = lang === 'fa',
+): string {
   try {
     if (lang === 'fa') {
-      return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      const formatted = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
       }).format(date);
+      return normalizeDigits(formatted, persianDigits);
     }
-    return new Intl.DateTimeFormat('en-US', {
+    const formatted = new Intl.DateTimeFormat('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
     }).format(date);
+    return normalizeDigits(formatted, persianDigits);
   } catch {
     const fallback = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(
       date.getDate(),
     )}`;
-    return lang === 'fa' ? toPersianDigits(fallback) : fallback;
+    return normalizeDigits(fallback, persianDigits);
   }
 }
 
