@@ -38,13 +38,14 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (8 flows) writes fresh Stage 01 screenshots to
+The Playwright suite (10 flows) writes fresh Stage 02 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 78 tests
-across validation parity, reducer/history, browser storage, i18n/formatting,
-tokens/contrast, theme helpers and App flows.
+`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 102 tests
+across validation parity (including designer rules/fixes), reducer/history,
+browser storage/project normalization, i18n/formatting, tokens/contrast,
+theme helpers and App flows.
 
 ## Architecture (Stage 01)
 
@@ -67,8 +68,10 @@ src/                       React + TypeScript UI
   │                         theme + numerals preferences provider
   ├─ keywordCategories.ts  jewel-colored word categories + favorites storage
   ├─ design/               tokens + WCAG contrast helpers + theme helpers
-  └─ components/           mascot, palette, live sample, checks, dialogs,
-                           confetti, template picker, editor, expert IR
+  ├─ components/           mascot, palette, live sample, designer panel
+  │                         (typing slider, syntax blocks, operators, features),
+  │                         checks, dialogs, confetti, template picker, expert IR
+  └─ state/                reducer with 100-step undo/redo + serialized autosave
 ```
 
 `docs/design-system.md` documents tokens, typography, layout, components,
@@ -78,9 +81,13 @@ storage keys: `syntaxia.studio.theme`, `syntaxia.studio.numerals`,
 
 ### Data shapes
 
-- `LanguageDefinition` (`irVersion: 1`): `id`, `version`, `name`, bilingual
-  `description`, `keywordLanguage` (`en`/`fa`), nine keyword slots each with
-  `en`/`fa` spellings, `typing` mode, and nine feature flags.
+3. **Language Definition IR (`irVersion: 1`)**: `id`, semantic `version`,
+   `name`, bilingual `description`, `templateKind` (education/scripting/game/
+   data/systems/web), `keywordLanguage`, nine keyword slots each with EN/FA
+   spellings, `syntaxStyle` (indentation/braces), `operators` (arithmetic,
+   comparison, logical, assignment), `typing` mode, and nine `features`.
+   Designer fields are additive with safe defaults so Stage 00/01 projects load
+   unchanged.
 - `ProjectFile` (`formatVersion: 1`): `revision`, `language`, and `workspace`
   (`selectedBlockId`, `playgroundCode`, `playgroundOutput`) so crash recovery
   can restore exact screen state in later stages.

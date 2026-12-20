@@ -83,6 +83,31 @@ Playwright also runs axe (WCAG 2 A/AA) in English, Persian and dark mode.
 | Confetti | 28 fixed-overlay gold/cream/rose pieces, `aria-hidden`, pointer-events none | Skipped entirely for reduced motion |
 | Mascot | SVG with gradient fur, sparkles, four moods | `role="img"` + localized label |
 
+
+## Designer controls (Stage 02)
+
+The center canvas stacks two cards: **Language identity** (name, taglines,
+code-word language, nine words) and **Design choices**:
+
+- **Typing strictness**: native range input (`min=0 max=2 step=1`) with visible
+  Dynamic/Inferred/Strict scale, `aria-valuetext` and a plain-language
+  description of the current level.
+- **Syntax blocks**: native radio segmented control for Indentation vs Braces
+  with glyphs and description; drives the live sample code.
+- **Operators**: four toggle cards (Arithmetic, Comparison, Logic, Assignment)
+  with symbol samples (`+ − × ÷ %`, `== != < > <= >=`, `and or not`, `=`).
+- **Language features**: nine toggle cards (functions, classes, lists, maps,
+  files, network, async, generics, null safety) with friendly descriptions and
+  permission-aware wording for files/network. Cards with active warnings get a
+  gold emphasis ring and appear in Checks with a one-click fix.
+- **Toggle card**: single wrapping `<label>` around a visually hidden native
+  checkbox, 22px gold check square (focus ring via `input:focus-visible +
+  .toggle-card__visual`), label, optional code sample and description.
+- **Starter kind filter**: pill chips (All + six kinds) above the template grid;
+  filtering clears a hidden selection so Start never targets an invisible card.
+- **Live sample** reacts to keywords, syntax style, operator groups, functions
+  and lists, with token colors inside a dark code window.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

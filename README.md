@@ -8,44 +8,48 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 01 · Cute Shell Design System ✅
+## Status — Stage 02 · Language IR Designer Core ✅
 
-Stages 00 (Foundation) and 01 (Cute Shell Design System) are complete and
-verified in CI (Ubuntu checks + Windows Tauri 2 build/installer):
+Stages 00 (Foundation), 01 (Cute Shell Design System) and 02 (Language IR
+Designer Core) are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+build/installer):
 
-- **White & gold design system**: warm ivory surfaces, golden glows, jewel-colored
-  categories, rounded cards, spring motion, animated golden fox mascot with
-  `idle`/`happy`/`thinking`/`dance` moods, golden confetti on the first language,
-  and a full deep-espresso dark mode. Contrast is WCAG AA tested for every text
-  pair and scanned with axe in English, Persian and dark mode.
-- **Three-pane cute shell**: Palette sidebar (category filtering, live search
-  across EN/FA words, pinned favorites), dotted-grid canvas around the language
-  identity card, and a right rail with a live sample program generated from the
-  user's own words, Checks with one-click fixes and the expert IR expander.
-- **Display settings & shortcuts**: System/Light/Dark theme, Persian numerals
-  toggle (affects counts, times, dates and IR version), keyboard shortcut sheet
-  (`?`), and accessible modal focus management.
-- **Foundation end-to-end slice**: five starter languages (Salam in Persian,
-  Bolt, Pixel, DataFlow, Core), edit name/taglines/all nine words EN/FA, live
-  friendly bilingual diagnostics, one-click fixes, undo/redo (100 steps),
-  immediate autosave with crash-safe journal + backup + corrupt-file
-  preservation, recovery banner, confirm-before-replace, and expert IR JSON view.
-- **First-class Persian RTL**: complete EN/FA dictionaries, logical layout
-  mirroring, Vazirmatn + IBM Plex Sans Arabic + Inter + JetBrains Mono bundled
-  offline, Persian digits and Jalali calendar.
-- **Tauri 2 Windows desktop shell** with only six IPC commands, minimal
-  `core:default` capability, strict CSP, plus a labelled browser preview adapter
-  with matching crash-safe localStorage semantics for CI and tests.
+- **Full language designer core**: pick one of six starter languages filtered by
+  kind (Education, Scripting, Game, Data, Systems, Web — including new **Webby**),
+  then shape name, bilingual taglines, all nine EN/FA words, **typing strictness
+  slider** (Dynamic → Inferred → Strict), **syntax blocks** (Indentation vs
+  Braces), **operator groups** (Arithmetic, Comparison, Logic, Assignment) and
+  **nine feature toggles** (functions, classes, lists, maps, files, network,
+  async, generics, null safety). Every change autosaves, participates in
+  undo/redo and updates the live sample program instantly.
+- **Guided repair, never a dead end**: duplicate/empty/invalid keywords,
+  missing roles, async-without-functions, null-safety/generics with dynamic
+  typing and “all operators off” produce friendly bilingual diagnostics with
+  structured one-click fixes (verified by shared Rust ↔ TypeScript fixtures).
+- **White & gold design system**: three-pane shell (jewel-colored Palette with
+  search and pinned favorites, dotted-grid canvas, right rail with live sample,
+  Checks and expert IR), animated fox mascot with four moods, first-run golden
+  confetti, warm springs, full dark mode, bundled Inter / Vazirmatn /
+  IBM Plex Sans Arabic / JetBrains Mono fonts, Persian numerals toggle and
+  Jalali dates.
+- **Complete English + Persian RTL** with logical layout mirroring and WCAG AA
+  contrast, axe scans (English, Persian, dark), keyboard flow, reduced-motion
+  handling and shortcut sheet (`?`).
+- **Crash-safe project storage**: versioned IR (`irVersion: 1`, additive designer
+  fields with safe defaults for older projects), atomic temp+fsync+rename
+  writes, autosave journal, backup fallback, recovery banner, corrupt-file
+  preservation, and a Tauri 2 Windows shell with six IPC commands, minimal
+  capabilities and strict CSP.
 
-| Welcome (English) | Editor (Persian RTL) |
+| Welcome (English) | Editor — Persian RTL (Stage 02 designer) |
 | --- | --- |
-| ![Welcome screen](docs/screenshots/stage-01-welcome-en.png) | ![Persian editor](docs/screenshots/stage-01-editor-fa.png) |
-| **Editor (English, live sample + palette)** | **Editor (dark mode)** |
-| ![English editor](docs/screenshots/stage-01-editor-en.png) | ![Dark editor](docs/screenshots/stage-01-editor-dark-en.png) |
+| ![Welcome screen](docs/screenshots/stage-02-welcome-en.png) | ![Persian editor](docs/screenshots/stage-02-editor-fa.png) |
+| **Editor (English, designer + live sample)** | **Editor (dark mode)** |
+| ![English editor](docs/screenshots/stage-02-editor-en.png) | ![Dark editor](docs/screenshots/stage-02-editor-dark-en.png) |
 
-More screenshots (including `stage-00-*` archive): `docs/screenshots/`.
-Design rules: [`docs/design-system.md`](docs/design-system.md). Capability
-differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
+Older stage screenshots (`stage-00-*`, `stage-01-*`) are kept in
+`docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
+Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 
 ## Quick start
 
@@ -56,8 +60,8 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev            # Vite dev server at http://localhost:1420
 npm run tauri dev      # Windows desktop app (needs WebView2 on Windows)
-npm test               # Vitest unit + component tests (78 tests)
-npm run test:e2e       # Playwright UI, RTL, a11y, screenshot tests (8 tests)
+npm test               # Vitest unit + component tests (102 tests)
+npm run test:e2e       # Playwright UI, RTL, a11y, screenshot tests (10 tests)
 npm run lint
 npm run typecheck
 cargo test -p syntaxia-ir
@@ -74,12 +78,12 @@ design, CI details and how to regenerate screenshots.
 crates/syntaxia-ir/     Versioned IR, validation, fixes, templates, storage
 src/                    React + TypeScript UI
   ├─ design/            White-gold tokens, contrast, theme preference helpers
-  ├─ components/        Mascot, palette, sample preview, dialogs, confetti...
+  ├─ components/        Mascot, palette, designer panel, sample preview...
   ├─ i18n/              EN/FA dictionaries, RTL, Persian digits, Jalali dates
   ├─ bridge/            Tauri IPC and browser preview adapters
   └─ state/             Undo/redo reducer + serialized autosave
 src-tauri/              Tauri 2 Windows desktop shell + IPC commands
-examples/templates/     Five starter Language Definition IR JSON files
+examples/templates/     Six starter Language Definition IR JSON files
 examples/fixtures/      Shared validation fixtures (Rust ↔ TypeScript parity)
 examples/projects/      Runnable example project
 e2e/                    Playwright flows, axe scans and screenshots

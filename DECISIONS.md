@@ -160,3 +160,54 @@ consequences, and how to revisit it.
   and tests cover both directions and persistence.
 - **Revisit:** Stage 16 i18n hardening if additional numeral/calendar settings
   are requested.
+
+## D-0010 — Additive designer fields inside IR v1 (Stage 02)
+
+- **Context:** Stage 02 adds template kind, syntax block style and operator
+  groups to the Language Definition IR. Stage 00/01 projects exist with
+  `irVersion: 1` and must keep loading.
+- **Options:** (a) bump `irVersion` to 2 and write a migration layer now;
+  (b) make all new fields additive with serde/TS defaults and keep version 1.
+- **Decision:** (b) `templateKind`, `syntaxStyle` and `operators` are optional
+  on read (defaults: scripting, indentation, all operator groups on) and are
+  always serialized. Both Rust and browser parsers normalize legacy projects;
+  a dedicated test removes these keys from the example project to prove it.
+- **Consequences:** Zero migration risk for existing projects; schema evolves
+  compatibly. Breaking semantic changes later must bump `irVersion` and add a
+  migration per docs/29.
+- **Revisit:** When a change cannot be expressed with defaults (e.g., changing
+  keyword role semantics) or when the guided migration UI lands.
+
+## D-0011 — Designer conflict rules as friendly warnings with one-click fixes (Stage 02)
+
+- **Context:** docs/17 requires invalid/conflicting user choices to guide repair
+  rather than dead-end. Some combinations are workable but likely mistakes
+  (async without functions, null safety/generics with dynamic typing, all
+  operator groups off).
+- **Options:** (a) block editing / hard errors; (b) silent auto-correction;
+  (c) non-blocking localized warnings with structured one-click fixes where a
+  clear repair exists.
+- **Decision:** (c). W1003 has no fix (user picks groups); W1004 fixes by
+  enabling functions; W1005/W1006 fix by switching typing to inferred.
+  `FixAction` gains `setFeature` and `setTyping`, shared with the TS mirror and
+  locked by fixtures.
+- **Consequences:** Users can intentionally keep unusual designs; autosave
+  never blocks; beginners get one-click recovery. Warning fixes are applied
+  through the same undoable reducer path.
+- **Revisit:** Stage 05 when real type checking lands and can give deeper
+  type-conflict guidance.
+
+## D-0012 — Webby starter for the web template family (Stage 02)
+
+- **Context:** docs/03 lists template families including web; docs/24 requires
+  five example languages. Stage 02 added starter-kind filtering, which would
+  show an empty Web category without a web starter.
+- **Options:** (a) leave Web filter empty; (b) disable Web filter until Stage
+  07 WASM; (c) ship a sixth starter **Webby** (web kind, inferred typing,
+  braces, network/async/classes/null safety, no fake runtime claims).
+- **Decision:** (c). Webby is a real IR definition in `examples/templates`,
+  validated by the same tests and embedded/imported by Rust and UI.
+- **Consequences:** Six starters, every kind filter returns a runnable starter;
+  README and template tests updated. Stage 07 will add real WASM/web execution.
+- **Revisit:** Stage 07/24 if the example-language set is expanded with full
+  docs, cookbook and gallery listings.

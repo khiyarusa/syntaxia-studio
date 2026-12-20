@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Stage 02 — Language IR Designer Core
+- Extended the versioned IR additively (backward-compatible defaults, still
+  `irVersion: 1`): `templateKind` (education/scripting/game/data/systems/web),
+  `syntaxStyle` (indentation/braces), `operators` (arithmetic, comparison,
+  logical, assignment).
+- Added sixth starter language **Webby** (web kind) so every template family
+  has a runnable starter; template picker now filters starters by kind.
+- Added the designer panel: accessible typing strictness range slider with
+  plain-language descriptions, syntax block style selector, operator group
+  toggles with symbol samples, and nine feature toggle cards (functions,
+  classes, lists, maps, files, network, async, generics, null safety) with
+  permission-aware descriptions.
+- Made the live sample program react to syntax style, enabled operator groups,
+  functions and lists; added guided designer warnings with one-click fixes:
+  W1003 (no operators), W1004 (async without functions → turn on functions),
+  W1005 (null safety + dynamic typing → switch to inferred), W1006 (generics +
+  dynamic typing → switch to inferred). FixAction gains `setFeature`/`setTyping`.
+- Added backward-compatible project normalization defaults in Rust and browser
+  adapters, new shared fixtures (21 total), template/UI parity tests, designer
+  reducer/undo tests and Stage 02 E2E flows (10 Playwright flows, 102 Vitest
+  tests); refreshed English/Persian/dark screenshots for Stage 02.
+
 ### Stage 01 — Cute Shell Design System
 - Added full light/dark/system theme system with persisted preference, CSP-safe
   pre-render initialization, dark espresso tokens and contrast tests.
