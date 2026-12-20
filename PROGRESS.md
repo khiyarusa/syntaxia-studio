@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **2 / 20** (Stage 00 · Foundation, Stage 01 · Cute Shell Design System)
-- Current stage: **Stage 02 · Language IR Designer Core** (starting next)
+- Completed stages: **3 / 20** (Stage 00 · Foundation, Stage 01 · Cute Shell Design System, Stage 02 · Language IR Designer Core)
+- Current stage: **Stage 03 · Grammar & Parser Generator** (starting next)
 - Last updated: 2026-12-20
 
 ---
@@ -341,8 +341,152 @@ Stage 00 screenshots remain archived as `docs/screenshots/stage-00-*.png`.
 
 ---
 
-## Stage 02 · Language IR Designer Core — next
+## Stage 02 · Language IR Designer Core — ✅ Complete (2026-12-20)
 
-Not started yet. Will build on the Stage 01 shell: template chooser, keyword
-editor, syntax blocks, operators, types strictness, feature toggles and live
-sample code per docs/03, without weakening Stage 00/01 gates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50690224784>
+- Commit verified: `14ef138` (`docs: stage 02 designer core docs and decision records`)
+- **Web, core & accessibility (Ubuntu)** — success (1m35s): 102 Vitest tests,
+  ESLint, typecheck, build, Rust fmt/clippy/tests/example (21 shared fixtures),
+  Playwright 10 flows (including 2 new Stage 02 flows and dark/EN/FA axe scans).
+- **Windows desktop app (Tauri 2)** — success (3m22s): workspace tests and
+  `tauri build` exe + NSIS installer.
+- Earlier report-only pushes also verified green (`50686863249`).
+
+### Implementation plan
+
+- **Modules**:
+  - Rust `syntaxia-ir`: additive `TemplateKind`, `SyntaxStyle`, `OperatorFlags`
+    on `LanguageDefinition`; `FixAction::{SetFeature, SetTyping}`; validation
+    W1003–W1006; embedded 6th template `webby`; legacy field defaults.
+  - TypeScript: extended types/constants, project normalization defaults,
+    validation mirror for W1003–W1006, reducer actions (`setTyping`,
+    `setSyntaxStyle`, `setOperator`, `setFeature`), `DesignerPanel`, updated
+    `TemplatePicker` kind filter, `SamplePreview` driven by syntax style,
+    operators and features.
+- **Data shapes**: `templateKind` (education/scripting/game/data/systems/web),
+  `syntaxStyle` (indentation/braces), `operators` {arithmetic, comparison,
+  logical, assignment}; warning fixes use `setFeature` and `setTyping`.
+- **Risks**: existing Stage 00/01 projects lacking new fields breaking;
+  Rust/TS validation drift; warning fixes not undoable; designer controls
+  inaccessible or distracting; sample preview claiming disabled features;
+  template filter leaving hidden selection; RTL layout of slider/toggles.
+- **Test strategy**: 21 shared fixtures (7 new designer cases) executed by Rust
+  and TS; legacy project normalization tests in Rust and TS; reducer undo tests;
+  App component tests for template filters, live sample updates, warnings and
+  fixes, persistence; Playwright flows covering kind filter + Webby start,
+  typing slider keyboard, syntax/operator/feature live changes, warnings/fixes,
+  reload persistence and axe scans.
+
+### What was built
+
+- **Six starters with kind filtering**: added **Webby** (web kind, inferred
+  typing, braces, classes/network/async/null safety) so every kind filter has
+  a valid starter; template cards show kind + typing; filter chips (All +
+  Education/Scripting/Game/Data/Systems/Web) clear hidden selection so Start
+  never targets an invisible card; empty-filter message included.
+- **Designer card** on the dotted canvas:
+  - Typing strictness native range slider (Dynamic/Inferred/Strict scale,
+    `aria-valuetext`, localized level descriptions).
+  - Syntax blocks segmented radio (Indentation/Braces) with glyphs and live
+    description; sample code switches indentation vs braces.
+  - Operator group toggle cards with symbol samples (`+ − × ÷ %`,
+    `== != < > <= >=`, `and or not`, `=`).
+  - Nine feature toggle cards (functions, classes, lists, maps, files, network,
+    async, generics, null safety) with friendly descriptions and permission
+    prompts wording for files/network; warning states highlighted.
+  - Toggle card uses a single wrapping label + native checkbox + gold check
+    square and visible focus ring.
+- **Guided warnings & fixes**: W1003 no operator groups on (friendly warning);
+  W1004 async without functions → one-click enable functions; W1005 null
+  safety + dynamic typing → one-click switch to inferred; W1006 generics +
+  dynamic typing → switch to inferred. All fixes are ordinary undoable reducer
+  actions and persist/version through the existing crash-safe autosave path.
+- **Live sample preview** now reflects keywords, syntax style, arithmetic /
+  comparison operator flags, functions and lists; disabled features never
+  pretend to exist in the sample.
+- **Backward compatibility**: old projects missing designer fields load with
+  defaults (scripting, indentation, all operators on); Rust and browser parsers
+  normalize identically; example project updated.
+- **Docs/screenshots**: README/README.fa, design-system guide designer section,
+  development guide, capability matrix, changelog, decisions D-0010/0011/0012,
+  Stage 02 EN/FA/dark screenshots.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stage 00/01 tests kept green; Windows + Ubuntu CI green
+  before starting Stage 03; deferred canvas pieces explicitly listed in
+  capability matrix, not silently dropped.
+- **architecture-guardian**: all designer controls live in the versioned IR;
+  no generated code/source-of-truth split; additive IR evolution preserves old
+  projects; shared templates embedded/imported; no new IPC surface needed.
+- **compiler-guardian / type-system-checker**: validation stays panic-free and
+  deterministic; new warning codes/fixes locked by shared fixtures and
+  property tests; typing mode slider maps to canonical enum; full type system
+  still planned Stage 05.
+- **codegen-parity**: browser preview storage/validation remain parity-locked;
+  sample preview is clearly a sample, not a claimed backend.
+- **bug-hunter**: found and fixed — sample code panel clipped lines at 190px
+  (expanded to 320px); operator/feature toggle accessible names initially
+  confused by tests (kept descriptive labels, normalized visual capitalization
+  via CSS); start button disabled when kind filter clears selection (explicit
+  tested behavior); typing slider track contrast/gradient polished.
+- **test-engineer**: 102 Vitest tests (24 new Stage 02 assertions/tests),
+  10 Playwright flows; Rust 17 unit + 5 property + 6 template/golden + 2 fixture
+  tests; legacy-project fixtures in both languages.
+- **cute-ux-guardian**: designer card stays friendly with explanatory hints,
+  jewel palette, warm gold checkboxes and immediate sample feedback; no raw
+  enum names exposed; warnings read like helpful tips, not failures.
+- **accessibility-checker**: native range slider with label/aria-valuetext/
+  describedby; native radios/checkboxes in labels; focus-visible rings; axe
+  scans pass on English, Persian, dark and error states; reduced motion stops
+  new hover transforms.
+- **i18n-rtl-checker**: all new strings in EN/FA dictionaries; RTL screenshots
+  and horizontal overflow checks pass with slider, operator/feature grids and
+  template kind chips; formulas/symbols use `dir="ltr"` where technical.
+- **docs-examples-writer**: docs updated in stage; runnable templates example
+  validates 6 templates; shared fixtures serve as executable spec.
+- **performance-optimizer**: no performance claims; production JS 322.5 KB
+  (98.8 KB gzip), CSS ~86 KB (29.3 KB gzip); no benchmark claims added.
+- **security-auditor**: no new permissions/IPC/network; Webby has no fake
+  runtime; validation/normalization handles malformed data safely.
+- **release-manager**: Windows CI remains green with installer artifact.
+- **growth-community**: sixth starter and kind filter improve template
+  discovery; gallery still future Stage 12.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome / starter picker with kind filters | ![Welcome EN](docs/screenshots/stage-02-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-02-welcome-fa.png) |
+| Editor with designer card + live sample | ![Editor EN](docs/screenshots/stage-02-editor-en.png) | ![Editor FA](docs/screenshots/stage-02-editor-fa.png) |
+| Dark mode editor | ![Dark editor](docs/screenshots/stage-02-editor-dark-en.png) | — |
+
+Stage 00/01 screenshots remain archived.
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI workspace tests
+  and `tauri build` exe/NSIS green; interactive manual Windows walkthrough
+  remains tracked for Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (designer docs, capability matrix,
+  templates/example/fixtures, README/FA, changelog, decisions).
+- [x] Persian RTL and accessibility checked (axe EN/FA/dark, slider/toggle
+  keyboard, labels, overflow, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Visual block canvas features from docs/18 (zoom, minimap, snap guides) remain
+  deferred and explicitly documented in the capability matrix.
+- Builder/share and real execution/compilation begin in later stages.
+
+---
+
+## Stage 03 · Grammar & Parser Generator — next
+
+Not started yet. Will generate lexer/parser from the IR with full Unicode and
+Persian identifiers, friendly recovery diagnostics and fix suggestions per
+docs/04, docs/28, without weakening Stages 00–02.
