@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-export type MascotMood = 'idle' | 'happy' | 'thinking';
+export type MascotMood = 'idle' | 'happy' | 'thinking' | 'dance';
 
 interface MascotProps {
   mood?: MascotMood;
@@ -96,7 +96,7 @@ export function Mascot({
         <ellipse cx="100" cy="126" rx="37" ry="29" fill="#FFFDF7" />
 
         <g className="mascot-eyes">
-          {mood === 'happy' ? (
+          {mood === 'happy' || mood === 'dance' ? (
             <>
               <path
                 d="M62 101 Q74 87 86 101"
@@ -139,7 +139,7 @@ export function Mascot({
         />
         <path
           d={
-            mood === 'happy'
+            mood === 'happy' || mood === 'dance'
               ? 'M86 129 Q100 143 114 129'
               : mood === 'thinking'
                 ? 'M93 131 Q100 134 107 131'

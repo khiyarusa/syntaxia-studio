@@ -1,8 +1,9 @@
 import { useI18n } from '../i18n/I18nProvider';
 import { formatTime } from '../i18n/format';
-import type { ProjectBridge, UserError } from '../bridge/types';
+import type { ProjectBridge } from '../bridge/types';
 import type { AutosaveStatus } from '../state/useAutosave';
 import { LanguageToggle } from './LanguageToggle';
+import { HelpIcon, SettingsIcon } from './Icons';
 
 interface TopBarProps {
   bridgeMode: ProjectBridge['mode'];
@@ -13,6 +14,8 @@ interface TopBarProps {
   onRedo: () => void;
   saveStatus: AutosaveStatus;
   onRetrySave: () => void;
+  onOpenSettings: () => void;
+  onOpenShortcuts: () => void;
 }
 
 export function TopBar({
@@ -24,10 +27,12 @@ export function TopBar({
   onRedo,
   saveStatus,
   onRetrySave,
+  onOpenSettings,
+  onOpenShortcuts,
 }: TopBarProps) {
-  const { t, lang } = useI18n();
+  const { t, lang, persianDigits } = useI18n();
   const savedTime = saveStatus.savedAt
-    ? formatTime(saveStatus.savedAt, lang)
+    ? formatTime(saveStatus.savedAt, lang, persianDigits)
     : null;
 
   let statusText = t('autosaveOn');
@@ -110,6 +115,27 @@ export function TopBar({
           {bridgeMode === 'browser' ? t('webPreview') : t('desktopApp')}
         </span>
 
+        <div className="top-bar__utility" role="group" aria-label={t('settingsButton')}>
+          <button
+            type="button"
+            className="icon-button icon-button--top"
+            onClick={onOpenSettings}
+            aria-label={t('settingsButton')}
+            title={t('settingsButton')}
+          >
+            <SettingsIcon size={18} />
+          </button>
+          <button
+            type="button"
+            className="icon-button icon-button--top"
+            onClick={onOpenShortcuts}
+            aria-label={t('shortcutsButton')}
+            title={t('shortcutsButton')}
+          >
+            <HelpIcon size={18} />
+          </button>
+        </div>
+
         <LanguageToggle />
       </div>
     </header>
@@ -133,5 +159,3 @@ function RedoGlyph() {
     </svg>
   );
 }
-
-export type { UserError };

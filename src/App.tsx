@@ -22,6 +22,11 @@ import { initialProjectHistory, projectReducer } from './state/projectReducer';
 import { useAutosave } from './state/useAutosave';
 import { validateLanguage } from './validation';
 import { TEMPLATE_ACCENTS, TEMPLATE_GLYPHS } from './templates';
+import {
+  readFavoriteCategories,
+  saveFavoriteCategories,
+  type CategoryId,
+} from './keywordCategories';
 import { Mascot } from './components/Mascot';
 import { TopBar } from './components/TopBar';
 import { TemplatePicker } from './components/TemplatePicker';
@@ -29,6 +34,11 @@ import { IdentityEditor } from './components/IdentityEditor';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { PaletteSidebar } from './components/PaletteSidebar';
+import { SamplePreview } from './components/SamplePreview';
+import { Confetti } from './components/Confetti';
+import { PreferencesDialog } from './components/PreferencesDialog';
+import { ShortcutsDialog } from './components/ShortcutsDialog';
 import {
   LoadErrorView,
   LoadingView,
@@ -40,13 +50,15 @@ import { AlertIcon, InfoIcon } from './components/Icons';
 type BootState = 'loading' | 'ready' | 'error';
 type View = 'welcome' | 'editor';
 
+const CELEBRATED_KEY = 'syntaxia.studio.celebrated';
+
 interface AppProps {
   bridge?: ProjectBridge;
 }
 
 export function App({ bridge: injectedBridge }: AppProps) {
   const bridge = useMemo(() => injectedBridge ?? createBridge(), [injectedBridge]);
-  const { t, lang, formatNumber } = useI18n();
+  const { t, lang, formatNumber, persianDigits } = useI18n();
 
   const [bootState, setBootState] = useState<BootState>('loading');
   const [bootError, setBootError] = useState<UserError | null>(null);
@@ -60,12 +72,23 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<UserError | null>(null);
 
+  // Stage 01 shell state
+  const [activeCategory, setActiveCategory] = useState<CategoryId | 'all'>('all');
+  const [favorites, setFavorites] = useState<CategoryId[]>(() =>
+    readFavoriteCategories(),
+  );
+  const [pendingFocusRole, setPendingFocusRole] = useState<string | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
   const editorHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const focusEditorOnRender = useRef(false);
   const bootRequest = useRef(0);
 
   const project = history.project;
   const autosave = useAutosave(bridge, project);
+  const retrySave = autosave.retry;
   const diagnostics = useMemo(
     () => (project ? validateLanguage(project.language) : []),
     [project],
@@ -73,6 +96,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const errorCount = diagnostics.filter(
     (diagnostic) => diagnostic.severity === 'error',
   ).length;
+
+  useEffect(() => {
+    saveFavoriteCategories(favorites);
+  }, [favorites]);
 
   const runBoot = useCallback(async () => {
     const request = ++bootRequest.current;
@@ -120,9 +147,19 @@ export function App({ bridge: injectedBridge }: AppProps) {
         const nextProject = await bridge.createProject(templateId);
         dispatch({ type: 'load', project: nextProject });
         setRecoveryWarnings(null);
+        setActiveCategory('all');
+        setPendingFocusRole(null);
         setView('editor');
         setSelectedTemplateId(null);
         focusEditorOnRender.current = true;
+        try {
+          if (window.localStorage.getItem(CELEBRATED_KEY) !== 'true') {
+            window.localStorage.setItem(CELEBRATED_KEY, 'true');
+            setCelebrating(true);
+          }
+        } catch {
+          // Celebration is optional; autosave does not depend on it.
+        }
       } catch (error) {
         setCreateError(normalizeUserError(error));
       } finally {
@@ -145,8 +182,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
     if (view === 'welcome') {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
+    } else if (!project) {
+      setCelebrating(false);
     }
-  }, [view]);
+  }, [view, project]);
 
   const handleStartRequest = useCallback(
     (templateId: string) => {
@@ -173,6 +212,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
       setRecoveryWarnings(null);
       setCreateError(null);
       setSelectedTemplateId(null);
+      setActiveCategory('all');
+      setPendingFocusRole(null);
       setView('welcome');
       setBootState('ready');
     } catch (error) {
@@ -182,10 +223,50 @@ export function App({ bridge: injectedBridge }: AppProps) {
   }, [bridge]);
 
   const cancelPending = useCallback(() => setPendingTemplateId(null), []);
+  const endCelebration = useCallback(() => setCelebrating(false), []);
+  const clearPendingFocus = useCallback(() => setPendingFocusRole(null), []);
+  const openSettings = useCallback(() => setShowSettings(true), []);
+  const closeSettings = useCallback(() => setShowSettings(false), []);
+  const openShortcuts = useCallback(() => setShowShortcuts(true), []);
+  const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
+
+  const toggleFavorite = useCallback((categoryId: CategoryId) => {
+    setFavorites((current) =>
+      current.includes(categoryId)
+        ? current.filter((item) => item !== categoryId)
+        : [...current, categoryId],
+    );
+  }, []);
+
+  const handlePaletteFocusRole = useCallback((role: string) => {
+    setActiveCategory('all');
+    setPendingFocusRole(role);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (view !== 'editor' || !project || pendingTemplateId) return;
+      if (pendingTemplateId || showSettings || showShortcuts) return;
+      const target = event.target as HTMLElement | null;
+      const isTyping =
+        target !== null &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (
+        event.key === '?' &&
+        !isTyping &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        setShowShortcuts(true);
+        return;
+      }
+
+      if (view !== 'editor' || !project) return;
       const modifier = event.ctrlKey || event.metaKey;
       if (!modifier) return;
       const key = event.key.toLowerCase();
@@ -198,12 +279,19 @@ export function App({ bridge: injectedBridge }: AppProps) {
         dispatch({ type: 'redo' });
       } else if (key === 's') {
         event.preventDefault();
-        autosave.retry();
+        retrySave();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, project, pendingTemplateId, autosave]);
+  }, [
+    view,
+    project,
+    pendingTemplateId,
+    showSettings,
+    showShortcuts,
+    retrySave,
+  ]);
 
   const pendingTemplate =
     templates.find((template) => template.id === pendingTemplateId) ?? null;
@@ -223,7 +311,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
         onUndo={() => dispatch({ type: 'undo' })}
         onRedo={() => dispatch({ type: 'redo' })}
         saveStatus={autosave.status}
-        onRetrySave={autosave.retry}
+        onRetrySave={retrySave}
+        onOpenSettings={openSettings}
+        onOpenShortcuts={openShortcuts}
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
@@ -306,7 +396,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
             {autosave.status.state === 'error' && autosave.status.error && (
               <SaveErrorBanner
                 error={autosave.status.error}
-                onRetry={autosave.retry}
+                onRetry={retrySave}
               />
             )}
 
@@ -345,34 +435,69 @@ export function App({ bridge: injectedBridge }: AppProps) {
               </button>
             </div>
 
-            <div className="editor-grid">
-              <IdentityEditor
+            <div className="editor-workspace">
+              <PaletteSidebar
                 language={project.language}
-                diagnostics={diagnostics}
-                onNameChange={(value) => dispatch({ type: 'setName', value })}
-                onTaglineChange={(taglineLang, value) =>
-                  dispatch({ type: 'setTagline', lang: taglineLang, value })
-                }
-                onKeywordLanguageChange={(value) =>
-                  dispatch({ type: 'setKeywordLanguage', value })
-                }
-                onKeywordChange={(role, keywordLang, value) =>
-                  dispatch({ type: 'setKeyword', role, lang: keywordLang, value })
-                }
-                headingRef={editorHeadingRef}
+                activeCategory={activeCategory}
+                onSelectCategory={(category) => {
+                  setActiveCategory(category);
+                  setPendingFocusRole(null);
+                }}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                onFocusRole={handlePaletteFocusRole}
               />
+
+              <div className="editor-canvas">
+                <IdentityEditor
+                  language={project.language}
+                  diagnostics={diagnostics}
+                  activeCategory={activeCategory}
+                  onShowAll={() => setActiveCategory('all')}
+                  pendingFocusRole={pendingFocusRole}
+                  onRoleFocused={clearPendingFocus}
+                  onNameChange={(value) => dispatch({ type: 'setName', value })}
+                  onTaglineChange={(taglineLang, value) =>
+                    dispatch({ type: 'setTagline', lang: taglineLang, value })
+                  }
+                  onKeywordLanguageChange={(value) =>
+                    dispatch({ type: 'setKeywordLanguage', value })
+                  }
+                  onKeywordChange={(role, keywordLang, value) =>
+                    dispatch({
+                      type: 'setKeyword',
+                      role,
+                      lang: keywordLang,
+                      value,
+                    })
+                  }
+                  headingRef={editorHeadingRef}
+                />
+              </div>
 
               <div className="editor-side">
                 <div className="editor-mascot">
                   <Mascot
-                    mood={errorCount > 0 ? 'thinking' : 'happy'}
+                    mood={
+                      celebrating
+                        ? 'dance'
+                        : errorCount > 0
+                          ? 'thinking'
+                          : 'happy'
+                    }
                     label={t('mascotAlt')}
                     size={84}
                   />
-                  <p className="speech-bubble speech-bubble--small">
-                    {errorCount > 0 ? t('mascotTipError') : t('mascotTipHappy')}
+                  <p className="speech-bubble speech-bubble--small" aria-live="polite">
+                    {celebrating
+                      ? t('mascotTipCelebrate')
+                      : errorCount > 0
+                        ? t('mascotTipError')
+                        : t('mascotTipHappy')}
                   </p>
                 </div>
+
+                <SamplePreview language={project.language} />
 
                 <ChecksPanel
                   diagnostics={diagnostics}
@@ -389,7 +514,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
       <footer className="status-bar">
         <span>{t('footerNote')}</span>
         <span className="status-bar__meta">
-          <span>{formatDate(new Date(), lang)}</span>
+          <span>{formatDate(new Date(), lang, persianDigits)}</span>
           <span aria-hidden="true">·</span>
           <span dir="ltr">IR v{formatNumber(appInfo?.irVersion ?? 1)}</span>
         </span>
@@ -405,6 +530,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
           onConfirm={() => void createFromTemplate(pendingTemplate.id)}
         />
       )}
+
+      {showSettings && <PreferencesDialog onClose={closeSettings} />}
+      {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
+      <Confetti active={celebrating} onDone={endCelebration} />
     </div>
   );
 }

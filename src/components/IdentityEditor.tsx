@@ -1,12 +1,21 @@
+import { useEffect, type CSSProperties, type RefObject } from 'react';
 import type { Diagnostic, KeywordLanguage, LanguageDefinition } from '../bridge/types';
-import type { RefObject } from 'react';
 import { KEYWORD_ROLES } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
+import {
+  categoryById,
+  categoryForRole,
+  type CategoryId,
+} from '../keywordCategories';
 
 interface IdentityEditorProps {
   language: LanguageDefinition;
   diagnostics: Diagnostic[];
+  activeCategory: CategoryId | 'all';
+  onShowAll: () => void;
+  pendingFocusRole: string | null;
+  onRoleFocused: () => void;
   onNameChange: (value: string) => void;
   onTaglineChange: (lang: KeywordLanguage, value: string) => void;
   onKeywordLanguageChange: (value: KeywordLanguage) => void;
@@ -17,6 +26,10 @@ interface IdentityEditorProps {
 export function IdentityEditor({
   language,
   diagnostics,
+  activeCategory,
+  onShowAll,
+  pendingFocusRole,
+  onRoleFocused,
   onNameChange,
   onTaglineChange,
   onKeywordLanguageChange,
@@ -37,6 +50,24 @@ export function IdentityEditor({
       .filter((role) => !(KEYWORD_ROLES as readonly string[]).includes(role))
       .sort(),
   ];
+  const visibleRoles = roles.filter(
+    (role) =>
+      activeCategory === 'all' ||
+      categoryForRole(role)?.id === activeCategory,
+  );
+
+  useEffect(() => {
+    if (!pendingFocusRole) return;
+    const inputId = `keyword-${pendingFocusRole}-${language.keywordLanguage}`;
+    const input = document.getElementById(inputId);
+    if (input instanceof HTMLInputElement) {
+      input.focus();
+      onRoleFocused();
+    }
+  }, [pendingFocusRole, language.keywordLanguage, onRoleFocused]);
+
+  const activeCategoryInfo =
+    activeCategory === 'all' ? null : categoryById(activeCategory);
 
   return (
     <form
@@ -145,15 +176,48 @@ export function IdentityEditor({
           <p>{t('keywordsHint')}</p>
         </div>
 
+        {activeCategoryInfo && (
+          <div
+            className="filter-banner"
+            style={{ '--jewel': activeCategoryInfo.color } as CSSProperties}
+          >
+            <span className="filter-banner__dot" aria-hidden="true" />
+            <span className="filter-banner__text">
+              {t('paletteShowing', {
+                category: t(activeCategoryInfo.labelKey),
+              })}
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={onShowAll}
+            >
+              {t('paletteShowAll')}
+            </button>
+          </div>
+        )}
+
         <div className="keyword-list">
-          {roles.map((role) => {
+          {visibleRoles.map((role) => {
             const keyword = language.keywords[role];
             if (!keyword) return null;
             const roleLabel = t(`role_${role}` as MessageKey);
+            const category = categoryForRole(role);
             return (
-              <div className="keyword-row" key={role}>
+              <div
+                className="keyword-row"
+                key={role}
+                style={
+                  {
+                    '--jewel': category?.color ?? '#D4A017',
+                  } as CSSProperties
+                }
+              >
                 <div className="keyword-role">
-                  <span className="keyword-role__name">{roleLabel}</span>
+                  <span className="keyword-role__name">
+                    <span className="keyword-dot" aria-hidden="true" />
+                    {roleLabel}
+                  </span>
                   <code className="keyword-role__id" dir="ltr">
                     {role}
                   </code>

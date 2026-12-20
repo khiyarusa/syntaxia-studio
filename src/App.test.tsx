@@ -286,3 +286,160 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Syntaxia Studio Stage 01 cute shell', () => {
+  it('filters words by palette category, searches, focuses results and pins favorites', async () => {
+    const { user, storage, unmount } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    // Category filter shows only that category's words.
+    await user.click(screen.getByRole('button', { name: /^Logic/ }));
+    expect(screen.getByText('Showing Logic')).toBeInTheDocument();
+    expect(screen.getByLabelText('If — English word')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Variable — English word')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Show all words/i }));
+    expect(screen.getByLabelText('Variable — English word')).toBeInTheDocument();
+
+    // Search jumps to the matching word input and clears the search box.
+    const search = screen.getByLabelText(/Search words and categories/i);
+    await user.type(search, 'چاپ');
+    const result = await screen.findByRole('button', { name: /Print/ });
+    await user.click(result);
+    expect(search).toHaveValue('');
+    expect(screen.getByLabelText(/Print — Persian word/)).toHaveFocus();
+
+    // Empty search shows a friendly message and a clear action.
+    await user.type(search, 'zzz-nope');
+    expect(screen.getByText(/No words match/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show all words/i }));
+    expect(search).toHaveValue('');
+
+    // Pinning persists across remounts.
+    await user.click(screen.getByRole('button', { name: 'Pin Logic' }));
+    expect(window.localStorage.getItem('syntaxia.studio.palette.favorites')).toContain(
+      'logic',
+    );
+    expect(screen.getByRole('button', { name: 'Unpin Logic' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    unmount();
+    renderApp({ storage });
+    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    expect(screen.getByRole('button', { name: 'Unpin Logic' })).toBeInTheDocument();
+  });
+
+  it('updates the live sample program as words are renamed', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    const sample = screen.getByLabelText('Sample program in Salam');
+    expect(sample).toHaveTextContent('بگذار');
+    expect(sample).toHaveTextContent('Hello, world!');
+
+    const persianVariable = screen.getByLabelText(/Variable — Persian word/);
+    await user.clear(persianVariable);
+    await user.type(persianVariable, 'بساز');
+    expect(sample).toHaveTextContent('بساز');
+  });
+
+  it('switches light/dark/system themes and persists the choice', async () => {
+    const { user, storage, unmount } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    await user.click(screen.getByRole('button', { name: 'Display settings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
+    expect(within(dialog).getByRole('radio', { name: /System/i })).toBeChecked();
+
+    await user.click(within(dialog).getByRole('radio', { name: /Dark/i }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('syntaxia.studio.theme')).toBe('dark');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    unmount();
+
+    renderApp({ storage });
+    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    await user.click(screen.getByRole('button', { name: 'Display settings' }));
+    const dialogAgain = await screen.findByRole('dialog', { name: 'Display settings' });
+    expect(within(dialogAgain).getByRole('radio', { name: /Dark/i })).toBeChecked();
+    await user.click(within(dialogAgain).getByRole('radio', { name: /Light/i }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('toggles Persian numerals and applies them to counts, times and dates', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(document.querySelector('.status-bar')).toHaveTextContent('IR v1');
+
+    await user.click(screen.getByRole('button', { name: 'Display settings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
+    const toggle = within(dialog).getByRole('checkbox', { name: /Persian numerals/i });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(window.localStorage.getItem('syntaxia.studio.numerals')).toBe('true');
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+
+    expect(document.querySelector('.status-bar')).toHaveTextContent('IR v۱');
+    const statusText = document.querySelector('.status-bar')?.textContent ?? '';
+    expect(statusText).toMatch(/[۰-۹]/);
+  });
+
+  it('opens the shortcuts dialog from the help button and the ? key', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+
+    await user.keyboard('?');
+    const dialog = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' });
+    expect(within(dialog).getByText('Undo')).toBeInTheDocument();
+    expect(within(dialog).getByText('Redo')).toBeInTheDocument();
+    expect(within(dialog).getByText('Save now')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Keyboard shortcuts' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('celebrates the first language with golden confetti and mascot dance, once', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    expect(document.querySelector('.confetti')).toBeInTheDocument();
+    expect(window.localStorage.getItem('syntaxia.studio.celebrated')).toBe('true');
+    expect(screen.getByText(/Golden confetti for your first language/i)).toBeInTheDocument();
+
+    await waitFor(
+      () => expect(document.querySelector('.confetti')).not.toBeInTheDocument(),
+      { timeout: 3000 },
+    );
+
+    // Replacing with another starter does not replay the first-run celebration.
+    await user.click(screen.getByRole('button', { name: /Try another starter/i }));
+    await user.click(screen.getByRole('button', { name: /Bolt/ }));
+    await user.click(screen.getByRole('button', { name: /Start with Bolt/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /Replace with Bolt/i }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+    expect(document.querySelector('.confetti')).not.toBeInTheDocument();
+  });
+});

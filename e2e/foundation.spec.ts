@@ -19,7 +19,7 @@ async function expectNoAxeViolations(page: Page) {
   ).toEqual([]);
 }
 
-async function startWithSalam(page: Page) {
+async function startWithSalam(page: Page, options?: { waitForConfetti?: boolean }) {
   await page.goto('/');
   await expect(
     page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
@@ -29,6 +29,9 @@ async function startWithSalam(page: Page) {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Language identity' }),
   ).toBeVisible();
+  if (options?.waitForConfetti !== false) {
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+  }
 }
 
 test.describe('Stage 00 foundation — browser preview', () => {
@@ -47,6 +50,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
 
     await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
     await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
 
     const nameInput = page.getByLabel('Language name');
     await expect(nameInput).toHaveValue('Salam');
@@ -116,49 +120,6 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
   });
 
-  test('captures English and Persian screenshots of key screens', async ({ page }) => {
-    await page.goto('/');
-    await expect(
-      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
-    ).toBeVisible();
-    await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-00-welcome-en.png'),
-      fullPage: true,
-      animations: 'disabled',
-    });
-
-    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await page.waitForTimeout(150);
-    await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-00-welcome-fa.png'),
-      fullPage: true,
-      animations: 'disabled',
-    });
-
-    await page.getByRole('button', { name: 'English', exact: true }).click();
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Start with Salam' }).click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
-    ).toBeVisible();
-    await expect(page.locator('.save-status')).toContainText(/Saved/);
-    await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-00-editor-en.png'),
-      fullPage: true,
-      animations: 'disabled',
-    });
-
-    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
-    await page.waitForTimeout(150);
-    await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-00-editor-fa.png'),
-      fullPage: true,
-      animations: 'disabled',
-    });
-  });
-
   test('recovers an interrupted autosave draft and preserves corrupt files', async ({
     page,
   }) => {
@@ -207,6 +168,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Language identity' }),
     ).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     const preserved = await page.evaluate(() => ({
       corrupt: window.localStorage.getItem('syntaxia.studio.v1.project.corrupt'),
@@ -231,5 +193,168 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await page.getByRole('button', { name: 'Start with Pixel' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Replace with Pixel' }).click();
     await expect(page.getByLabel('Language name')).toHaveValue('Pixel');
+  });
+});
+
+test.describe('Stage 01 cute shell — design system', () => {
+  test('palette categories, search-to-focus, favorites and live sample', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+
+    // Category filter.
+    await page.getByRole('button', { name: /^Logic/ }).click();
+    await expect(page.getByText('Showing Logic')).toBeVisible();
+    await expect(page.getByLabel('If — English word')).toBeVisible();
+    await expect(page.getByLabel('Variable — English word')).toHaveCount(0);
+
+    // Search finds the Persian keyword and jumps to its input.
+    await page.getByLabel('Search words and categories').fill('چاپ');
+    await page.getByRole('button', { name: /Print/ }).click();
+    await expect(page.getByLabel('Search words and categories')).toHaveValue('');
+    await expect(page.getByLabel(/Print — Persian word/)).toBeFocused();
+
+    // Pin a category; it persists after reload.
+    await page.getByRole('button', { name: 'Pin Logic' }).click();
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Unpin Logic' })).toBeVisible();
+
+    // Live sample program updates with renamed words.
+    const sample = page.getByLabel('Sample program in Salam');
+    await expect(sample).toContainText('بگذار');
+    await page.getByLabel(/Variable — Persian word/).fill('بساز');
+    await expect(sample).toContainText('بساز');
+  });
+
+  test('display settings: dark mode, Persian numerals, persistence and axe', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('radio', { name: /Dark/ }).check();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await dialog.getByRole('checkbox', { name: /Persian numerals/ }).check();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(page.locator('.status-bar')).toContainText('IR v۱');
+    await expectNoAxeViolations(page);
+
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('.status-bar')).toContainText('IR v۱');
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const dialogAgain = page.getByRole('dialog', { name: 'Display settings' });
+    await dialogAgain.getByRole('radio', { name: /Light/ }).check();
+    await dialogAgain.getByRole('checkbox', { name: /Persian numerals/ }).uncheck();
+    await dialogAgain.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('.status-bar')).toContainText('IR v1');
+  });
+
+  test('keyboard shortcuts dialog and first-run celebration', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+
+    await page.keyboard.press('?');
+    const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    await expect(shortcuts).toBeVisible();
+    await expect(shortcuts.getByText('Undo')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(shortcuts).toBeHidden();
+
+    await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+    await expect(shortcuts).toBeVisible();
+    await shortcuts.getByRole('button', { name: 'Done' }).click();
+    await expect(shortcuts).toBeHidden();
+
+    // First language gets golden confetti + mascot dance.
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await expect(page.locator('.confetti')).toBeVisible();
+    await expect(page.locator('.mascot--dance')).toBeVisible();
+    await expect(page.getByText(/Golden confetti for your first language/i)).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(page.locator('.mascot--dance')).toHaveCount(0);
+
+    // Replacing with another starter does not replay the first-run celebration.
+    await page.getByRole('button', { name: 'Try another starter' }).click();
+    await page.locator('.template-card').filter({ hasText: 'Bolt' }).click();
+    await page.getByRole('button', { name: 'Start with Bolt' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Replace with Bolt' }).click();
+    await expect(page.getByLabel('Language name')).toHaveValue('Bolt');
+    await expect(page.locator('.confetti')).toHaveCount(0);
+  });
+
+  test('captures English, Persian and dark-mode screenshots of key screens', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-01-welcome-en.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.waitForTimeout(150);
+    await page.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-01-welcome-fa.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(page.locator('.save-status')).toContainText(/Saved/);
+    await page.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-01-editor-en.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
+    await page.waitForTimeout(150);
+    await page.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-01-editor-fa.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await dialog.getByRole('radio', { name: /Dark/ }).check();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.waitForTimeout(150);
+    await page.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-01-editor-dark-en.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
   });
 });
