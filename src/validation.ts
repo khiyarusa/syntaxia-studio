@@ -1,0 +1,421 @@
+import type {
+  Diagnostic,
+  FixAction,
+  FixSuggestion,
+  Keyword,
+  KeywordLanguage,
+  LanguageDefinition,
+  LocalizedText,
+} from './bridge/types';
+import { IR_VERSION, KEYWORD_ROLES } from './bridge/types';
+
+/**
+ * Browser-side mirror of the canonical Rust validation in
+ * `crates/syntaxia-ir/src/ir.rs`. Both implementations run against the shared
+ * golden file `examples/fixtures/validation-cases.json` so they cannot drift
+ * silently. Stage 07 will replace this mirror with shared WASM core validation.
+ */
+
+const PERSIAN_NAMES: Record<string, string> = {
+  let: 'متغیر',
+  print: 'چاپ',
+  if: 'شرط',
+  else: 'وگرنه',
+  while: 'حلقه',
+  function: 'تابع',
+  return: 'برگرداندن',
+  true: 'درست',
+  false: 'نادرست',
+};
+
+const ENGLISH_NAMES: Record<string, string> = {
+  let: 'variable',
+  print: 'print',
+  if: 'condition',
+  else: 'otherwise',
+  while: 'loop',
+  function: 'function',
+  return: 'return',
+  true: 'true',
+  false: 'false',
+};
+
+const DEFAULT_KEYWORDS: Record<string, { en: string; fa: string }> = {
+  let: { en: 'let', fa: 'بگذار' },
+  print: { en: 'print', fa: 'چاپ' },
+  if: { en: 'if', fa: 'اگر' },
+  else: { en: 'else', fa: 'وگرنه' },
+  while: { en: 'while', fa: 'تا' },
+  function: { en: 'function', fa: 'کار' },
+  return: { en: 'return', fa: 'برگرد' },
+  true: { en: 'true', fa: 'درست' },
+  false: { en: 'false', fa: 'نادرست' },
+};
+
+function localized(en: string, fa: string): LocalizedText {
+  return { en, fa };
+}
+
+export function defaultKeyword(role: string, lang: KeywordLanguage): string {
+  return DEFAULT_KEYWORDS[role]?.[lang] ?? role;
+}
+
+function roleLabel(role: string, lang: KeywordLanguage): string {
+  return (lang === 'en' ? ENGLISH_NAMES[role] : PERSIAN_NAMES[role]) ?? role;
+}
+
+function languageName(lang: KeywordLanguage, uiLang: KeywordLanguage): string {
+  if (uiLang === 'en') return lang === 'en' ? 'English' : 'Persian';
+  return lang === 'en' ? 'انگلیسی' : 'فارسی';
+}
+
+function isAsciiLower(ch: string): boolean {
+  return ch >= 'a' && ch <= 'z';
+}
+
+function isAsciiDigit(ch: string): boolean {
+  return ch >= '0' && ch <= '9';
+}
+
+function isAsciiAlphaNum(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122)
+  );
+}
+
+function isValidSlug(value: string): boolean {
+  if (value.length === 0 || value.length > 48) return false;
+  const chars = Array.from(value);
+  if (!isAsciiLower(chars[0])) return false;
+  return chars.every((ch) => isAsciiLower(ch) || isAsciiDigit(ch) || ch === '-');
+}
+
+function slugifyName(name: string): string {
+  let out = '';
+  let lastDash = false;
+  for (const ch of Array.from(name.trim())) {
+    if (isAsciiAlphaNum(ch)) {
+      out += ch.toLowerCase();
+      lastDash = false;
+    } else if (out.length > 0 && !lastDash) {
+      out += '-';
+      lastDash = true;
+    }
+  }
+  while (out.endsWith('-')) out = out.slice(0, -1);
+  if (out.length === 0) return 'my-language';
+  if (!isAsciiLower(out[0])) out = `lang-${out}`;
+  out = out.slice(0, 48);
+  while (out.endsWith('-')) out = out.slice(0, -1);
+  return out;
+}
+
+function isSemverLike(value: string): boolean {
+  const parts = value.split('.');
+  return (
+    parts.length === 3 &&
+    parts.every((part) => part.length > 0 && Array.from(part).every(isAsciiDigit))
+  );
+}
+
+const KEYWORD_RE = /^[\p{L}_][\p{L}\p{N}_]*$/u;
+
+function isValidKeyword(value: string): boolean {
+  return KEYWORD_RE.test(value);
+}
+
+function sanitizeKeyword(raw: string, fallback: string): string {
+  let out = '';
+  Array.from(raw.trim()).forEach((ch, index) => {
+    if (/[\p{L}_]/u.test(ch) || (index > 0 && /[\p{N}]/u.test(ch))) {
+      out += ch;
+    }
+  });
+  if (out.length === 0) return fallback;
+  const first = Array.from(out)[0];
+  if (!/[\p{L}_]/u.test(first)) out = `_${out}`;
+  return out;
+}
+
+function uniqueKeyword(base: string, taken: Set<string>): string {
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let n = 2; n < 10_000; n += 1) {
+    const candidate = `${base}_${n}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  return `${base}_x`;
+}
+
+function getSpelling(keyword: Keyword, lang: KeywordLanguage): string {
+  return lang === 'en' ? keyword.en : keyword.fa;
+}
+
+function takenKeywords(
+  language: LanguageDefinition,
+  lang: KeywordLanguage,
+  excludeRole: string,
+): Set<string> {
+  const taken = new Set<string>();
+  for (const [role, keyword] of Object.entries(language.keywords)) {
+    if (role !== excludeRole) {
+      taken.add(getSpelling(keyword, lang).toLowerCase());
+    }
+  }
+  return taken;
+}
+
+function setKeywordFix(
+  role: string,
+  lang: KeywordLanguage,
+  value: string,
+): FixSuggestion {
+  return {
+    action: { type: 'setKeyword', role, lang, value },
+    label: localized(`Use “${value}” instead`, `استفاده از «${value}» به‌جای آن`),
+  };
+}
+
+export function validateLanguage(language: LanguageDefinition): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+
+  if (language.irVersion !== IR_VERSION) {
+    diagnostics.push({
+      code: 'E1007',
+      severity: 'error',
+      path: 'irVersion',
+      message: localized(
+        `This language uses IR version ${language.irVersion} but this version of Syntaxia Studio understands version ${IR_VERSION}.`,
+        `این زبان از نسخهٔ ${language.irVersion} IR استفاده می‌کند اما این نسخهٔ سینتاکسیا استودیو نسخهٔ ${IR_VERSION} را می‌فهمد.`,
+      ),
+    });
+  }
+
+  if (!isValidSlug(language.id)) {
+    const suggestion = slugifyName(language.name);
+    diagnostics.push({
+      code: 'E1002',
+      severity: 'error',
+      path: 'id',
+      message: localized(
+        'The language ID must start with a lowercase letter and use only lowercase letters, numbers and dashes (up to 48 characters).',
+        'شناسهٔ زبان باید با حرف کوچک انگلیسی شروع شود و فقط حروف کوچک، عدد و خط تیره داشته باشد (حداکثر ۴۸ نویسه).',
+      ),
+      fix: {
+        action: { type: 'setId', value: suggestion },
+        label: localized(
+          `Use “${suggestion}” as the ID`,
+          `استفاده از «${suggestion}» به‌عنوان شناسه`,
+        ),
+      },
+    });
+  }
+
+  const trimmedName = language.name.trim();
+  if (trimmedName.length === 0 || Array.from(trimmedName).length > 80) {
+    const suggestion =
+      trimmedName.length === 0
+        ? 'My Language'
+        : Array.from(trimmedName).slice(0, 80).join('');
+    const message =
+      trimmedName.length === 0
+        ? localized(
+            'Your language needs a name so learners can recognise it.',
+            'زبان شما به یک نام نیاز دارد تا یادگیرندگان آن را بشناسند.',
+          )
+        : localized(
+            'Language names can be up to 80 characters long.',
+            'نام زبان می‌تواند حداکثر ۸۰ نویسه باشد.',
+          );
+    diagnostics.push({
+      code: 'E1001',
+      severity: 'error',
+      path: 'name',
+      message,
+      fix: {
+        action: { type: 'setName', value: suggestion },
+        label: localized(`Use “${suggestion}”`, `استفاده از «${suggestion}»`),
+      },
+    });
+  }
+
+  if (!isSemverLike(language.version)) {
+    diagnostics.push({
+      code: 'E1008',
+      severity: 'error',
+      path: 'version',
+      message: localized(
+        'The language version must look like 0.1.0 (three numbers separated by dots).',
+        'نسخهٔ زبان باید مانند ۰.۱.۰ باشد (سه عدد که با نقطه جدا شده‌اند).',
+      ),
+      fix: {
+        action: { type: 'setVersion', value: '0.1.0' },
+        label: localized('Use version 0.1.0', 'استفاده از نسخهٔ ۰.۱.۰'),
+      },
+    });
+  }
+
+  if (language.description.en.trim().length === 0) {
+    diagnostics.push({
+      code: 'W1001',
+      severity: 'warning',
+      path: 'description.en',
+      message: localized(
+        'Add a short English tagline so the language card feels friendly and clear.',
+        'یک توضیح کوتاه انگلیسی اضافه کنید تا کارت زبان دوستانه و روشن باشد.',
+      ),
+    });
+  }
+  if (language.description.fa.trim().length === 0) {
+    diagnostics.push({
+      code: 'W1002',
+      severity: 'warning',
+      path: 'description.fa',
+      message: localized(
+        'Add a short Persian tagline so Persian-speaking learners feel at home.',
+        'یک توضیح کوتاه فارسی اضافه کنید تا یادگیرندگان فارسی‌زبان احساس راحتی کنند.',
+      ),
+    });
+  }
+
+  for (const role of KEYWORD_ROLES) {
+    if (!(role in language.keywords)) {
+      const en = defaultKeyword(role, 'en');
+      const fa = defaultKeyword(role, 'fa');
+      diagnostics.push({
+        code: 'E1006',
+        severity: 'error',
+        path: `keywords.${role}`,
+        message: localized(
+          `Your language needs a word for “${roleLabel(role, 'en')}”.`,
+          `زبان شما به واژه‌ای برای «${roleLabel(role, 'fa')}» نیاز دارد.`,
+        ),
+        fix: {
+          action: { type: 'addKeyword', role, en, fa },
+          label: localized(
+            `Add “${en}” as the ${role} word`,
+            `افزودن «${en}» به‌عنوان واژهٔ ${role}`,
+          ),
+        },
+      });
+    }
+  }
+
+  const sortedEntries = Object.entries(language.keywords).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+
+  for (const [role, keyword] of sortedEntries) {
+    for (const lang of ['en', 'fa'] as const) {
+      const value = getSpelling(keyword, lang);
+      const path = `keywords.${role}.${lang}`;
+
+      if (value.length === 0) {
+        const atLeastTrimmed = value.trim();
+        const fallback =
+          atLeastTrimmed.length === 0
+            ? defaultKeyword(role, lang)
+            : sanitizeKeyword(atLeastTrimmed, defaultKeyword(role, lang));
+        const taken = takenKeywords(language, lang, role);
+        const suggestion = uniqueKeyword(fallback, taken);
+        diagnostics.push({
+          code: 'E1003',
+          severity: 'error',
+          path,
+          message: localized(
+            `The word for “${roleLabel(role, 'en')}” in ${languageName(lang, 'en')} is empty.`,
+            `واژهٔ «${roleLabel(role, 'fa')}» در ${languageName(lang, 'fa')} خالی است.`,
+          ),
+          fix: setKeywordFix(role, lang, suggestion),
+        });
+      } else if (!isValidKeyword(value)) {
+        const fallback = defaultKeyword(role, lang);
+        const sanitized = sanitizeKeyword(value, fallback);
+        const taken = takenKeywords(language, lang, role);
+        const suggestion = uniqueKeyword(sanitized, taken);
+        diagnostics.push({
+          code: 'E1004',
+          severity: 'error',
+          path,
+          message: localized(
+            `“${value}” can't be a word because it contains spaces or symbols. Use letters, numbers or underscores, starting with a letter.`,
+            `«${value}» نمی‌تواند یک واژه باشد چون فاصله یا نماد دارد. فقط از حروف، اعداد یا زیرخط استفاده کنید و با حرف شروع کنید.`,
+          ),
+          fix: setKeywordFix(role, lang, suggestion),
+        });
+      }
+
+      const normalized = value.toLowerCase();
+      const otherMatch = sortedEntries.find(
+        ([otherRole, otherKeyword]) =>
+          otherRole < role &&
+          getSpelling(otherKeyword, lang).toLowerCase() === normalized,
+      );
+      if (otherMatch) {
+        const [otherRole] = otherMatch;
+        const taken = takenKeywords(language, lang, role);
+        const base = sanitizeKeyword(`${value}_${role}`, defaultKeyword(role, lang));
+        const suggestion = uniqueKeyword(base, taken);
+        diagnostics.push({
+          code: 'E1005',
+          severity: 'error',
+          path,
+          message: localized(
+            `The word “${value}” is already used for “${roleLabel(otherRole, 'en')}” in ${languageName(lang, 'en')}. Choose a different word for “${roleLabel(role, 'en')}”.`,
+            `کلمهٔ «${value}» قبلاً برای «${roleLabel(otherRole, 'fa')}» در ${languageName(lang, 'fa')} استفاده شده است. برای «${roleLabel(role, 'fa')}» کلمهٔ دیگری انتخاب کنید.`,
+          ),
+          fix: setKeywordFix(role, lang, suggestion),
+        });
+      }
+    }
+  }
+
+  return diagnostics;
+}
+
+export function applyFixAction(language: LanguageDefinition, action: FixAction): LanguageDefinition {
+  switch (action.type) {
+    case 'setName':
+      return { ...language, name: action.value };
+    case 'setId':
+      return { ...language, id: action.value };
+    case 'setVersion':
+      return { ...language, version: action.value };
+    case 'setKeyword': {
+      const existing = language.keywords[action.role];
+      if (!existing) return language;
+      return {
+        ...language,
+        keywords: {
+          ...language.keywords,
+          [action.role]: {
+            ...existing,
+            [action.lang]: action.value,
+          },
+        },
+      };
+    }
+    case 'addKeyword': {
+      if (language.keywords[action.role]) return language;
+      return {
+        ...language,
+        keywords: {
+          ...language.keywords,
+          [action.role]: { en: action.en, fa: action.fa },
+        },
+      };
+    }
+    default:
+      return language;
+  }
+}
+
+export function applyFix(language: LanguageDefinition, fix: FixSuggestion): LanguageDefinition {
+  return applyFixAction(language, fix.action);
+}
+
+export function hasErrors(diagnostics: Diagnostic[]): boolean {
+  return diagnostics.some((diagnostic) => diagnostic.severity === 'error');
+}

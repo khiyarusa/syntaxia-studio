@@ -1,0 +1,38 @@
+import { invoke } from '@tauri-apps/api/core';
+import type {
+  AppInfo,
+  Diagnostic,
+  LanguageDefinition,
+  LoadOutcome,
+  ProjectBridge,
+  ProjectFile,
+  SaveOutcome,
+} from './types';
+import { normalizeUserError } from './types';
+
+async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(command, args);
+  } catch (error) {
+    throw normalizeUserError(error);
+  }
+}
+
+/** Bridge for the Tauri desktop shell (Windows product target). */
+export function createTauriBridge(): ProjectBridge {
+  return {
+    mode: 'desktop',
+    appInfo: () => call<AppInfo>('app_info'),
+    listTemplates: () => call<LanguageDefinition[]>('list_templates'),
+    createProject: (templateId: string) =>
+      call<ProjectFile>('create_project', { template: templateId }),
+    loadProject: () => call<LoadOutcome | null>('load_project'),
+    saveProject: (project: ProjectFile) =>
+      call<SaveOutcome>('save_project', { project }),
+  };
+}
+
+/** Exposed for tests and future validation UI; keeps command naming in one place. */
+export function validateProjectInDesktop(project: ProjectFile): Promise<Diagnostic[]> {
+  return call<Diagnostic[]>('validate_project', { project });
+}

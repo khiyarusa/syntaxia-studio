@@ -1,0 +1,246 @@
+import type {
+  AppInfo,
+  Diagnostic,
+  LanguageDefinition,
+  LoadOutcome,
+  LoadSource,
+  ProjectBridge,
+  ProjectFile,
+  SaveOutcome,
+  UserError,
+} from './types';
+import { PROJECT_FORMAT_VERSION } from './types';
+import { parseProjectJson, serializeProject } from '../projectFile';
+import { IR_VERSION } from './types';
+import { cloneTemplate, findTemplate, TEMPLATES } from '../templates';
+
+const KEY_PREFIX = 'syntaxia.studio.v1';
+const PROJECT_KEY = `${KEY_PREFIX}.project`;
+const JOURNAL_KEY = `${KEY_PREFIX}.journal`;
+const BACKUP_KEY = `${KEY_PREFIX}.backup`;
+const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
+const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
+
+export const BROWSER_STORAGE_KEYS = {
+  project: PROJECT_KEY,
+  journal: JOURNAL_KEY,
+  backup: BACKUP_KEY,
+  corruptProject: CORRUPT_PROJECT_KEY,
+  corruptJournal: CORRUPT_JOURNAL_KEY,
+} as const;
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function browserSaveError(): UserError {
+  return {
+    code: 'E3002',
+    messageEn:
+      "We couldn't save your project in this browser. Nothing was lost — your work is still open. Check browser storage space and try again.",
+    messageFa:
+      'نتوانستیم پروژه را در این مرورگر ذخیره کنیم. چیزی از دست نرفت — کار شما هنوز باز است. فضای ذخیره‌سازی مرورگر را بررسی کنید و دوباره تلاش کنید.',
+  };
+}
+
+function browserAllCorruptError(): UserError {
+  return {
+    code: 'E3003',
+    messageEn:
+      'We found saved project data, but none could be opened safely. We kept it unchanged so nothing is lost. You can start a new language; the old data stays in browser storage.',
+    messageFa:
+      'داده‌های ذخیره‌شده پیدا شد، اما هیچ‌کدام با خیال راحت باز نشدند. آن‌ها را تغییر ندادیم تا چیزی از دست نرود. می‌توانید زبان جدیدی شروع کنید؛ داده‌های قبلی در حافظهٔ مرورگر می‌مانند.',
+  };
+}
+
+function corruptWarning(fileName: string): Diagnostic {
+  return {
+    code: 'W3001',
+    severity: 'warning',
+    path: fileName,
+    message: {
+      en: `The file “${fileName}” could not be opened, so we looked for another copy.`,
+      fa: `فایل «${fileName}» باز نشد، بنابراین نسخهٔ دیگری را بررسی کردیم.`,
+    },
+  };
+}
+
+function recoveryNotice(): Diagnostic {
+  return {
+    code: 'W3002',
+    severity: 'warning',
+    path: 'autosave.journal.json',
+    message: {
+      en: 'We restored your latest automatic draft, which was newer than the last saved copy.',
+      fa: 'آخرین پیش‌نویس خودکار شما که از آخرین نسخهٔ ذخیره‌شده جدیدتر بود، بازیابی شد.',
+    },
+  };
+}
+
+interface Candidate {
+  source: LoadSource;
+  project: ProjectFile;
+}
+
+export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
+  const store: StorageLike =
+    storage ??
+    (typeof window !== 'undefined'
+      ? window.localStorage
+      : {
+          getItem: () => null,
+          setItem: () => undefined,
+          removeItem: () => undefined,
+        });
+
+  return {
+    mode: 'browser',
+
+    async appInfo(): Promise<AppInfo> {
+      return {
+        name: 'Syntaxia Studio',
+        version: '0.1.0',
+        platform: 'web',
+        irVersion: IR_VERSION,
+        projectFormatVersion: PROJECT_FORMAT_VERSION,
+      };
+    },
+
+    async listTemplates(): Promise<LanguageDefinition[]> {
+      return TEMPLATES;
+    },
+
+    async createProject(templateId: string): Promise<ProjectFile> {
+      const template = findTemplate(templateId);
+      if (!template) {
+        throw {
+          code: 'E4002',
+          messageEn: `We couldn't find the “${templateId}” starter language. Pick one of the built-in languages and try again.`,
+          messageFa: `زبان شروع «${templateId}» را پیدا نکردیم. یکی از زبان‌های داخلی را انتخاب کنید و دوباره تلاش کنید.`,
+        } satisfies UserError;
+      }
+      return {
+        formatVersion: PROJECT_FORMAT_VERSION,
+        revision: 1,
+        language: cloneTemplate(template),
+        workspace: {
+          selectedBlockId: null,
+          playgroundCode: '',
+          playgroundOutput: [],
+        },
+      };
+    },
+
+    async loadProject(): Promise<LoadOutcome | null> {
+      const files: Array<[string, LoadSource, string]> = [
+        ['project.json', 'project', PROJECT_KEY],
+        ['autosave.journal.json', 'journal', JOURNAL_KEY],
+        ['project.backup.json', 'backup', BACKUP_KEY],
+      ];
+      const candidates: Candidate[] = [];
+      const warnings: Diagnostic[] = [];
+      let anyFileExisted = false;
+
+      for (const [fileName, source, key] of files) {
+        let raw: string | null = null;
+        try {
+          raw = store.getItem(key);
+        } catch {
+          anyFileExisted = true;
+          if (source !== 'backup') warnings.push(corruptWarning(fileName));
+          continue;
+        }
+        if (raw === null) continue;
+        anyFileExisted = true;
+        const parsed = parseProjectJson(raw);
+        if (parsed.ok) {
+          candidates.push({ source, project: parsed.project });
+        } else if (source !== 'backup') {
+          warnings.push(corruptWarning(fileName));
+        }
+      }
+
+      if (candidates.length === 0) {
+        if (anyFileExisted) throw browserAllCorruptError();
+        return null;
+      }
+
+      const projectCandidate = candidates.find((c) => c.source === 'project');
+      const journalCandidate = candidates.find((c) => c.source === 'journal');
+
+      if (
+        projectCandidate &&
+        journalCandidate &&
+        projectCandidate.project.revision === journalCandidate.project.revision &&
+        JSON.stringify(projectCandidate.project) === JSON.stringify(journalCandidate.project)
+      ) {
+        return {
+          project: projectCandidate.project,
+          source: 'project',
+          recovered: false,
+          warnings,
+        };
+      }
+
+      const rank: Record<LoadSource, number> = { project: 2, journal: 1, backup: 0 };
+      const chosen = [...candidates].sort((a, b) => {
+        if (b.project.revision !== a.project.revision) {
+          return b.project.revision - a.project.revision;
+        }
+        return rank[b.source] - rank[a.source];
+      })[0];
+
+      const recovered = chosen.source !== 'project';
+      if (recovered && chosen.source === 'journal') {
+        const hasProjectWarning = warnings.some((w) => w.path === 'project.json');
+        if (!hasProjectWarning) warnings.unshift(recoveryNotice());
+      }
+      return {
+        project: chosen.project,
+        source: chosen.source,
+        recovered,
+        warnings,
+      };
+    },
+
+    async saveProject(project: ProjectFile): Promise<SaveOutcome> {
+      if (project.formatVersion !== PROJECT_FORMAT_VERSION) {
+        throw {
+          code: 'E3004',
+          messageEn:
+            'This project uses a format this version cannot save. Update Syntaxia Studio and try again.',
+          messageFa:
+            'این پروژه از قالبی استفاده می‌کند که این نسخه نمی‌تواند ذخیره کند. سینتاکسیا استودیو را به‌روزرسانی کنید و دوباره تلاش کنید.',
+        } satisfies UserError;
+      }
+
+      try {
+        const existingProject = store.getItem(PROJECT_KEY);
+        if (existingProject !== null) {
+          if (parseProjectJson(existingProject).ok) {
+            store.setItem(BACKUP_KEY, existingProject);
+          } else {
+            store.setItem(CORRUPT_PROJECT_KEY, existingProject);
+          }
+        }
+        const existingJournal = store.getItem(JOURNAL_KEY);
+        if (existingJournal !== null && !parseProjectJson(existingJournal).ok) {
+          store.setItem(CORRUPT_JOURNAL_KEY, existingJournal);
+        }
+
+        const json = serializeProject(project);
+        store.setItem(JOURNAL_KEY, json);
+        store.setItem(PROJECT_KEY, json);
+        store.removeItem(JOURNAL_KEY);
+      } catch (error) {
+        if (typeof error === 'object' && error !== null && 'code' in error) {
+          throw error;
+        }
+        throw browserSaveError();
+      }
+      return { revision: project.revision };
+    },
+  };
+}

@@ -1,0 +1,288 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { App } from './App';
+import { I18nProvider } from './i18n/I18nProvider';
+import {
+  BROWSER_STORAGE_KEYS,
+  createBrowserBridge,
+  type StorageLike,
+} from './bridge/browser';
+import type { ProjectBridge } from './bridge/types';
+
+class MemoryStorage implements StorageLike {
+  private values = new Map<string, string>();
+  getItem(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.values.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
+}
+
+function renderApp(options?: {
+  storage?: MemoryStorage;
+  lang?: 'en' | 'fa';
+  bridge?: ProjectBridge;
+}) {
+  const storage = options?.storage ?? new MemoryStorage();
+  const bridge = options?.bridge ?? createBrowserBridge(storage);
+  const user = userEvent.setup();
+  const result = render(
+    <I18nProvider initialLang={options?.lang ?? 'en'}>
+      <App bridge={bridge} />
+    </I18nProvider>,
+  );
+  return { user, storage, bridge, ...result };
+}
+
+async function waitForSaved() {
+  await waitFor(() => {
+    expect(document.querySelector('.save-status')?.textContent ?? '').toMatch(
+      /Saved|ذخیره شد/,
+    );
+  });
+}
+
+async function createFromTemplate(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole('button', { name: new RegExp(name) }));
+  await user.click(screen.getByRole('button', { name: new RegExp(`Start with ${name}`) }));
+  await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+}
+
+describe('Syntaxia Studio Stage 00 foundation flow', () => {
+  it('shows the welcome screen, starter cards and disabled start button until selected', async () => {
+    renderApp();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /Make your own programming language/i,
+      }),
+    ).toBeInTheDocument();
+    const startButton = screen.getByRole('button', {
+      name: /Pick a starting language/i,
+    });
+    expect(startButton).toBeDisabled();
+    expect(screen.getByRole('link', { name: /Skip to main content/i })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
+    expect(screen.getByRole('button', { name: /Salam/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Bolt/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Core/ })).toBeInTheDocument();
+    expect(screen.getAllByText(/Browser preview/i).length).toBeGreaterThan(0);
+  });
+
+  it('creates a starter language, edits it, undoes and redoes, and autosaves', async () => {
+    const { user, storage } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    const nameInput = screen.getByLabelText(/Language name/i);
+    expect(nameInput).toHaveValue('Salam');
+    await waitForSaved();
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Salaam');
+    expect(nameInput).toHaveValue('Salaam');
+    await waitForSaved();
+    expect(storage.getItem(BROWSER_STORAGE_KEYS.project)).toContain('"name": "Salaam"');
+
+    const undoButton = screen.getByRole('button', { name: /^Undo/i });
+    const redoButton = screen.getByRole('button', { name: /^Redo/i });
+    expect(undoButton).toBeEnabled();
+    expect(redoButton).toBeDisabled();
+
+    await user.click(undoButton);
+    expect(nameInput).toHaveValue('Salaa');
+    await user.keyboard('{Control>}z{/Control}');
+    expect(nameInput).toHaveValue('Sala');
+    expect(redoButton).toBeEnabled();
+    await user.keyboard('{Control>}{Shift>}z{/Shift}{/Control}');
+    expect(nameInput).toHaveValue('Salaa');
+  });
+
+  it('restores the saved project on next launch', async () => {
+    const storage = new MemoryStorage();
+    const first = renderApp({ storage });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(first.user, 'Salam');
+    const nameInput = screen.getByLabelText(/Language name/i);
+    await first.user.clear(nameInput);
+    await first.user.type(nameInput, 'Persisted Language');
+    await waitForSaved();
+    first.unmount();
+
+    renderApp({ storage });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Language name/i)).toHaveValue('Persisted Language');
+  });
+
+  it('shows a friendly duplicate warning and resolves it with one click', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    const englishVariable = screen.getByLabelText('Variable — English word');
+    await user.clear(englishVariable);
+    await user.type(englishVariable, 'if');
+
+    expect(await screen.findByText('E1005')).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/The word “if” is already used for “condition”/i).length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(englishVariable).toHaveAttribute('aria-invalid', 'true');
+
+    const fixButton = screen.getByRole('button', {
+      name: /Fix: Use “if_let” instead/i,
+    });
+    await user.click(fixButton);
+    expect(englishVariable).toHaveValue('if_let');
+    expect(screen.queryByText('E1005')).not.toBeInTheDocument();
+    expect(screen.getByText(/Everything looks good!/i)).toBeInTheDocument();
+  });
+
+  it('switches to Persian with RTL, Persian copy and back to English', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    await user.click(screen.getByRole('button', { name: 'فارسی' }));
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(document.documentElement.lang).toBe('fa');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'هویت زبان' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('نام زبان')).toHaveValue('Salam');
+    expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'English' }));
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(document.documentElement.lang).toBe('en');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeInTheDocument();
+  });
+
+  it('recovers a newer autosave draft and shows the recovery banner', async () => {
+    const storage = new MemoryStorage();
+    const seedBridge = createBrowserBridge(storage);
+    const project = await seedBridge.createProject('bolt');
+    project.language.name = 'Saved Copy';
+    project.revision = 1;
+    storage.setItem(BROWSER_STORAGE_KEYS.project, JSON.stringify(project));
+    project.language.name = 'Rescued Draft';
+    project.revision = 2;
+    storage.setItem(BROWSER_STORAGE_KEYS.journal, JSON.stringify(project));
+
+    const { user } = renderApp({ storage });
+    expect(
+      await screen.findByText(/We restored your latest draft/i),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Language name/i)).toHaveValue('Rescued Draft');
+    await user.click(screen.getByRole('button', { name: /Got it/i }));
+    expect(
+      screen.queryByText(/We restored your latest draft/i),
+    ).not.toBeInTheDocument();
+    await waitForSaved();
+    expect(storage.getItem(BROWSER_STORAGE_KEYS.journal)).toBeNull();
+  });
+
+  it('shows a friendly load error when all copies are damaged and can start fresh', async () => {
+    const storage = new MemoryStorage();
+    storage.setItem(BROWSER_STORAGE_KEYS.project, '{ damaged');
+    storage.setItem(BROWSER_STORAGE_KEYS.journal, 'damaged too');
+    storage.setItem(BROWSER_STORAGE_KEYS.backup, 'also damaged');
+
+    const { user } = renderApp({ storage });
+    expect(
+      await screen.findByRole('heading', {
+        name: /We couldn't open your saved project/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/none could be opened safely/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Try again/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Start a new language/i }));
+    expect(
+      await screen.findByRole('heading', {
+        name: /Make your own programming language/i,
+      }),
+    ).toBeInTheDocument();
+    await createFromTemplate(user, 'Bolt');
+    await waitForSaved();
+    expect(storage.getItem(BROWSER_STORAGE_KEYS.corruptProject)).toBe('{ damaged');
+    expect(storage.getItem(BROWSER_STORAGE_KEYS.corruptJournal)).toBe('damaged too');
+    expect(storage.getItem(BROWSER_STORAGE_KEYS.project)).toContain('"name": "Bolt"');
+  });
+
+  it('asks before replacing the current language and keeps editing on cancel', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    const nameInput = screen.getByLabelText(/Language name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'My Keep');
+    await waitForSaved();
+
+    await user.click(screen.getByRole('button', { name: /Try another starter/i }));
+    await screen.findByRole('heading', { name: /Pick a starting language/i });
+
+    // Keep editing returns to the same project.
+    await user.click(screen.getByRole('button', { name: /^Keep editing$/i }));
+    expect(screen.getByLabelText(/Language name/i)).toHaveValue('My Keep');
+
+    await user.click(screen.getByRole('button', { name: /Try another starter/i }));
+    await user.click(screen.getByRole('button', { name: /Bolt/ }));
+    await user.click(screen.getByRole('button', { name: /Start with Bolt/i }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Start with Bolt\?/i)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Keep editing/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Start with Bolt/i }));
+    const confirmDialog = await screen.findByRole('dialog');
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: /Replace with Bolt/i }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Language name/i)).toHaveValue('Bolt');
+  });
+
+  it('shows a friendly retryable alert if creating a project fails', async () => {
+    const storage = new MemoryStorage();
+    const base = createBrowserBridge(storage);
+    let attempts = 0;
+    const flakyBridge: ProjectBridge = {
+      ...base,
+      async createProject(templateId: string) {
+        attempts += 1;
+        if (attempts === 1) {
+          throw {
+            code: 'E4002',
+            messageEn: 'Custom friendly error',
+            messageFa: 'خطای دوستانه',
+          };
+        }
+        return base.createProject(templateId);
+      },
+    };
+    const { user } = renderApp({ storage, bridge: flakyBridge });
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(screen.getByRole('button', { name: /Core/ }));
+    await user.click(screen.getByRole('button', { name: /Start with Core/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Custom friendly error');
+    await user.click(screen.getByRole('button', { name: /Try again/i }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+  });
+});

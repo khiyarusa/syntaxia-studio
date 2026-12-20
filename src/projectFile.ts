@@ -1,0 +1,171 @@
+import type { ProjectFile, UserError } from './bridge/types';
+import { IR_VERSION, PROJECT_FORMAT_VERSION } from './bridge/types';
+
+export type ParseResult =
+  | { ok: true; project: ProjectFile }
+  | { ok: false; error: UserError };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function invalidShape(path: string): UserError {
+  return {
+    code: 'E2005',
+    messageEn: `This project file is incomplete or has an invalid value in “${path}”. Your file has not been changed.`,
+    messageFa: `این فایل پروژه ناقص است یا مقدار نامعتبری در «${path}» دارد. فایل شما تغییری نکرده است.`,
+  };
+}
+
+function findShapeProblem(value: unknown): string | null {
+  if (!isRecord(value)) return 'project';
+  const lang = value.language;
+  if (!isRecord(lang)) return 'language';
+  if (typeof lang.irVersion !== 'number') return 'language.irVersion';
+  if (typeof lang.id !== 'string') return 'language.id';
+  if (typeof lang.version !== 'string') return 'language.version';
+  if (typeof lang.name !== 'string') return 'language.name';
+  const desc = lang.description;
+  if (!isRecord(desc) || typeof desc.en !== 'string' || typeof desc.fa !== 'string') {
+    return 'language.description';
+  }
+  if (lang.keywordLanguage !== 'en' && lang.keywordLanguage !== 'fa') {
+    return 'language.keywordLanguage';
+  }
+  if (!isRecord(lang.keywords)) return 'language.keywords';
+  for (const [role, keyword] of Object.entries(lang.keywords)) {
+    if (
+      !isRecord(keyword) ||
+      typeof keyword.en !== 'string' ||
+      typeof keyword.fa !== 'string'
+    ) {
+      return `language.keywords.${role}`;
+    }
+  }
+  if (lang.typing !== 'dynamic' && lang.typing !== 'inferred' && lang.typing !== 'strict') {
+    return 'language.typing';
+  }
+  if (lang.features !== undefined && !isRecord(lang.features)) {
+    return 'language.features';
+  }
+  if (value.workspace !== undefined) {
+    if (!isRecord(value.workspace)) return 'workspace';
+    const ws = value.workspace;
+    if (ws.selectedBlockId !== undefined && ws.selectedBlockId !== null && typeof ws.selectedBlockId !== 'string') {
+      return 'workspace.selectedBlockId';
+    }
+    if (ws.playgroundCode !== undefined && typeof ws.playgroundCode !== 'string') {
+      return 'workspace.playgroundCode';
+    }
+    if (
+      ws.playgroundOutput !== undefined &&
+      (!Array.isArray(ws.playgroundOutput) ||
+        ws.playgroundOutput.some((line) => typeof line !== 'string'))
+    ) {
+      return 'workspace.playgroundOutput';
+    }
+  }
+  return null;
+}
+
+function mergeFeatures(partial: Partial<ProjectFile['language']['features']> | undefined) {
+  return {
+    functions: partial?.functions ?? false,
+    classes: partial?.classes ?? false,
+    lists: partial?.lists ?? false,
+    maps: partial?.maps ?? false,
+    files: partial?.files ?? false,
+    network: partial?.network ?? false,
+    async: partial?.async ?? false,
+    generics: partial?.generics ?? false,
+    nullSafety: partial?.nullSafety ?? false,
+  };
+}
+
+function normalizeProject(value: ProjectFile): ProjectFile {
+  const language = value.language;
+  return {
+    formatVersion: value.formatVersion,
+    revision: value.revision,
+    language: {
+      ...language,
+      irVersion: language.irVersion ?? IR_VERSION,
+      features: mergeFeatures(language.features),
+    },
+    workspace: {
+      selectedBlockId: value.workspace?.selectedBlockId ?? null,
+      playgroundCode: value.workspace?.playgroundCode ?? '',
+      playgroundOutput: value.workspace?.playgroundOutput ?? [],
+    },
+  };
+}
+
+/** Browser-side mirror of `parse_project_json` from the Rust core. */
+export function parseProjectJson(raw: string): ParseResult {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return {
+      ok: false,
+      error: {
+        code: 'E2003',
+        messageEn:
+          'This project file is not valid JSON. We kept your file safe and did not change it.',
+        messageFa:
+          'این فایل پروژه JSON معتبری نیست. فایل شما محفوظ ماند و تغییری نکرد.',
+      },
+    };
+  }
+
+  if (!isRecord(value) || !('formatVersion' in value)) {
+    return {
+      ok: false,
+      error: {
+        code: 'E2002',
+        messageEn:
+          'This file has no project format version, so it may be from an early build. We kept it unchanged.',
+        messageFa:
+          'این فایل نسخهٔ قالب پروژه را ندارد و ممکن است از نسخه‌های اولیه باشد. آن را تغییری ندادیم.',
+      },
+    };
+  }
+  const formatVersion = value.formatVersion;
+  if (typeof formatVersion !== 'number' || !Number.isInteger(formatVersion) || formatVersion < 0) {
+    return { ok: false, error: invalidShape('formatVersion') };
+  }
+  if (formatVersion > PROJECT_FORMAT_VERSION) {
+    return {
+      ok: false,
+      error: {
+        code: 'E2001',
+        messageEn: `This project was created with a newer version of Syntaxia Studio (format ${formatVersion}). Update the app to open it. Your file has not been changed.`,
+        messageFa: `این پروژه با نسخهٔ جدیدتری از سینتاکسیا استودیو ساخته شده است (قالب ${formatVersion}). برای باز کردن آن برنامه را به‌روزرسانی کنید. فایل شما تغییری نکرده است.`,
+      },
+    };
+  }
+  if (formatVersion < PROJECT_FORMAT_VERSION) {
+    return {
+      ok: false,
+      error: {
+        code: 'E2004',
+        messageEn: `This project uses older format ${formatVersion}, which this version cannot migrate yet. Your file has not been changed.`,
+        messageFa: `این پروژه از قالب قدیمی‌تر ${formatVersion} استفاده می‌کند که این نسخه هنوز نمی‌تواند آن را مهاجرت دهد. فایل شما تغییری نکرده است.`,
+      },
+    };
+  }
+
+  const problem = findShapeProblem(value);
+  if (problem) {
+    return { ok: false, error: invalidShape(problem) };
+  }
+  if (typeof value.revision !== 'number' || !Number.isInteger(value.revision) || value.revision < 0) {
+    return { ok: false, error: invalidShape('revision') };
+  }
+
+  return { ok: true, project: normalizeProject(value as unknown as ProjectFile) };
+}
+
+export function serializeProject(project: ProjectFile): string {
+  return `${JSON.stringify(project, null, 2)}\n`;
+}

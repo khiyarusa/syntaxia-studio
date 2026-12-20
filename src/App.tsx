@@ -1,0 +1,410 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import type {
+  AppInfo,
+  Diagnostic,
+  LanguageDefinition,
+  ProjectBridge,
+  UserError,
+} from './bridge/types';
+import { normalizeUserError } from './bridge/types';
+import { createBridge } from './bridge';
+import { useI18n } from './i18n/I18nProvider';
+import { formatDate } from './i18n/format';
+import { initialProjectHistory, projectReducer } from './state/projectReducer';
+import { useAutosave } from './state/useAutosave';
+import { validateLanguage } from './validation';
+import { TEMPLATE_ACCENTS, TEMPLATE_GLYPHS } from './templates';
+import { Mascot } from './components/Mascot';
+import { TopBar } from './components/TopBar';
+import { TemplatePicker } from './components/TemplatePicker';
+import { IdentityEditor } from './components/IdentityEditor';
+import { ChecksPanel } from './components/ChecksPanel';
+import { ExpertPanel } from './components/ExpertPanel';
+import { ConfirmDialog } from './components/ConfirmDialog';
+import {
+  LoadErrorView,
+  LoadingView,
+  RecoveryBanner,
+  SaveErrorBanner,
+} from './components/Banners';
+import { AlertIcon, InfoIcon } from './components/Icons';
+
+type BootState = 'loading' | 'ready' | 'error';
+type View = 'welcome' | 'editor';
+
+interface AppProps {
+  bridge?: ProjectBridge;
+}
+
+export function App({ bridge: injectedBridge }: AppProps) {
+  const bridge = useMemo(() => injectedBridge ?? createBridge(), [injectedBridge]);
+  const { t, lang, formatNumber } = useI18n();
+
+  const [bootState, setBootState] = useState<BootState>('loading');
+  const [bootError, setBootError] = useState<UserError | null>(null);
+  const [templates, setTemplates] = useState<LanguageDefinition[]>([]);
+  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
+  const [view, setView] = useState<View>('welcome');
+  const [history, dispatch] = useReducer(projectReducer, initialProjectHistory);
+  const [recoveryWarnings, setRecoveryWarnings] = useState<Diagnostic[] | null>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
+  const [pendingTemplateId, setPendingTemplateId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<UserError | null>(null);
+
+  const editorHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const focusEditorOnRender = useRef(false);
+  const bootRequest = useRef(0);
+
+  const project = history.project;
+  const autosave = useAutosave(bridge, project);
+  const diagnostics = useMemo(
+    () => (project ? validateLanguage(project.language) : []),
+    [project],
+  );
+  const errorCount = diagnostics.filter(
+    (diagnostic) => diagnostic.severity === 'error',
+  ).length;
+
+  const runBoot = useCallback(async () => {
+    const request = ++bootRequest.current;
+    setBootState('loading');
+    setBootError(null);
+    try {
+      const [info, loadedTemplates, loaded] = await Promise.all([
+        bridge.appInfo(),
+        bridge.listTemplates(),
+        bridge.loadProject(),
+      ]);
+      if (request !== bootRequest.current) return;
+      setAppInfo(info);
+      setTemplates(loadedTemplates);
+      if (loaded) {
+        dispatch({ type: 'load', project: loaded.project });
+        setRecoveryWarnings(loaded.recovered ? loaded.warnings : null);
+        setView('editor');
+      } else {
+        dispatch({ type: 'reset' });
+        setRecoveryWarnings(null);
+        setView('welcome');
+      }
+      setBootState('ready');
+    } catch (error) {
+      if (request !== bootRequest.current) return;
+      setBootError(normalizeUserError(error));
+      setBootState('error');
+    }
+  }, [bridge]);
+
+  useEffect(() => {
+    void runBoot();
+    return () => {
+      bootRequest.current += 1;
+    };
+  }, [runBoot]);
+
+  const createFromTemplate = useCallback(
+    async (templateId: string) => {
+      setPendingTemplateId(null);
+      setCreating(true);
+      setCreateError(null);
+      try {
+        const nextProject = await bridge.createProject(templateId);
+        dispatch({ type: 'load', project: nextProject });
+        setRecoveryWarnings(null);
+        setView('editor');
+        setSelectedTemplateId(null);
+        focusEditorOnRender.current = true;
+      } catch (error) {
+        setCreateError(normalizeUserError(error));
+      } finally {
+        setCreating(false);
+      }
+    },
+    [bridge],
+  );
+
+  useEffect(() => {
+    if (view === 'editor' && focusEditorOnRender.current) {
+      focusEditorOnRender.current = false;
+      editorHeadingRef.current?.focus({ preventScroll: true });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [view, project]);
+
+  useEffect(() => {
+    if (view === 'welcome') {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [view]);
+
+  const handleStartRequest = useCallback(
+    (templateId: string) => {
+      if (project) {
+        setPendingTemplateId(templateId);
+      } else {
+        void createFromTemplate(templateId);
+      }
+    },
+    [project, createFromTemplate],
+  );
+
+  const handleStartFresh = useCallback(async () => {
+    setBootState('loading');
+    setBootError(null);
+    try {
+      const [info, loadedTemplates] = await Promise.all([
+        bridge.appInfo(),
+        bridge.listTemplates(),
+      ]);
+      setAppInfo(info);
+      setTemplates(loadedTemplates);
+      dispatch({ type: 'reset' });
+      setRecoveryWarnings(null);
+      setCreateError(null);
+      setSelectedTemplateId(null);
+      setView('welcome');
+      setBootState('ready');
+    } catch (error) {
+      setBootError(normalizeUserError(error));
+      setBootState('error');
+    }
+  }, [bridge]);
+
+  const cancelPending = useCallback(() => setPendingTemplateId(null), []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (view !== 'editor' || !project || pendingTemplateId) return;
+      const modifier = event.ctrlKey || event.metaKey;
+      if (!modifier) return;
+      const key = event.key.toLowerCase();
+      if (key === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) dispatch({ type: 'redo' });
+        else dispatch({ type: 'undo' });
+      } else if (key === 'y') {
+        event.preventDefault();
+        dispatch({ type: 'redo' });
+      } else if (key === 's') {
+        event.preventDefault();
+        autosave.retry();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [view, project, pendingTemplateId, autosave]);
+
+  const pendingTemplate =
+    templates.find((template) => template.id === pendingTemplateId) ?? null;
+  const isEditor = bootState === 'ready' && view === 'editor' && project !== null;
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        {t('skipToContent')}
+      </a>
+
+      <TopBar
+        bridgeMode={bridge.mode}
+        showEditingControls={isEditor}
+        canUndo={history.past.length > 0}
+        canRedo={history.future.length > 0}
+        onUndo={() => dispatch({ type: 'undo' })}
+        onRedo={() => dispatch({ type: 'redo' })}
+        saveStatus={autosave.status}
+        onRetrySave={autosave.retry}
+      />
+
+      <main id="main-content" tabIndex={-1} className="main-content">
+        {bootState === 'loading' && <LoadingView />}
+
+        {bootState === 'error' && bootError && (
+          <LoadErrorView
+            error={bootError}
+            onRetry={() => void runBoot()}
+            onStartFresh={() => void handleStartFresh()}
+          />
+        )}
+
+        {bootState === 'ready' && view === 'welcome' && (
+          <section className="welcome" aria-labelledby="hero-title">
+            <div className="hero">
+              <div className="hero-mascot">
+                <div className="speech-bubble">{t('mascotTipWelcome')}</div>
+                <Mascot mood="happy" label={t('mascotAlt')} size={176} />
+              </div>
+              <div className="hero-copy">
+                <p className="eyebrow">{t('stageBadge')}</p>
+                <h1 id="hero-title">{t('heroTitle')}</h1>
+                <p className="hero-subtitle">{t('heroSubtitle')}</p>
+                {bridge.mode === 'browser' && (
+                  <p className="browser-notice">
+                    <InfoIcon size={18} />
+                    <span>{t('browserNotice')}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {createError && (
+              <div className="banner banner--error" role="alert">
+                <span className="banner__icon" aria-hidden="true">
+                  <AlertIcon size={22} />
+                </span>
+                <div className="banner__body">
+                  <p className="banner__text">
+                    {lang === 'fa' ? createError.messageFa : createError.messageEn}
+                  </p>
+                </div>
+                {selectedTemplateId && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-small"
+                    onClick={() => void createFromTemplate(selectedTemplateId)}
+                  >
+                    {t('retry')}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {templates.length === 0 ? (
+              <p className="card state-view__message">{t('templatesError')}</p>
+            ) : (
+              <TemplatePicker
+                templates={templates}
+                selectedId={selectedTemplateId}
+                onSelect={setSelectedTemplateId}
+                onStart={handleStartRequest}
+                onBack={project ? () => setView('editor') : undefined}
+                creating={creating}
+              />
+            )}
+          </section>
+        )}
+
+        {isEditor && project && (
+          <section className="editor" aria-labelledby="editor-title">
+            {recoveryWarnings && (
+              <RecoveryBanner
+                warnings={recoveryWarnings}
+                onDismiss={() => setRecoveryWarnings(null)}
+              />
+            )}
+
+            {autosave.status.state === 'error' && autosave.status.error && (
+              <SaveErrorBanner
+                error={autosave.status.error}
+                onRetry={autosave.retry}
+              />
+            )}
+
+            <div className="editor-toolbar">
+              <div className="language-summary">
+                <span
+                  className="template-glyph template-glyph--lg"
+                  aria-hidden="true"
+                  style={
+                    {
+                      '--jewel': TEMPLATE_ACCENTS[project.language.id] ?? '#D4A017',
+                    } as CSSProperties
+                  }
+                >
+                  {TEMPLATE_GLYPHS[project.language.id] ?? '◇'}
+                </span>
+                <div>
+                  <p className="editor-language-name">
+                    {project.language.name.trim() || t('namePlaceholder')}
+                  </p>
+                  <p className="editor-language-tagline">
+                    {project.language.description[lang].trim() || t('tagline')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setSelectedTemplateId(null);
+                  setCreateError(null);
+                  setView('welcome');
+                }}
+              >
+                {t('changeTemplate')}
+              </button>
+            </div>
+
+            <div className="editor-grid">
+              <IdentityEditor
+                language={project.language}
+                diagnostics={diagnostics}
+                onNameChange={(value) => dispatch({ type: 'setName', value })}
+                onTaglineChange={(taglineLang, value) =>
+                  dispatch({ type: 'setTagline', lang: taglineLang, value })
+                }
+                onKeywordLanguageChange={(value) =>
+                  dispatch({ type: 'setKeywordLanguage', value })
+                }
+                onKeywordChange={(role, keywordLang, value) =>
+                  dispatch({ type: 'setKeyword', role, lang: keywordLang, value })
+                }
+                headingRef={editorHeadingRef}
+              />
+
+              <div className="editor-side">
+                <div className="editor-mascot">
+                  <Mascot
+                    mood={errorCount > 0 ? 'thinking' : 'happy'}
+                    label={t('mascotAlt')}
+                    size={84}
+                  />
+                  <p className="speech-bubble speech-bubble--small">
+                    {errorCount > 0 ? t('mascotTipError') : t('mascotTipHappy')}
+                  </p>
+                </div>
+
+                <ChecksPanel
+                  diagnostics={diagnostics}
+                  onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
+                />
+
+                <ExpertPanel project={project} />
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="status-bar">
+        <span>{t('footerNote')}</span>
+        <span className="status-bar__meta">
+          <span>{formatDate(new Date(), lang)}</span>
+          <span aria-hidden="true">·</span>
+          <span dir="ltr">IR v{formatNumber(appInfo?.irVersion ?? 1)}</span>
+        </span>
+      </footer>
+
+      {pendingTemplate && (
+        <ConfirmDialog
+          title={t('replaceTitle', { name: pendingTemplate.name })}
+          body={t('replaceBody')}
+          cancelLabel={t('replaceCancel')}
+          confirmLabel={t('replaceConfirm', { name: pendingTemplate.name })}
+          onCancel={cancelPending}
+          onConfirm={() => void createFromTemplate(pendingTemplate.id)}
+        />
+      )}
+    </div>
+  );
+}
