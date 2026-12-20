@@ -1,0 +1,36 @@
+# Deployment Release
+
+NSIS installer, WebView2 handling, code signing path, auto-update, GitHub Actions Windows builds, release notes in English and Persian.
+
+## Rules
+- Keep it simple for beginners and powerful for experts; never trade one for the other.
+- Test everything; update docs and examples in the same stage.
+- Persian and English are both first-class.
+
+## Deep requirements
+- Beginner path and expert path on the same screen; expert details behind
+  friendly expanders, never hidden functionality.
+- Every action autosaves; undo/redo everywhere; crash recovery restores the
+  exact canvas, selection and playground state.
+- All user-facing text in English and Persian, RTL-verified, with correct fonts.
+- Errors are friendly, specific and actionable: what happened, why, one-click fix.
+- Performance budgets are enforced in CI; regressions block the stage.
+- Telemetry is opt-in only, anonymous, and documented in plain language.
+- Examples are runnable and tested; documentation is generated from the same
+  source of truth as the product behavior.
+
+## Edge cases to handle explicitly
+- Invalid or conflicting user choices (duplicate keywords, impossible types,
+  cyclic definitions) with guided repair, never a dead end.
+- Huge projects: thousands of blocks, deep nesting, long files; virtualization
+  and incremental work keep the UI at 60fps.
+- Offline use, interrupted builds, failed updates, corrupted project files:
+  recover gracefully, explain in plain language, lose nothing.
+- Unicode and Persian identifiers, mixed RTL/LTR code, emoji in strings,
+  right-to-left comments.
+- Security: untrusted languages/packages run sandboxed with permission prompts.
+
+## Acceptance evidence
+- Automated tests plus a recorded manual walkthrough on Windows 10 and 11.
+- Screenshots of key screens in English and Persian attached to PROGRESS.md.
+- Benchmark numbers where performance is claimed; no unverified claims.
