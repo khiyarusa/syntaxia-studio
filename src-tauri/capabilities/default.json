@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Minimal permissions for the main Syntaxia Studio window. No shell, filesystem or network plugins are exposed to the webview.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

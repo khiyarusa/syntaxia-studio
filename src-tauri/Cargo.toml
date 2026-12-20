@@ -1,0 +1,23 @@
+[package]
+name = "syntaxia-studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Syntaxia Studio Windows desktop shell"
+authors = ["Syntaxia Studio contributors"]
+repository = "https://github.com/khiyarusa/syntaxia-studio"
+
+[lib]
+name = "syntaxia_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+syntaxia-ir = { path = "../crates/syntaxia-ir" }
+
+[dev-dependencies]
+tempfile = "3"

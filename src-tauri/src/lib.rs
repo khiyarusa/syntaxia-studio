@@ -1,0 +1,28 @@
+//! Desktop shell wiring: Tauri window, minimal capabilities, and IPC commands
+//! backed by the versioned IR and crash-safe project store.
+
+mod commands;
+
+use commands::AppState;
+use syntaxia_ir::ProjectStore;
+use tauri::Manager;
+
+pub fn run() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let data_dir = app.path().app_data_dir()?;
+            let store = ProjectStore::new(data_dir.join("projects"));
+            app.manage(AppState::new(store));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::app_info,
+            commands::list_templates,
+            commands::create_project,
+            commands::load_project,
+            commands::save_project,
+            commands::validate_project,
+        ])
+        .run(tauri::generate_context!())
+        .expect("failed to start Syntaxia Studio desktop shell");
+}
