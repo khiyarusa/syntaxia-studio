@@ -1,5 +1,11 @@
 import type { ProjectFile, UserError } from './bridge/types';
-import { IR_VERSION, PROJECT_FORMAT_VERSION } from './bridge/types';
+import {
+  IR_VERSION,
+  PROJECT_FORMAT_VERSION,
+  SYNTAX_STYLES,
+  TEMPLATE_KINDS,
+  defaultOperatorFlags,
+} from './bridge/types';
 
 export type ParseResult =
   | { ok: true; project: ProjectFile }
@@ -45,6 +51,31 @@ function findShapeProblem(value: unknown): string | null {
   if (lang.typing !== 'dynamic' && lang.typing !== 'inferred' && lang.typing !== 'strict') {
     return 'language.typing';
   }
+  if (
+    lang.templateKind !== undefined &&
+    (typeof lang.templateKind !== 'string' ||
+      !TEMPLATE_KINDS.includes(lang.templateKind as never))
+  ) {
+    return 'language.templateKind';
+  }
+  if (
+    lang.syntaxStyle !== undefined &&
+    (typeof lang.syntaxStyle !== 'string' ||
+      !SYNTAX_STYLES.includes(lang.syntaxStyle as never))
+  ) {
+    return 'language.syntaxStyle';
+  }
+  if (lang.operators !== undefined) {
+    if (!isRecord(lang.operators)) return 'language.operators';
+    for (const key of ['arithmetic', 'comparison', 'logical', 'assignment']) {
+      if (
+        lang.operators[key] !== undefined &&
+        typeof lang.operators[key] !== 'boolean'
+      ) {
+        return `language.operators.${key}`;
+      }
+    }
+  }
   if (lang.features !== undefined && !isRecord(lang.features)) {
     return 'language.features';
   }
@@ -82,14 +113,32 @@ function mergeFeatures(partial: Partial<ProjectFile['language']['features']> | u
   };
 }
 
+function mergeOperators(partial: Partial<ProjectFile['language']['operators']> | undefined) {
+  const defaults = defaultOperatorFlags();
+  return {
+    arithmetic: partial?.arithmetic ?? defaults.arithmetic,
+    comparison: partial?.comparison ?? defaults.comparison,
+    logical: partial?.logical ?? defaults.logical,
+    assignment: partial?.assignment ?? defaults.assignment,
+  };
+}
+
 function normalizeProject(value: ProjectFile): ProjectFile {
   const language = value.language;
+  const raw = value.language as Partial<ProjectFile['language']>;
   return {
     formatVersion: value.formatVersion,
     revision: value.revision,
     language: {
       ...language,
       irVersion: language.irVersion ?? IR_VERSION,
+      templateKind: TEMPLATE_KINDS.includes(raw.templateKind as never)
+        ? (raw.templateKind as ProjectFile['language']['templateKind'])
+        : 'scripting',
+      syntaxStyle: SYNTAX_STYLES.includes(raw.syntaxStyle as never)
+        ? (raw.syntaxStyle as ProjectFile['language']['syntaxStyle'])
+        : 'indentation',
+      operators: mergeOperators(raw.operators),
       features: mergeFeatures(language.features),
     },
     workspace: {

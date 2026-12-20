@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
@@ -441,5 +441,103 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
       await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
     ).toBeInTheDocument();
     expect(document.querySelector('.confetti')).not.toBeInTheDocument();
+  });
+});
+
+describe('Syntaxia Studio Stage 02 language designer core', () => {
+  it('filters starter languages by template kind and clears hidden selection', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1, name: /Make your own programming language/i });
+    expect(screen.getByRole('button', { name: /Salam/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Webby/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Game' }));
+    expect(screen.getByRole('button', { name: /Pixel/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Salam/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    await user.click(screen.getByRole('button', { name: /Salam/ }));
+    expect(screen.getByRole('button', { name: /Start with Salam/ })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Web' }));
+    expect(screen.getByRole('button', { name: /Webby/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pick a starting language/i })).toBeDisabled();
+  });
+
+  it('updates syntax style, typing slider, operators and features live', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    const sample = screen.getByLabelText('Sample program in Salam');
+    expect(sample).toHaveTextContent('total = 2 + 3');
+    expect(sample).toHaveTextContent('1 < 2');
+    expect(sample).toHaveTextContent('کار');
+    expect(sample).not.toHaveTextContent('{');
+
+    await user.click(screen.getByRole('radio', { name: /Braces/ }));
+    expect(sample).toHaveTextContent('{');
+    expect(await screen.findByText(/Blocks live between/)).toBeInTheDocument();
+
+    const slider = screen.getByLabelText(/How strictly should the language check types/i);
+    fireEvent.change(slider, { target: { value: '2' } });
+    expect(slider).toHaveValue('2');
+    expect(slider).toHaveAttribute('aria-valuetext', 'Strict');
+    expect(screen.getByText(/Every value needs a clear type/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: /^arithmetic/i }));
+    expect(sample).not.toHaveTextContent('total = 2 + 3');
+    await user.click(screen.getByRole('checkbox', { name: /^comparison/i }));
+    expect(sample).not.toHaveTextContent('1 < 2');
+    expect(sample).toHaveTextContent('درست');
+    await user.click(screen.getByRole('checkbox', { name: /^Logic/ }));
+    await user.click(screen.getByRole('checkbox', { name: /^Assignment/ }));
+    expect(screen.getByText(/None of the operator groups are turned on/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: /^lists/i }));
+    expect(sample).not.toHaveTextContent('items = [1, 2, 3]');
+  });
+
+  it('offers one-click guided repairs for designer warnings', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    const sample = screen.getByLabelText('Sample program in Salam');
+    await user.click(screen.getByRole('checkbox', { name: /^functions/i }));
+    expect(sample).not.toHaveTextContent('کار');
+    await user.click(screen.getByRole('checkbox', { name: /^async/i }));
+    expect(await screen.findByText('W1004')).toBeInTheDocument();
+    expect(screen.getByText(/Async work needs functions/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Fix: Turn on functions/i }));
+    expect(screen.getByRole('checkbox', { name: /^functions/i })).toBeChecked();
+    expect(screen.queryByText('W1004')).not.toBeInTheDocument();
+    expect(sample).toHaveTextContent('کار');
+
+    await user.click(screen.getByRole('checkbox', { name: /^null safety/i }));
+    expect(await screen.findByText('W1005')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: /Fix: Switch typing to Inferred/i }),
+    );
+    expect(screen.queryByText('W1005')).not.toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/How strictly should the language check types/i),
+    ).toHaveAttribute('aria-valuetext', 'Inferred');
+  });
+
+  it('persists designer choices across relaunch', async () => {
+    const storage = new MemoryStorage();
+    const first = renderApp({ storage });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(first.user, 'Salam');
+    await first.user.click(screen.getByRole('radio', { name: /Braces/ }));
+    await first.user.click(screen.getByRole('checkbox', { name: /^classes/i }));
+    await waitForSaved();
+    first.unmount();
+
+    renderApp({ storage });
+    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    expect(screen.getByRole('radio', { name: /Braces/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /^classes/i })).toBeChecked();
   });
 });

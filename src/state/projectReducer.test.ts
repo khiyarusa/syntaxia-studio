@@ -104,7 +104,7 @@ describe('projectReducer undo/redo and fixes', () => {
     expect(state.project?.language.keywordLanguage).toBe('en');
   });
 
-  it('reset clears the project and history', () => {
+  it('resets the project and history', () => {
     let state = projectReducer(initialProjectHistory, {
       type: 'load',
       project: makeProject(),
@@ -112,6 +112,45 @@ describe('projectReducer undo/redo and fixes', () => {
     state = projectReducer(state, { type: 'setName', value: 'X' });
     state = projectReducer(state, { type: 'reset' });
     expect(state).toEqual(initialProjectHistory);
+  });
+
+  it('edits designer choices (typing, syntax, operators, features) with undo', () => {
+    let state = projectReducer(initialProjectHistory, {
+      type: 'load',
+      project: makeProject(),
+    });
+    state = projectReducer(state, { type: 'setTyping', value: 'strict' });
+    state = projectReducer(state, { type: 'setSyntaxStyle', value: 'braces' });
+    state = projectReducer(state, { type: 'setOperator', operator: 'logical', value: false });
+    state = projectReducer(state, { type: 'setFeature', feature: 'network', value: true });
+    expect(state.project?.language.typing).toBe('strict');
+    expect(state.project?.language.syntaxStyle).toBe('braces');
+    expect(state.project?.language.operators.logical).toBe(false);
+    expect(state.project?.language.features.network).toBe(true);
+    expect(state.project?.revision).toBe(5);
+    expect(state.past).toHaveLength(4);
+    state = projectReducer(state, { type: 'undo' });
+    expect(state.project?.language.features.network).toBe(false);
+    state = projectReducer(state, { type: 'redo' });
+    expect(state.project?.language.features.network).toBe(true);
+  });
+
+  it('applies designer warning fixes through applyFix', () => {
+    let state = projectReducer(initialProjectHistory, {
+      type: 'load',
+      project: makeProject(),
+    });
+    state = projectReducer(state, { type: 'setFeature', feature: 'nullSafety', value: true });
+    state = projectReducer(state, {
+      type: 'applyFix',
+      fix: { type: 'setTyping', value: 'inferred' },
+    });
+    expect(state.project?.language.typing).toBe('inferred');
+    state = projectReducer(state, {
+      type: 'applyFix',
+      fix: { type: 'setFeature', feature: 'classes', value: true },
+    });
+    expect(state.project?.language.features.classes).toBe(true);
   });
 
   it('edits without a loaded project do nothing', () => {

@@ -2,6 +2,29 @@ export type KeywordLanguage = 'en' | 'fa';
 
 export type TypingMode = 'dynamic' | 'inferred' | 'strict';
 
+export type TemplateKind =
+  | 'education'
+  | 'scripting'
+  | 'game'
+  | 'data'
+  | 'systems'
+  | 'web';
+
+export type SyntaxStyle = 'indentation' | 'braces';
+
+export const TEMPLATE_KINDS: TemplateKind[] = [
+  'education',
+  'scripting',
+  'game',
+  'data',
+  'systems',
+  'web',
+];
+
+export const TYPING_MODES: TypingMode[] = ['dynamic', 'inferred', 'strict'];
+
+export const SYNTAX_STYLES: SyntaxStyle[] = ['indentation', 'braces'];
+
 export interface LocalizedText {
   en: string;
   fa: string;
@@ -24,14 +47,56 @@ export interface FeatureFlags {
   nullSafety: boolean;
 }
 
+export type FeatureKey = keyof FeatureFlags;
+
+export const FEATURE_KEYS: FeatureKey[] = [
+  'functions',
+  'classes',
+  'lists',
+  'maps',
+  'files',
+  'network',
+  'async',
+  'generics',
+  'nullSafety',
+];
+
+export interface OperatorFlags {
+  arithmetic: boolean;
+  comparison: boolean;
+  logical: boolean;
+  assignment: boolean;
+}
+
+export type OperatorKey = keyof OperatorFlags;
+
+export const OPERATOR_KEYS: OperatorKey[] = [
+  'arithmetic',
+  'comparison',
+  'logical',
+  'assignment',
+];
+
+export function defaultOperatorFlags(): OperatorFlags {
+  return {
+    arithmetic: true,
+    comparison: true,
+    logical: true,
+    assignment: true,
+  };
+}
+
 export interface LanguageDefinition {
   irVersion: number;
   id: string;
   version: string;
   name: string;
   description: LocalizedText;
+  templateKind: TemplateKind;
   keywordLanguage: KeywordLanguage;
   keywords: Record<string, Keyword>;
+  syntaxStyle: SyntaxStyle;
+  operators: OperatorFlags;
   typing: TypingMode;
   features: FeatureFlags;
 }
@@ -54,7 +119,9 @@ export type FixAction =
   | { type: 'setId'; value: string }
   | { type: 'setVersion'; value: string }
   | { type: 'setKeyword'; role: string; lang: KeywordLanguage; value: string }
-  | { type: 'addKeyword'; role: string; en: string; fa: string };
+  | { type: 'addKeyword'; role: string; en: string; fa: string }
+  | { type: 'setFeature'; feature: string; value: boolean }
+  | { type: 'setTyping'; value: TypingMode };
 
 export interface FixSuggestion {
   action: FixAction;

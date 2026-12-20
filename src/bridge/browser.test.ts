@@ -51,6 +51,7 @@ describe('browser bridge storage (mirrors Rust crash-safe protocol)', () => {
       'pixel',
       'dataflow',
       'core',
+      'webby',
     ]);
   });
 

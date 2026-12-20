@@ -1,8 +1,12 @@
 import type {
+  FeatureKey,
   FixAction,
   KeywordLanguage,
   LanguageDefinition,
+  OperatorKey,
   ProjectFile,
+  SyntaxStyle,
+  TypingMode,
 } from '../bridge/types';
 import { applyFixAction } from '../validation';
 
@@ -19,6 +23,10 @@ export type ProjectAction =
   | { type: 'setTagline'; lang: KeywordLanguage; value: string }
   | { type: 'setKeywordLanguage'; value: KeywordLanguage }
   | { type: 'setKeyword'; role: string; lang: KeywordLanguage; value: string }
+  | { type: 'setTyping'; value: TypingMode }
+  | { type: 'setSyntaxStyle'; value: SyntaxStyle }
+  | { type: 'setOperator'; operator: OperatorKey; value: boolean }
+  | { type: 'setFeature'; feature: FeatureKey; value: boolean }
   | { type: 'applyFix'; fix: FixAction }
   | { type: 'undo' }
   | { type: 'redo' };
@@ -60,6 +68,20 @@ function updateLanguage(
       };
     case 'setKeywordLanguage':
       return { ...language, keywordLanguage: action.value };
+    case 'setTyping':
+      return { ...language, typing: action.value };
+    case 'setSyntaxStyle':
+      return { ...language, syntaxStyle: action.value };
+    case 'setOperator':
+      return {
+        ...language,
+        operators: { ...language.operators, [action.operator]: action.value },
+      };
+    case 'setFeature':
+      return {
+        ...language,
+        features: { ...language.features, [action.feature]: action.value },
+      };
     case 'setKeyword': {
       const existing = language.keywords[action.role];
       if (!existing) return language;
@@ -92,6 +114,10 @@ export function projectReducer(
     case 'setTagline':
     case 'setKeywordLanguage':
     case 'setKeyword':
+    case 'setTyping':
+    case 'setSyntaxStyle':
+    case 'setOperator':
+    case 'setFeature':
     case 'applyFix':
       return commit(state, (project) => {
         const language = updateLanguage(project.language, action);

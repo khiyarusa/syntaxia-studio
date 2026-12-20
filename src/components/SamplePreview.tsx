@@ -6,44 +6,75 @@ interface Token {
   kind: 'keyword' | 'plain' | 'string';
 }
 
-/** Build a tiny sample program from the user's own words (IR-driven). */
+const keyword = (text: string): Token => ({ text, kind: 'keyword' });
+const plain = (text: string): Token => ({ text, kind: 'plain' });
+const string = (text: string): Token => ({ text, kind: 'string' });
+
+/** Build a tiny sample program from the user's own design choices (IR-driven). */
 export function buildSampleLines(
   language: LanguageDefinition,
   sampleLang: 'en' | 'fa',
 ): Token[][] {
   const word = (role: string, fallback: string): string =>
     language.keywords[role]?.[language.keywordLanguage]?.trim() || fallback;
+  const kw = (role: string, fallback: string): Token =>
+    keyword(word(role, fallback));
 
   const greeting = sampleLang === 'fa' ? '"سلام دنیا!"' : '"Hello, world!"';
   const retry = sampleLang === 'fa' ? '"دوباره تلاش کن!"' : '"Try again!"';
+  const braces = language.syntaxStyle === 'braces';
+  const lines: Token[][] = [];
 
-  return [
-    [
-      { text: word('let', 'let'), kind: 'keyword' },
-      { text: ' greeting = ', kind: 'plain' },
-      { text: greeting, kind: 'string' },
-    ],
-    [
-      { text: word('if', 'if'), kind: 'keyword' },
-      { text: ' ', kind: 'plain' },
-      { text: word('true', 'true'), kind: 'keyword' },
-    ],
-    [
-      { text: '  ', kind: 'plain' },
-      { text: word('print', 'print'), kind: 'keyword' },
-      { text: '(greeting)', kind: 'plain' },
-    ],
-    [
-      { text: word('else', 'else'), kind: 'keyword' },
-    ],
-    [
-      { text: '  ', kind: 'plain' },
-      { text: word('print', 'print'), kind: 'keyword' },
-      { text: '(', kind: 'plain' },
-      { text: retry, kind: 'string' },
-      { text: ')', kind: 'plain' },
-    ],
-  ];
+  lines.push([kw('let', 'let'), plain(' greeting = '), string(greeting)]);
+
+  if (language.features.lists) {
+    lines.push([kw('let', 'let'), plain(' items = [1, 2, 3]')]);
+  }
+  if (language.operators.arithmetic) {
+    lines.push([kw('let', 'let'), plain(' total = 2 + 3')]);
+  }
+
+  const condition: Token[] = language.operators.comparison
+    ? [plain('1 < 2')]
+    : [kw('true', 'true')];
+  lines.push([
+    kw('if', 'if'),
+    plain(' '),
+    ...condition,
+    ...(braces ? [plain(' {')] : []),
+  ]);
+  lines.push([plain('  '), kw('print', 'print'), plain('(greeting)')]);
+  if (braces) {
+    lines.push([plain('} '), kw('else', 'else'), plain(' {')]);
+  } else {
+    lines.push([kw('else', 'else')]);
+  }
+  lines.push([
+    plain('  '),
+    kw('print', 'print'),
+    plain('('),
+    string(retry),
+    plain(')'),
+  ]);
+  if (braces) {
+    lines.push([plain('}')]);
+  }
+
+  if (language.features.functions) {
+    lines.push([
+      kw('function', 'function'),
+      plain(braces ? ' greet() {' : ' greet()'),
+    ]);
+    lines.push([
+      plain('  '),
+      kw('return', 'return'),
+      plain(' '),
+      string(greeting),
+    ]);
+    if (braces) lines.push([plain('}')]);
+  }
+
+  return lines;
 }
 
 export function SamplePreview({ language }: { language: LanguageDefinition }) {
@@ -76,7 +107,11 @@ export function SamplePreview({ language }: { language: LanguageDefinition }) {
                 <span
                   className={`tok tok--${token.kind}`}
                   key={tokenIndex}
-                  lang={language.keywordLanguage === 'fa' && token.kind === 'keyword' ? 'fa' : undefined}
+                  lang={
+                    language.keywordLanguage === 'fa' && token.kind === 'keyword'
+                      ? 'fa'
+                      : undefined
+                  }
                 >
                   {token.text}
                 </span>

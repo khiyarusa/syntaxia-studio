@@ -6,6 +6,7 @@ import type {
   KeywordLanguage,
   LanguageDefinition,
   LocalizedText,
+  OperatorFlags,
 } from './bridge/types';
 import { IR_VERSION, KEYWORD_ROLES } from './bridge/types';
 
@@ -282,6 +283,7 @@ export function validateLanguage(language: LanguageDefinition): Diagnostic[] {
 
   for (const role of KEYWORD_ROLES) {
     if (!(role in language.keywords)) {
+
       const en = defaultKeyword(role, 'en');
       const fa = defaultKeyword(role, 'fa');
       diagnostics.push({
@@ -372,6 +374,73 @@ export function validateLanguage(language: LanguageDefinition): Diagnostic[] {
     }
   }
 
+  const ops: OperatorFlags = language.operators;
+  if (!(ops.arithmetic || ops.comparison || ops.logical || ops.assignment)) {
+    diagnostics.push({
+      code: 'W1003',
+      severity: 'warning',
+      path: 'operators',
+      message: localized(
+        'None of the operator groups are turned on. Your language can still use words, but math, comparisons and logic helpers will be unavailable.',
+        'هیچ‌کدام از گروه‌های عملگر روشن نیستند. زبان شما هنوز می‌تواند از واژه‌ها استفاده کند، اما ابزارهای ریاضی، مقایسه و منطق در دسترس نخواهند بود.',
+      ),
+    });
+  }
+
+  if (language.features.async && !language.features.functions) {
+    diagnostics.push({
+      code: 'W1004',
+      severity: 'warning',
+      path: 'features.async',
+      message: localized(
+        'Async work needs functions. Turn on functions or switch async off.',
+        'کار ناهمگام به توابع نیاز دارد. توابع را روشن کنید یا ناهمگامی را خاموش کنید.',
+      ),
+      fix: {
+        action: { type: 'setFeature', feature: 'functions', value: true },
+        label: localized('Turn on functions', 'روشن کردن توابع'),
+      },
+    });
+  }
+
+  if (language.features.nullSafety && language.typing === 'dynamic') {
+    diagnostics.push({
+      code: 'W1005',
+      severity: 'warning',
+      path: 'features.nullSafety',
+      message: localized(
+        'Null safety works best with inferred or strict typing. Switch to inferred typing or turn null safety off.',
+        'ایمنی تهی با نوع‌دهی استنتاجی یا سخت‌گیر بهتر کار می‌کند. نوع‌دهی را استنتاجی کنید یا ایمنی تهی را خاموش کنید.',
+      ),
+      fix: {
+        action: { type: 'setTyping', value: 'inferred' },
+        label: localized(
+          'Switch typing to Inferred',
+          'تغییر نوع‌دهی به استنتاجی',
+        ),
+      },
+    });
+  }
+
+  if (language.features.generics && language.typing === 'dynamic') {
+    diagnostics.push({
+      code: 'W1006',
+      severity: 'warning',
+      path: 'features.generics',
+      message: localized(
+        'Generics need inferred or strict typing so type checks can help. Switch to inferred typing or turn generics off.',
+        'جنریک‌ها به نوع‌دهی استنتاجی یا سخت‌گیر نیاز دارند تا بررسی نوع‌ها کمک کند. نوع‌دهی را استنتاجی کنید یا جنریک‌ها را خاموش کنید.',
+      ),
+      fix: {
+        action: { type: 'setTyping', value: 'inferred' },
+        label: localized(
+          'Switch typing to Inferred',
+          'تغییر نوع‌دهی به استنتاجی',
+        ),
+      },
+    });
+  }
+
   return diagnostics;
 }
 
@@ -407,6 +476,19 @@ export function applyFixAction(language: LanguageDefinition, action: FixAction):
         },
       };
     }
+    case 'setFeature': {
+      const feature = action.feature as keyof LanguageDefinition['features'];
+      if (!(feature in language.features)) return language;
+      return {
+        ...language,
+        features: {
+          ...language.features,
+          [feature]: action.value,
+        },
+      };
+    }
+    case 'setTyping':
+      return { ...language, typing: action.value };
     default:
       return language;
   }

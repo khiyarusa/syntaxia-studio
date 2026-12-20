@@ -10,10 +10,22 @@ import { TEMPLATES, cloneTemplate } from './templates';
 import { applyFix, hasErrors, validateLanguage } from './validation';
 
 interface Patch {
-  op: 'setName' | 'setId' | 'setVersion' | 'setKeyword' | 'removeKeyword' | 'setTagline';
+  op:
+    | 'setName'
+    | 'setId'
+    | 'setVersion'
+    | 'setKeyword'
+    | 'removeKeyword'
+    | 'setTagline'
+    | 'setFeature'
+    | 'setTyping'
+    | 'setSyntaxStyle'
+    | 'setOperator';
   role?: string;
   lang?: KeywordLanguage;
-  value?: string;
+  value?: string | boolean;
+  feature?: string;
+  operator?: string;
 }
 
 interface Case {
@@ -30,20 +42,48 @@ function applyPatches(language: LanguageDefinition, patches: Patch[]): LanguageD
   for (const patch of patches) {
     switch (patch.op) {
       case 'setName':
-        next = { ...next, name: patch.value ?? '' };
+        next = { ...next, name: String(patch.value ?? '') };
         break;
       case 'setId':
-        next = { ...next, id: patch.value ?? '' };
+        next = { ...next, id: String(patch.value ?? '') };
         break;
       case 'setVersion':
-        next = { ...next, version: patch.value ?? '' };
+        next = { ...next, version: String(patch.value ?? '') };
         break;
       case 'setTagline':
         next = {
           ...next,
-          description: { ...next.description, [patch.lang ?? 'en']: patch.value ?? '' },
+          description: { ...next.description, [patch.lang ?? 'en']: String(patch.value ?? '') },
         };
         break;
+      case 'setFeature': {
+        const feature = patch.feature as keyof LanguageDefinition['features'];
+        next = {
+          ...next,
+          features: { ...next.features, [feature]: Boolean(patch.value) },
+        };
+        break;
+      }
+      case 'setTyping':
+        next = {
+          ...next,
+          typing: String(patch.value) as LanguageDefinition['typing'],
+        };
+        break;
+      case 'setSyntaxStyle':
+        next = {
+          ...next,
+          syntaxStyle: String(patch.value) as LanguageDefinition['syntaxStyle'],
+        };
+        break;
+      case 'setOperator': {
+        const operator = patch.operator as keyof LanguageDefinition['operators'];
+        next = {
+          ...next,
+          operators: { ...next.operators, [operator]: Boolean(patch.value) },
+        };
+        break;
+      }
       case 'setKeyword': {
         const role = patch.role ?? '';
         const lang = patch.lang ?? 'en';
@@ -53,7 +93,7 @@ function applyPatches(language: LanguageDefinition, patches: Patch[]): LanguageD
             ...next,
             keywords: {
               ...next.keywords,
-              [role]: { ...existing, [lang]: patch.value ?? '' },
+              [role]: { ...existing, [lang]: String(patch.value ?? '') },
             },
           };
         }
@@ -151,6 +191,35 @@ describe('validation helpers', () => {
     expect(fix.action.type).toBe('addKeyword');
     const fixed = applyFix(core, fix);
     expect(validateLanguage(fixed)).toEqual([]);
+  });
+
+  it('offered warning fixes clear designer conflicts', () => {
+    const salam = cloneTemplate(baseTemplate('salam'));
+    const asyncWarning = validateLanguage({
+      ...salam,
+      features: { ...salam.features, functions: false, async: true },
+    }).find((diagnostic) => diagnostic.code === 'W1004');
+    expect(asyncWarning?.fix?.action).toEqual({
+      type: 'setFeature',
+      feature: 'functions',
+      value: true,
+    });
+    const afterAsyncFix = applyFix(
+      { ...salam, features: { ...salam.features, functions: false, async: true } },
+      asyncWarning!.fix!,
+    );
+    expect(validateLanguage(afterAsyncFix)).toEqual([]);
+
+    const nullWarning = validateLanguage({
+      ...salam,
+      features: { ...salam.features, nullSafety: true },
+    }).find((diagnostic) => diagnostic.code === 'W1005');
+    expect(nullWarning?.fix?.action).toEqual({ type: 'setTyping', value: 'inferred' });
+    const afterTypingFix = applyFix(
+      { ...salam, features: { ...salam.features, nullSafety: true } },
+      nullWarning!.fix!,
+    );
+    expect(validateLanguage(afterTypingFix)).toEqual([]);
   });
 
   it('never mutates the input language', () => {

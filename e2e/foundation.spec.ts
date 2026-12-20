@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-01-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-02-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-01-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-02-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-01-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-02-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-01-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-02-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,9 +352,105 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-01-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-02-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
+  });
+});
+
+test.describe('Stage 02 language designer core', () => {
+  test('filters starter kinds and starts Webby from the filter', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Game', exact: true }).click();
+    await expect(page.locator('.template-card').filter({ hasText: 'Pixel' })).toBeVisible();
+    await expect(page.locator('.template-card').filter({ hasText: 'Salam' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Web', exact: true }).click();
+    await expect(page.locator('.template-card').filter({ hasText: 'Webby' })).toBeVisible();
+    await page.locator('.template-card').filter({ hasText: 'Webby' }).click();
+    await page.getByRole('button', { name: 'Start with Webby' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(page.getByLabel('Language name')).toHaveValue('Webby');
+    await expect(page.getByRole('radio', { name: /Braces/ })).toBeChecked();
+    await expect(page.getByLabel('Sample program in Webby')).toContainText('{');
+    await expect(page.getByLabel('Sample program in Webby')).toContainText('function');
+  });
+
+  test('designer controls update the live sample, offer guided fixes and persist', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    const sample = page.getByLabel('Sample program in Salam');
+    await expect(sample).toContainText('total = 2 + 3');
+    await expect(sample).toContainText('1 < 2');
+    await expect(sample).toContainText('کار');
+    await expect(sample).not.toContainText('{');
+
+    await page.getByRole('radio', { name: /Braces/ }).check();
+    await expect(sample).toContainText('{');
+    await expect(page.getByText(/Blocks live between/)).toBeVisible();
+
+    const slider = page.getByLabel(/How strictly should the language check types/i);
+    await expect(slider).toHaveValue('0');
+    await slider.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Inferred');
+    await page.keyboard.press('ArrowRight');
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Strict');
+    await expect(page.getByText(/Every value needs a clear type/)).toBeVisible();
+
+    // Operators update the sample and warn when all groups are off.
+    await page.getByRole('checkbox', { name: /^arithmetic/i }).uncheck();
+    await expect(sample).not.toContainText('total = 2 + 3');
+    await page.getByRole('checkbox', { name: /^comparison/i }).uncheck();
+    await expect(sample).not.toContainText('1 < 2');
+    await expect(sample).toContainText('درست');
+    await page.getByRole('checkbox', { name: /^logic/i }).uncheck();
+    await page.getByRole('checkbox', { name: /^assignment/i }).uncheck();
+    await expect(page.getByText(/None of the operator groups are turned on/)).toBeVisible();
+
+    // Warning + one-click fix: async requires functions.
+    await page.getByRole('checkbox', { name: /^functions/i }).uncheck();
+    await expect(sample).not.toContainText('کار');
+    await page.getByRole('checkbox', { name: /^async/i }).check();
+    await expect(page.getByText(/Async work needs functions/)).toBeVisible();
+    await page.getByRole('button', { name: /Fix: Turn on functions/i }).click();
+    await expect(page.getByRole('checkbox', { name: /^functions/i })).toBeChecked();
+    await expect(sample).toContainText('کار');
+
+    // Null safety with dynamic typing offers a typing fix.
+    await slider.focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Dynamic');
+    await page.getByRole('checkbox', { name: /^null safety/i }).check();
+    await expect(page.getByText(/Null safety works best with inferred or strict typing/)).toBeVisible();
+    await page.getByRole('button', { name: /Fix: Switch typing to Inferred/i }).click();
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Inferred');
+    await expect(page.getByText(/Null safety works best/)).toHaveCount(0);
+
+    await page.getByRole('checkbox', { name: /^classes/i }).check();
+    await expect(page.getByText('Everything looks good!')).toHaveCount(0);
+    await page.getByRole('checkbox', { name: /^arithmetic/i }).check();
+    await expectNoAxeViolations(page);
+
+    // Everything persists across reload.
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(page.getByRole('radio', { name: /Braces/ })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /^classes/i })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /^null safety/i })).toBeChecked();
+    await expect(
+      page.getByLabel(/How strictly should the language check types/i),
+    ).toHaveAttribute('aria-valuetext', 'Inferred');
+    await expect(page.getByLabel('Sample program in Salam')).toContainText('{');
+    await expectNoAxeViolations(page);
   });
 });

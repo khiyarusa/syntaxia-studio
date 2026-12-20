@@ -31,6 +31,7 @@ import { Mascot } from './components/Mascot';
 import { TopBar } from './components/TopBar';
 import { TemplatePicker } from './components/TemplatePicker';
 import { IdentityEditor } from './components/IdentityEditor';
+import { DesignerPanel } from './components/DesignerPanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -472,6 +473,20 @@ export function App({ bridge: injectedBridge }: AppProps) {
                     })
                   }
                   headingRef={editorHeadingRef}
+                />
+                <DesignerPanel
+                  language={project.language}
+                  diagnostics={diagnostics}
+                  onTypingChange={(value) => dispatch({ type: 'setTyping', value })}
+                  onSyntaxStyleChange={(value) =>
+                    dispatch({ type: 'setSyntaxStyle', value })
+                  }
+                  onOperatorChange={(operator, value) =>
+                    dispatch({ type: 'setOperator', operator, value })
+                  }
+                  onFeatureChange={(feature, value) =>
+                    dispatch({ type: 'setFeature', feature, value })
+                  }
                 />
               </div>
 
