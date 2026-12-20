@@ -33,3 +33,12 @@ test-engineer for test plans; cute-ux-guardian + accessibility-checker for UI;
 i18n-rtl-checker for any user-facing text; docs-examples-writer for docs/examples;
 performance-optimizer for hot paths; security-auditor for file/network/package code;
 release-manager for packaging; growth-community for gallery/community features.
+
+## Hard-won rules (read before every stage)
+- A panic in the compiler is a bug, always: user input produces diagnostics, never crashes.
+- Interpreter, Rust and WASM backends must agree; conformance suite is law.
+- Benchmarks are published honestly, including losses.
+- Persian RTL screenshots are part of CI, not an afterthought.
+- Autosave journal + atomic writes: losing user work is the worst bug class.
+- Sandbox first: untrusted languages and packages get permissions, not trust.
+- Beginner success and expert power are both acceptance criteria, every stage.
