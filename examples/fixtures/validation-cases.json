@@ -9,106 +9,331 @@
     "name": "duplicate English keyword",
     "base": "salam",
     "patches": [
-      { "op": "setKeyword", "role": "if", "lang": "en", "value": "let" }
+      {
+        "op": "setKeyword",
+        "role": "if",
+        "lang": "en",
+        "value": "let"
+      }
     ],
-    "expectedCodes": ["E1005"]
+    "expectedCodes": [
+      "E1005"
+    ]
   },
   {
     "name": "duplicate Persian keyword",
     "base": "salam",
     "patches": [
-      { "op": "setKeyword", "role": "print", "lang": "fa", "value": "بگذار" }
+      {
+        "op": "setKeyword",
+        "role": "print",
+        "lang": "fa",
+        "value": "بگذار"
+      }
     ],
-    "expectedCodes": ["E1005"]
+    "expectedCodes": [
+      "E1005"
+    ]
   },
   {
     "name": "empty name",
     "base": "bolt",
     "patches": [
-      { "op": "setName", "value": "" }
+      {
+        "op": "setName",
+        "value": ""
+      }
     ],
-    "expectedCodes": ["E1001"]
+    "expectedCodes": [
+      "E1001"
+    ]
   },
   {
     "name": "whitespace name",
     "base": "bolt",
     "patches": [
-      { "op": "setName", "value": "   " }
+      {
+        "op": "setName",
+        "value": "   "
+      }
     ],
-    "expectedCodes": ["E1001"]
+    "expectedCodes": [
+      "E1001"
+    ]
   },
   {
     "name": "name longer than 80 characters",
     "base": "bolt",
     "patches": [
-      { "op": "setName", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+      {
+        "op": "setName",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
     ],
-    "expectedCodes": ["E1001"]
+    "expectedCodes": [
+      "E1001"
+    ]
   },
   {
     "name": "invalid language id",
     "base": "pixel",
     "patches": [
-      { "op": "setId", "value": "My Language!" }
+      {
+        "op": "setId",
+        "value": "My Language!"
+      }
     ],
-    "expectedCodes": ["E1002"]
+    "expectedCodes": [
+      "E1002"
+    ]
   },
   {
     "name": "invalid version",
     "base": "pixel",
     "patches": [
-      { "op": "setVersion", "value": "v1" }
+      {
+        "op": "setVersion",
+        "value": "v1"
+      }
     ],
-    "expectedCodes": ["E1008"]
+    "expectedCodes": [
+      "E1008"
+    ]
   },
   {
     "name": "keyword with spaces",
     "base": "dataflow",
     "patches": [
-      { "op": "setKeyword", "role": "print", "lang": "en", "value": "show me" }
+      {
+        "op": "setKeyword",
+        "role": "print",
+        "lang": "en",
+        "value": "show me"
+      }
     ],
-    "expectedCodes": ["E1004"]
+    "expectedCodes": [
+      "E1004"
+    ]
   },
   {
     "name": "keyword starting with a digit",
     "base": "dataflow",
     "patches": [
-      { "op": "setKeyword", "role": "let", "lang": "en", "value": "1st" }
+      {
+        "op": "setKeyword",
+        "role": "let",
+        "lang": "en",
+        "value": "1st"
+      }
     ],
-    "expectedCodes": ["E1004"]
+    "expectedCodes": [
+      "E1004"
+    ]
   },
   {
     "name": "empty keyword",
     "base": "core",
     "patches": [
-      { "op": "setKeyword", "role": "return", "lang": "en", "value": "" }
+      {
+        "op": "setKeyword",
+        "role": "return",
+        "lang": "en",
+        "value": ""
+      }
     ],
-    "expectedCodes": ["E1003"]
+    "expectedCodes": [
+      "E1003"
+    ]
   },
   {
     "name": "missing required keyword role",
     "base": "core",
     "patches": [
-      { "op": "removeKeyword", "role": "if" }
+      {
+        "op": "removeKeyword",
+        "role": "if"
+      }
     ],
-    "expectedCodes": ["E1006"]
+    "expectedCodes": [
+      "E1006"
+    ]
   },
   {
     "name": "empty taglines are friendly warnings",
     "base": "salam",
     "patches": [
-      { "op": "setTagline", "lang": "en", "value": "" },
-      { "op": "setTagline", "lang": "fa", "value": "" }
+      {
+        "op": "setTagline",
+        "lang": "en",
+        "value": ""
+      },
+      {
+        "op": "setTagline",
+        "lang": "fa",
+        "value": ""
+      }
     ],
-    "expectedCodes": ["W1001", "W1002"]
+    "expectedCodes": [
+      "W1001",
+      "W1002"
+    ]
   },
   {
     "name": "name error comes before keyword duplicate",
     "base": "salam",
     "patches": [
-      { "op": "setName", "value": "" },
-      { "op": "setKeyword", "role": "if", "lang": "en", "value": "let" }
+      {
+        "op": "setName",
+        "value": ""
+      },
+      {
+        "op": "setKeyword",
+        "role": "if",
+        "lang": "en",
+        "value": "let"
+      }
     ],
-    "expectedCodes": ["E1001", "E1005"]
+    "expectedCodes": [
+      "E1001",
+      "E1005"
+    ]
+  },
+  {
+    "name": "all operator groups off is a friendly warning",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setOperator",
+        "operator": "arithmetic",
+        "value": false
+      },
+      {
+        "op": "setOperator",
+        "operator": "comparison",
+        "value": false
+      },
+      {
+        "op": "setOperator",
+        "operator": "logical",
+        "value": false
+      },
+      {
+        "op": "setOperator",
+        "operator": "assignment",
+        "value": false
+      }
+    ],
+    "expectedCodes": [
+      "W1003"
+    ]
+  },
+  {
+    "name": "async without functions offers a guided fix",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "functions",
+        "value": false
+      },
+      {
+        "op": "setFeature",
+        "feature": "async",
+        "value": true
+      }
+    ],
+    "expectedCodes": [
+      "W1004"
+    ]
+  },
+  {
+    "name": "async with functions is valid",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "async",
+        "value": true
+      }
+    ],
+    "expectedCodes": []
+  },
+  {
+    "name": "null safety with dynamic typing offers a guided fix",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "nullSafety",
+        "value": true
+      }
+    ],
+    "expectedCodes": [
+      "W1005"
+    ]
+  },
+  {
+    "name": "generics with dynamic typing offers a guided fix",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "generics",
+        "value": true
+      }
+    ],
+    "expectedCodes": [
+      "W1006"
+    ]
+  },
+  {
+    "name": "null safety and generics warnings are ordered",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "nullSafety",
+        "value": true
+      },
+      {
+        "op": "setFeature",
+        "feature": "generics",
+        "value": true
+      }
+    ],
+    "expectedCodes": [
+      "W1005",
+      "W1006"
+    ]
+  },
+  {
+    "name": "designer choices update cleanly",
+    "base": "dataflow",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "strict"
+      },
+      {
+        "op": "setSyntaxStyle",
+        "value": "braces"
+      },
+      {
+        "op": "setFeature",
+        "feature": "network",
+        "value": true
+      },
+      {
+        "op": "setFeature",
+        "feature": "async",
+        "value": true
+      },
+      {
+        "op": "setFeature",
+        "feature": "nullSafety",
+        "value": true
+      }
+    ],
+    "expectedCodes": []
   }
 ]

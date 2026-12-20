@@ -27,6 +27,10 @@ pub const TEMPLATE_SOURCES: &[(&str, &str)] = &[
         "core",
         include_str!("../../../examples/templates/core.json"),
     ),
+    (
+        "webby",
+        include_str!("../../../examples/templates/webby.json"),
+    ),
 ];
 
 /// Parse all embedded templates. A failure here means the app was packaged

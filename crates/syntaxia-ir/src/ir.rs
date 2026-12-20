@@ -27,6 +27,48 @@ pub enum TypingMode {
     Strict,
 }
 
+/// The design family chosen when the language is started.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum TemplateKind {
+    Education,
+    #[default]
+    Scripting,
+    Game,
+    Data,
+    Systems,
+    Web,
+}
+
+/// How blocks are written in generated sample code.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SyntaxStyle {
+    #[default]
+    Indentation,
+    Braces,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct OperatorFlags {
+    pub arithmetic: bool,
+    pub comparison: bool,
+    pub logical: bool,
+    pub assignment: bool,
+}
+
+impl Default for OperatorFlags {
+    fn default() -> Self {
+        Self {
+            arithmetic: true,
+            comparison: true,
+            logical: true,
+            assignment: true,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Keyword {
@@ -57,8 +99,14 @@ pub struct LanguageDefinition {
     pub version: String,
     pub name: String,
     pub description: LocalizedText,
+    #[serde(default)]
+    pub template_kind: TemplateKind,
     pub keyword_language: KeywordLanguage,
     pub keywords: BTreeMap<String, Keyword>,
+    #[serde(default)]
+    pub syntax_style: SyntaxStyle,
+    #[serde(default)]
+    pub operators: OperatorFlags,
     pub typing: TypingMode,
     #[serde(default)]
     pub features: FeatureFlags,
@@ -523,6 +571,82 @@ pub fn validate_language(language: &LanguageDefinition) -> Vec<Diagnostic> {
         }
     }
 
+    if !(language.operators.arithmetic
+        || language.operators.comparison
+        || language.operators.logical
+        || language.operators.assignment)
+    {
+        diagnostics.push(Diagnostic::warning(
+            "W1003",
+            "operators",
+            LocalizedText::new(
+                "None of the operator groups are turned on. Your language can still use words, but math, comparisons and logic helpers will be unavailable.",
+                "هیچ‌کدام از گروه‌های عملگر روشن نیستند. زبان شما هنوز می‌تواند از واژه‌ها استفاده کند، اما ابزارهای ریاضی، مقایسه و منطق در دسترس نخواهند بود.",
+            ),
+        ));
+    }
+
+    if language.features.r#async && !language.features.functions {
+        diagnostics.push(Diagnostic {
+            code: "W1004".to_string(),
+            severity: Severity::Warning,
+            path: "features.async".to_string(),
+            message: LocalizedText::new(
+                "Async work needs functions. Turn on functions or switch async off.",
+                "کار ناهمگام به توابع نیاز دارد. توابع را روشن کنید یا ناهمگامی را خاموش کنید.",
+            ),
+            fix: Some(FixSuggestion {
+                action: FixAction::SetFeature {
+                    feature: "functions".to_string(),
+                    value: true,
+                },
+                label: LocalizedText::new("Turn on functions", "روشن کردن توابع"),
+            }),
+        });
+    }
+
+    if language.features.null_safety && language.typing == TypingMode::Dynamic {
+        diagnostics.push(Diagnostic {
+            code: "W1005".to_string(),
+            severity: Severity::Warning,
+            path: "features.nullSafety".to_string(),
+            message: LocalizedText::new(
+                "Null safety works best with inferred or strict typing. Switch to inferred typing or turn null safety off.",
+                "ایمنی تهی با نوع‌دهی استنتاجی یا سخت‌گیر بهتر کار می‌کند. نوع‌دهی را استنتاجی کنید یا ایمنی تهی را خاموش کنید.",
+            ),
+            fix: Some(FixSuggestion {
+                action: FixAction::SetTyping {
+                    value: TypingMode::Inferred,
+                },
+                label: LocalizedText::new(
+                    "Switch typing to Inferred",
+                    "تغییر نوع‌دهی به استنتاجی",
+                ),
+            }),
+        });
+    }
+
+    if language.features.generics && language.typing == TypingMode::Dynamic {
+        diagnostics.push(Diagnostic {
+            code: "W1006".to_string(),
+            severity: Severity::Warning,
+            path: "features.generics".to_string(),
+            message: LocalizedText::new(
+                "Generics need inferred or strict typing so type checks can help. Switch to inferred typing or turn generics off.",
+                "جنریک‌ها به نوع‌دهی استنتاجی یا سخت‌گیر نیاز دارند تا بررسی نوع‌ها کمک کند. نوع‌دهی را استنتاجی کنید یا جنریک‌ها را خاموش کنید.",
+            ),
+            fix: Some(FixSuggestion {
+                action: FixAction::SetTyping {
+                    value: TypingMode::Inferred,
+                },
+                label: LocalizedText::new(
+                    "Switch typing to Inferred",
+                    "تغییر نوع‌دهی به استنتاجی",
+                ),
+            }),
+        });
+    }
+
     diagnostics
 }
 
@@ -560,6 +684,26 @@ pub fn apply_fix(language: &mut LanguageDefinition, fix: &FixSuggestion) -> bool
                     en: en.clone(),
                     fa: fa.clone(),
                 });
+            true
+        }
+        FixAction::SetFeature { feature, value } => {
+            let target = match feature.as_str() {
+                "functions" => &mut language.features.functions,
+                "classes" => &mut language.features.classes,
+                "lists" => &mut language.features.lists,
+                "maps" => &mut language.features.maps,
+                "files" => &mut language.features.files,
+                "network" => &mut language.features.network,
+                "async" => &mut language.features.r#async,
+                "generics" => &mut language.features.generics,
+                "nullSafety" => &mut language.features.null_safety,
+                _ => return false,
+            };
+            *target = *value;
+            true
+        }
+        FixAction::SetTyping { value } => {
+            language.typing = *value;
             true
         }
     }
@@ -689,8 +833,11 @@ mod tests {
             version: "0.1.0".to_string(),
             name: "Test Lang".to_string(),
             description: LocalizedText::new("A test language", "یک زبان آزمایشی"),
+            template_kind: TemplateKind::Scripting,
             keyword_language: KeywordLanguage::En,
             keywords,
+            syntax_style: SyntaxStyle::Indentation,
+            operators: OperatorFlags::default(),
             typing: TypingMode::Dynamic,
             features: FeatureFlags::default(),
         }

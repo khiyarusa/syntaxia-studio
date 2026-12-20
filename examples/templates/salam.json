@@ -7,17 +7,52 @@
     "en": "A friendly Persian-keyword teaching language for your first programs and games.",
     "fa": "یک زبان آموزشی دوستانه با کلیدواژه‌های فارسی برای اولین برنامه‌ها و بازی‌ها."
   },
+  "templateKind": "education",
   "keywordLanguage": "fa",
   "keywords": {
-    "let": { "en": "let", "fa": "بگذار" },
-    "print": { "en": "print", "fa": "چاپ" },
-    "if": { "en": "if", "fa": "اگر" },
-    "else": { "en": "else", "fa": "وگرنه" },
-    "while": { "en": "while", "fa": "تا" },
-    "function": { "en": "function", "fa": "کار" },
-    "return": { "en": "return", "fa": "برگرد" },
-    "true": { "en": "true", "fa": "درست" },
-    "false": { "en": "false", "fa": "نادرست" }
+    "let": {
+      "en": "let",
+      "fa": "بگذار"
+    },
+    "print": {
+      "en": "print",
+      "fa": "چاپ"
+    },
+    "if": {
+      "en": "if",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "else",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "while",
+      "fa": "تا"
+    },
+    "function": {
+      "en": "function",
+      "fa": "کار"
+    },
+    "return": {
+      "en": "return",
+      "fa": "برگرد"
+    },
+    "true": {
+      "en": "true",
+      "fa": "درست"
+    },
+    "false": {
+      "en": "false",
+      "fa": "نادرست"
+    }
+  },
+  "syntaxStyle": "indentation",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
   },
   "typing": "dynamic",
   "features": {

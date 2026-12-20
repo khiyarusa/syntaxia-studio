@@ -6,7 +6,9 @@ use std::path::PathBuf;
 
 use serde::Deserialize;
 use syntaxia_ir::templates::find_template;
-use syntaxia_ir::{apply_fix, has_errors, validate_language, KeywordLanguage};
+use syntaxia_ir::{
+    apply_fix, has_errors, validate_language, KeywordLanguage, SyntaxStyle, TypingMode,
+};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -47,6 +49,20 @@ enum Patch {
         lang: KeywordLanguage,
         value: String,
     },
+    SetFeature {
+        feature: String,
+        value: bool,
+    },
+    SetTyping {
+        value: TypingMode,
+    },
+    SetSyntaxStyle {
+        value: SyntaxStyle,
+    },
+    SetOperator {
+        operator: String,
+        value: bool,
+    },
 }
 
 fn load_cases() -> Vec<Case> {
@@ -84,6 +100,27 @@ fn apply_patches(language: &mut syntaxia_ir::LanguageDefinition, patches: &[Patc
             Patch::SetTagline { lang, value } => match lang {
                 KeywordLanguage::En => language.description.en = value.clone(),
                 KeywordLanguage::Fa => language.description.fa = value.clone(),
+            },
+            Patch::SetFeature { feature, value } => match feature.as_str() {
+                "functions" => language.features.functions = *value,
+                "classes" => language.features.classes = *value,
+                "lists" => language.features.lists = *value,
+                "maps" => language.features.maps = *value,
+                "files" => language.features.files = *value,
+                "network" => language.features.network = *value,
+                "async" => language.features.r#async = *value,
+                "generics" => language.features.generics = *value,
+                "nullSafety" => language.features.null_safety = *value,
+                other => panic!("unknown feature {other}"),
+            },
+            Patch::SetTyping { value } => language.typing = *value,
+            Patch::SetSyntaxStyle { value } => language.syntax_style = *value,
+            Patch::SetOperator { operator, value } => match operator.as_str() {
+                "arithmetic" => language.operators.arithmetic = *value,
+                "comparison" => language.operators.comparison = *value,
+                "logical" => language.operators.logical = *value,
+                "assignment" => language.operators.assignment = *value,
+                other => panic!("unknown operator group {other}"),
             },
         }
     }

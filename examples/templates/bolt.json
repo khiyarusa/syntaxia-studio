@@ -7,17 +7,52 @@
     "en": "A fast scripting language with friendly words for automation and small tools.",
     "fa": "یک زبان اسکریپتی سریع با واژه‌های دوستانه برای خودکارسازی و ابزارهای کوچک."
   },
+  "templateKind": "scripting",
   "keywordLanguage": "en",
   "keywords": {
-    "let": { "en": "let", "fa": "بگذار" },
-    "print": { "en": "say", "fa": "بنویس" },
-    "if": { "en": "if", "fa": "اگر" },
-    "else": { "en": "otherwise", "fa": "وگرنه" },
-    "while": { "en": "loop", "fa": "تکرار" },
-    "function": { "en": "task", "fa": "کار" },
-    "return": { "en": "give", "fa": "برگرد" },
-    "true": { "en": "true", "fa": "درست" },
-    "false": { "en": "false", "fa": "نادرست" }
+    "let": {
+      "en": "let",
+      "fa": "بگذار"
+    },
+    "print": {
+      "en": "say",
+      "fa": "بنویس"
+    },
+    "if": {
+      "en": "if",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "otherwise",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "loop",
+      "fa": "تکرار"
+    },
+    "function": {
+      "en": "task",
+      "fa": "کار"
+    },
+    "return": {
+      "en": "give",
+      "fa": "برگرد"
+    },
+    "true": {
+      "en": "true",
+      "fa": "درست"
+    },
+    "false": {
+      "en": "false",
+      "fa": "نادرست"
+    }
+  },
+  "syntaxStyle": "indentation",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
   },
   "typing": "dynamic",
   "features": {

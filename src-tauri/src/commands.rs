@@ -123,8 +123,8 @@ mod tests {
     }
 
     #[test]
-    fn templates_list_has_five_entries_and_unknown_template_is_friendly() {
-        assert_eq!(list_templates_inner().unwrap().len(), 5);
+    fn templates_list_has_six_entries_and_unknown_template_is_friendly() {
+        assert_eq!(list_templates_inner().unwrap().len(), 6);
         let error = create_project_inner("nope").unwrap_err();
         assert_eq!(error.code, "E4002");
     }

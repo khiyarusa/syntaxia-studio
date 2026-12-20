@@ -7,17 +7,52 @@
     "en": "A clear data-wrangling language for tables, CSV files and charts.",
     "fa": "یک زبان روشن برای کار با داده‌ها، جدول‌ها، فایل‌های CSV و نمودارها."
   },
+  "templateKind": "data",
   "keywordLanguage": "en",
   "keywords": {
-    "let": { "en": "let", "fa": "بگذار" },
-    "print": { "en": "show", "fa": "بنما" },
-    "if": { "en": "if", "fa": "اگر" },
-    "else": { "en": "else", "fa": "وگرنه" },
-    "while": { "en": "while", "fa": "تا" },
-    "function": { "en": "flow", "fa": "جریان" },
-    "return": { "en": "emit", "fa": "بفرست" },
-    "true": { "en": "true", "fa": "درست" },
-    "false": { "en": "false", "fa": "نادرست" }
+    "let": {
+      "en": "let",
+      "fa": "بگذار"
+    },
+    "print": {
+      "en": "show",
+      "fa": "بنما"
+    },
+    "if": {
+      "en": "if",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "else",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "while",
+      "fa": "تا"
+    },
+    "function": {
+      "en": "flow",
+      "fa": "جریان"
+    },
+    "return": {
+      "en": "emit",
+      "fa": "بفرست"
+    },
+    "true": {
+      "en": "true",
+      "fa": "درست"
+    },
+    "false": {
+      "en": "false",
+      "fa": "نادرست"
+    }
+  },
+  "syntaxStyle": "indentation",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
   },
   "typing": "inferred",
   "features": {

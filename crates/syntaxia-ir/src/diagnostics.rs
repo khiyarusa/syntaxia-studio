@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::TypingMode;
+
 /// A keyword spelling can be shown in English or Persian.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +70,13 @@ pub enum FixAction {
         role: String,
         en: String,
         fa: String,
+    },
+    SetFeature {
+        feature: String,
+        value: bool,
+    },
+    SetTyping {
+        value: TypingMode,
     },
 }
 

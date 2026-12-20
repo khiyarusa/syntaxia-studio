@@ -400,8 +400,8 @@ mod tests {
     use super::*;
     use crate::diagnostics::KeywordLanguage;
     use crate::ir::{
-        default_keyword, FeatureFlags, Keyword, LanguageDefinition, TypingMode, IR_VERSION,
-        KEYWORD_ROLES,
+        default_keyword, FeatureFlags, Keyword, LanguageDefinition, OperatorFlags, SyntaxStyle,
+        TemplateKind, TypingMode, IR_VERSION, KEYWORD_ROLES,
     };
     use std::collections::BTreeMap;
     use tempfile::TempDir;
@@ -423,8 +423,11 @@ mod tests {
             version: "0.1.0".to_string(),
             name: name.to_string(),
             description: LocalizedText::new("A test language", "یک زبان آزمایشی"),
+            template_kind: TemplateKind::Scripting,
             keyword_language: KeywordLanguage::En,
             keywords,
+            syntax_style: SyntaxStyle::Indentation,
+            operators: OperatorFlags::default(),
             typing: TypingMode::Dynamic,
             features: FeatureFlags::default(),
         }

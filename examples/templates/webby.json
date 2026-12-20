@@ -1,0 +1,69 @@
+{
+  "irVersion": 1,
+  "id": "webby",
+  "version": "0.1.0",
+  "name": "Webby",
+  "description": {
+    "en": "A bright web language for pages, buttons and online ideas.",
+    "fa": "یک زبان وب شاد برای صفحه‌ها، دکمه‌ها و ایده‌های آنلاین."
+  },
+  "templateKind": "web",
+  "keywordLanguage": "en",
+  "keywords": {
+    "let": {
+      "en": "let",
+      "fa": "بگذار"
+    },
+    "print": {
+      "en": "print",
+      "fa": "چاپ"
+    },
+    "if": {
+      "en": "if",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "else",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "while",
+      "fa": "تا"
+    },
+    "function": {
+      "en": "function",
+      "fa": "کار"
+    },
+    "return": {
+      "en": "return",
+      "fa": "برگرد"
+    },
+    "true": {
+      "en": "true",
+      "fa": "درست"
+    },
+    "false": {
+      "en": "false",
+      "fa": "نادرست"
+    }
+  },
+  "syntaxStyle": "braces",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
+  },
+  "typing": "inferred",
+  "features": {
+    "functions": true,
+    "classes": true,
+    "lists": true,
+    "maps": true,
+    "files": false,
+    "network": true,
+    "async": true,
+    "generics": false,
+    "nullSafety": true
+  }
+}

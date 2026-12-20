@@ -11,7 +11,7 @@ use syntaxia_ir::{
 #[test]
 fn every_embedded_template_is_valid_and_bilingual() {
     let templates = all_templates().expect("embedded templates parse");
-    assert_eq!(templates.len(), 5);
+    assert_eq!(templates.len(), 6);
 
     let mut ids = BTreeSet::new();
     for template in &templates {
@@ -32,9 +32,29 @@ fn every_embedded_template_is_valid_and_bilingual() {
             diagnostics
         );
     }
-    for expected in ["salam", "bolt", "pixel", "dataflow", "core"] {
+    for expected in ["salam", "bolt", "pixel", "dataflow", "core", "webby"] {
         assert!(ids.contains(expected), "missing template {expected}");
     }
+}
+
+#[test]
+fn legacy_projects_without_designer_fields_get_safe_defaults() {
+    use syntaxia_ir::{OperatorFlags, SyntaxStyle, TemplateKind};
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let raw =
+        fs::read_to_string(manifest_dir.join("../../examples/projects/hello-salam.syntaxia.json"))
+            .unwrap();
+    let mut value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    let language = value.get_mut("language").unwrap().as_object_mut().unwrap();
+    language.remove("templateKind");
+    language.remove("syntaxStyle");
+    language.remove("operators");
+    let legacy = serde_json::to_string(&value).unwrap();
+    let project = parse_project_json(&legacy).expect("legacy project parses");
+    assert_eq!(project.language.template_kind, TemplateKind::Scripting);
+    assert_eq!(project.language.syntax_style, SyntaxStyle::Indentation);
+    assert_eq!(project.language.operators, OperatorFlags::default());
+    assert!(validate_language(&project.language).is_empty());
 }
 
 #[test]
