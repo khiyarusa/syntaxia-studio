@@ -1,0 +1,16 @@
+[package]
+name = "syntaxia-ir"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Versioned Language Definition IR, validation, templates and crash-safe project storage for Syntaxia Studio"
+repository = "https://github.com/khiyarusa/syntaxia-studio"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_path_to_error = "0.1"
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"

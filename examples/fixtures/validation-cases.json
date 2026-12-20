@@ -1,0 +1,114 @@
+[
+  {
+    "name": "valid salam template",
+    "base": "salam",
+    "patches": [],
+    "expectedCodes": []
+  },
+  {
+    "name": "duplicate English keyword",
+    "base": "salam",
+    "patches": [
+      { "op": "setKeyword", "role": "if", "lang": "en", "value": "let" }
+    ],
+    "expectedCodes": ["E1005"]
+  },
+  {
+    "name": "duplicate Persian keyword",
+    "base": "salam",
+    "patches": [
+      { "op": "setKeyword", "role": "print", "lang": "fa", "value": "بگذار" }
+    ],
+    "expectedCodes": ["E1005"]
+  },
+  {
+    "name": "empty name",
+    "base": "bolt",
+    "patches": [
+      { "op": "setName", "value": "" }
+    ],
+    "expectedCodes": ["E1001"]
+  },
+  {
+    "name": "whitespace name",
+    "base": "bolt",
+    "patches": [
+      { "op": "setName", "value": "   " }
+    ],
+    "expectedCodes": ["E1001"]
+  },
+  {
+    "name": "name longer than 80 characters",
+    "base": "bolt",
+    "patches": [
+      { "op": "setName", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+    ],
+    "expectedCodes": ["E1001"]
+  },
+  {
+    "name": "invalid language id",
+    "base": "pixel",
+    "patches": [
+      { "op": "setId", "value": "My Language!" }
+    ],
+    "expectedCodes": ["E1002"]
+  },
+  {
+    "name": "invalid version",
+    "base": "pixel",
+    "patches": [
+      { "op": "setVersion", "value": "v1" }
+    ],
+    "expectedCodes": ["E1008"]
+  },
+  {
+    "name": "keyword with spaces",
+    "base": "dataflow",
+    "patches": [
+      { "op": "setKeyword", "role": "print", "lang": "en", "value": "show me" }
+    ],
+    "expectedCodes": ["E1004"]
+  },
+  {
+    "name": "keyword starting with a digit",
+    "base": "dataflow",
+    "patches": [
+      { "op": "setKeyword", "role": "let", "lang": "en", "value": "1st" }
+    ],
+    "expectedCodes": ["E1004"]
+  },
+  {
+    "name": "empty keyword",
+    "base": "core",
+    "patches": [
+      { "op": "setKeyword", "role": "return", "lang": "en", "value": "" }
+    ],
+    "expectedCodes": ["E1003"]
+  },
+  {
+    "name": "missing required keyword role",
+    "base": "core",
+    "patches": [
+      { "op": "removeKeyword", "role": "if" }
+    ],
+    "expectedCodes": ["E1006"]
+  },
+  {
+    "name": "empty taglines are friendly warnings",
+    "base": "salam",
+    "patches": [
+      { "op": "setTagline", "lang": "en", "value": "" },
+      { "op": "setTagline", "lang": "fa", "value": "" }
+    ],
+    "expectedCodes": ["W1001", "W1002"]
+  },
+  {
+    "name": "name error comes before keyword duplicate",
+    "base": "salam",
+    "patches": [
+      { "op": "setName", "value": "" },
+      { "op": "setKeyword", "role": "if", "lang": "en", "value": "let" }
+    ],
+    "expectedCodes": ["E1001", "E1005"]
+  }
+]

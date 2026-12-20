@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "revision": 1,
+  "language": {
+    "irVersion": 1,
+    "id": "salam",
+    "version": "0.1.0",
+    "name": "Salam",
+    "description": {
+      "en": "A friendly Persian-keyword teaching language for your first programs and games.",
+      "fa": "یک زبان آموزشی دوستانه با کلیدواژه‌های فارسی برای اولین برنامه‌ها و بازی‌ها."
+    },
+    "keywordLanguage": "fa",
+    "keywords": {
+      "let": { "en": "let", "fa": "بگذار" },
+      "print": { "en": "print", "fa": "چاپ" },
+      "if": { "en": "if", "fa": "اگر" },
+      "else": { "en": "else", "fa": "وگرنه" },
+      "while": { "en": "while", "fa": "تا" },
+      "function": { "en": "function", "fa": "کار" },
+      "return": { "en": "return", "fa": "برگرد" },
+      "true": { "en": "true", "fa": "درست" },
+      "false": { "en": "false", "fa": "نادرست" }
+    },
+    "typing": "dynamic",
+    "features": {
+      "functions": true,
+      "classes": false,
+      "lists": true,
+      "maps": true,
+      "files": false,
+      "network": false,
+      "async": false,
+      "generics": false,
+      "nullSafety": false
+    }
+  },
+  "workspace": {
+    "selectedBlockId": null,
+    "playgroundCode": "بگذار پیام = «سلام دنیا»\nچاپ پیام",
+    "playgroundOutput": []
+  }
+}

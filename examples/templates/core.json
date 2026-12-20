@@ -1,0 +1,34 @@
+{
+  "irVersion": 1,
+  "id": "core",
+  "version": "0.1.0",
+  "name": "Core",
+  "description": {
+    "en": "A strict, systems-flavored language focused on safety and native speed.",
+    "fa": "یک زبان سخت‌گیر با حال‌وهوای سیستمی که روی امنیت و سرعت بومی تمرکز دارد."
+  },
+  "keywordLanguage": "en",
+  "keywords": {
+    "let": { "en": "let", "fa": "بگذار" },
+    "print": { "en": "print", "fa": "چاپ" },
+    "if": { "en": "if", "fa": "اگر" },
+    "else": { "en": "else", "fa": "وگرنه" },
+    "while": { "en": "while", "fa": "تا" },
+    "function": { "en": "fn", "fa": "کار" },
+    "return": { "en": "return", "fa": "برگرد" },
+    "true": { "en": "true", "fa": "درست" },
+    "false": { "en": "false", "fa": "نادرست" }
+  },
+  "typing": "strict",
+  "features": {
+    "functions": true,
+    "classes": true,
+    "lists": true,
+    "maps": true,
+    "files": true,
+    "network": false,
+    "async": true,
+    "generics": true,
+    "nullSafety": true
+  }
+}

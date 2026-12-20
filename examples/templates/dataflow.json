@@ -1,0 +1,34 @@
+{
+  "irVersion": 1,
+  "id": "dataflow",
+  "version": "0.1.0",
+  "name": "DataFlow",
+  "description": {
+    "en": "A clear data-wrangling language for tables, CSV files and charts.",
+    "fa": "یک زبان روشن برای کار با داده‌ها، جدول‌ها، فایل‌های CSV و نمودارها."
+  },
+  "keywordLanguage": "en",
+  "keywords": {
+    "let": { "en": "let", "fa": "بگذار" },
+    "print": { "en": "show", "fa": "بنما" },
+    "if": { "en": "if", "fa": "اگر" },
+    "else": { "en": "else", "fa": "وگرنه" },
+    "while": { "en": "while", "fa": "تا" },
+    "function": { "en": "flow", "fa": "جریان" },
+    "return": { "en": "emit", "fa": "بفرست" },
+    "true": { "en": "true", "fa": "درست" },
+    "false": { "en": "false", "fa": "نادرست" }
+  },
+  "typing": "inferred",
+  "features": {
+    "functions": true,
+    "classes": false,
+    "lists": true,
+    "maps": true,
+    "files": true,
+    "network": false,
+    "async": false,
+    "generics": false,
+    "nullSafety": false
+  }
+}
