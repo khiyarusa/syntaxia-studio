@@ -1,0 +1,127 @@
+# Design System — White & Gold, Alive and Cute
+
+Stage 01 turns the docs/18 vision into reusable tokens, shell layout and
+components. Every UI element in the app follows these rules; new components
+should reuse them rather than inventing one-off styles.
+
+## Brand identity
+
+- **White & gold workshop**: warm ivory `#FFFDF7` background with soft golden
+  radial glows, white cards, rich gold `#D4A017` / bright gold `#F2C94C`
+  accents, deep charcoal `#2B2620` text, warm layered shadows (never gray-black).
+- **Cute mascot**: a small golden fox made of syntax symbols (`{ } ;`) with
+  four moods: `idle`, `happy`, `thinking` (live validation errors) and `dance`
+  (first-language celebration). The mascot reacts to what the user does and
+  gives contextual tips in a speech bubble.
+- **Alive motion**: 150–300 ms springs (`--motion-spring: 220ms
+  cubic-bezier(0.34, 1.56, 0.64, 1)`), hover lifts, floating mascot, blinking
+  eyes, sparkle pulses and a 1.65 s golden confetti burst. Everything stops
+  under `prefers-reduced-motion: reduce`.
+
+### Color tokens and WCAG AA
+
+Decorative brand gold fails text contrast (`#D4A017` on white ≈ 2.4:1), so:
+
+- Use `--color-accent` (`#6B4E00` light, `#F2C94C` dark) for gold **text**.
+- Primary buttons use bright gold with charcoal text (≈ 9.5:1).
+- Success `#1E6B3D` / danger `#B83232` are text inks (≈ 6.5:1 / 5.9:1);
+  brighter `--success`/`--danger` are fills/icons with appropriate contrast.
+- Dark mode is deep espresso (`#171310` background, `#221D18` surface,
+  `#2C251F` raised) with cream text `#F5EBDA`; gold stays gold.
+
+`src/design/tokens.ts` and `src/styles/tokens.css` are kept in sync by a test;
+every semantic text pair is checked for ≥ 4.5:1 in `src/design/tokens.test.ts`.
+Playwright also runs axe (WCAG 2 A/AA) in English, Persian and dark mode.
+
+## Typography
+
+- English UI: **Inter**; Persian UI: **Vazirmatn** with **IBM Plex Sans
+  Arabic** fallback; code and JSON: **JetBrains Mono**.
+- All fonts are bundled offline via `@fontsource`; no network requests.
+- `html[lang="fa"]` switches `dir="rtl"`, the UI font stack and looser line
+  height. Layout uses logical properties (`inset-inline`, `margin-inline`,
+  `border-inline-end`, `text-align: start`) so every screen mirrors cleanly.
+- Inputs carry per-field direction: English words `dir="ltr"`, Persian words
+  `dir="rtl"`, taglines and names `dir="auto"`, code blocks stay `dir="ltr"`
+  with isolated keyword spans.
+
+## Layout
+
+- **Top bar**: mascot logo + brand, undo/redo, autosave status, environment
+  pill (Windows app / browser preview), display settings, shortcuts help and
+  English/فارسی toggle.
+- **Editor shell (three panes on desktop)**:
+  1. **Palette sidebar** — jewel-colored word categories (Basics, Logic,
+     Loops, Functions, Values) harmonising with gold; full-text search across
+     role names, category names and EN/FA spellings; pinned favorites (stored
+     in `syntaxia.studio.palette.favorites`); choosing a category filters the
+     word list; clicking a search result focuses that word's input.
+  2. **Dotted canvas** — warm dotted-grid backdrop around the Language
+     Identity card (name, bilingual taglines, code-word language, 9 words).
+     Canvas zoom/minimap/snap guides are planned with the Stage 02 canvas
+     rather than shown as fake controls.
+  3. **Right rail** — mascot tip, live sample program generated from the user's
+     own words, Checks panel with one-click fixes, and the expert IR expander.
+- **Status bar**: stage hint, localized date (Jalali for Persian), Roman/Persian
+  numeral-aware IR version.
+- **Welcome screen**: mascot greeting, stage badge, starter picker cards with
+  jewel accents, feature chips and sample words.
+
+## Components
+
+| Component | Tokens/behaviour | Accessibility |
+| --- | --- | --- |
+| Buttons (`btn-primary`, `btn-secondary`, `btn-fix`, `btn-icon-text`, `btn-small`) | Pill radius, spring lift, disabled opacity | Real `<button>`, visible focus ring, min 36–44px height |
+| Cards | 20–28px radius, soft/warm shadow, white/espresso surface | Landmarks/headings |
+| Segmented controls | Pill track, gold-tinted, selected raised | Native radios inside labels, focus-within ring |
+| Inputs | 44px height, rounded 12–14px, gold focus ring | Visible/sr-only labels, `aria-invalid`, `aria-describedby`, inline errors |
+| Chips & badges | Jewel tint backgrounds, pill shape | Decorative chips have text alternatives |
+| Banners | Recovery (gold tint), save error (danger tint), info | `role="status"` / `role="alert"` |
+| Dialogs (`ConfirmDialog`, `Modal`, preferences, shortcuts) | Spring pop-in, warm float shadow | `role="dialog"`, `aria-modal`, labelled title, initial focus, Tab trap, Escape/backdrop close, focus restore |
+| Switch | Accessible checkbox + animated track/thumb (RTL-aware inset) | Focus ring on track, label wraps input |
+| Shortcut keys `<kbd>` | JetBrains Mono, tactile bottom border | Semantic `<dl>` |
+| Confetti | 28 fixed-overlay gold/cream/rose pieces, `aria-hidden`, pointer-events none | Skipped entirely for reduced motion |
+| Mascot | SVG with gradient fur, sparkles, four moods | `role="img"` + localized label |
+
+## Preferences
+
+- **Theme**: `System` (default), `Light`, `Dark`. Stored in
+  `syntaxia.studio.theme`; resolved to `data-theme="light|dark"` on `<html>`
+  before first render in `main.tsx` (no inline script so the strict Tauri CSP
+  stays intact). Listens for OS color-scheme changes while set to System.
+- **Persian numerals**: automatic for Persian UI and Latin for English UI by
+  default; toggling the switch stores an explicit `true`/`false` override in
+  `syntaxia.studio.numerals` that applies to counts, times, saved timestamps,
+  footer dates and IR version in either language. Jalali calendar output stays
+  Persian regardless of digit choice.
+
+## Keyboard shortcuts
+
+| Action | Keys |
+| --- | --- |
+| Undo | `Ctrl`/`⌘` + `Z` |
+| Redo | `Ctrl`/`⌘` + `Shift` + `Z` or `Ctrl`/`⌘` + `Y` |
+| Save now | `Ctrl`/`⌘` + `S` |
+| Shortcut list | `?` (outside inputs) |
+| Close dialog | `Esc` |
+
+## Empty, loading, error and recovery states
+
+- Loading: spinner + friendly bilingual message.
+- Load error: friendly explanation + Try again + Start new language, with a
+  note that old files stay safe.
+- Recovery: gold banner with details expander and dismiss action.
+- Save error: alert banner with the exact storage reason and retry action.
+- Empty states: mascot tips, illustrated Palette pin hint, friendly no-search-
+  results message with clear action, all-clear Checks state with green check
+  and sparkle.
+- Every error offers a next step; no dead ends.
+
+## Extending the system
+
+1. Add semantic tokens to both `tokens.css` and `tokens.ts`; add a contrast
+   pair test if it carries text.
+2. Use logical properties and test in Persian (`dir="rtl"`).
+3. Verify reduced motion and keyboard-only flow.
+4. Run `npm test`, `npm run test:e2e` (axe runs automatically) and update
+   screenshots via the Playwright screenshot test.

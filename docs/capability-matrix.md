@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 00 (Foundation)
+# Capability Matrix — Stage 01 (Cute Shell Design System)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests and the future web export; it is clearly labelled in the
@@ -7,6 +7,15 @@ UI so no capability is silently different. Future stages expand this table.
 | Capability | Windows app (Tauri 2) | Browser preview | Notes |
 | --- | --- | --- | --- |
 | Desktop window & offline assets | ✅ | n/a (browser) | Bundled fonts, no network required |
+| Three-pane shell: palette / dotted canvas / right rail | ✅ | ✅ | Responsive collapse on narrow windows |
+| Palette categories, EN/FA search, focus result, pinned favorites | ✅ | ✅ | Favorites in localStorage; no fake block buttons |
+| Live sample program from the user's words | ✅ | ✅ | 5-line IR-driven sample with token colors |
+| Theme: System / Light / Dark | ✅ | ✅ | Persisted; dark mode axe-scanned; CSP-safe bootstrap |
+| Persian numerals toggle (auto default + override) | ✅ | ✅ | Applies to counts, times, dates, IR version |
+| Golden confetti + mascot dance on first language | ✅ | ✅ | Shown once, skipped under reduced motion |
+| Keyboard shortcuts sheet (`?`) + Settings dialog | ✅ | ✅ | Focus-trapped modal, Escape, focus restore |
+| Canvas zoom, minimap, snap guides | ❌ planned Stage 02 | ❌ planned Stage 02 | Not shown as fake controls |
+| Build button / share / gallery | ❌ planned Stage 06/12 | ❌ planned Stage 12 | Not shown as fake controls |
 | Versioned IR (`irVersion: 1`) & project wrapper (`formatVersion: 1`) | ✅ | ✅ | Same JSON shapes; shared Rust/TS fixtures |
 | Five starter languages (Salam, Bolt, Pixel, DataFlow, Core) | ✅ | ✅ | Same JSON files embedded/imported |
 | Language identity editor (name, taglines, 9 words EN/FA, code word language) | ✅ | ✅ | Updates IR live |

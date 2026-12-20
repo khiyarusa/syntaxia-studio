@@ -106,3 +106,57 @@ consequences, and how to revisit it.
   verification every push; heavier Windows job is cached with rust-cache.
 - **Revisit:** Stage 17 adds code signing/updater jobs requiring secrets; keep
   unsigned PR builds green without account secrets.
+
+## D-0007 — Theme switching via `data-theme` without inline scripts (Stage 01)
+
+- **Context:** Users need System/Light/Dark themes, persisted across launches,
+  with no flash and without weakening the strict Tauri CSP (`script-src 'self'`).
+- **Options:** (a) Use `prefers-color-scheme` media queries only (no manual
+  override); (b) inject an inline theme bootstrap script (blocked by CSP);
+  (c) React provider resolves the saved preference + system media query,
+  applies `data-theme="light|dark"` on `<html>`, and `initTheme()` runs in the
+  module entry before first render.
+- **Decision:** (c). Dark tokens live under `:root[data-theme='dark']` in
+  `tokens.css`; `I18nProvider` owns theme + numeral preferences and listens to
+  `matchMedia('(prefers-color-scheme: dark)')` changes while System is active.
+- **Consequences:** No CSP relaxation, no inline script, one source of truth
+  for resolved theme; `tokens.ts`/`tokens.css` sync and contrast tests cover
+  dark pairs; Playwright runs axe in dark mode.
+- **Revisit:** If the app grows a dedicated settings route in Stage 02+, keep
+  the same storage key and provider contract.
+
+## D-0008 — Palette categories, search and favorites architecture (Stage 01)
+
+- **Context:** docs/18 calls for a left palette with colorful categories,
+  search and favorites. Full block programming arrives with the Stage 02
+  designer; the shell should still give real, non-fake value now.
+- **Options:** (a) Render placeholder blocks/palette items disabled until
+  Stage 02; (b) build a functional palette over the existing keyword IR:
+  jewel-colored categories, search across role names/categories/EN+FA
+  spellings, pin favorites in localStorage, filter the word editor and focus
+  searched inputs; (c) skip the palette until Stage 02.
+- **Decision:** (b). `src/keywordCategories.ts` maps roles to five categories;
+  favorites persist in `syntaxia.studio.palette.favorites`; search results
+  focus the matching input. No dead or fake buttons are shown.
+- **Consequences:** Zero duplicated block model; Stage 02 can extend the same
+  sidebar with IR blocks/operators while keeping search/favorites UX and tests.
+- **Revisit:** Stage 02 when syntax blocks/custom keywords arrive; generalize
+  categories beyond the nine canonical roles then.
+
+## D-0009 — Persian numerals preference with automatic default (Stage 01)
+
+- **Context:** docs/16 requires a Persian numerals toggle while both languages
+  are first-class; Stage 00 always used Persian digits in Persian and Latin in
+  English.
+- **Options:** (a) Boolean stored flag defaulting false (would regress Persian
+  defaults); (b) store `null` (auto = follow UI language) until the user
+  explicitly toggles, then persist `true`/`false`.
+- **Decision:** (b). Preferences dialog checkbox reflects effective value;
+  `formatNumber`/`formatTime`/`formatDate` accept an explicit digit mode and
+  normalize Intl output. Toggling applies immediately across counts, saved
+  times, footer date and IR version and persists in `syntaxia.studio.numerals`.
+- **Consequences:** Persian stays Persian-digit-first by default, users who
+  prefer Latin digits in Persian (or Persian digits in English) can override,
+  and tests cover both directions and persistence.
+- **Revisit:** Stage 16 i18n hardening if additional numeral/calendar settings
+  are requested.

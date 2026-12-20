@@ -38,13 +38,15 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite writes fresh screenshots to `docs/screenshots/` and HTML
-reports to `playwright-report/` (ignored by git). CI uploads both as artifacts.
-The tests use `prefers-reduced-motion` emulation to verify animations stop, and
-axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` on English and Persian
-screens.
+The Playwright suite (8 flows) writes fresh Stage 01 screenshots to
+`docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
+CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
+to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
+`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 78 tests
+across validation parity, reducer/history, browser storage, i18n/formatting,
+tokens/contrast, theme helpers and App flows.
 
-## Architecture (Stage 00)
+## Architecture (Stage 01)
 
 ```text
 examples/templates/*.json  ──single source of truth──┐
@@ -61,10 +63,18 @@ src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
   ├─ state/                reducer with 100-step undo/redo + serialized autosave
-  ├─ i18n/                 EN/FA dictionaries, RTL, Persian digits, Jalali
-  ├─ design/               tokens + WCAG contrast helpers (tested)
-  └─ components/           mascot, template picker, editor, checks, expert IR
+  ├─ i18n/                 EN/FA dictionaries, RTL, Persian digits, Jalali,
+  │                         theme + numerals preferences provider
+  ├─ keywordCategories.ts  jewel-colored word categories + favorites storage
+  ├─ design/               tokens + WCAG contrast helpers + theme helpers
+  └─ components/           mascot, palette, live sample, checks, dialogs,
+                           confetti, template picker, editor, expert IR
 ```
+
+`docs/design-system.md` documents tokens, typography, layout, components,
+preferences, shortcuts, accessibility rules and how to extend them. Preference
+storage keys: `syntaxia.studio.theme`, `syntaxia.studio.numerals`,
+`syntaxia.studio.palette.favorites`, `syntaxia.studio.celebrated`.
 
 ### Data shapes
 
@@ -127,7 +137,7 @@ and fonts; all fonts are bundled locally via `@fontsource`.
 
 ```bash
 npm run build
-npx playwright test e2e/foundation.spec.ts -g "captures English and Persian screenshots"
+npx playwright test e2e/foundation.spec.ts -g "captures English, Persian and dark-mode screenshots"
 ```
 
 Screenshots are committed under `docs/screenshots/` and linked from the README
