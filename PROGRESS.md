@@ -1,3 +1,198 @@
 # Progress
 
-Stage 00 not started yet.
+Continuous autonomous build log. Stages are completed one at a time; a stage is
+done only when every acceptance criterion passes and CI is green on both
+Ubuntu checks and the Windows Tauri build.
+
+- Completed stages: **1 / 20** (Stage 00 · Foundation)
+- Current stage: **Stage 01 · Cute Shell Design System** (starting next)
+- Last updated: 2026-12-20
+
+---
+
+## Stage 00 · Foundation — ✅ Complete (2026-12-20)
+
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50682685836>
+- Commit verified: `97363e8` (`ci+docs: Ubuntu/Windows quality gates and stage 00 documentation`)
+- **Web, core & accessibility (Ubuntu)** — success (1m24s): ESLint, `tsc --noEmit`,
+  68 Vitest tests, production Vite build, `cargo fmt --check`,
+  `cargo clippy -p syntaxia-ir -D warnings`, Rust core tests (17 unit + 5
+  property + 5 template/golden + 2 fixture tests), `validate_templates`
+  example, Playwright E2E ×5 including axe WCAG scans, RTL, reduced motion and
+  screenshot capture. Artifact: `web-evidence` (1.39 MB).
+- **Windows desktop app (Tauri 2)** — success (7m14s): frontend build,
+  workspace `cargo fmt --check`, workspace `clippy -D warnings`,
+  `cargo test --workspace` (including Tauri command tests), `npm run tauri build`
+  producing `syntaxia-studio.exe` + NSIS installer. Artifact: `windows-app`
+  (7.08 MB).
+- Non-blocking note: GitHub emitted a Node 20 deprecation notice for
+  `actions/checkout@v4`, `setup-node@v4`, `upload-artifact@v4`; pinned action
+  majors will be bumped during Stage 17 release hardening.
+
+### Implementation plan (written before/while building)
+
+- **Modules**
+  - `crates/syntaxia-ir`: versioned Language Definition IR, bilingual
+    diagnostics/fixes, built-in templates, crash-safe project storage.
+  - `src-tauri`: Tauri 2 shell, app-data directory wiring, 6 IPC commands
+    (`app_info`, `list_templates`, `create_project`, `load_project`,
+    `save_project`, `validate_project`), minimal capabilities and strict CSP.
+  - `src/`: React 19 + TypeScript UI — white-gold tokens, mascot, template
+    picker, identity editor, checks panel, expert IR view, banners, confirm
+    dialog; `bridge/` desktop/browser adapters; `state/` undo-redo reducer +
+    serialized autosave; `i18n/` EN/FA + RTL + Persian digits + Jalali dates.
+  - `examples/`: 5 starter language JSON files (single source of truth),
+    14 shared validation fixtures (Rust ↔ TS parity), runnable example project.
+- **Data shapes**
+  - `LanguageDefinition` (`irVersion: 1`): id, semver, name, bilingual
+    description, `keywordLanguage` (`en`/`fa`), 9 keyword slots each with
+    `en`/`fa` spellings, typing mode, 9 feature flags.
+  - `ProjectFile` (`formatVersion: 1`): revision, language, workspace
+    (`selectedBlockId`, `playgroundCode`, `playgroundOutput`).
+  - `Diagnostic`: code, severity, dotted IR path, bilingual message, optional
+    structured `FixSuggestion` (`setName`, `setId`, `setVersion`, `setKeyword`,
+    `addKeyword`).
+  - `UserError`: code + `messageEn` + `messageFa` — the only error shape shown
+    to users.
+- **Risks considered**
+  - User input crashing parser/validator → property tests + friendly errors.
+  - Data loss on crash/corrupt files → atomic writes, journal, backup,
+    corrupt-file preservation; tests for each failure window.
+  - Rust/TS validation drift → shared fixture file executed by both suites.
+  - Persian RTL/layout regressions → logical CSS properties, RTL Playwright test,
+    overflow measurement, Persian screenshots.
+  - Accessibility/contrast → contrast unit tests + axe scans in both languages.
+  - Windows-specific file rename locks → retry loop in `replace_file`.
+  - Path traversal via project IDs → strict slug validation + tests.
+- **Test strategy**
+  - Rust: unit tests in `ir.rs`/`storage.rs`, integration tests for templates,
+    fixtures, example project, proptest fuzzing of parser/validator/fixes.
+  - Frontend: Vitest for validation parity (33 tests), reducer/history (8),
+    browser storage protocol (9), i18n/formatting (5), tokens/contrast (4),
+    and App flows (9 component tests).
+  - E2E: Playwright Chromium flows for creation/editing/autosave/reload/undo/
+    fix/expert IR, Persian RTL/fonts/reduced motion/axe, recovery/corruption
+    preservation, confirm-before-replace, plus EN/FA screenshots.
+
+### What was built
+
+- **Foundation end-to-end slice**: choose one of 5 starters, edit language name,
+  English/Persian taglines, code-word language and all 9 keywords (EN/FA);
+  live validation with friendly messages and one-click fixes; undo/redo (100
+  steps, Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y); immediate serialized
+  autosave with status, retry and Ctrl/Cmd+S; expert expander showing the
+  canonical IR JSON; confirm dialog before replacing an existing language.
+- **Crash-safe storage**: `project.json`, `autosave.journal.json`,
+  `project.backup.json`, plus `project.corrupt.json` / `journal.corrupt.json`
+  preservation. Save path: backup/preserve → atomic journal → atomic project →
+  remove journal. Load picks newest valid revision; stale identical journal is
+  not reported as recovery; all-damaged copies return `E3003` without touching
+  files. Browser preview adapter mirrors the protocol in localStorage.
+- **Design & accessibility**: White & gold palette from docs/23, white-gold
+  contrast-aware tokens (`gold-ink`, bright-gold primary buttons with charcoal
+  text), warm layered shadows, 20/28px cards, pill buttons, 220ms spring motion,
+  animated golden fox mascot built from syntax glyphs, bundled offline fonts
+  (Inter, Vazirmatn, IBM Plex Sans Arabic, JetBrains Mono with Vazirmatn for
+  Persian), dotted warm background, dark-mode token set.
+- **i18n/RTL**: complete EN/FA dictionaries, `lang`/`dir` switching, logical
+  properties, Persian digits, Jalali date via `fa-IR-u-ca-persian`, RTL-aware
+  inputs with direction per field.
+- **Docs & examples**: refreshed README/README.fa, development guide
+  (`docs/development.md`), capability matrix (`docs/capability-matrix.md`),
+  6 decision records in `DECISIONS.md`, changelog, runnable template validator
+  example, runnable example project JSON, screenshots.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: staged execution, acceptance checklist, honest CI evidence,
+  no skipped criteria; plan/risks/tests recorded here. Stage 01 not started
+  until this report and green CI.
+- **architecture-guardian**: IR JSON is the single source of truth; templates
+  embedded/imported from `examples/templates` (test enforces disk == embedded);
+  Rust core isolated in `syntaxia-ir`; Tauri shell thin; TS validation mirror
+  explicitly bounded by shared fixtures (D-0003) and scheduled for WASM
+  unification in Stage 07.
+- **compiler-guardian**: validation never panics (proptest on arbitrary
+  strings/bytes); missing/newer/corrupt formats return bilingual errors; no raw
+  Serde/stack messages exposed; deterministic validation order.
+- **type-system-checker**: identifier/keyword rules validated (Unicode/Persian
+  letters allowed with `_`/digits after first; emoji/spaces/symbols rejected
+  with suggestions); full type system begins Stage 05.
+- **codegen-parity**: no backends yet; storage/validation parity between desktop
+  and browser preview tested with identical JSON protocol and shared fixtures.
+- **bug-hunter**: findings fixed during stage — DataFlow template had a
+  space-containing Persian keyword rejected by the validator (fixed to «بنما»
+  and locked by template tests); axe `label-content-name-mismatch` on language
+  toggles (removed overriding aria-label, kept visible-text names + title);
+  focusing the editor heading scrolled the page and exposed the skip link in
+  full-page screenshots (fixed with `preventScroll` + scroll reset); saving over
+  a corrupt project could overwrite damaged bytes (added preservation +
+  tests); Windows rename retry for transient locks.
+- **test-engineer**: unit, property/fuzz, fixture/golden, component, E2E,
+  accessibility and screenshot tests as listed above.
+- **cute-ux-guardian**: Scratch-cute white-gold look, mascot reacts to
+  state/errors, friendly empty/loading/error/recovery states, confirm dialog,
+  expert power in an expander without hiding functionality, no dead ends.
+- **accessibility-checker**: axe WCAG 2 A/AA zero violations on EN welcome,
+  FA editor and load-error screens; contrast unit tests for light & dark pairs;
+  skip link; semantic landmarks/headings; labeled inputs with inline errors and
+  `aria-invalid`/`aria-describedby`; live regions; focus-visible rings; dialog
+  focus management/Escape; reduced-motion disables animations/transforms.
+- **i18n-rtl-checker**: dictionary key parity test; Persian strings contain
+  Persian letters; `dir`/`lang` switching test; Vazirmatn computed-font check;
+  no RTL horizontal overflow; Persian numerals/time/Jalali date tests; EN/FA
+  screenshots.
+- **docs-examples-writer**: README/README.fa, development guide, capability
+  matrix, changelog, decision log, runnable example CLI + project, screenshots.
+- **performance-optimizer**: no performance claims made; production JS bundle
+  is 285 KB (88.5 KB gzip) plus local fonts, CSS 80.6 KB (27.5 KB gzip).
+  Benchmarks remain Stage 15/19 with published methodology.
+- **security-auditor**: Tauri capability set is only `core:default` (no shell/
+  fs/network plugins); strict production CSP and dev CSP; no secrets in repo;
+  project IDs validated against traversal; malformed files never executed;
+  errors sanitized; dependencies locked.
+- **release-manager**: Windows CI builds exe + NSIS installer artifacts;
+  full signing/updater/clean-VM installer tests belong to Stage 17 (needs owner
+  account/secrets when applicable).
+- **growth-community**: 5 starter templates with bilingual descriptions and
+  sample words form the community seed; gallery/sharing starts Stage 12.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome / starter picker | ![Welcome EN](docs/screenshots/stage-00-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-00-welcome-fa.png) |
+| Language editor | ![Editor EN](docs/screenshots/stage-00-editor-en.png) | ![Editor FA](docs/screenshots/stage-00-editor-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — verified by Windows CI
+  workspace tests (Tauri commands + storage) and successful `tauri build`
+  producing exe + NSIS installer. Interactive manual walkthrough on physical
+  Windows 10/11 remains part of release acceptance evidence (Stage 17) because
+  this environment has no Windows GUI; UI flows are proven in Chromium with
+  the same bridge contract.
+- [x] Automated tests pass and CI is green (Ubuntu + Windows run above).
+- [x] Docs and runnable examples updated (README/FA, development guide,
+  capability matrix, decisions, changelog, example CLI & project, templates).
+- [x] Persian RTL and accessibility checked (axe, contrast, font, overflow,
+  reduced motion tests; EN/FA screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / planned next (no silent drops)
+
+- No compiler/interpreter/playground yet — Stage 03–07 (no fake UI buttons).
+- Browser preview uses localStorage (labelled in UI + capability matrix);
+  desktop uses atomic files/journal.
+- Full manual Windows 10/11 VM walkthrough deferred to Stage 17.
+- Actions majors using Node 20 runtime will be bumped in Stage 17.
+
+---
+
+## Stage 01 · Cute Shell Design System — next
+
+Not started yet. Will build on this foundation without weakening Stage 00:
+full shell layout, onboarding/tips, theme & numeral toggles, polish and
+interaction design per docs/02, docs/16, docs/18, docs/23.
