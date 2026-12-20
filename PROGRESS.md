@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **1 / 20** (Stage 00 · Foundation)
-- Current stage: **Stage 01 · Cute Shell Design System** (starting next)
+- Completed stages: **2 / 20** (Stage 00 · Foundation, Stage 01 · Cute Shell Design System)
+- Current stage: **Stage 02 · Language IR Designer Core** (starting next)
 - Last updated: 2026-12-20
 
 ---
@@ -191,8 +191,158 @@ Ubuntu checks and the Windows Tauri build.
 
 ---
 
-## Stage 01 · Cute Shell Design System — next
+## Stage 01 · Cute Shell Design System — ✅ Complete (2026-12-20)
 
-Not started yet. Will build on this foundation without weakening Stage 00:
-full shell layout, onboarding/tips, theme & numeral toggles, polish and
-interaction design per docs/02, docs/16, docs/18, docs/23.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50686232432>
+- Commit verified: `99c919c` (`docs: stage 01 design system guide and updated project docs`)
+- **Web, core & accessibility (Ubuntu)** — success (1m51s): ESLint, `tsc --noEmit`,
+  78 Vitest tests, production build, Rust fmt/clippy/tests/example, Playwright
+  8 flows including dark-mode axe scan, palette/search/favorites, theme/numerals
+  persistence and screenshot capture. Artifact: `web-evidence`.
+- **Windows desktop app (Tauri 2)** — success (4m20s): frontend build, workspace
+  clippy/tests, `tauri build` exe + NSIS installer. Artifact: `windows-app`.
+- Previous Stage 00 report commit run `50683649580` also green (4m12s).
+
+### Implementation plan
+
+- **Modules**: `design/theme.ts` (System/Light/Dark resolution + CSP-safe
+  pre-render init), extended `i18n/I18nProvider` (theme + numerals preference
+  provider), `keywordCategories.ts` (jewel categories + favorites storage),
+  `PaletteSidebar`, `SamplePreview` (IR-driven live sample), `Confetti`,
+  reusable focus-trapped `Modal`, `PreferencesDialog`, `ShortcutsDialog`,
+  updated `TopBar`, `Mascot` (`dance` mood), `IdentityEditor` (category
+  filtering + focus request), refactored 3-pane editor shell in `App.tsx`.
+- **Data shapes/state**: persisted keys `syntaxia.studio.theme`,
+  `syntaxia.studio.numerals` (absent = auto, explicit true/false override),
+  `syntaxia.studio.palette.favorites` (validated category id list),
+  `syntaxia.studio.celebrated` (first-run confetti once); resolved theme on
+  `<html data-theme>`; no project format changes.
+- **Risks**: dark-mode contrast, RTL mirroring of new 3-pane shell and switches,
+  modal focus trapping, confetti triggering motion sensitivity or flaky
+  screenshots, theme flash vs strict CSP, preferences overriding Persian
+  defaults, palette/additions breaking Stage 00 flows.
+- **Test strategy**: unit tests for theme helpers, numeral formatting in both
+  directions, palette/search/focus/pin persistence, live sample updates,
+  shortcuts dialog, confetti-once behavior; Playwright adds dark-mode axe scan,
+  palette/search/favorites E2E, preferences persistence/reload, celebration and
+  shortcuts flows; EN/FA/dark screenshots regenerated; all Stage 00 tests kept
+  green unchanged in behavior.
+
+### What was built
+
+- **Theme system**: System/Light/Dark preference persisted and applied via
+  `data-theme` on `<html>`; dark espresso tokens (`#171310`/`#221D18`/`#2C251F`)
+  with cream text and gold accents; listens to OS theme changes while System is
+  selected; `initTheme()` runs in `main.tsx` before React renders without inline
+  scripts (strict CSP preserved).
+- **Persian numerals toggle**: Display settings switch; automatic default
+  (Persian UI → Persian digits, English UI → Latin digits) with explicit
+  persisted override applied to counts, saved timestamps, footer date, checks
+  badges and IR version, while keeping Jalali calendar text in Persian.
+- **Three-pane editor shell**:
+  - Left Palette sidebar: 5 jewel-colored categories (Basics, Logic, Loops,
+    Functions, Values), live search across English/Persian spellings, role ids,
+    category names and localized labels; result click clears search and focuses
+    the matching word input; category filter narrows the identity editor with a
+    clear "Showing …" banner and Show all action; pinned favorites strip
+    persisted in localStorage; friendly empty-search and empty-pins states.
+  - Center dotted-grid canvas wrapping the Language Identity card.
+  - Right rail: contextual mascot tip, live 5-line sample program rendered with
+    the user's own keywords (token colors, dark code window), Checks with
+    one-click fixes, expert IR expander.
+- **Alive and cute**: mascot `dance` mood; first-run golden confetti burst (28
+  gold/cream/rose pieces, fixed overlay, pointer-events none, aria-hidden,
+  auto-dismiss 1.65s, skipped immediately under reduced motion, shown once via
+  persisted flag); Settings button + dialog; Help button + keyboard shortcuts
+  dialog (`?` hotkey); reusable focus-trapped Modal (initial focus, Tab loop,
+  Escape/backdrop close, focus restore).
+- **Docs**: `docs/design-system.md` (tokens, typography, layout, components,
+  preferences, shortcuts, states, extension rules), updated README/README.fa,
+  development guide, capability matrix (including explicit deferred shell
+  pieces: canvas zoom/minimap/snap guides Stage 02; Build/share later), changelog
+  and decision records D-0007/0008/0009.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stage 00 gates retained and re-verified; CI green on Ubuntu
+  and Windows before starting Stage 02; no fake buttons for future features.
+- **architecture-guardian**: preference state layered in `I18nProvider` +
+  `design/theme.ts` + `keywordCategories.ts`; palette categories derive from
+  the existing keyword IR rather than duplicating blocks; project format
+  untouched; CSP not relaxed (no inline script).
+- **compiler-guardian / type-system-checker / codegen-parity**: no compiler or
+  backend changes; all Rust validation/storage tests and fixture parity tests
+  still green; sample preview is read-only derived UI.
+- **bug-hunter**: fixed palette labels that reused "Pick a starting language"
+  instead of Categories/Results; removed stray palette footer element; resolved
+  duplicate "Close" accessible names by renaming the shortcut action to Done;
+  made switch a single wrapping label (no duplicate associations); fixed theme
+  and favorites tests remounting with separate storage; confetti timer stable
+  via stable callbacks; reduced-motion confetti returns immediately; fixed
+  test expectation for localized sample greeting.
+- **test-engineer**: 78 Vitest tests (10 new Stage 01 tests incl. theme helper
+  suite and App shell flows), 8 Playwright flows covering new interactions and
+  persistence.
+- **cute-ux-guardian**: jewel categories, dotted canvas, live sample window,
+  mascot tip reactions, golden confetti + dance, warm hover springs, friendly
+  empty states, dark mode warmth; no enterprise gray.
+- **accessibility-checker**: axe WCAG 2 A/AA zero violations on welcome EN/FA,
+  editor EN/FA, dark editor and load error; modal focus trap + focus return +
+  Escape; switch focus ring and native checkbox; aria-pressed category/pin
+  controls; aria-live sample/palette status; reduced motion stops float, blink,
+  dance, confetti and hover transforms; contrast tests cover light + dark.
+- **i18n-rtl-checker**: all new strings in EN/FA dictionaries (key parity test
+  passes); Persian numerals toggle tested in both directions; RTL screenshots
+  and overflow test pass for new 3-pane layout, palette counts, switches and
+  shortcuts; Jalali date preserved.
+- **docs-examples-writer**: design system guide, README/FA, development guide,
+  capability matrix, changelog, decision records, fresh EN/FA/dark screenshots.
+- **performance-optimizer**: no performance claims; production bundle 306.9 KB
+  JS (94.5 KB gzip), 86 KB CSS (29.3 KB gzip); no benchmark claims added.
+- **security-auditor**: strict CSP preserved (theme init in module, not inline
+  script); no new IPC commands or permissions; all preference parsers validate
+  input and fail safe; no secrets introduced.
+- **release-manager**: Windows build/installer pipeline still green; no new
+  packaging requirements this stage.
+- **growth-community**: category/pin/palette foundation and celebration prepared
+  for later block palette/community surface; no gallery features claimed yet.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome / starter picker | ![Welcome EN](docs/screenshots/stage-01-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-01-welcome-fa.png) |
+| Editor shell | ![Editor EN](docs/screenshots/stage-01-editor-en.png) | ![Editor FA](docs/screenshots/stage-01-editor-fa.png) |
+| Dark mode editor | ![Dark editor](docs/screenshots/stage-01-editor-dark-en.png) | — |
+
+Stage 00 screenshots remain archived as `docs/screenshots/stage-00-*.png`.
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI workspace tests
+  and `tauri build` exe/NSIS green; interactive manual Windows walkthrough
+  remains tracked for Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above, Ubuntu + Windows).
+- [x] Docs and runnable examples updated (design system guide, README/FA,
+  development, capability matrix, changelog, decisions).
+- [x] Persian RTL and accessibility checked (axe EN/FA/dark, overflow,
+  Vazirmatn font, numerals toggle, reduced motion, modal keyboard flow).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Canvas zoom, minimap and snap guides are deferred to Stage 02 with the real
+  designer canvas (not shown as fake controls).
+- Build/share controls remain absent until compiler/community stages.
+- Manual Windows 10/11 interactive walkthrough and action major bumps remain
+  tracked for Stage 17.
+
+---
+
+## Stage 02 · Language IR Designer Core — next
+
+Not started yet. Will build on the Stage 01 shell: template chooser, keyword
+editor, syntax blocks, operators, types strictness, feature toggles and live
+sample code per docs/03, without weakening Stage 00/01 gates.
