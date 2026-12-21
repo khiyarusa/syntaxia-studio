@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **5 / 20** (Stages 00–04 complete; Milestone 1 reached)
-- Current stage: **Stage 05 · Type System** (next)
+- Completed stages: **6 / 20** (Stages 00–05 complete; Milestone 1 reached)
+- Current stage: **Stage 06 · Rust Codegen Native** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -799,9 +799,131 @@ Stage 00/01 screenshots remain archived.
 
 ---
 
-## Stage 05 · Type System — next
+## Stage 05 · Type System — ✅ Complete (2026-12-21)
 
-Not started yet. Will implement optional gradual typing (dynamic, inferred,
-strict), primitives, lists, maps, structs, enums, unions, generics, null
-safety, and plain-language type errors with examples per docs/05, docs/28,
-without weakening Stages 00–04.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50780872225>
+- Commit verified: `54f6492` (`docs: stage 05 type system docs and decisions`)
+- **Web, core & accessibility (Ubuntu)** — success (2m40s): ESLint, typecheck,
+  211 Vitest tests, build, Rust fmt, clippy for four core crates, Rust tests
+  (IR 30, compiler 10, interpreter 14, types 3), examples, 19 Playwright flows
+  incl. Stage 05 typed/inferred/cyclic-type flows and axe scans.
+- **Windows desktop app (Tauri 2)** — success (4m17s): workspace clippy/tests
+  (incl. `check_program` command) and `tauri build` exe + NSIS installer.
+
+### Implementation plan
+
+- **Rust**: new `crates/syntaxia-types` gradual checker; parser/AST additions
+  (type annotations, nullable/union syntax, generic type params, `null`, struct
+  literals, member/enum access); interpreter runtime values for null/struct/enum;
+  IR `types` definitions + validation E1010–E1012 with `FixAction::SetTypes`;
+  Tauri `check_program` (9 IPC commands).
+- **TypeScript**: mirrors `src/typeChecker.ts`, parser/interpreter updates,
+  project normalization, reducer `setTypeDefinitions`, `TypesEditor`, strict
+  sample annotations, Playground type gate/inferred chips/example snippets.
+- **Fixtures**: 25 shared type fixtures + 3 parser + 1 interpreter additions
+  (32 validation, 23 parser, 21 interpreter, 25 type total).
+- **Risks**: Rust/TS checker drift; type-system gaps blocking valid samples;
+  cyclic custom types; null-safety confusion; parser ambiguity for annotations
+  and struct literals; legacy project compatibility; RTL editor inputs.
+- **Test strategy**: shared fixtures for all four validator/parser/interpreter/
+  type layers in Rust and TS; Rust sandbox/trace/fuzz tests preserved; App tests
+  for types editor cyclic repair, strict typed runs, blocked errors/examples,
+  inferred chips; Playwright Stage 05 flows (strict/inferred/generic/custom
+  types/Persian) + axe scans; screenshots regenerated.
+
+### What was built
+
+- **Gradual type checker**: dynamic mode skips static checks; inferred mode
+  infers variables/expressions/lists/maps/calls/indexing and checks annotations,
+  assignments, operators, struct/enum/union/generics; strict mode additionally
+  requires variable (E7001) and parameter (E7002) annotations. Supports
+  primitives, `list<T>`, `map<T>`, nullable `T?` (feature-gated, E7011),
+  inline/named unions, structs, enums, generic functions `<T>` with structural
+  argument binding and return substitution, null-safety E7010, E7003–E7020
+  diagnostics with EN/FA messages, hints and concrete code examples.
+- **Custom types in IR & designer**: additive `types` (structs/enums/unions)
+  with validation E1010–E1012 (names/duplicates, fields/variants/member types,
+  cycle detection across structs/unions) and one-click `setTypes` repair;
+  templates ship sample types; legacy projects default empty; TypesEditor adds/
+  edits/removes definitions with undo/autosave.
+- **Typed language syntax & runtime**: annotations on `let`, params, returns;
+  generic declarations; nullable/union types; `null` literal; struct literals
+  `Point { x: 1, y: 2 }`; member access `p.x` and enum variants `Status.Ok`;
+  interpreter displays/equality/errors for struct/enum/null (E6017/E6018).
+- **Playground integration**: live type-check box (dynamic notice, checking,
+  success + inferred chips, error cards with hint/example), Run blocked on type
+  errors, strict sample program auto-annotated, 9th IPC `check_program` plus
+  browser mirror.
+- **Docs/examples**: README/FA, development semantics, design-system type UI,
+  capability matrix, changelog, decisions D-0019/0020/0021, Stage 05 screenshots.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stages 00–04 gates retained; Ubuntu + Windows CI green
+  before Stage 06; no silent type drops (limitations in capability matrix).
+- **architecture-guardian**: type definitions live in versioned IR; checker
+  consumes IR+AST only; additive defaults preserve legacy projects; one new IPC
+  command; shared fixture contracts.
+- **compiler-guardian / type-system-checker**: parity fixtures across Rust/TS,
+  no panics on arbitrary/malformed input, diagnostics sorted and positioned,
+  hypothesis examples/hints verified in tests.
+- **codegen-parity**: interpreter/parser/checker mirrors locked by 32+23+21+25
+  shared fixtures; documented unification at Stage 07.
+- **bug-hunter**: fixed Core fixture sources using wrong localized keyword
+  (`function` instead of `fn`) caught by parser tests; fixed type editor e2e
+  forgetting to set cyclic field type; ensured strict sample includes
+  annotations; legacy project normalization for missing `types`; clippy fixes
+  (result size, if-same-then-else, test enum naming); nested cast cleanup.
+- **test-engineer**: 211 Vitest tests (incl. 28 type checker tests), 19
+  Playwright flows, 25 shared type fixtures, Rust type tests; all prior suites
+  preserved.
+- **cute-ux-guardian**: friendly type cards with hints/examples, inferred type
+  chips, guided cyclic repair, annotated sample programs, no dead ends.
+- **accessibility-checker**: labeled types editor inputs, native focus rings,
+  `aria-live` type checking status, axe zero violations on strict/inferred/
+  Persian/error screens.
+- **i18n-rtl-checker**: all new strings in EN/FA; Persian type success/errors,
+  RTL inputs/type editor, Persian numerals in locations; RTL screenshots/axe.
+- **docs-examples-writer**: docs updated in stage; fixtures/examples runnable.
+- **performance-optimizer**: no claims; production JS 434.3 KB (127.0 KB
+  gzip), CSS 108.1 KB (31.5 KB gzip).
+- **security-auditor**: checker/runtime remain sandboxed (no new I/O); type
+  errors never panic; IPC typed; no secrets.
+- **release-manager**: Windows build/installer green with 4 core crates.
+- **growth-community**: typed templates and custom types enrich future gallery
+  templates; no community surface added yet.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-05-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-05-welcome-fa.png) |
+| Editor + custom types + type-checked playground | ![Editor EN](docs/screenshots/stage-05-editor-en.png) | ![Editor FA](docs/screenshots/stage-05-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-05-editor-dark-en.png) | — |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI tests
+  `check_program` + workspace suites and builds exe/NSIS; interactive manual
+  Windows walkthrough remains tracked for Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated.
+- [x] Persian RTL and accessibility checked.
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Unannotated parameters/returns act as `any`; no flow-sensitive narrowing;
+  no class/async object types or generic custom type definitions yet
+  (documented in capability matrix / D-0019).
+- Canvas zoom/minimap remain deferred as tracked.
+
+---
+
+## Stage 06 · Rust Codegen Native — next
+
+Not started yet. Will transpile typed AST to Rust, compile native Windows
+executables with friendly diagnostics and honest benchmarks per docs/07,
+without weakening Stages 00–05.
