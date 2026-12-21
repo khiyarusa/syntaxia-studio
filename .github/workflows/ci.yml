@@ -51,6 +51,9 @@ jobs:
       - name: Production frontend build
         run: npm run build
 
+      - name: Security policy checks
+        run: python3 scripts/security_checks.py
+
       - name: Rust formatting
         run: cargo fmt --all -- --check
 
