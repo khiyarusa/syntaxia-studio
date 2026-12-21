@@ -8,12 +8,30 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 11 · Package Manager ✅
+## Status — Stage 12 · Gallery & Community ✅
 
-Stages 00–11 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–12 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **Offline package manager**: new `crates/syntaxia-packages` + TS mirror
+- **Offline-first community gallery**: bundled catalog
+  `examples/gallery/languages.json` with all six starters plus two community
+  showcase languages (**Nava** English inferred indentation, **Mina** Persian
+  poetry braces), each carrying a full validated IR language definition, tags,
+  bilingual description, baseline rating and runnable examples with expected
+  output. Top-bar **Gallery** modal (FA: گالری) with search, sort (featured/
+  rating/name), live **Run example** output, 5-star rating with local
+  persistence and averaged display, **Use this language** one-click install into
+  the editor (autosaved; safe replace confirm when a project is open), and
+  share/import of validated JSON language bundles with friendly bilingual errors
+  and duplicate protection. Imported languages persist with an **Imported**
+  badge. Desktop persists ratings/imports atomically in app-data
+  `gallery/state.json` via 18th/19th Tauri IPC commands `load_gallery_state` /
+  `save_gallery_state`; browser uses localStorage with corruption-safe
+  normalization. All bundled languages/examples are test-validated and run
+  byte-for-byte (strict/inferred type-checked); EN/FA, RTL, axe clean.
+- **Selected docs**: [`docs/gallery.md`](docs/gallery.md).
+
+- **Offline package manager (Stage 11)**: new `crates/syntaxia-packages` + TS mirror
   (`src/packages.ts`, locked by 14 shared fixtures) manage helper libraries
   written in the user's language: `PackageManifest` catalog
   (`examples/packages/registry.json` with Salam/Pixel/Core packages), semver
@@ -210,27 +228,30 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 11 packages) | Editor — Persian RTL |
+| Editor — English (Stage 12 gallery) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-11-editor-en.png) | ![Persian editor](docs/screenshots/stage-11-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-12-editor-en.png) | ![Persian editor](docs/screenshots/stage-12-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-11-welcome-en.png) | ![Dark editor](docs/screenshots/stage-11-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-12-welcome-en.png) | ![Dark editor](docs/screenshots/stage-12-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-11-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-11-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-12-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-12-embed-widget-fa.png) |
+| **Community gallery** | **Community gallery (Persian RTL)** |
+| ![Gallery EN](docs/screenshots/stage-12-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-12-gallery-fa.png) |
 | **Library packages** | **Library packages (Persian RTL)** |
-| ![Packages EN](docs/screenshots/stage-11-packages-en.png) | ![Packages FA](docs/screenshots/stage-11-packages-fa.png) |
+| ![Packages EN](docs/screenshots/stage-12-packages-en.png) | ![Packages FA](docs/screenshots/stage-12-packages-fa.png) |
 | **Docs guide** | **Docs guide (Persian RTL)** |
-| ![Docs guide](docs/screenshots/stage-11-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-11-docs-guide-fa.png) |
+| ![Docs guide](docs/screenshots/stage-12-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-12-docs-guide-fa.png) |
 | **Library packs** | **VS Code extension panel** |
-| ![Packs panel](docs/screenshots/stage-11-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-11-vscode-panel-en.png) |
+| ![Packs panel](docs/screenshots/stage-12-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-12-vscode-panel-en.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-10-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-11-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 Standard library reference: [`docs/stdlib.md`](docs/stdlib.md).
 VS Code generator reference: [`docs/vscode.md`](docs/vscode.md).
 Docs generator reference: [`docs/docs-generator.md`](docs/docs-generator.md).
 Package manager reference: [`docs/packages.md`](docs/packages.md).
+Gallery reference: [`docs/gallery.md`](docs/gallery.md).
 
 ## Quick start
 
@@ -241,8 +262,8 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (252)
-npm run test:e2e                          # Playwright UI/RTL/a11y (28 flows)
+npm test                                  # Vitest unit/component tests (258)
+npm run test:e2e                          # Playwright UI/RTL/a11y (29 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates
@@ -269,7 +290,7 @@ crates/syntaxia-vscode/   VS Code extension + deterministic VSIX generator
 crates/syntaxia-docs/     Bilingual docs, runnable cookbook + offline HTML site
 crates/syntaxia-packages/ Offline package manager: semver, lockfile, security scan
 src/                      React + TypeScript UI (designer, parser, playground, share, embed widget, i18n)
-src-tauri/                Tauri 2 Windows shell + 17 IPC commands
+src-tauri/                Tauri 2 Windows shell + 19 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
 examples/fixtures/        Shared validation/parser/interpreter/type fixtures
 examples/projects/        Runnable example project
@@ -278,9 +299,11 @@ examples/stdlib/          Runnable standard-library pack examples
 examples/vscode/salam/    Golden generated VS Code extension example
 examples/docs/salam/      Golden generated docs + runnable examples
 examples/packages/        Bundled offline package catalog (registry.json)
+examples/gallery/         Bundled community language gallery + examples
 docs/vscode.md            VS Code extension generator reference
 docs/docs-generator.md    Docs & examples generator reference
 docs/packages.md          Offline package manager reference
+docs/gallery.md           Community gallery, ratings & bundle reference
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations

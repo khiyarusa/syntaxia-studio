@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 11 (Package Manager)
+# Capability Matrix — Stage 12 (Gallery & Community)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -51,6 +51,11 @@ UI so no capability is silently different. Future stages expand this table.
 | Security scanning + explicit opt-in | ✅ W1101 file/network helpers block install until reviewed checkbox; W1102 large source warning; E1109 storage error | ✅ same | Static pattern scan; runtime permission prompts still apply |
 | Package UI: Try example + Insert helpers | ✅ installed sources + example run through active bridge with live output; insert prepends source to playground (undoable/autosaved) | ✅ | Friendly empty state for languages with no packages |
 | Remote package registry / publishing | ❌ offline bundled catalog only | ❌ | Stage 12 gallery covers community discovery offline-first; no accounts/network required |
+| Bundled community gallery of languages + examples | ✅ `examples/gallery/languages.json` (8 entries incl. Nava, Mina) + Gallery modal | ✅ same catalog; all examples run via TS interpreter | Every bundled language validated; every example runs with type checking when active and matches expected output |
+| Search, sort, live example runs, one-click install | ✅ search/sort featured-rating-name; Run example with live output; Use this language builds autosaved project (confirm when replacing) | ✅ | Imported/installed projects autosave like starter templates |
+| Ratings | ✅ 5-star control, averaged with baseline, persisted in app-data `gallery/state.json` via IPC `load_gallery_state`/`save_gallery_state` | ✅ localStorage persistence, corruption-safe normalization | Per-device ratings; baseline editorial count; click same star clears |
+| Share/import language bundles | ✅ Copy bundle JSON; validated import with duplicate protection + Imported badge persisted | ✅ | Validation: JSON/shape/slug/rating/examples/IR parse/zero validation errors; bilingual errors |
+| Hosted gallery / moderation / global ratings | ❌ offline-first bundled catalog + clipboard bundles only | ❌ | No accounts/server/network; future hosted option would need owner infra |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |

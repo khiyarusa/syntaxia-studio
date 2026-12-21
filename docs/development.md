@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (28 flows) writes fresh Stage 11 screenshots to
+The Playwright suite (29 flows) writes fresh Stage 12 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs and packages screens. Vitest runs 252 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages and gallery screens. Vitest runs 258 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -231,6 +231,31 @@ sources via **Insert helpers** (dispatch `setPlaygroundCode`, undoable). Tests
 cover example execution through the interpreter, sensitive opt-in in UI/E2E,
 lock persistence across reload and E1105 uninstall protection.
 
+### Community gallery (Stage 12)
+
+`examples/gallery/languages.json` is the canonical gallery catalog: full
+`LanguageDefinition` entries (six starters + community `nava` English inferred
+indentation and `mina` Persian poetry braces) with author/license/tags/baseline
+rating/featured flag and runnable examples carrying expected output.
+`src/gallery.ts` provides `BUILTIN_GALLERY`, `emptyGalleryState`,
+`normalizeGalleryState` (filters ratings to whole 1–5 and re-validates imported
+entries), `allGalleryEntries`, `parseGalleryBundle` / `exportGalleryBundle`
+bundle format `{formatVersion:1,kind:'syntaxia-language',entry}` validated via
+`parseProjectJson` + `validateLanguage` with bilingual errors,
+`addImportedEntry` duplicate protection, `displayedRating` averaging baseline
++ user rating, and `buildProjectFromGalleryEntry` (code from first example,
+rtlCode for Persian keywords). `GalleryDialog` implements search/sort, star
+ratings, live example runs via `bridge.runProgram`, bundle copy/import and
+`Use this language`; `App` handles one-click project load or safe-replace
+confirmation and autosaves. Bridge methods `loadGalleryState`/`saveGalleryState`
+persist JSON state: browser localStorage key `syntaxia.studio.v1.gallery`
+(corruption-safe fallback), desktop Tauri commands 18–19
+`load_gallery_state`/`save_gallery_state` atomically writing app-data
+`gallery/state.json` (tested in Windows CI). TopBar exposes the Gallery button
+and keyboard shortcuts are disabled while the gallery is open. Tests:
+`src/gallery.test.ts`, 2 App tests, Playwright Stage 12 flow with axe and
+EN/FA screenshots.
+
 ### Type system semantics (Stage 05)
 
 Modes: `dynamic` skips static checking; `inferred` checks expressions,
@@ -316,13 +341,14 @@ crates/syntaxia-vscode/    VS Code extension generator (grammar, snippets,
                            extension host script) + deterministic VSIX writer
 crates/syntaxia-docs/      Bilingual docs, runnable cookbook + offline HTML
 crates/syntaxia-packages/  Offline package manager (semver, lockfile, scan)
-src-tauri/                 Tauri 2 shell + 17 IPC commands (app_info,
+src-tauri/                 Tauri 2 shell + 19 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
                            run_program, check_program, generate_rust,
                            build_native, export_web, export_vscode_extension,
                            export_docs, list_packages, install_package,
-                           uninstall_package)
+                           uninstall_package, load_gallery_state,
+                           save_gallery_state)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
@@ -334,6 +360,7 @@ src/                       React + TypeScript UI
   ├─ share.ts              stateless #share= base64url payload + embed snippet
   ├─ docs.ts               adaptive cookbook examples + tutorial steps
   ├─ packages.ts           package resolver/security mirror + lock helpers
+  ├─ gallery.ts            gallery catalog, bundles, ratings + project builder
   ├─ stdlib.ts             browser stdlib helpers (sha256, base64, Jalali)
   ├─ packs.ts              pack registry import for the Library packs UI
   ├─ components/           mascot, palette, live sample, designer panel
@@ -399,7 +426,7 @@ browser interpreter so it works in any page without a build step.
 
 ### IPC capability surface
 
-Seventeen allowlisted commands are exposed (no shell, filesystem or network
+Nineteen allowlisted commands are exposed (no shell, filesystem or network
 plugin
 in `src-tauri/capabilities/default.json`. The CSP blocks remote scripts, styles
 and fonts; all fonts are bundled locally via `@fontsource`.

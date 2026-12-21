@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Stage 12 — Gallery & Community
+- Added offline-first gallery catalog `examples/gallery/languages.json` with
+  six starter languages plus community showcase Nava (EN inferred indentation)
+  and Mina (Persian poetry braces), full validated IR definitions, bilingual
+  metadata, tags, baseline ratings and runnable examples with expected output.
+- Added `src/gallery.ts` (catalog access, state normalization, validated
+  share-bundle import/export with friendly bilingual errors, duplicate
+  protection, rating math, one-click project builder) and top-bar **Gallery**
+  modal (search, sort, live example runs, 5-star ratings, Use this language
+  with autosave/safe replace, copy/import bundles, imported badges) fully
+  EN/FA/RTL/axe.
+- Added gallery state persistence: browser localStorage corruption-safe;
+  18th/19th Tauri IPC commands `load_gallery_state`/`save_gallery_state` atomic
+  app-data `gallery/state.json` with Windows CI round-trip test.
+- Added `src/gallery.test.ts` (catalog validation/all examples/type checks,
+  bundle validation/roundtrip, state/rating/project/bridge persistence),
+  2 App tests (258 Vitest total), Playwright Stage 12 flow (29 flows);
+  docs/gallery.md, README/FA, capability matrix, design system, development
+  guide, decisions D-0036/D-0037, stage-12 screenshots.
+
 ### Stage 11 — Package Manager
 - Added `crates/syntaxia-packages`: package manifest catalog
   (`examples/packages/registry.json`), semver constraint matching, dependency-

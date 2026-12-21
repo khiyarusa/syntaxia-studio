@@ -757,3 +757,67 @@ consequences, and how to revisit it.
   syntax and then enable opt-in automatic imports; Stage 12 gallery can share
   package catalogs.
 
+## D-0036 — Offline-first gallery with bundled catalog, local ratings and bundle sharing (Stage 12)
+
+- **Context:** docs/12 asks for a public gallery of languages with ratings,
+  examples and one-click install; the project has no backend/accounts and must
+  work offline on Windows, while tests must keep catalog languages/examples
+  honest.
+- **Options:** (a) build a hosted gallery service with accounts and global
+  ratings; (b) bundle a JSON catalog with local per-device ratings and
+  clipboard share bundles; (c) generate gallery entries only from the six
+  starters at runtime with no metadata.
+- **Decision:** (b)+(c). `examples/gallery/languages.json` is the canonical
+  bundled catalog: six starters plus two community showcase languages (`nava`
+  English inferred indentation, `mina` Persian poetry braces), each with a full
+  `LanguageDefinition`, bilingual description, author/license, tags, editorial
+  baseline rating, featured flag and runnable examples with expected output. A
+  TS library (`src/gallery.ts`) validates every language via
+  `parseProjectJson`+`validateLanguage`, runs examples in tests with the browser
+  interpreter/type checker, shows live Runs, lets users rate 1–5 stars (local
+  rating persists; displayed average includes it), installs with one click
+  (project builder + autosave; safe replace confirmation when a project is
+  open), and copies/imports JSON bundles
+  `{formatVersion:1,kind:'syntaxia-language',entry}` with friendly bilingual
+  validation errors and duplicate-id rejection. Ratings/imported entries persist
+  locally: localStorage `syntaxia.studio.v1.gallery` in browser, app-data
+  `gallery/state.json` on desktop via Tauri commands 18–19
+  `load_gallery_state`/`save_gallery_state` (atomic temp+rename, generic JSON
+  object validation, Windows CI test). TopBar opens a large accessible Gallery
+  modal; keyboard shortcuts pause while open.
+- **Consequences:** No accounts, servers or network; gallery works identically
+  in browser preview and Windows app. Ratings are per-device and baseline counts
+  editorial; community sharing happens by bundle copy/paste. Imported bundles
+  are re-validated on load so corrupted storage cannot inject invalid languages.
+  Hosted global ratings/moderation remain a future option requiring owner
+  infrastructure.
+- **Revisit:** Stage 17 release could add an opt-in hosted gallery if the owner
+  provides infrastructure; Stage 16 could add bundle signing.
+
+## D-0037 — Language bundle format and safety validation (Stage 12)
+
+- **Context:** Sharing a language between users needs a portable format that
+  cannot silently import broken or unsafe definitions.
+- **Options:** (a) share raw `LanguageDefinition` JSON; (b) wrap full gallery
+  entry in an envelope with format/kind; (c) only share URL hash links (size
+  limited, no examples metadata).
+- **Decision:** (b). Bundle format
+  `{formatVersion:1,kind:'syntaxia-language',entry}` where `entry` is a
+  `GalleryEntry` (language, author, license, tags, rating, featured, examples).
+  `parseGalleryBundle` validates JSON, envelope version/kind, id pattern
+  `^[a-z0-9-]+$`, author/license/tags, rating range/count, at least one example
+  with bilingual title/description/source/text output lines, runs
+  `parseProjectJson` for structural normalization and `validateLanguage` for
+  zero errors; errors are friendly bilingual messages and nothing is imported
+  on failure. Duplicate ids (against builtin or imported) are rejected with a
+  friendly error. `exportGalleryBundle` produces pretty JSON used by Copy share
+  bundle; clipboard failure falls back to filling the import textarea so nothing
+  is lost. `normalizeGalleryState` re-validates imported entries on every load.
+- **Consequences:** Portable, offline, diffable text bundles with examples;
+  imports fail closed and explain why in EN/FA; `buildProjectFromGalleryEntry`
+  sets playground code to the first example and RTL code for Persian keywords.
+  Bundles are unsigned (integrity is user-reviewed via examples); signing can
+  arrive with security hardening.
+- **Revisit:** Stage 16 security hardening can add optional signatures; Stage
+  10 docs generator could export docs alongside bundles.
+

@@ -261,6 +261,25 @@ code-word language, nine words) and **Design choices**:
   with live region; empty state uses the playground empty hint. All EN/FA,
   axe-scanned, with list/tabular text not relying on color alone.
 
+## Community gallery dialog (Stage 12)
+
+- **Gallery** secondary pill button in the top bar (visible on welcome and
+  editor) opens a large accessible modal (`max-width: 920px`, scrollable,
+  focus trap, Escape/backdrop close, Done button) with an editorial intro and
+  tool layout: search field + sort select (stacked below 640px), then a
+  responsive grid of language cards.
+- Each card: language name, author/license meta with green **Imported** pill
+  where relevant, gold **Featured** badge, bilingual description, tag chips,
+  rating summary (`4.5 out of 5 · 7 ratings` in localized digits), five gold
+  star buttons with focus rings and `aria-pressed` + “Your rating”, example
+  blocks with dark code window, secondary **Run example**, primary **Use this
+  language**, secondary **Copy share bundle** (switches to **Bundle copied!**),
+  and a docs-style live output card.
+- Share/import details expander uses the white-gold bordered panel, monospace
+  textarea (`dir=ltr`), primary **Import language**, green success status or
+  rose friendly alert; friendly empty state for no search matches. Fully EN/FA,
+  RTL, dark-mode compatible and axe clean.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in
