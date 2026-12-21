@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Stage 03 — Grammar & Parser Generator
+- Added `syntaxia-compiler` crate: IR-driven EBNF grammar generator, Unicode/
+  Persian lexer (indentation or brace blocks, comments, Persian digits, full
+  identifier support), recursive-descent parser with standard operator
+  precedence, AST, token views, error recovery and bilingual diagnostics with
+  line/column and suggestions. Features and operator groups gate the grammar
+  with `E5006`/`E5007`; keyword/logic-word collisions warn (`W1007`).
+- Added `parse_program` Tauri IPC command (7 commands total) and matching
+  browser-preview TypeScript parser locked to Rust via 18 shared parser fixtures
+  (acceptance, statement kinds, diagnostic codes and positions) plus proptest
+  and prefix-fuzz panic-freedom tests.
+- Added the Stage 03 “Try your syntax” panel: source editor seeded from the
+  live sample, RTL code display toggle (`workspace.rtlCode`), live success
+  summary, issue cards, expandable AST and token chips. Workspace code/RTL edits
+  participate in undo/redo and crash-safe autosave.
+- Added `syntaxia-ir` W1007 keyword/logic-word collision warning with one-click
+  fix; added `rtlCode` to `WorkspaceState` with legacy default false; CI now
+  lints/tests `syntaxia-compiler` and runs its parse demo; 127 Vitest tests,
+  12 Playwright flows and refreshed Stage 03 screenshots.
+
 ### Stage 02 — Language IR Designer Core
 - Extended the versioned IR additively (backward-compatible defaults, still
   `irVersion: 1`): `templateKind` (education/scripting/game/data/systems/web),

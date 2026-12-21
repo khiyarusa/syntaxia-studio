@@ -211,3 +211,60 @@ consequences, and how to revisit it.
   README and template tests updated. Stage 07 will add real WASM/web execution.
 - **Revisit:** Stage 07/24 if the example-language set is expanded with full
   docs, cookbook and gallery listings.
+
+## D-0013 — Parser TypeScript mirror locked by shared fixtures (Stage 03)
+
+- **Context:** Stage 03 adds a real lexer/parser in Rust. The Windows desktop
+  app calls it over IPC, but browser preview/E2E tests need the panel to work
+  before the Stage 07 WASM build exists, and silent divergence is forbidden.
+- **Options:** (a) hide/disable parser UI in browser preview; (b) compile Rust
+  to WASM now; (c) implement a TypeScript mirror (like validation in D-0003)
+  locked to Rust by shared fixtures.
+- **Decision:** (c). `examples/fixtures/parser-cases.json` (18 cases) asserts
+  acceptance, top-level statement kinds, diagnostic codes and line/column in
+  both implementations; both suites also fuzz arbitrary/truncated input for
+  panic freedom. Rust remains canonical and powers the Tauri `parse_program`
+  command.
+- **Consequences:** Live parser feedback works in both modes and CI catches
+  drift immediately; two parsers to maintain briefly.
+- **Revisit:** Stage 07 — replace the TS mirror with shared WASM core while
+  keeping parser fixtures as conformance tests.
+
+## D-0014 — Parser grammar scope and IR gating rules (Stage 03)
+
+- **Context:** The parser must be generated from the IR and never panic on
+  user input, while keeping the Stage 03 language surface small enough to be
+  trustworthy before types/runtime exist.
+- **Options:** (a) parse a fixed grammar ignoring designer choices; (b) derive
+  keywords, block style, operator groups and feature availability from the IR
+  and gate disabled constructs with friendly diagnostics; (c) silently accept
+  disabled features.
+- **Decision:** (b). Keywords use the primary `keywordLanguage` spelling;
+  blocks follow `syntaxStyle`; logic operators use canonical words `and`, `or`,
+  `not`; arithmetic/comparison symbols are fixed; assignment (`=`) is always
+  available for `let` declarations and gated for reassignment; functions, lists
+  and maps produce `E5006` when disabled; disabled operator use produces
+  `E5007`. Comments accept `//` and `#`. Parser hints are actionable, and
+  malformed programs recover at statement boundaries.
+- **Consequences:** Designer choices are honest end to end and the parser is
+  deterministic with full Unicode support; customizable operator symbols and
+  Persian logic words remain future IR work.
+- **Revisit:** Stage 18 advanced features / docs/03 if custom operator symbols
+  are added; keep parser fixtures updated in the same change.
+
+## D-0015 — Workspace code and RTL flag stored in ProjectFile (Stage 03)
+
+- **Context:** The parser panel needs the user's source and RTL display choice
+  to survive crash recovery and relaunch with undo/redo everywhere.
+- **Options:** (a) component state/localStorage; (b) add `rtlCode` to the
+  existing workspace state and store code there, both through the undoable
+  project history and autosave journal.
+- **Decision:** (b). `WorkspaceState` gains `rtlCode` (default false for old
+  projects); reducer actions `setPlaygroundCode` and `setRtlCode` commit to
+  history; undo/redo now restores full snapshots including workspace state.
+- **Consequences:** Source and display preference are journaled with the
+  language definition and participate in Ctrl/Cmd+Z; no project format bump is
+  needed because the field is additive with a default.
+- **Revisit:** Stage 04 interpreter state (variables, output) can extend
+  workspace similarly while keeping defaults backward compatible.
+

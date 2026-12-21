@@ -108,6 +108,19 @@ code-word language, nine words) and **Design choices**:
 - **Live sample** reacts to keywords, syntax style, operator groups, functions
   and lists, with token colors inside a dark code window.
 
+## Grammar & parser panel (Stage 03)
+
+- **Try your syntax** card in the center canvas: labelled monospace textarea
+  (`dir` follows the persisted right-to-left code display checkbox; logical
+  border and focus ring), friendly empty state with an **Insert sample program**
+  button, live checking state, green success callout with statement/token
+  counts, rose-tinted issue cards with code badge, line/column location and
+  suggestion line, and expandable expert details for the parsed AST (JSON,
+  `dir="ltr"`) and token chips (keyword chips gold-tinted).
+- All parser copy exists in English and Persian; Arabic/Persian keywords render
+  in isolated token chips; status regions are `aria-live="polite"` and issues
+  use the same bilingual diagnostic typography as validation.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

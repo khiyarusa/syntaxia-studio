@@ -38,14 +38,28 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (10 flows) writes fresh Stage 02 screenshots to
+The Playwright suite (12 flows) writes fresh Stage 03 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 102 tests
-across validation parity (including designer rules/fixes), reducer/history,
-browser storage/project normalization, i18n/formatting, tokens/contrast,
-theme helpers and App flows.
+`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 127 tests
+across validation parity, parser fixture parity, reducer/history, browser
+storage/project normalization, i18n/formatting, tokens/contrast, theme helpers
+and App flows. Rust runs `syntaxia-ir` tests plus `syntaxia-compiler` parser
+fixtures, AST/precedence tests and proptest panic-freedom tests.
+
+### Parser semantics (Stage 03)
+
+The grammar is derived from `LanguageDefinition`: primary `keywordLanguage`
+spellings form keywords, `syntaxStyle` chooses indentation (INDENT/DEDENT
+blocks) or braces, `operators` flags enable arithmetic/comparison/logic/
+assignment operators (`and`, `or`, `not` for logic), and `features` gate
+functions, lists and maps with friendly `E5006` errors. `let` declarations and
+`print` statements always work; comments use `//` or `#`. Parser diagnostics use
+`E5001`–`E5012` with 1-based line/column and bilingual messages plus hints.
+Both Rust and TypeScript parsers run `examples/fixtures/parser-cases.json`
+(18 cases) for acceptance, statement kinds, diagnostic codes and positions;
+Stage 07 will unify them through WASM.
 
 ## Architecture (Stage 01)
 
@@ -57,9 +71,14 @@ crates/syntaxia-ir         Rust core                 ▼
   ├─ diagnostics.rs        bilingual diagnostics, one-click fixes
   ├─ templates.rs          embedded templates
   └─ storage.rs            atomic writes, journal, backup, recovery
-src-tauri/                 Tauri 2 shell + 6 IPC commands (app_info,
+crates/syntaxia-compiler/  Rust front-end
+  ├─ grammar.rs            EBNF grammar generated from IR
+  ├─ lexer.rs              Unicode/Persian lexer, indentation/braces, comments
+  ├─ parser.rs             recursive-descent parser, recovery, gating
+  └─ ast.rs                serializable AST, tokens, parse diagnostics
+src-tauri/                 Tauri 2 shell + 7 IPC commands (app_info,
                            list_templates, create_project, load_project,
-                           save_project, validate_project)
+                           save_project, validate_project, parse_program)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
@@ -77,7 +96,9 @@ src/                       React + TypeScript UI
 `docs/design-system.md` documents tokens, typography, layout, components,
 preferences, shortcuts, accessibility rules and how to extend them. Preference
 storage keys: `syntaxia.studio.theme`, `syntaxia.studio.numerals`,
-`syntaxia.studio.palette.favorites`, `syntaxia.studio.celebrated`.
+`syntaxia.studio.palette.favorites`, `syntaxia.studio.celebrated`. Project
+workspace stores `playgroundCode` and `rtlCode`; both are undoable and
+journaled like the language IR.
 
 ### Data shapes
 

@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 02 (Language IR Designer Core)
+# Capability Matrix — Stage 03 (Grammar & Parser Generator)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests and the future web export; it is clearly labelled in the
@@ -11,6 +11,11 @@ UI so no capability is silently different. Future stages expand this table.
 | Designer core: typing strictness slider, syntax blocks, 4 operator groups, 9 feature toggles | ✅ | ✅ | Updates IR, live sample, undo/redo and autosave |
 | Guided designer warnings + one-click fixes (W1003–W1006) | ✅ | ✅ | Locked by shared Rust ↔ TS fixtures |
 | Backward-compatible projects (missing designer fields → safe defaults) | ✅ | ✅ | Additive `irVersion: 1` fields; tested |
+| EBNF grammar generator from IR | ✅ | ✅ | Rust `generate_grammar`; parser demo + tests |
+| Lexer/parser for indentation & braces, Unicode/Persian identifiers, Persian digits, comments, functions, lists, maps, operators, else-if | ✅ via IPC `parse_program` | ✅ TS mirror locked by shared fixtures | 18 shared parser fixtures (codes, positions, statement kinds) |
+| Friendly parser diagnostics EN/FA with line/column + suggestions and recovery | ✅ | ✅ | Never panics (proptest + prefix fuzzing) |
+| Try-your-syntax panel with AST + token views + RTL code option | ✅ | ✅ | `workspace.rtlCode` persisted + undoable |
+| Execution / interpreter / playground output | ❌ planned Stage 04 | ❌ planned Stage 04 | Parser panel clearly says grammar only |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |
 | Build button / share / gallery | ❌ planned Stage 06/12 | ❌ planned Stage 12 | Not shown as fake controls |
 | Versioned IR (`irVersion: 1`) & project wrapper (`formatVersion: 1`) | ✅ | ✅ | Same JSON shapes; shared Rust/TS fixtures |

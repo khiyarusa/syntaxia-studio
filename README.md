@@ -8,46 +8,45 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 02 · Language IR Designer Core ✅
+## Status — Stage 03 · Grammar & Parser Generator ✅
 
-Stages 00 (Foundation), 01 (Cute Shell Design System) and 02 (Language IR
-Designer Core) are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–03 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **Full language designer core**: pick one of six starter languages filtered by
-  kind (Education, Scripting, Game, Data, Systems, Web — including new **Webby**),
-  then shape name, bilingual taglines, all nine EN/FA words, **typing strictness
-  slider** (Dynamic → Inferred → Strict), **syntax blocks** (Indentation vs
-  Braces), **operator groups** (Arithmetic, Comparison, Logic, Assignment) and
-  **nine feature toggles** (functions, classes, lists, maps, files, network,
-  async, generics, null safety). Every change autosaves, participates in
-  undo/redo and updates the live sample program instantly.
-- **Guided repair, never a dead end**: duplicate/empty/invalid keywords,
-  missing roles, async-without-functions, null-safety/generics with dynamic
-  typing and “all operators off” produce friendly bilingual diagnostics with
-  structured one-click fixes (verified by shared Rust ↔ TypeScript fixtures).
-- **White & gold design system**: three-pane shell (jewel-colored Palette with
-  search and pinned favorites, dotted-grid canvas, right rail with live sample,
-  Checks and expert IR), animated fox mascot with four moods, first-run golden
-  confetti, warm springs, full dark mode, bundled Inter / Vazirmatn /
-  IBM Plex Sans Arabic / JetBrains Mono fonts, Persian numerals toggle and
-  Jalali dates.
-- **Complete English + Persian RTL** with logical layout mirroring and WCAG AA
-  contrast, axe scans (English, Persian, dark), keyboard flow, reduced-motion
-  handling and shortcut sheet (`?`).
-- **Crash-safe project storage**: versioned IR (`irVersion: 1`, additive designer
-  fields with safe defaults for older projects), atomic temp+fsync+rename
-  writes, autosave journal, backup fallback, recovery banner, corrupt-file
-  preservation, and a Tauri 2 Windows shell with six IPC commands, minimal
-  capabilities and strict CSP.
+- **IR-driven grammar & parser**: a new Rust `syntaxia-compiler` crate generates
+  a human-readable EBNF grammar from the Language Definition IR and parses real
+  programs with a recursive-descent parser. Supports Unicode/Persian identifiers,
+  Persian keywords, Persian digits, indentation or brace blocks, `let`, `print`,
+  assignment, `if`/`else`/`else if`, `while`, functions, `return`, lists, maps,
+  numbers, strings, booleans, arithmetic/comparison/logic operators with
+  standard precedence, and `//`/`#` comments. Feature/operator groups from the
+  IR gate the grammar with friendly bilingual errors.
+- **Try your syntax panel**: write or insert a sample program in the user's own
+  language; live parser feedback shows statement/token counts, a friendly
+  issue list with line/column and suggestions, expert AST tree and token chips.
+  Includes a persisted right-to-left code display option. Bootstrapped via the
+  seventh Tauri IPC command (`parse_program`); browser preview uses a mirror
+  parser locked to the same shared fixtures.
+- **Full language designer core**: six starters with kind filter (Salam,
+  Bolt, Pixel, DataFlow, Core, Webby), keyword/name/tagline editing, typing
+  strictness slider, syntax block style, operator groups, nine feature toggles,
+  guided warning fixes (W1003–W1007), live sample preview, palette search/pins.
+- **White & gold design system**: three-pane shell, animated mascot with four
+  moods, first-run golden confetti, dark mode, bundled Inter / Vazirmatn /
+  IBM Plex Sans Arabic / JetBrains Mono fonts, Persian numerals toggle, Jalali
+  dates, full RTL mirroring, axe WCAG 2 A/AA scans and reduced-motion tests.
+- **Crash-safe project storage**: versioned IR (`irVersion: 1`, additive fields
+  with safe legacy defaults), atomic writes + autosave journal + backup +
+  corrupt-file preservation, recovery banner, undo/redo (100 steps) across
+  language, designer, code and RTL workspace state.
 
-| Welcome (English) | Editor — Persian RTL (Stage 02 designer) |
+| Editor — English (Stage 03 parser panel) | Editor — Persian RTL |
 | --- | --- |
-| ![Welcome screen](docs/screenshots/stage-02-welcome-en.png) | ![Persian editor](docs/screenshots/stage-02-editor-fa.png) |
-| **Editor (English, designer + live sample)** | **Editor (dark mode)** |
-| ![English editor](docs/screenshots/stage-02-editor-en.png) | ![Dark editor](docs/screenshots/stage-02-editor-dark-en.png) |
+| ![English editor](docs/screenshots/stage-03-editor-en.png) | ![Persian editor](docs/screenshots/stage-03-editor-fa.png) |
+| **Welcome** | **Dark mode** |
+| ![Welcome](docs/screenshots/stage-03-welcome-en.png) | ![Dark editor](docs/screenshots/stage-03-editor-dark-en.png) |
 
-Older stage screenshots (`stage-00-*`, `stage-01-*`) are kept in
+Older stage screenshots (`stage-00-*` … `stage-02-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 
@@ -58,37 +57,33 @@ Linux/macOS are supported for development and tests only.
 
 ```bash
 npm ci
-npm run dev            # Vite dev server at http://localhost:1420
-npm run tauri dev      # Windows desktop app (needs WebView2 on Windows)
-npm test               # Vitest unit + component tests (102 tests)
-npm run test:e2e       # Playwright UI, RTL, a11y, screenshot tests (10 tests)
-npm run lint
-npm run typecheck
-cargo test -p syntaxia-ir
+npm run dev                               # Vite dev server :1420
+npm run tauri dev                         # Windows desktop app (WebView2)
+npm test                                  # Vitest unit/component tests (127)
+npm run test:e2e                          # Playwright UI/RTL/a11y (12 flows)
+npm run lint && npm run typecheck
+cargo test -p syntaxia-ir -p syntaxia-compiler
 cargo run -p syntaxia-ir --example validate_templates
-npm run tauri build    # Windows executable + NSIS installer
+cargo run -p syntaxia-compiler --example parse_demo
+npm run tauri build                       # Windows exe + NSIS installer
 ```
 
 See [`docs/development.md`](docs/development.md) for architecture, persistence
-design, CI details and how to regenerate screenshots.
+design, parser semantics and CI details.
 
 ## Repository layout
 
 ```text
-crates/syntaxia-ir/     Versioned IR, validation, fixes, templates, storage
-src/                    React + TypeScript UI
-  ├─ design/            White-gold tokens, contrast, theme preference helpers
-  ├─ components/        Mascot, palette, designer panel, sample preview...
-  ├─ i18n/              EN/FA dictionaries, RTL, Persian digits, Jalali dates
-  ├─ bridge/            Tauri IPC and browser preview adapters
-  └─ state/             Undo/redo reducer + serialized autosave
-src-tauri/              Tauri 2 Windows desktop shell + IPC commands
-examples/templates/     Six starter Language Definition IR JSON files
-examples/fixtures/      Shared validation fixtures (Rust ↔ TypeScript parity)
-examples/projects/      Runnable example project
-e2e/                    Playwright flows, axe scans and screenshots
-docs/                   Vision, stage plans, design system, capability matrix
-.github/workflows/      CI: Ubuntu checks + Windows Tauri build
+crates/syntaxia-ir/       Versioned IR, validation, fixes, templates, storage
+crates/syntaxia-compiler/ IR-driven lexer, parser, AST, grammar generator
+src/                      React + TypeScript UI (designer, parser panel, i18n)
+src-tauri/                Tauri 2 Windows shell + 7 IPC commands
+examples/templates/       Six starter Language Definition IR JSON files
+examples/fixtures/        Shared validation + parser fixtures (Rust ↔ TS)
+examples/projects/        Runnable example project
+e2e/                      Playwright flows, axe scans and screenshots
+docs/                     Vision, stages, design system, capability matrix
+.github/workflows/        CI: Ubuntu checks + Windows Tauri build
 ```
 
 License: MIT OR Apache-2.0.
