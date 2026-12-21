@@ -1000,3 +1000,67 @@ consequences, and how to revisit it.
   Windows measurements, larger suites and possibly full virtualization if
   profiling shows a need.
 
+## D-0044 — Defense-in-depth sandbox path rules and consent-gated supply-chain scans (Stage 16)
+
+- **Context:** docs/15 requires sandboxed playgrounds/packages, permission
+  prompts and supply-chain checks; Stage 04 already had a relative-path +
+  canonical-root sandbox and Stage 11 static package scanning, but hostile
+  names/paths, Trojan Source bidi controls and gallery imports needed hardening.
+- **Options:** (a) rely on canonicalization alone; (b) add explicit cross-platform
+  path-name/prefix rules, symlink tests, hidden bidi control detection across
+  packages and gallery bundles, all behind existing explicit consent/validation
+  gates; (c) integrate external AV/signing services (network/accounts).
+- **Decision:** (b). `SandboxHost::resolve_relative` rejects empty/whitespace
+  paths, NUL, colon (NTFS ADS/drive), leading `/` or `\\`, non-Normal path
+  components, and Windows reserved device names (CON/PRN/AUX/NUL/COM1–9/
+  LPT1–9, case-insensitive, with extensions) while still allowing Unicode/
+  Persian filenames; canonical-root checks block symlink escapes for reads and
+  symlinked targets/parents for writes; 1 MB limits enforced. `tests/security.rs`
+  verifies traversal, absolute/UNC/drive/ADS/NUL/reserved names, outside files
+  untouched, symlink file/dir escapes, default permission denial, size
+  boundaries, network unavailability and Persian names. `scan_package` (Rust +
+  TS mirror) adds `W1103` for hidden bidirectional control characters
+  (U+061C/200E/200F/202A–202E/2066–2069) in source/example/names/descriptions/
+  author/function metadata; Persian ZWNJ (U+200C) and emoji ZWJ (U+200D) are
+  explicitly allowed. Both W1101 and W1103 block installs unless the user ticks
+  the explicit review checkbox (distinct label for hidden controls), with
+  edge-bidi fixtures blocking/allowing. Gallery bundle import rejects any entry
+  JSON containing bidi controls before parse/validation; imported state is
+  re-validated on load. No network/accounts/signing keys introduced; limits
+  (no package signatures/AV, style-src unsafe-inline for React, no signed
+  updates yet) are documented in docs/security.md.
+- **Consequences:** Stronger cross-platform sandbox and Trojan Source defenses
+  with deterministic, testable behavior and no new dependencies/secrets; users
+  still explicitly consent to risky packages and runtime permission prompts
+  remain. Static scans are review aids, not proofs.
+- **Revisit:** Stage 17 release signing/auto-update keys (owner-provided) and
+  Stage 19 performance of scans; future package signatures need key management.
+
+## D-0045 — Machine-enforced CSP, capabilities and secret hygiene in CI (Stage 16)
+
+- **Context:** Security promises in docs/configs can silently regress; CI should
+  enforce the Tauri CSP, minimal capabilities, offline built assets and absence
+  of tracked secrets.
+- **Options:** (a) manual review only; (b) add `scripts/security_checks.py` in
+  Ubuntu CI; (c) add external security SaaS scanners (network/accounts).
+- **Decision:** (b). `scripts/security_checks.py` parses
+  `src-tauri/tauri.conf.json` and fails unless `default-src 'self'`,
+  `script-src 'self'` only, no `'unsafe-eval'`, `object-src/base-uri/frame-src/
+  worker-src 'none'`, connect-src limited to `'self'`, `ipc:`,
+  `http://ipc.localhost` (devCsp only localhost dev origins);
+  `capabilities/default.json` permissions must equal `["core:default"]` with no
+  shell/fs/http/dialog/process/clipboard/global-shortcut entries; built
+  `dist/index.html` and `dist/embed.html` must have no remote scripts/styles,
+  frames/objects or inline script bodies; tracked text files are scanned for
+  private key blocks and GitHub/AWS/OpenAI-style tokens; tracked `.env` files
+  fail. The production CSP was hardened with the extra none/self directives
+  (keeping `style-src 'unsafe-inline'` only for React inline style props; WASM
+  widget stays outside the Tauri webview). CI runs the script after
+  `npm run build`.
+- **Consequences:** Policy regressions fail CI immediately; no external
+  services/secrets; developer feedback is explicit PASS/FAIL per rule. The
+  script is a static guard—not a penetration test—and Windows clean-VM manual
+  security walkthrough/artifact signing remain Stage 17 release evidence.
+- **Revisit:** Stage 17 release signing verification and any future HTTP or
+  provider integrations must update CSP/capabilities and these checks consciously.
+

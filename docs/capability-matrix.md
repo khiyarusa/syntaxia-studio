@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 15 (Performance Hardening)
+# Capability Matrix — Stage 16 (Security Hardening)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -65,6 +65,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Copilot binding demos & examples | ✅ ready packs with keyword-correct samples; live Try sample; adaptive runnable examples | ✅ | Tests run every template's binding sample through the interpreter |
 | Cloud LLM provider (bring your own key) | ❌ intentionally not wired | ❌ | Needs user secret, CSP network permission, egress consent + provider handling; local copilot covers documented actions offline |
 | Copilot design review | ✅ warning/advice/tip findings (classes/async unimplemented, file/http pack mismatch, long keywords, short description, typing tips) | ✅ | Heuristic advice; validation remains blocking source of truth |
+| Sandbox path hardening | ✅ relative paths inside app-data sandbox only; traversal/absolute/UNC/drive/ADS/NUL/reserved Windows names blocked; symlink read/write escapes blocked; 1 MB cap; Unicode/Persian names allowed | ⚠️ browser preview has no host file access (permission shown, E6011) | `crates/syntaxia-interpreter/tests/security.rs` + host tests |
+| Package supply-chain scanning | ✅ W1101 file/network helpers, W1102 large source, W1103 hidden bidirectional controls (Trojan Source; Persian ZWNJ allowed), all gated by explicit consent checkbox; E1101–E1106 hard validation errors | ✅ identical TS mirror + shared fixtures incl. edge-bidi | Static scan is review aid; no cryptographic signatures yet |
+| Gallery bundle security | ✅ IR/project validation, zero validation errors, duplicate-id rejection, hidden bidi controls rejected with bilingual error | ✅ same | Imported entries re-validated on every load |
+| Webview CSP & capabilities | ✅ self-only scripts, IPC-only connect, no unsafe-eval, object/base/frame/worker/media none; capabilities only `core:default` | n/a (browser preview uses normal origin) | `scripts/security_checks.py` enforced in CI |
+| Secret hygiene & CI policy checks | ✅ tracked `.env` forbidden; private key/GitHub/AWS/OpenAI token pattern scan; built HTML asset origin checks | n/a | Runs every Ubuntu CI push |
+| Signed packages/auto-updates & clean-VM security audit | ❌ no signing keys/secrets in repo | ❌ | Tracked for Stage 17 Windows release (owner keys required) |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |

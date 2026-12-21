@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -734,7 +734,7 @@ test.describe('Stage 07 WASM and web export', () => {
     expect(snippet).toContain('embed.html#share=');
     await expectNoAxeViolations(page);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-share-dialog-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-share-dialog-en.png'),
     });
 
     await dialog.getByRole('button', { name: 'Copy' }).first().click();
@@ -764,7 +764,7 @@ test.describe('Stage 07 WASM and web export', () => {
     await expect(embedPage.locator('.embed-output pre')).toHaveText('سلام دنیا');
     await expectNoAxeViolations(embedPage);
     await embedPage.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-embed-widget-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-embed-widget-fa.png'),
     });
 
     const brokenEmbed = await context.newPage();
@@ -821,7 +821,7 @@ test.describe('Stage 08 standard library packs', () => {
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-packs-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-packs-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -837,7 +837,7 @@ test.describe('Stage 08 standard library packs', () => {
     ).toBeChecked();
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-packs-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-packs-panel-fa.png'),
       animations: 'disabled',
     });
 
@@ -878,7 +878,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     await expect(page.getByText(/Publishing to the VS Code Marketplace needs your own/i)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.vscode-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-vscode-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-vscode-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -890,7 +890,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     await expect(page.getByRole('button', { name: /خروجی افزونهٔ VS Code/ })).toHaveCount(0);
     await expectNoAxeViolations(page);
     await page.locator('.vscode-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-vscode-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-vscode-panel-fa.png'),
       animations: 'disabled',
     });
   });
@@ -913,7 +913,7 @@ test.describe('Stage 10 docs and examples generator', () => {
     await expect(docs.locator('.docs-output pre')).toHaveText('Hello, Salam!');
     await expectNoAxeViolations(page);
     await docs.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-docs-guide-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-docs-guide-en.png'),
       animations: 'disabled',
     });
 
@@ -946,7 +946,7 @@ test.describe('Stage 10 docs and examples generator', () => {
     await docs.getByRole('button', { name: 'اجرای این گام' }).click();
     await expect(docs.locator('.docs-output pre')).toHaveText('2');
     await docs.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-docs-guide-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-docs-guide-fa.png'),
       animations: 'disabled',
     });
   });
@@ -974,7 +974,7 @@ test.describe('Stage 11 package manager', () => {
     await expect(greetings.locator('.docs-output pre')).toHaveText('سلام دنیا');
     await expectNoAxeViolations(page);
     await packages.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-packages-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-packages-en.png'),
       animations: 'disabled',
     });
 
@@ -1001,7 +1001,7 @@ test.describe('Stage 11 package manager', () => {
     ).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.packages-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-packages-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-packages-fa.png'),
       animations: 'disabled',
     });
   });
@@ -1037,7 +1037,7 @@ test.describe('Stage 12 community gallery', () => {
     await expect(dialog.getByRole('heading', { name: 'Nava', exact: true })).toBeVisible();
     await expectNoAxeViolations(page);
     await dialog.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-gallery-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-gallery-en.png'),
       animations: 'disabled',
     });
 
@@ -1084,7 +1084,7 @@ test.describe('Stage 12 community gallery', () => {
     await expect(minaCard.getByRole('button', { name: /امتیاز ۵ ستاره/ })).toBeVisible();
     await expectNoAxeViolations(page);
     await faDialog.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-gallery-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-gallery-fa.png'),
       animations: 'disabled',
     });
   });
@@ -1128,7 +1128,7 @@ test.describe('Stage 13 games and UI packs', () => {
     await expect(page.getByText('بازی‌های دوبعدی').first()).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-packs-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-packs-panel-fa.png'),
       animations: 'disabled',
     });
   });
@@ -1172,7 +1172,7 @@ test.describe('Stage 14 offline copilot', () => {
     await expect(second.getByText(/No pitfalls found/i)).toBeVisible();
     await expectNoAxeViolations(page);
     await second.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-copilot-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-copilot-en.png'),
       animations: 'disabled',
     });
     await second.getByRole('button', { name: 'Done' }).click();
@@ -1186,7 +1186,7 @@ test.describe('Stage 14 offline copilot', () => {
     await expect(faDialog.getByRole('heading', { name: 'ایده‌های کلمهٔ کلیدی' })).toBeVisible();
     await expectNoAxeViolations(page);
     await faDialog.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-15-copilot-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-16-copilot-fa.png'),
       animations: 'disabled',
     });
   });

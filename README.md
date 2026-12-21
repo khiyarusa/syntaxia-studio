@@ -8,10 +8,27 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 15 · Performance Hardening ✅
+## Status — Stage 16 · Security Hardening ✅
 
-Stages 00–15 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–16 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Security hardening (Stage 16)**: sandbox path resolution now blocks NUL/
+  colon (ADS/drive), leading slash/UNC, Windows reserved device names (`CON`,
+  `NUL`, `COM1`…), in addition to traversal/absolute/symlink escapes and 1 MB
+  caps; new `security.rs` tests cover hostile paths, symlink file/dir escapes,
+  permissions, size boundaries and Persian/Unicode names. Package security
+  scanning adds hidden bidirectional control detection (Trojan Source) as
+  `W1103` (blocked until explicit consent; Persian ZWNJ/ZWJ allowed), and
+  gallery bundle imports reject hidden bidirectional controls with friendly
+  bilingual errors. Tauri production CSP tightened with `object-src 'none'`,
+  `base-uri 'none'`, `frame-src 'none'`, `worker-src 'none'`, `media-src
+  'none'`, `form-action 'self'` (no `unsafe-eval`, self-only scripts, IPC-only
+  connect); capabilities remain `core:default` only. New
+  `scripts/security_checks.py` (CI) verifies CSP/capabilities, built HTML has no
+  remote assets/inline scripts, tracked `.env` files are absent and scans
+  tracked text for private keys/GitHub/AWS/OpenAI-style tokens. Full model:
+  [`docs/security.md`](docs/security.md) and [`SECURITY.md`](SECURITY.md).
 
 - **Performance hardening (Stage 15)**: native codegen gained an **unboxed
   numeric fast path** for pure numeric programs (numbers, `+ - *`, numeric
@@ -279,19 +296,19 @@ build/installer):
 
 | Editor — English (Stage 14 copilot) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-15-editor-en.png) | ![Persian editor](docs/screenshots/stage-15-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-16-editor-en.png) | ![Persian editor](docs/screenshots/stage-16-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-15-welcome-en.png) | ![Dark editor](docs/screenshots/stage-15-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-16-welcome-en.png) | ![Dark editor](docs/screenshots/stage-16-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-15-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-15-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-16-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-16-embed-widget-fa.png) |
 | **Community gallery** | **Community gallery (Persian RTL)** |
-| ![Gallery EN](docs/screenshots/stage-15-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-15-gallery-fa.png) |
+| ![Gallery EN](docs/screenshots/stage-16-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-16-gallery-fa.png) |
 | **Library packages** | **Library packages (Persian RTL)** |
-| ![Packages EN](docs/screenshots/stage-15-packages-en.png) | ![Packages FA](docs/screenshots/stage-15-packages-fa.png) |
+| ![Packages EN](docs/screenshots/stage-16-packages-en.png) | ![Packages FA](docs/screenshots/stage-16-packages-fa.png) |
 | **Docs guide** | **Docs guide (Persian RTL)** |
-| ![Docs guide](docs/screenshots/stage-15-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-15-docs-guide-fa.png) |
+| ![Docs guide](docs/screenshots/stage-16-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-16-docs-guide-fa.png) |
 | **Library packs** | **VS Code extension panel** |
-| ![Packs panel](docs/screenshots/stage-15-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-15-vscode-panel-en.png) |
+| ![Packs panel](docs/screenshots/stage-16-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-16-vscode-panel-en.png) |
 
 Older stage screenshots (`stage-00-*` … `stage-13-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
@@ -302,6 +319,7 @@ Docs generator reference: [`docs/docs-generator.md`](docs/docs-generator.md).
 Package manager reference: [`docs/packages.md`](docs/packages.md).
 Gallery reference: [`docs/gallery.md`](docs/gallery.md).
 Copilot reference: [`docs/copilot.md`](docs/copilot.md).
+Security reference: [`docs/security.md`](docs/security.md).
 
 ## Quick start
 
@@ -356,6 +374,7 @@ docs/docs-generator.md    Docs & examples generator reference
 docs/packages.md          Offline package manager reference
 docs/gallery.md           Community gallery, ratings & bundle reference
 docs/copilot.md           Offline copilot actions, intents & limits
+docs/security.md          Security model, sandbox, scanning & CSP checks
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations

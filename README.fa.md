@@ -7,10 +7,27 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۱۵ · سخت‌سازی کارایی ✅
+## وضعیت — مرحلهٔ ۱۶ · سخت‌سازی امنیت ✅
 
-مرحله‌های ۰۰ تا ۱۵ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۱۶ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **سخت‌سازی امنیت (مرحلهٔ ۱۶)**: حل مسیر جعبهٔ شنی حالا NUL/دو‌نقطه (ADS/
+  درایو)، اسلش آغازین/UNC و نام‌های دستگاه رزرو ویندوز (`CON`، `NUL`، `COM1`…)
+  را علاوه بر traversal/مسیر مطلق/فرار symlink و سقف ۱ مگابایت مسدود می‌کند؛
+  آزمون‌های جدید `security.rs` مسیرهای خصمانه، فرار symlink فایل/پوشه، اجازه‌ها،
+  مرز اندازه و نام‌های فارسی/یونیکد را پوشش می‌دهند. بازبینی امنیتی بسته‌ها
+  تشخیص کاراکترهای کنترلی دوسویهٔ پنهان (Trojan Source) را به‌عنوان `W1103`
+  اضافه می‌کند (تا تأیید صریح مسدود؛ ZWNJ/ZWJ فارسی مجاز است) و ورود بستهٔ
+  گالری کاراکترهای دوسویهٔ پنهان را با خطای دوستانهٔ دوزبانه رد می‌کند. CSP
+  تولیدی تauri با `object-src 'none'`، `base-uri 'none'`، `frame-src 'none'`،
+  `worker-src 'none'`، `media-src 'none'` و `form-action 'self'` سخت‌تر شد (بدون
+  `unsafe-eval`، اسکریپت فقط self، اتصال فقط IPC)؛ قابلیت‌ها فقط
+  `core:default` هستند. اسکریپت جدید `scripts/security_checks.py` در CI
+  CSP/قابلیت‌ها، نبود دارایی راه دور/اسکریپت درون‌خطی در HTML ساخته‌شده، نبود
+  فایل `.env` ردیابی‌شده و نبود کلیدهای خصوصی/توکن‌های GitHub/AWS/OpenAI در
+  فایل‌های متنی ردیابی‌شده را بررسی می‌کند. مدل کامل: `docs/security.md` و
+  `SECURITY.md`.
 
 - **سخت‌سازی کارایی (مرحلهٔ ۱۵)**: تولید کد بومی حالا **مسیر سریع عددی بدون
   جعبه‌بندی** دارد برای برنامه‌های صرفاً عددی (عدد، `+ - *`، مقایسه‌های عددی،
@@ -267,19 +284,19 @@
 
 | ویرایشگر انگلیسی (دستیار مرحلهٔ ۱۴) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-15-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-15-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-16-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-16-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-15-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-15-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-16-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-16-editor-dark-en.png) |
 | **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
-| ![پنجرهٔ اشتراک](docs/screenshots/stage-15-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-15-embed-widget-fa.png) |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-16-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-16-embed-widget-fa.png) |
 | **گالری اجتماع** | **گالری اجتماع (فارسی، راست‌به‌چپ)** |
-| ![گالری](docs/screenshots/stage-15-gallery-en.png) | ![گالری فارسی](docs/screenshots/stage-15-gallery-fa.png) |
+| ![گالری](docs/screenshots/stage-16-gallery-en.png) | ![گالری فارسی](docs/screenshots/stage-16-gallery-fa.png) |
 | **کتابخانه‌های کد** | **کتابخانه‌های کد (فارسی، راست‌به‌چپ)** |
-| ![بسته‌ها](docs/screenshots/stage-15-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-15-packages-fa.png) |
+| ![بسته‌ها](docs/screenshots/stage-16-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-16-packages-fa.png) |
 | **راهنمای مستندات** | **راهنمای مستندات (فارسی، راست‌به‌چپ)** |
-| ![راهنمای مستندات](docs/screenshots/stage-15-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-15-docs-guide-fa.png) |
+| ![راهنمای مستندات](docs/screenshots/stage-16-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-16-docs-guide-fa.png) |
 | **بسته‌های کتابخانه** | **پنل افزونهٔ VS Code** |
-| ![پنل بسته‌ها](docs/screenshots/stage-15-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-15-vscode-panel-en.png) |
+| ![پنل بسته‌ها](docs/screenshots/stage-16-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-16-vscode-panel-en.png) |
 
 تصاویر مراحل قبلی (`stage-00-*` تا `stage-13-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
@@ -290,6 +307,7 @@
 مرجع مدیر بسته: [`docs/packages.md`](docs/packages.md).
 مرجع گالری: [`docs/gallery.md`](docs/gallery.md).
 مرجع دستیار: [`docs/copilot.md`](docs/copilot.md).
+مرجع امنیت: [`docs/security.md`](docs/security.md).
 
 ## شروع سریع
 

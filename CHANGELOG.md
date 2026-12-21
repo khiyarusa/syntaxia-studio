@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Stage 16 — Security Hardening
+- Hardened `SandboxHost` path resolution: NUL/colon/ADS/drive, leading slash and
+  UNC, Windows reserved device names (CON/PRN/AUX/NUL/COM*/LPT*), alongside
+  traversal/absolute/symlink escape blocks and 1 MB caps; added
+  `tests/security.rs` hostile-path, symlink, permission, size and Persian/
+  Unicode filename tests.
+- Added hidden bidirectional control detection (Trojan Source) as package
+  warning `W1103` in Rust + TS mirrors with explicit-consent gating (Persian
+  ZWNJ/ZWJ allowed), edge-bidi shared fixtures, distinct UI consent label, and
+  gallery bundle rejection of bidi controls with bilingual errors.
+- Tightened Tauri CSP (`object-src/base-uri/frame-src/worker-src/media-src
+  'none'`, `form-action 'self'`) keeping self-only scripts/no unsafe-eval/IPC-
+  only connect and `core:default` capability; added `scripts/security_checks.py`
+  CI step checking CSP, capabilities, built HTML asset origins, secret patterns
+  and tracked `.env` files.
+- Updated SECURITY.md, new docs/security.md, README/FA, capability matrix,
+  design system, development guide, CHANGELOG, decisions D-0044/D-0045;
+  refreshed stage-16 screenshots.
+
 ### Stage 15 — Performance Hardening
 - Added native unboxed numeric fast path (`fast_numeric.rs`): pure numeric
   programs (numbers, `+ - *`, comparisons, boolean logic, let/assignment,

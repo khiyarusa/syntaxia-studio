@@ -38,7 +38,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (32 flows) writes fresh Stage 15 screenshots to
+The Playwright suite (32 flows) writes fresh Stage 16 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
@@ -333,6 +333,30 @@ start <1.5 s. `TypesEditor` windows each kind to 40 visible blocks with a
 “Show more (X of Y)” button and a localized hint. Honest gaps (Windows native
 timings, HTTP/file/sort/map suites, Tauri exe start timing, 60 fps profiling)
 are documented in BENCHMARKS.md and the capability matrix.
+
+### Security hardening (Stage 16)
+
+`SandboxHost::resolve_relative` (`crates/syntaxia-interpreter/src/host.rs`)
+rejects NUL, colon (ADS/drive), leading `/`/`\\`, path components other than
+`Normal`, and Windows reserved device names (`CON`/`PRN`/`AUX`/`NUL`/`COM1..9`/
+`LPT1..9`, case-insensitive, with extensions); existing canonical-root checks
+block symlink escapes for reads and symlink targets/parents for writes, and the
+1 MB cap is enforced for content/read size. `tests/security.rs` adds hostile-
+path, symlink, permission, size-boundary and Persian/Unicode filename tests.
+`crates/syntaxia-packages` + `src/packages.ts` add `contains_bidi_controls`
+(U+061C/200E/200F/202A–202E/2066–2069; ZWNJ/ZWJ allowed) and scanning `W1103`
+across source/example/names/descriptions/author/functions; W1101 and W1103
+require `allow_sensitive` to install. Edge registry/fixtures add `edge-bidi`
+blocked/allowed cases. `src/gallery.ts` rejects bundle JSON containing hidden
+bidi controls before parsing/import. `PackagesPanel` shows a hidden-controls
+consent label when only W1103 applies. `src-tauri/tauri.conf.json` CSP adds
+`object-src/base-uri/frame-src/worker-src/media-src 'none'` and
+`form-action 'self'`; capabilities remain `core:default`.
+`scripts/security_checks.py` runs in Ubuntu CI after `npm run build`: validates
+CSP directives/no unsafe-eval/no remote connect, capabilities allowlist, built
+`dist/index.html` + `embed.html` (no remote scripts/styles, frames/objects, or
+inline script bodies), tracked text secret patterns, and absence of tracked
+`.env` files. Docs: docs/security.md + SECURITY.md; decisions D-0044/D-0045.
 
 ### Type system semantics (Stage 05)
 

@@ -255,7 +255,8 @@ code-word language, nine words) and **Design choices**:
 - Each card: bilingual name/description, author/license meta, dependency text,
   functions details expander with monospace signatures and bilingual summaries,
   gold-tinted security panel for warnings with an explicit consent checkbox
-  (“I reviewed the source — allow file and network helpers”), and action row
+  (“I reviewed the source — allow file and network helpers”, or “I reviewed the
+  source — allow hidden text controls” for bidi-control packages), and action row
   (**Install** primary / **Try example** primary + **Insert helpers** +
   **Uninstall** secondary, busy labels, disabled states).
 - Diagnostics reuse rose diagnostic cards with code chips (`E1105`, `W1101`,
