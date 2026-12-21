@@ -266,5 +266,37 @@
       "if"
     ],
     "expectedDiagnostics": []
+  },
+  {
+    "name": "valid index expressions",
+    "template": "pixel",
+    "source": "let xs = [10, 20]\ndraw(xs[1])",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "missing closing bracket on index",
+    "template": "pixel",
+    "source": "draw(xs[1",
+    "expectedOk": false,
+    "expectedStatementKinds": [
+      "print"
+    ],
+    "expectedDiagnostics": [
+      {
+        "code": "E5005",
+        "line": 1,
+        "column": 10
+      },
+      {
+        "code": "E5005",
+        "line": 1,
+        "column": 10
+      }
+    ]
   }
 ]

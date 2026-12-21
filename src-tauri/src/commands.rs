@@ -1,8 +1,11 @@
 //! IPC commands. Thin wrappers over tested inner functions so the Windows CI
 //! job exercises the same logic the UI calls.
 
+use std::path::{Path, PathBuf};
+
 use serde::Serialize;
 use syntaxia_compiler::{parse_program as compiler_parse_program, ParseResult};
+use syntaxia_interpreter::{run_program_with_host, RunOptions, RunResult, SandboxHost};
 use syntaxia_ir::templates::{all_templates, find_template};
 use syntaxia_ir::{
     validate_language, Diagnostic, LanguageDefinition, LoadOutcome, ProjectFile, ProjectStore,
@@ -14,11 +17,15 @@ pub const CURRENT_PROJECT_ID: &str = "current";
 
 pub struct AppState {
     store: ProjectStore,
+    sandbox_root: PathBuf,
 }
 
 impl AppState {
-    pub fn new(store: ProjectStore) -> Self {
-        Self { store }
+    pub fn new(store: ProjectStore, sandbox_root: PathBuf) -> Self {
+        Self {
+            store,
+            sandbox_root,
+        }
     }
 }
 
@@ -80,6 +87,16 @@ pub fn parse_program_inner(language: &LanguageDefinition, source: &str) -> Parse
     compiler_parse_program(language, source)
 }
 
+pub fn run_program_inner(
+    language: &LanguageDefinition,
+    source: &str,
+    options: RunOptions,
+    sandbox_root: &Path,
+) -> RunResult {
+    let mut host = SandboxHost::new(sandbox_root.to_path_buf(), options.permissions);
+    run_program_with_host(language, source, options, &mut host)
+}
+
 #[tauri::command]
 pub fn app_info() -> AppInfo {
     app_info_inner()
@@ -116,6 +133,21 @@ pub fn validate_project(project: ProjectFile) -> Vec<Diagnostic> {
 #[tauri::command]
 pub fn parse_program(language: LanguageDefinition, source: String) -> ParseResult {
     parse_program_inner(&language, &source)
+}
+
+#[tauri::command]
+pub fn run_program(
+    state: State<'_, AppState>,
+    language: LanguageDefinition,
+    source: String,
+    options: Option<RunOptions>,
+) -> RunResult {
+    run_program_inner(
+        &language,
+        &source,
+        options.unwrap_or_default(),
+        &state.sandbox_root,
+    )
 }
 
 #[cfg(test)]
@@ -173,5 +205,62 @@ mod tests {
             .diagnostics
             .iter()
             .all(|diagnostic| !diagnostic.message.fa.is_empty()));
+    }
+
+    #[test]
+    fn run_program_command_runs_sandboxed_files_only_when_allowed() {
+        let dir = TempDir::new().unwrap();
+        let sandbox = dir.path().join("sandbox");
+        let mut project = create_project_inner("salam").unwrap();
+        project.language.features.files = true;
+        let source = "چاپ(writeFile(\"note.txt\", \"سلام\"))\nچاپ(readFile(\"note.txt\"))\n";
+
+        let denied = run_program_inner(
+            &project.language,
+            source,
+            syntaxia_interpreter::RunOptions::default(),
+            &sandbox,
+        );
+        assert_eq!(denied.diagnostics[0].code, "E6010");
+        assert_eq!(
+            denied.diagnostics[0].permission.as_deref(),
+            Some("fileWrite")
+        );
+
+        let allowed = run_program_inner(
+            &project.language,
+            source,
+            syntaxia_interpreter::RunOptions {
+                permissions: syntaxia_interpreter::Permissions {
+                    file_read: true,
+                    file_write: true,
+                    network: false,
+                },
+                max_steps: 200,
+            },
+            &sandbox,
+        );
+        assert!(allowed.ok, "{:?}", allowed.diagnostics);
+        assert_eq!(allowed.output, vec!["true", "سلام"]);
+        assert_eq!(
+            std::fs::read_to_string(sandbox.join("note.txt")).unwrap(),
+            "سلام"
+        );
+
+        let escape = run_program_inner(
+            &project.language,
+            "چاپ(writeFile(\"../escape.txt\", \"x\"))",
+            syntaxia_interpreter::RunOptions {
+                permissions: syntaxia_interpreter::Permissions {
+                    file_write: true,
+                    ..Default::default()
+                },
+                max_steps: 100,
+            },
+            &sandbox,
+        );
+        assert!(!escape.ok);
+        assert_eq!(escape.diagnostics[0].code, "E6015");
+        assert!(!dir.path().join("escape.txt").exists());
     }
 }

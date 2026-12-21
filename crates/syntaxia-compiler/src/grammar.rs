@@ -98,8 +98,9 @@ pub fn generate_grammar(language: &LanguageDefinition) -> String {
     );
     let _ = writeln!(
         out,
-        "expressions = boolean | number | string | identifier | call | list | map | unary | binary | \"(\" expression \")\" ;"
+        "expressions = boolean | number | string | identifier | call | index | list | map | unary | binary | \"(\" expression \")\" ;"
     );
+    let _ = writeln!(out, "index = expression \"[\" expression \"]\" ;");
     let _ = writeln!(out, "(* identifiers: full Unicode, including Persian *)");
     let _ = writeln!(out, "(* comments: // line comment or # line comment *)");
 

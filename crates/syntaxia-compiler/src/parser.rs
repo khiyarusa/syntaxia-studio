@@ -367,7 +367,7 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_let(&mut self) -> Option<Statement> {
-        self.advance();
+        let start = self.advance();
         let name = match self.expect_name() {
             Some(name) => name,
             None => {
@@ -401,34 +401,51 @@ impl<'a> Parser<'a> {
                 return Some(Statement::Let {
                     name,
                     value: Expr::Error,
+                    line: start.line,
+                    column: start.column,
                 });
             }
         }
         let value = self.parse_expression();
         self.finish_simple_statement();
-        Some(Statement::Let { name, value })
+        Some(Statement::Let {
+            name,
+            value,
+            line: start.line,
+            column: start.column,
+        })
     }
 
     fn parse_print(&mut self) -> Option<Statement> {
-        self.advance();
+        let start = self.advance();
         let value = self.parse_expression();
         self.finish_simple_statement();
-        Some(Statement::Print { value })
+        Some(Statement::Print {
+            value,
+            line: start.line,
+            column: start.column,
+        })
     }
 
     fn parse_assign(&mut self) -> Option<Statement> {
-        let name = self.advance().text;
+        let start = self.advance();
+        let name = start.text.clone();
         let equals = self.advance();
         if !self.language.operators.assignment {
             self.operator_error("assignment", &equals);
         }
         let value = self.parse_expression();
         self.finish_simple_statement();
-        Some(Statement::Assign { name, value })
+        Some(Statement::Assign {
+            name,
+            value,
+            line: start.line,
+            column: start.column,
+        })
     }
 
     fn parse_if(&mut self) -> Statement {
-        self.advance();
+        let start = self.advance();
         let condition = self.parse_expression();
         let then_branch = self.parse_block();
         let mut else_branch = Vec::new();
@@ -444,14 +461,21 @@ impl<'a> Parser<'a> {
             condition,
             then_branch,
             else_branch,
+            line: start.line,
+            column: start.column,
         }
     }
 
     fn parse_while(&mut self) -> Statement {
-        self.advance();
+        let start = self.advance();
         let condition = self.parse_expression();
         let body = self.parse_block();
-        Statement::While { condition, body }
+        Statement::While {
+            condition,
+            body,
+            line: start.line,
+            column: start.column,
+        }
     }
 
     fn parse_return(&mut self) -> Option<Statement> {
@@ -483,7 +507,11 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression())
         };
         self.finish_simple_statement();
-        Some(Statement::Return { value })
+        Some(Statement::Return {
+            value,
+            line: token.line,
+            column: token.column,
+        })
     }
 
     fn parse_function(&mut self) -> Statement {
@@ -542,7 +570,13 @@ impl<'a> Parser<'a> {
         self.function_depth += 1;
         let body = self.parse_block();
         self.function_depth = self.function_depth.saturating_sub(1);
-        Statement::Function { name, params, body }
+        Statement::Function {
+            name,
+            params,
+            body,
+            line: start_token.line,
+            column: start_token.column,
+        }
     }
 
     fn parse_block(&mut self) -> Vec<Statement> {
@@ -852,6 +886,35 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_primary(&mut self) -> Expr {
+        let mut expr = self.parse_atom();
+        loop {
+            if matches!(self.peek().kind, TokenKind::LBracket) {
+                self.advance();
+                let index = self.parse_expression();
+                if matches!(self.peek().kind, TokenKind::RBracket) {
+                    self.advance();
+                } else {
+                    let close = self.peek().clone();
+                    self.error(
+                        "E5005",
+                        &close,
+                        "Add “]” to close the index.".to_string(),
+                        "برای بستن اندیس «]» را اضافه کنید.".to_string(),
+                        None,
+                    );
+                }
+                expr = Expr::Index {
+                    target: Box::new(expr),
+                    index: Box::new(index),
+                };
+            } else {
+                break;
+            }
+        }
+        expr
+    }
+
+    fn parse_atom(&mut self) -> Expr {
         let token = self.peek().clone();
         match &token.kind {
             TokenKind::Number(value) => {

@@ -1,0 +1,350 @@
+[
+  {
+    "name": "Salam loop, condition, function and Persian output",
+    "template": "salam",
+    "source": "بگذار جمع = 0\nبگذار شمارنده = 1\nتا شمارنده <= 3\n  جمع = جمع + شمارنده\n  شمارنده = شمارنده + 1\nاگر جمع == 6\n  چاپ(\"درست!\")\nوگرنه\n  چاپ(\"نه\")\nکار دوبرابر(x)\n  برگرد x * 2\nچاپ(دوبرابر(جمع))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "درست!",
+      "12"
+    ],
+    "expectedVariables": {
+      "جمع": "6",
+      "شمارنده": "4"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "Pixel recursion, lists, maps, indexing and len",
+    "template": "pixel",
+    "source": "let xs = [10, 20, 30]\nlet m = { \"name\": \"Pixel\", \"count\": len(xs) }\ndraw(xs[1] + m[\"count\"])\ndef fact(n) {\n  if n <= 1 {\n    give 1\n  } else {\n    give n * fact(n - 1)\n  }\n}\ndraw(fact(5))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "23",
+      "120"
+    ],
+    "expectedVariables": {
+      "xs": "[10, 20, 30]",
+      "m": "{\"count\": 3, \"name\": \"Pixel\"}"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "Bolt logic, strings and loop",
+    "template": "bolt",
+    "source": "let name = \"Bolt\"\nlet ready = true and not false\nif ready\n  say(\"Hi, \" + name)\notherwise\n  say(\"Nope\")\nlet n = 5\nloop n > 0\n  n = n - 1\nsay(n)\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "Hi, Bolt",
+      "0"
+    ],
+    "expectedVariables": {
+      "name": "Bolt",
+      "ready": "true",
+      "n": "0"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "Core display of values, maps, lengths and short-circuit",
+    "template": "core",
+    "source": "let s = \"سلام\"\nlet xs = [1, \"a\", true]\nlet m = { \"b\": 2, \"a\": 1 }\nprint(s)\nprint(xs)\nprint(m)\nprint(len(s))\nprint(false and 1 / 0 == 0)\nprint(s[0])\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "سلام",
+      "[1, \"a\", true]",
+      "{\"a\": 1, \"b\": 2}",
+      "4",
+      "false",
+      "س"
+    ],
+    "expectedVariables": {
+      "s": "سلام",
+      "xs": "[1, \"a\", true]",
+      "m": "{\"a\": 1, \"b\": 2}"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "undefined variable is friendly",
+    "template": "salam",
+    "source": "چاپ(ناموجود)",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6001",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "division by zero is friendly",
+    "template": "pixel",
+    "source": "draw(10 / 0)",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6003",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "type mismatch is friendly",
+    "template": "salam",
+    "source": "بگذار x = \"a\" + 1",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6002",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "list index out of range is friendly",
+    "template": "pixel",
+    "source": "let xs = [1, 2]\ndraw(xs[5])",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {
+      "xs": "[1, 2]"
+    },
+    "expectedDiagnostics": [
+      {
+        "code": "E6012",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "missing map key is friendly",
+    "template": "pixel",
+    "source": "let m = { \"a\": 1 }\ndraw(m[\"b\"])",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {
+      "m": "{\"a\": 1}"
+    },
+    "expectedDiagnostics": [
+      {
+        "code": "E6014",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "step limit stops endless loops",
+    "template": "salam",
+    "maxSteps": 5,
+    "source": "بگذار i = 0\nتا i < 100\n  i = i + 1\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {
+      "i": "2"
+    },
+    "expectedDiagnostics": [
+      {
+        "code": "E6008",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "function arity error",
+    "template": "pixel",
+    "source": "def add(a) {\n  give a\n}\ndraw(add(1, 2))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6005",
+        "line": 4,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "runtime error inside function keeps body location",
+    "template": "pixel",
+    "source": "def bad() {\n  give 1 / 0\n}\ndraw(bad())",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6003",
+        "line": 2,
+        "column": 3
+      }
+    ]
+  },
+  {
+    "name": "file read asks for permission",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "files",
+        "value": true
+      }
+    ],
+    "source": "چاپ(readFile(\"note.txt\"))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6010",
+        "line": 1,
+        "column": 1,
+        "permission": "fileRead"
+      }
+    ]
+  },
+  {
+    "name": "file write asks for permission",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "files",
+        "value": true
+      }
+    ],
+    "source": "چاپ(writeFile(\"note.txt\", \"hi\"))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6010",
+        "line": 1,
+        "column": 1,
+        "permission": "fileWrite"
+      }
+    ]
+  },
+  {
+    "name": "network asks for permission",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "network",
+        "value": true
+      }
+    ],
+    "source": "چاپ(fetch(\"https://example.com\"))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6010",
+        "line": 1,
+        "column": 1,
+        "permission": "network"
+      }
+    ]
+  },
+  {
+    "name": "files feature off is a friendly error",
+    "template": "salam",
+    "source": "چاپ(readFile(\"note.txt\"))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6009",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "network feature off is a friendly error",
+    "template": "salam",
+    "source": "چاپ(fetch(\"https://example.com\"))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6009",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "granted permission without host stays unavailable",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "files",
+        "value": true
+      }
+    ],
+    "permissions": {
+      "fileRead": true
+    },
+    "source": "چاپ(readFile(\"note.txt\"))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6011",
+        "line": 1,
+        "column": 1,
+        "permission": "fileRead"
+      }
+    ]
+  },
+  {
+    "name": "unknown function is friendly",
+    "template": "salam",
+    "source": "چاپ(نامعلوم(1))",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6004",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "assignment to undeclared name is friendly",
+    "template": "salam",
+    "source": "x = 5",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6001",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  }
+]

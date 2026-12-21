@@ -15,13 +15,19 @@ pub enum Statement {
     Let {
         name: String,
         value: Expr,
+        line: usize,
+        column: usize,
     },
     Assign {
         name: String,
         value: Expr,
+        line: usize,
+        column: usize,
     },
     Print {
         value: Expr,
+        line: usize,
+        column: usize,
     },
     If {
         condition: Expr,
@@ -29,18 +35,26 @@ pub enum Statement {
         then_branch: Vec<Statement>,
         #[serde(rename = "elseBranch")]
         else_branch: Vec<Statement>,
+        line: usize,
+        column: usize,
     },
     While {
         condition: Expr,
         body: Vec<Statement>,
+        line: usize,
+        column: usize,
     },
     Function {
         name: String,
         params: Vec<String>,
         body: Vec<Statement>,
+        line: usize,
+        column: usize,
     },
     Return {
         value: Option<Expr>,
+        line: usize,
+        column: usize,
     },
     Error,
 }
@@ -78,6 +92,10 @@ pub enum Expr {
     Call {
         callee: String,
         args: Vec<Expr>,
+    },
+    Index {
+        target: Box<Expr>,
+        index: Box<Expr>,
     },
     Error,
 }

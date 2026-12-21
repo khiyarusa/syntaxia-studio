@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/syntaxia-ir", "crates/syntaxia-compiler", "src-tauri"]
+members = ["crates/syntaxia-ir", "crates/syntaxia-compiler", "crates/syntaxia-interpreter", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

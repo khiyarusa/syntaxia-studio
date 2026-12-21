@@ -207,12 +207,12 @@ fn persian_identifiers_numbers_and_strings_work() {
         &salam,
         "بگذار پیام_۲ = \"سلام 🎉\"\nبگذار عدد = ۱۲.۵\nچاپ(پیام_۲)\n",
     );
-    let Statement::Let { name, value } = &result.program.statements[1] else {
+    let Statement::Let { name, value, .. } = &result.program.statements[1] else {
         panic!("expected let");
     };
     assert_eq!(name, "عدد");
     assert!(matches!(value, Expr::Number { value } if (*value - 12.5).abs() < 1e-9));
-    let Statement::Let { name, value } = &result.program.statements[0] else {
+    let Statement::Let { name, value, .. } = &result.program.statements[0] else {
         panic!("expected let");
     };
     assert_eq!(name, "پیام_۲");

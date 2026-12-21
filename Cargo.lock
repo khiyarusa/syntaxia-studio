@@ -2818,6 +2818,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "syntaxia-interpreter"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "serde",
+ "serde_json",
+ "syntaxia-compiler",
+ "syntaxia-ir",
+ "tempfile",
+]
+
+[[package]]
 name = "syntaxia-ir"
 version = "0.1.0"
 dependencies = [
@@ -2834,6 +2846,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "syntaxia-compiler",
+ "syntaxia-interpreter",
  "syntaxia-ir",
  "tauri",
  "tauri-build",
