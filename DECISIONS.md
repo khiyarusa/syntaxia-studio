@@ -384,3 +384,64 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 07 replaces TS mirrors with shared WASM core; Stage 18
   extends custom type syntax.
 
+## D-0022 — Correctness-first Rust codegen with shared dynamic runtime (Stage 06)
+
+- **Context:** docs/07 requires transpiling the IR/AST to idiomatic Rust that
+  compiles to native binaries with interpreter/native parity and no panics on
+  invalid Dynamic-mode programs.
+- **Options:** (a) generate specialized typed Rust structs/functions per
+  program immediately; (b) generate one self-contained Rust file with a compact
+  `Value` runtime and direct translations of statements/expressions, returning
+  `Result<Value, String>` with clean runtime errors; (c) embed the interpreter.
+- **Decision:** (b). Top-level functions become native Rust functions over
+  `Value`; statements/expressions translate directly (no interpreter loop);
+  dynamic errors propagate via `?` and main prints a bilingual runtime error
+  and exits 1. Type annotations are validated by `syntaxia-types` before
+  codegen when Inferred/Strict. Generated code uses only std, readable function
+  names, deterministic golden output, and compiles with rustc flags for
+  Debug/Release/Size (static CRT on Windows). Nested functions and native file/
+  network built-ins produce friendly diagnostics E8004/E8001 (capability
+  matrix) until later stages.
+- **Consequences:** Strong semantic parity with fixtures and exact output on
+  conformance programs, including Unicode/escapes; honest benchmark baseline
+  shows loop performance behind Node due to boxed values/Result checks (plan
+  unboxed fast paths Stage 15/19). Native builds require `rustc` in PATH on the
+  developer machine/CI (documented; Stage 17 packaging will provision/bundle
+  toolchain as needed).
+- **Revisit:** Stages 15/19 optimization fast paths; Stage 08 stdlib packs for
+  file/network builtins; Stage 07 WASM shares the same AST/type pipeline.
+
+## D-0023 — Self-contained runtime template and golden snapshot (Stage 06)
+
+- **Context:** Generated Rust must be deterministic, readable and maintainable
+  while tests must catch accidental divergence.
+- **Decision:** Keep the runtime in `crates/syntaxia-codegen/src/runtime_template.txt`
+  included with `include_str!`; emitted source is deterministic (header +
+  runtime + sorted/stable translations) and locked by
+  `examples/golden/salam_hello.rs`. Conformance cases in
+  `examples/conformance/cases.json` are executed on both interpreter and
+  compiled executables in CI (Ubuntu + Windows), asserting byte-identical
+  stdout and clean exit codes.
+- **Consequences:** Runtime changes require intentional golden updates;
+  parity regressions fail fast; generated code has no build-time dependency on
+  the studio.
+- **Revisit:** Stage 07 WASM conformance adds a third backend to the same
+  fixture suite; Stage 15 benchmark regression gates.
+
+## D-0024 — Native build invocation boundary and browser honesty (Stage 06)
+
+- **Context:** Building executables requires invoking `rustc` from the desktop
+  app, while the browser preview has no compiler; untrusted source must not
+  become arbitrary compiler flags/paths.
+- **Decision:** `build_native` writes to a fixed filename inside the app-data
+  `builds/` directory (no user paths/names), passes only fixed allowlisted flags
+  selected by an `OptimizationLevel` enum, and captures compiler output. The UI
+  only shows build controls in desktop mode; browser mode shows an explicit
+  capability notice and bridge methods return E8000 if called. File/network
+  helpers produce E8001 compile diagnostics rather than silently missing.
+- **Consequences:** No shell injection or arbitrary flag/path control; Windows
+  CI compiles and runs generated exes with the runner's Rust toolchain; browser
+  E2E asserts the honest notice instead of fake controls.
+- **Revisit:** Stage 17 release packaging (toolchain provisioning/signing) and
+  Stage 16 security audit of process invocation/timeouts.
+

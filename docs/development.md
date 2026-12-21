@@ -38,16 +38,42 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (19 flows) writes fresh Stage 05 screenshots to
+The Playwright suite (20 flows) writes fresh Stage 06 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 211 tests
+`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 213 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
 `syntaxia-compiler` parser tests, `syntaxia-interpreter` fixtures/sandbox/trace
-tests and `syntaxia-types` checker fixtures.
+tests, `syntaxia-types` checker fixtures and `syntaxia-codegen` golden,
+conformance, runtime-error and optimization build tests (which compile and run
+real executables with rustc in both Ubuntu and Windows CI).
+
+### Native Rust codegen (Stage 06)
+
+`generate_rust(language, source)` parses, runs the type checker (so Inferred/
+Strict programs with type errors are rejected with E7xxx diagnostics), then
+transpiles the AST to a self-contained Rust file using only `std`. Generated
+code includes a compact dynamic `Value` runtime that mirrors interpreter
+display/truthiness/equality/operator/indexing/member semantics; strings are
+emitted with Rust Debug escaping, identifiers are sanitized to safe ASCII, and
+dynamic runtime errors print a bilingual `Runtime error:` message and exit 1
+without panicking. Nested function declarations (E8004), unsupported file/
+network built-ins (E8001), wrong arity (E8002), unknown functions (E8003),
+invalid struct literals/enum variants (E8005/E8006), undefined variables
+(E8007) and duplicate function names (E8009) produce friendly compile-time
+diagnostics. `build_native(language, source, output_dir, optimization)` writes
+`program.rs` into the app-data `builds/` folder and invokes `rustc` with fixed
+flags (`opt-level=0` Debug; `opt-level=3`/strip/panic=abort Release; `opt-level=z`
++ strip + thin LTO Size; `+crt-static` on Windows). The build command returns
+friendly E8008 diagnostics plus truncated compiler output on failure. The
+browser preview shows an honest capability notice; native flows are covered by
+Rust/Windows CI tests and the fake-desktop UI test. Conformance:
+`examples/conformance/cases.json` programs must match interpreter output byte-
+for-byte (6 cases); `examples/golden/salam_hello.rs` is the golden snapshot.
+Benchmarks live in `benchmarks/` and are published in `BENCHMARKS.md`.
 
 ### Type system semantics (Stage 05)
 
@@ -127,10 +153,13 @@ crates/syntaxia-interpreter/ Sandboxed runtime
   └─ interpreter.rs        tree-walker, trace/time-travel, runtime diagnostics
 crates/syntaxia-types/     Gradual type checker (dynamic/inferred/strict),
                            type resolution, inference, generics, examples
-src-tauri/                 Tauri 2 shell + 9 IPC commands (app_info,
+crates/syntaxia-codegen/   Rust transpiler, self-contained runtime template,
+                           rustc build orchestration (Debug/Release/Size)
+src-tauri/                 Tauri 2 shell + 11 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
-                           run_program, check_program)
+                           run_program, check_program, generate_rust,
+                           build_native)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures

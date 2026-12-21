@@ -7,10 +7,33 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۰۵ · سیستم نوع ✅
+## وضعیت — مرحلهٔ ۰۶ · تولید کد Rust بومی ✅
 
-مرحله‌های ۰۰ تا ۰۵ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۰۶ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **تولید کد Rust بومی و سازندهٔ فایل اجرایی**: کریت جدید `syntaxia-codegen`
+  درخت نحو مشترک را به یک برنامهٔ مستقل و خوانا در Rust (فقط std، بدون کریت
+  بیرونی) تبدیل می‌کند و با یک ران‌تایم کوچک معنای مفسر را حفظ می‌کند (عدد، متن،
+  فهرست، نگاشت، ساختار، شمارشی، null، تابع/بازگشت، حلقه، عملگرها، اندیس، `len`،
+  شناسه‌ها و رشته‌های فارسی با فرار ایمن Rust). خطاهای زمان اجرا در حالت پویا
+  پیام دوزبانه و خروج با کد ۱ می‌دهند و هرگز panic نمی‌کنند. تشخیص‌های زمان
+  تولید کد (E8001–E8009) برای توابع فایل/شبکهٔ پشتیبانی‌نشده، تابع‌های تودرتو،
+  تابع/تعداد آرگومان ناشناخته، ساختار/شمارشی نامعتبر و نام‌های تعریف‌نشده
+  دوزبانه هستند.
+- **خط لولهٔ ساخت بومی**: `build_native` کد Rust را در پوشهٔ builds داده‌های
+  برنامه می‌نویسد، `rustc` را با پرچم‌های ثابت و امن (Debug / Release / Size،
+  حذف نمادها، `panic=abort`، CRT استاتیک در ویندوز) اجرا می‌کند و در صورت خطا
+  تشخیص دوستانه + خروجی خام کامپایلر می‌دهد. از طریق فرمان‌های Tauri
+  `generate_rust` و `build_native` (در مجموع ۱۱ فرمان) در دسترس است؛ پیش‌نمایش
+  مرورگر فقط اطلاع صادقانهٔ محدودیت را نشان می‌دهد (بدون دکمهٔ الکی).
+- **آزمون‌های هم‌خوانی و طلایی**: مفسر و فایل اجرایی بومی باید خروجی یکسان روی
+  برنامه‌های `examples/conformance/cases.json` بدهند؛ اسنپ‌شات طلایی Rust تولیدشده،
+  آزمون یونیکد/فرار، خروج تمیز خطای زمان اجرا و ساخت Size در CI (از جمله ویندوز)
+  اجرا می‌شوند.
+- **بنچمارک صادقانه**: `benchmarks/run.py` بومی را با Python و Node روی حلقه،
+  بازگشت و رشته مقایسه می‌کند و بردها و باخت‌ها را در `BENCHMARKS.md` منتشر
+  می‌کند.
 
 - **سیستم نوع تدریجی**: حالت‌های پویا / استنتاجی / سخت‌گیر؛ حاشیه‌نویسی نوع
   اختیاری برای متغیرها و تابع‌ها (`let x: number`، `number?`، `number | text`،
@@ -71,11 +94,11 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (سیستم نوع مرحلهٔ ۰۵) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (Rust بومی مرحلهٔ ۰۶) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-05-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-05-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-06-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-06-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-05-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-05-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-06-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-06-editor-dark-en.png) |
 
 تصاویر مراحل قبلی (`stage-00-*` تا `stage-03-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
@@ -90,10 +113,10 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۱۱ آزمون Vitest
-npm run test:e2e                          # ۱۹ جریان Playwright
+npm test                                  # ۲۱۳ آزمون Vitest
+npm run test:e2e                          # ۲۰ جریان Playwright
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo

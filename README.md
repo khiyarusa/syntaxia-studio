@@ -8,10 +8,35 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 05 · Type System ✅
+## Status — Stage 06 · Rust Codegen Native ✅
 
-Stages 00–05 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–06 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Native Rust codegen & exe builder**: new `syntaxia-codegen` crate transpiles
+  the shared AST into a standalone, readable Rust program (std only, no external
+  crates) with a small runtime preserving interpreter semantics (numbers, text,
+  lists, maps, structs, enums, null, functions/recursion, loops, operators,
+  indexing, `len`, Persian identifiers/strings with safe Rust escaping).
+  Generated programs handle dynamic runtime errors with a bilingual message and
+  exit 1 instead of panicking. Compile-time codegen diagnostics (E8001–E8009)
+  explain unsupported native file/network helpers, nested functions, unknown
+  functions/arity, invalid structs/enums and undefined names in EN/FA.
+- **Native build pipeline**: `build_native` writes generated Rust into the
+  app-data builds folder, invokes `rustc` with fixed safe flags (Debug / Release
+  / Size, stripped binaries, `panic=abort`, static CRT on Windows) and returns
+  friendly diagnostics + raw compiler output on failure. Exposed via Tauri IPC
+  commands `generate_rust` and `build_native` (11 commands total); browser
+  preview shows an honest capability notice (no fake build buttons) while the
+  Windows app panel offers Generate Rust / Build executable, optimization
+  choice, generated source view and executable path.
+- **Conformance & golden tests**: interpreter and native exe must produce
+  identical output on shared `examples/conformance/cases.json` programs;
+  golden generated Rust snapshot, tricky Unicode/escape test, runtime-error
+  exit test and Size-build smoke test run in CI (including Windows).
+- **Honest benchmarks**: `benchmarks/run.py` compares native vs Python vs Node
+  on loops, recursion and strings and publishes wins and losses in
+  [`BENCHMARKS.md`](BENCHMARKS.md).
 
 - **Gradual type system**: dynamic / inferred / strict modes; optional type
   annotations on variables and functions (`let x: number`, `name: text`,
@@ -76,11 +101,11 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 05 type system) | Editor — Persian RTL |
+| Editor — English (Stage 06 native Rust) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-05-editor-en.png) | ![Persian editor](docs/screenshots/stage-05-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-06-editor-en.png) | ![Persian editor](docs/screenshots/stage-06-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-05-welcome-en.png) | ![Dark editor](docs/screenshots/stage-05-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-06-welcome-en.png) | ![Dark editor](docs/screenshots/stage-06-editor-dark-en.png) |
 
 Older stage screenshots (`stage-00-*` … `stage-03-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
@@ -95,10 +120,10 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (211)
-npm run test:e2e                          # Playwright UI/RTL/a11y (19 flows)
+npm test                                  # Vitest unit/component tests (213)
+npm run test:e2e                          # Playwright UI/RTL/a11y (20 flows)
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
@@ -115,11 +140,15 @@ crates/syntaxia-ir/       Versioned IR, validation, fixes, templates, storage
 crates/syntaxia-compiler/ IR-driven lexer, parser, AST, grammar generator
 crates/syntaxia-interpreter/ Sandboxed interpreter, trace, host permissions
 crates/syntaxia-types/    Gradual type checker (dynamic/inferred/strict)
+crates/syntaxia-codegen/  Rust transpiler, native builder, runtime template
 src/                      React + TypeScript UI (designer, parser, playground, i18n)
-src-tauri/                Tauri 2 Windows shell + 9 IPC commands
+src-tauri/                Tauri 2 Windows shell + 11 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
-examples/fixtures/        Shared validation, parser, interpreter, type fixtures
+examples/fixtures/        Shared validation/parser/interpreter/type fixtures
 examples/projects/        Runnable example project
+examples/conformance/     Shared interpreter ↔ native conformance programs
+examples/golden/          Golden generated Rust snapshot
+benchmarks/               Honest benchmark harness + implementations
 e2e/                      Playwright flows, axe scans and screenshots
 docs/                     Vision, stages, design system, capability matrix
 .github/workflows/        CI: Ubuntu checks + Windows Tauri build

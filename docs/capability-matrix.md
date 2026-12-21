@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 05 (Type System)
+# Capability Matrix — Stage 06 (Rust Codegen Native)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests and the future web export; it is clearly labelled in the
@@ -25,6 +25,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Custom types: structs, enums, unions with designer editor and validation (E1010–E1012, cyclic guided fix) | ✅ | ✅ | Stored in IR `types`; old projects default to empty definitions |
 | Runtime values for null, struct literals, struct fields, enum variants | ✅ | ✅ | Displayed in output/variables; runtime guards mirror type rules |
 | Playground type gate, inferred type chips, bilingual example snippets | ✅ | ✅ | Run blocked on type errors in Inferred/Strict; Dynamic stays runtime-only |
+| Rust source generation from AST (self-contained std-only Rust, dynamic runtime errors, safe string/identifier escaping) | ✅ via IPC `generate_rust` | ❌ honest notice (runs in Windows app) | Golden Rust snapshot + 6 shared conformance programs |
+| Native executable build (Debug/Release/Size, strip, panic=abort, static CRT on Windows) | ✅ via IPC `build_native`, requires `rustc` in PATH | ❌ honest notice (no fake buttons) | Outputs in app-data `builds/`; friendly diagnostics + compiler output on failure |
+| Interpreter ↔ native conformance (identical output) | ✅ Windows CI + Ubuntu CI compile & run real exes | n/a | 6 conformance cases incl. Unicode/escapes/structs/enums/null/generics |
+| Native file/network built-ins | ❌ friendly E8001 compile diagnostic | ❌ | Arrives with stdlib/security stages (08/16); interpreter prompts remain |
+| Nested function declarations in native builds | ❌ friendly E8004 diagnostic | ❌ | Top-level functions supported; hoisting planned later |
+| Benchmarks vs Python/JS published honestly (loops/recursion/strings) | ✅ Linux baseline in BENCHMARKS.md incl. loop loss to Node | n/a | Full Windows suite/regression gates Stage 15/19 |
 | Type system not yet supported | classes/async runtime objects, generic custom types, first-class closures, flow-sensitive narrowing | same | Documented; Stage 18/08 extend language features |
 | Execution features not yet supported | lists/maps read-only indexing, no closures/first-class functions, no class objects, bare `return` yields null | same | Documented clearly; later stages extend |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |

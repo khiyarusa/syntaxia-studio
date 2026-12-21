@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Stage 06 — Rust Codegen Native
+- Added `syntaxia-codegen` crate: AST-to-Rust transpiler with self-contained
+  std-only runtime matching interpreter semantics, safe identifier/string
+  escaping, compile-time diagnostics E8001–E8009 and bilingual dynamic runtime
+  error handling (clean exit 1, no panics).
+- Added `build_native` pipeline invoking `rustc` with fixed flags for Debug,
+  Release and Size optimization (strip, panic=abort, codegen-units=1, thin LTO,
+  static CRT on Windows), output in app-data `builds/`; new Tauri commands
+  `generate_rust` and `build_native` (11 IPC total).
+- Added `syntaxia-build` CLI, golden generated Rust snapshot, 6-case shared
+  interpreter ↔ native conformance suite, runtime-error no-panic test, Size
+  build smoke test and property tests; CI now clippy/tests codegen and compiles
+  real executables on Ubuntu + Windows.
+- Added native build panel UI (browser honest capability notice; desktop
+  optimization controls, generate/build actions, source view, success paths,
+  diagnostics, compiler output details) fully localized EN/FA and axe-scanned.
+- Added benchmark harness (`benchmarks/run.py`, implementations for native,
+  Python and Node) and published honest Stage 06 baseline in BENCHMARKS.md
+  including the loop loss to Node and improvement plan.
+
 ### Stage 05 — Type System
 - Added `syntaxia-types` crate: gradual type checker for dynamic (skipped),
   inferred and strict modes; type annotations, nullable (`T?`), inline/named

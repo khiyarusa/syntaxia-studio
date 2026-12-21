@@ -153,6 +153,21 @@ code-word language, nine words) and **Design choices**:
   `list<number>` annotations in Strict mode, highlighted with a soft blue type
   token colour inside the dark code window.
 
+## Native build panel (Stage 06)
+
+- **Build a native app** card below the Playground: browser preview shows a
+  warm dashed capability notice explaining that Rust generation/exe builds run
+  in the Windows desktop app (no dead or fake buttons), plus a note that file/
+  network helpers are not yet available natively.
+- Desktop UI: optimization segmented control (Debug / Release (fast) / Small
+  size), secondary **Generate Rust** and primary **Build executable** buttons
+  with busy labels, rose diagnostics cards (code, line/column, EN/FA message,
+  hint/example), green success callout with executable + Rust source paths and
+  localized compile time, collapsible generated Rust source (dark code window,
+  `dir="ltr"`, keyboard focusable) and optional compiler-output details.
+- Compile-time and build errors always stay friendly and actionable; the raw
+  compiler output is tucked behind a details expander.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in
