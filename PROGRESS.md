@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **17 / 20** (Stages 00–16 complete; Milestone 3 reached)
-- Current stage: **Stage 17 · Windows Release** (next)
+- Completed stages: **18 / 20** (Stages 00–17 complete; Milestone 3 reached)
+- Current stage: **Stage 18 · Advanced Language Features** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -2141,7 +2141,95 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 17 · Windows Release — next
+## Stage 17 · Windows Release — ✅ Complete (2026-12-21)
 
-Not yet started. Will prepare release artifacts, versioning/changelog/checksum
-manifests, installer/release docs and release quality gates per matching docs.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50912085343>
+- Commits verified: `aea64bd`.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  275 Vitest tests, build, security checks, Rust fmt/clippy, eight-crate tests,
+  performance budgets, 32 Playwright flows.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests,
+  `tauri build` exe + NSIS installer, versioned collection and release manifest:
+  - `Release manifest 0.1.0 (aea64bd): 6 files`
+  - `syntaxia-studio_0.1.0_x64-setup.exe` — 3,771,967 bytes,
+    SHA-256 `c925d586ed9f0ed578e9e64578acaa0adfc9bf319f4c6308a1292933bc7142c6`
+  - `syntaxia-studio_0.1.0_x64.exe` — 7,948,800 bytes,
+    SHA-256 `77a3c1d78d9810da34038917999cbb73f20ab104abee3a92ab869e8f1b7ed4af`
+  - Artifact also includes `RELEASE_NOTES.en.md`, `RELEASE_NOTES.fa.md`,
+    `LICENSE`, `SECURITY.md`, `SHA256SUMS.txt`, `release-manifest.json`; uploaded
+    as `windows-app`.
+
+### What was built
+
+- **CI release pipeline**: `workflow_dispatch` trigger added; Windows Collect
+  step names artifacts by version from `package.json`
+  (`syntaxia-studio_<version>_x64.exe`, `..._x64-setup.exe`) and fails if the
+  NSIS installer is missing; new **Generate release metadata and checksums**
+  step runs `scripts/build_release_manifest.mjs --dir artifacts --version
+  0.1.0`.
+- **`scripts/build_release_manifest.mjs`**: verifies `package.json` and
+  `src-tauri/tauri.conf.json` versions match, copies bilingual release notes
+  (`docs/releases/0.1.0.en.md`/`.fa.md`), `LICENSE`, `SECURITY.md`, recursively
+  hashes artifact files (SHA-256 + bytes) and writes deterministic
+  `SHA256SUMS.txt` + `release-manifest.json` (name, version, commit, builtAt,
+  platform `windows-x64`, requirements, signing `codeSigned:false` note + file
+  list); fails clearly on version mismatch/missing folder/no exe. Tested by
+  `src/release.test.ts` (2 tests, temp dirs with nested artifacts, notes/license
+  copying, checksum format, failures) — 275 Vitest total.
+- **Bilingual release notes**: `docs/releases/0.1.0.en.md` and `.fa.md` covering
+  all stages, install/verification, known limits; copied into artifacts by CI.
+- **Release documentation**: `docs/RELEASE-CHECKLIST.md` (pre-release gates,
+  `Get-FileHash` verification, owner-only Authenticode/updater path with secret
+  handling rules, 18-step Windows 10/11 clean-VM walkthrough template, honest
+  pending status for interactive evidence) and expanded
+  `docs/20-deployment-release.md` with current release status, WebView2 default
+  bootstrapper behavior, version locations and honest unsigned/auto-update-off
+  posture. README/FA, capability matrix, development guide, CHANGELOG,
+  D-0046/D-0047 updated.
+
+### Self-review highlights
+
+- **bug-hunter**: created missing `docs/releases/` directory (notes initially
+  failed to write), aligned release test expectations with LICENSE/SECURITY
+  copies and checksum count, fixed PHP? no — fixed test notes assertions and
+  ESLint config ignoring `scripts/`.
+- **honesty/security**: artifacts are explicitly unsigned; auto-update disabled;
+  no certificates/tokens/secrets in repo; signing/updater path documented for
+  owner; manifest `codeSigned:false`; checksum verification evidence from CI
+  logs recorded. Manual Windows 10/11 clean-VM walkthrough is documented as
+  pending owner hardware, not falsely claimed.
+- **release-manager**: version consistency enforced; artifacts versioned and
+  reproducible; WebView2 handling via Tauri default bootstrapper; Windows CI
+  confirms installer present (3.77 MB) and portable exe (7.95 MB).
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI builds, tests
+  commands, produces exe + NSIS installer + checksummed release manifest and
+  uploads artifacts; interactive clean-VM walkthrough template ready and
+  explicitly tracked as owner evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (release notes EN/FA, release
+  checklist, docs/20, README/FA, guides, manifest/checksum artifacts).
+- [x] Persian RTL and accessibility checked (bilingual notes/checklist + prior
+  full E2E/axe suite green; screenshots stage-16 remain current as no UI
+  changed).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Public 0.1.0 artifacts are unsigned (Authenticode certificate is an owner
+  secret); auto-update plugin/endpoint/keypair not enabled.
+- Fresh Windows 10/11 clean-VM interactive walkthrough evidence is pending
+  owner hardware; CI covers automated windows-latest build/tests.
+- No hosted release publishing/GitHub Release token in repo; owner runs
+  checklist steps.
+
+---
+
+## Stage 18 · Advanced Language Features — next
+
+Not yet started. Will add advanced language features (classes/async/modules or
+per docs stage) with parity, tests, docs and honest capability updates.
