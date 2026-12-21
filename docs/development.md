@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (20 flows) writes fresh Stage 06 screenshots to
+The Playwright suite (22 flows) writes fresh Stage 07 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 213 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog and embed screens. Vitest runs 221 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -74,6 +74,51 @@ Rust/Windows CI tests and the fake-desktop UI test. Conformance:
 `examples/conformance/cases.json` programs must match interpreter output byte-
 for-byte (6 cases); `examples/golden/salam_hello.rs` is the golden snapshot.
 Benchmarks live in `benchmarks/` and are published in `BENCHMARKS.md`.
+
+### WebAssembly export and share links (Stage 07)
+
+`generate_wasm_rust(language, source)` reuses the same parser, type gate and
+transpiler with a `Target::Wasm`: top-level functions take an extra
+`__out: &mut Vec<String>` parameter, print pushes display strings instead of
+`println!`, and `run()` returns `Result<Vec<String>, String>`. A small export
+wrapper exposes `syntaxia_run() -> i32`, `syntaxia_result_ptr()`,
+`syntaxia_result_len()` and `memory`; status 0 carries newline-joined stdout,
+status 1 carries a bilingual runtime error and never panics.
+`build_wasm(language, source, output_dir)` writes `program.rs` and invokes
+`rustc --edition=2021 --crate-type=cdylib --target wasm32-unknown-unknown`
+with fixed safe size flags (`-C opt-level=z -C panic=abort -C codegen-units=1
+-C strip=symbols -C lto=fat`). `export_web` builds the module and writes
+`widget.html`, a single offline file with the wasm embedded as base64 and an
+inline vanilla-JS Run button (English/Persian) that instantiates the module,
+calls the exports and decodes the result from linear memory. Rust tests in
+`crates/syntaxia-codegen/tests/wasm_conformance.rs` compile every shared
+conformance case to WASM, run it through Node's `WebAssembly` via
+`tests/wasm_runner.mjs`, compare output with interpreter/native, verify a clean
+runtime error, assert size bounds, decode the embedded base64 back to a valid
+wasm module and syntax-check the inline widget script with `node --check`.
+
+The CLI can build either target:
+`cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm`
+prints the `widget.html` path (requires the wasm target; install it with
+`rustup target add wasm32-unknown-unknown`). The desktop IPC command is
+`export_web` (12th command), writing into app-data `builds/web` and returning
+friendly E8008-style diagnostics + truncated rustc output on failure; browser
+preview returns E8010 with an honest capability notice.
+
+Share links are stateless: `src/share.ts` encodes a compact `ProjectFile`
+(formatVersion 1, language, program source, rtlCode; derived output and
+selection dropped) as UTF-8 JSON → base64url in `#share=`. Decode validates
+size (12,000 char cap), base64url alphabet, UTF-8 and `parseProjectJson`,
+returning friendly E8011–E8014 errors. `App` checks `window.location.hash` on
+boot, loads a valid shared project with a notice, and clears the hash so
+autosave continues. `ShareDialog` offers the link and an `<iframe>` snippet
+pointing at `embed.html#share=…`. `embed.html` (Vite multi-page input) mounts
+`EmbedWidget`, which decodes the same payload and runs the program locally with
+the browser interpreter; its labels and direction follow the language keyword
+language (Persian keywords → Persian RTL). Tests cover share round-trips,
+damaged/oversized payloads, App boot with valid/invalid links, dialog copy,
+Playwright share-open round-trip, embed execution, invalid embed link, axe on
+EN/FA dialogs and embed.
 
 ### Type system semantics (Stage 05)
 
@@ -153,13 +198,14 @@ crates/syntaxia-interpreter/ Sandboxed runtime
   └─ interpreter.rs        tree-walker, trace/time-travel, runtime diagnostics
 crates/syntaxia-types/     Gradual type checker (dynamic/inferred/strict),
                            type resolution, inference, generics, examples
-crates/syntaxia-codegen/   Rust transpiler, self-contained runtime template,
-                           rustc build orchestration (Debug/Release/Size)
-src-tauri/                 Tauri 2 shell + 11 IPC commands (app_info,
+crates/syntaxia-codegen/   Rust transpiler (native + WASM targets), runtime
+                           template, rustc build orchestration (Debug/Release/
+                           Size), WASM builder and single-file widget exporter
+src-tauri/                 Tauri 2 shell + 12 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
                            run_program, check_program, generate_rust,
-                           build_native)
+                           build_native, export_web)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
@@ -168,6 +214,7 @@ src/                       React + TypeScript UI
   │                         theme + numerals preferences provider
   ├─ keywordCategories.ts  jewel-colored word categories + favorites storage
   ├─ design/               tokens + WCAG contrast helpers + theme helpers
+  ├─ share.ts              stateless #share= base64url payload + embed snippet
   ├─ components/           mascot, palette, live sample, designer panel
   │                         (typing slider, syntax blocks, operators, features),
   │                         checks, dialogs, confetti, template picker, expert IR
@@ -224,11 +271,15 @@ The Rust core is canonical; the TypeScript validator powers instant browser
 feedback and preview mode. Both run the exact same golden cases in
 `examples/fixtures/validation-cases.json` (codes, order, fixes resolving all
 errors), including Persian words, emoji, duplicates, missing roles and
-custom keywords. Stage 07 (WASM) will unify both behind shared core code.
+custom keywords. Browser preview keeps the TS mirrors (locked by shared
+fixtures) alongside the Rust core; the Stage 07 WASM backend is a third
+conformance target for the shared programs, while the embed widget runs the
+browser interpreter so it works in any page without a build step.
 
 ### IPC capability surface
 
-Only six commands are exposed; there is no shell, filesystem or network plugin
+Twelve allowlisted commands are exposed (no shell, filesystem or network
+plugin
 in `src-tauri/capabilities/default.json`. The CSP blocks remote scripts, styles
 and fonts; all fonts are bundled locally via `@fontsource`.
 

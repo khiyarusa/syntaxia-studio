@@ -168,6 +168,31 @@ code-word language, nine words) and **Design choices**:
 - Compile-time and build errors always stay friendly and actionable; the raw
   compiler output is tucked behind a details expander.
 
+## Share dialog, web export and embed widget (Stage 07)
+
+- **Share dialog** (editor toolbar **Share**): accessible modal with white-gold
+  border, plain-language privacy note (“nothing is uploaded to a server”),
+  read-only share-link textarea (`dir="ltr"`, monospace, auto-select on focus),
+  **Copy** button that switches to a green check **Copied!** state, read-only
+  `<iframe>` embed snippet with its own Copy button, and a Done button. Copy
+  failures show a friendly manual-copy hint rather than silently failing.
+  Oversized projects show a single friendly too-long alert instead of a broken
+  link.
+- **Share-opened / share-error banners**: an info banner explains that the
+  project came from a share link and saving keeps a copy; damaged links show a
+  rose alert with dismiss and never change the saved project.
+- **Export web widget panel**: mirrors the native panel's honest-browser pattern
+  — desktop shows **Export web widget**, busy label, diagnostics cards, green
+  success callout with widget + wasm paths, KB size, localized compile time and
+  compiler-output details; browser shows a warm notice and no dead button.
+- **Embeddable widget (`embed.html`)**: compact white-gold card (max 620px)
+  with brand caption, language name, editable monospace source, pill Run button,
+  output panel (dark code window for output, rose list for errors, muted ready
+  hint), and a friendly invalid-link card. Direction and labels follow the
+  language's keyword language so Persian-keyword languages render full RTL
+  Persian; light/dark tokens follow `prefers-color-scheme`. Focus rings,
+  status/live regions and axe scans are covered in Playwright.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

@@ -1,7 +1,7 @@
-# Capability Matrix — Stage 06 (Rust Codegen Native)
+# Capability Matrix — Stage 07 (WASM & Web Export)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
-for development, tests and the future web export; it is clearly labelled in the
+for development, tests, share links and the embeddable widget; it is clearly labelled in the
 UI so no capability is silently different. Future stages expand this table.
 
 | Capability | Windows app (Tauri 2) | Browser preview | Notes |
@@ -28,15 +28,22 @@ UI so no capability is silently different. Future stages expand this table.
 | Rust source generation from AST (self-contained std-only Rust, dynamic runtime errors, safe string/identifier escaping) | ✅ via IPC `generate_rust` | ❌ honest notice (runs in Windows app) | Golden Rust snapshot + 6 shared conformance programs |
 | Native executable build (Debug/Release/Size, strip, panic=abort, static CRT on Windows) | ✅ via IPC `build_native`, requires `rustc` in PATH | ❌ honest notice (no fake buttons) | Outputs in app-data `builds/`; friendly diagnostics + compiler output on failure |
 | Interpreter ↔ native conformance (identical output) | ✅ Windows CI + Ubuntu CI compile & run real exes | n/a | 6 conformance cases incl. Unicode/escapes/structs/enums/null/generics |
-| Native file/network built-ins | ❌ friendly E8001 compile diagnostic | ❌ | Arrives with stdlib/security stages (08/16); interpreter prompts remain |
+| WASM Rust generation + compile (`cdylib`, `syntaxia_run`/result ptr+len/memory) | ✅ via IPC `export_web`, requires `rustc` + `wasm32-unknown-unknown` target | ❌ honest notice (E8010 if called) | Size flags opt-level=z/panic=abort/strip/lto=fat; 37 KB for Salam hello on dev toolchain |
+| Three-way conformance: interpreter ↔ native exe ↔ WASM module | ✅ Ubuntu + Windows CI | ✅ interpreter via TS fixtures | All 6 shared cases byte-identical; Node `WebAssembly` runner; runtime-error case clean bilingual error without panic |
+| Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
+| Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |
+| Embeddable playground widget (`embed.html`) | ✅ built by Vite; runs browser interpreter | ✅ | Editable source, Run, output/errors, Persian RTL labels, invalid-link screen; tested in Playwright incl. axe |
+| Web export panel | ✅ **Export web widget** with busy/success/diagnostics/wasm size/paths/compiler output | ❌ honest capability notice (share/embed still work) | Desktop-only compilation; browser never shows dead buttons |
+| Native/WASM file/network built-ins | ❌ friendly E8001 compile diagnostic | ❌ | Wasm shares the same E8001 gate; arrives with stdlib/security stages (08/16) |
 | Nested function declarations in native builds | ❌ friendly E8004 diagnostic | ❌ | Top-level functions supported; hoisting planned later |
 | Benchmarks vs Python/JS published honestly (loops/recursion/strings) | ✅ Linux baseline in BENCHMARKS.md incl. loop loss to Node | n/a | Full Windows suite/regression gates Stage 15/19 |
 | Type system not yet supported | classes/async runtime objects, generic custom types, first-class closures, flow-sensitive narrowing | same | Documented; Stage 18/08 extend language features |
 | Execution features not yet supported | lists/maps read-only indexing, no closures/first-class functions, no class objects, bare `return` yields null | same | Documented clearly; later stages extend |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |
-| Build button / share / gallery | ❌ planned Stage 06/12 | ❌ planned Stage 12 | Not shown as fake controls |
+| Share link + embed snippet | ✅ Share dialog | ✅ | Stateless URL hash, copy buttons |
+| Community language gallery | ❌ planned Stage 12 | ❌ | Not shown as fake controls |
 | Versioned IR (`irVersion: 1`) & project wrapper (`formatVersion: 1`) | ✅ | ✅ | Same JSON shapes; shared Rust/TS fixtures |
-| Five starter languages (Salam, Bolt, Pixel, DataFlow, Core) | ✅ | ✅ | Same JSON files embedded/imported |
+| Six starter languages (Salam, Bolt, Pixel, DataFlow, Core, Webby) | ✅ | ✅ | Same JSON files embedded/imported |
 | Language identity editor (name, taglines, 9 words EN/FA, code word language) | ✅ | ✅ | Updates IR live |
 | Validation + friendly EN/FA diagnostics + one-click fixes | ✅ | ✅ | Rust canonical + TS mirror; shared fixtures |
 | Undo/redo (100 steps) + keyboard shortcuts | ✅ | ✅ | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y |
@@ -45,9 +52,9 @@ UI so no capability is silently different. Future stages expand this table.
 | Expert view of Language Definition IR | ✅ | ✅ | Read-only JSON expander |
 | White & gold design, mascot, reduced motion, WCAG AA | ✅ | ✅ | axe + contrast tests in CI |
 | English + full Persian RTL, Vazirmatn + IBM Plex Sans Arabic + Inter + JetBrains Mono, Persian numerals, Jalali dates | ✅ | ✅ | Fonts bundled via `@fontsource` |
-| Native Windows executable / NSIS installer | ✅ build pipeline (`tauri build`) | ❌ | Native build tools belong to the desktop app (Stage 06 expands codegen) |
-| Compiler/interpreter/playground execution | ❌ planned Stage 04+ | ❌ planned Stage 04+ | Not present yet — no fake buttons |
-| WASM export | ❌ planned Stage 07 | ❌ planned Stage 07 | Browser preview is a UI preview, not WASM output |
+| Native Windows executable / NSIS installer | ✅ build pipeline (`tauri build`) | ❌ | Native build tools belong to the desktop app |
+| Compiler/interpreter/playground execution | ✅ | ✅ | Interpreters + WASM backend implemented; see rows above |
+| WASM export | ✅ via IPC `export_web` + single-file widget | ⚠️ share/embed widget runs TS interpreter; compilation needs desktop + Rust wasm target | Honest notice in Web export panel; no fake compile button in browser |
 | Auto-updater & code signing | ❌ planned Stage 17 | n/a | Needs owner account/secrets at that stage |
 
 ## Error handling

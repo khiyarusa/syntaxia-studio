@@ -7,12 +7,42 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۰۶ · تولید کد Rust بومی ✅
+## وضعیت — مرحلهٔ ۰۷ · خروجی WASM و وب ✅
 
-مرحله‌های ۰۰ تا ۰۶ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۰۷ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
 
-- **تولید کد Rust بومی و سازندهٔ فایل اجرایی**: کریت جدید `syntaxia-codegen`
+- **خروجی WebAssembly**: `syntaxia-codegen` حالا سومین بک‌اند هم‌خوانی است.
+  `generate_wasm_rust` همان Rust مستقل را با خروجی‌های `cdylib`
+  (`syntaxia_run`، `syntaxia_result_ptr/len`، `memory`) تولید می‌کند، `build_wasm`
+  آن را با `rustc --target wasm32-unknown-unknown` و پرچم‌های ثابت اندازه
+  (`opt-level=z`، `panic=abort`، `strip=symbols`، `lto=fat` — ۳۷ کیلوبایت برای
+  «سلام» در ابزار توسعه) می‌سازد و `export_web` فایل‌های `program.wasm`،
+  `program.rs` و یک **ویجت تک‌فایل آفلاین `widget.html`** با wasm جاسازی‌شدهٔ
+  base64 می‌نویسد (۵۲ کیلوبایت برای همان برنامه) که بدون شبکه در هر مرورگری اجرا
+  می‌شود. دوازدهمین فرمان IPC تauri به نام `export_web` در پوشهٔ `builds/web`
+  داده‌های برنامه کامپایل می‌کند. اسکریپت ویجت در CI با `node --check` بررسی
+  نحو می‌شود، ماژول‌های wasm با `WebAssembly` در Node اجرا و خروجی‌شان بایت‌به‌بایت
+  با مفسر و خروجی بومی روی هر ۶ برنامهٔ هم‌خوانی مشترک (به‌علاوه خطای زمان اجرای
+  دوزبانه) مقایسه می‌شود. روی ماشین ساخت به `rustup target add
+  wasm32-unknown-unknown` نیاز است.
+- **پیوندهای اشتراک بدون سرور**: پنجرهٔ **اشتراک‌گذاری** پروژه و برنامه را در
+  هش جمع‌وجور base64url با پیشوند `#share=` کد می‌کند (خروجی‌های مشتق‌شده حذف
+  می‌شوند)، پیوندهای خیلی بزرگ یا خراب را با خطاهای دوستانهٔ دوزبانه رد می‌کند
+  (E8011–E8014) و قطعهٔ `<iframe>` جاسازی را نشان می‌دهد. باز کردن پیوند
+  اشتراک، زبان، برنامه و اعلان اشتراک را بارگذاری می‌کند و سپس هش را پاک می‌کند تا
+  ذخیرهٔ خودکار عادی ادامه یابد.
+- **ویجت جاسازی‌پذیر زمین بازی**: `embed.html` و کامپوننت React `EmbedWidget`
+  همان محتوای `#share=` را رمزگشایی می‌کنند و زبان را مستقیم در صفحه با مفسر
+  مرورگر اجرا می‌کنند — کد قابل ویرایش، اجرا، خروجی/خطای دوزبانه، راست‌به‌چپ برای
+  کلمات کلیدی فارسی و صفحهٔ خطای دوستانه برای پیوند نامعتبر. خروجی `dist/` هر دو
+  فایل `index.html` و `embed.html` را می‌سازد.
+- **پنل خروجی وب**: دکمهٔ **خروجی ویجت وب** در دسکتاپ با حالت‌های مشغول/موفق/
+  تشخیص/خروجی کامپایلر و نمایش مسیر ویجت/wasm، اندازه و زمان کامپایل؛ پیش‌نمایش
+  مرورگر اطلاع صادقانهٔ محدودیت را نشان می‌دهد (در صورت فراخوانی E8010) در حالی
+  که پیوند اشتراک و جاسازی همان‌جا در مرورگر کار می‌کنند.
+
+- **تولید کد Rust بومی و سازندهٔ فایل اجرایی (مرحلهٔ ۰۶)**: `syntaxia-codegen`
   درخت نحو مشترک را به یک برنامهٔ مستقل و خوانا در Rust (فقط std، بدون کریت
   بیرونی) تبدیل می‌کند و با یک ران‌تایم کوچک معنای مفسر را حفظ می‌کند (عدد، متن،
   فهرست، نگاشت، ساختار، شمارشی، null، تابع/بازگشت، حلقه، عملگرها، اندیس، `len`،
@@ -94,13 +124,15 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (Rust بومی مرحلهٔ ۰۶) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (اشتراک و خروجی وب مرحلهٔ ۰۷) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-06-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-06-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-07-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-07-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-06-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-06-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-07-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-07-editor-dark-en.png) |
+| **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-07-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-07-embed-widget-fa.png) |
 
-تصاویر مراحل قبلی (`stage-00-*` تا `stage-03-*`) در `docs/screenshots/` باقی
+تصاویر مراحل قبلی (`stage-00-*` تا `stage-06-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
 تفاوت قابلیت‌ها در [`docs/capability-matrix.md`](docs/capability-matrix.md).
 
@@ -113,13 +145,14 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۱۳ آزمون Vitest
-npm run test:e2e                          # ۲۰ جریان Playwright
+npm test                                  # ۲۲۱ آزمون Vitest
+npm run test:e2e                          # ۲۲ جریان Playwright
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
+cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
 npm run tauri build                       # خروجی اجرایی و نصب‌کنندهٔ NSIS
 ```
 

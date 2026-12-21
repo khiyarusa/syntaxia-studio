@@ -445,3 +445,85 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 17 release packaging (toolchain provisioning/signing) and
   Stage 16 security audit of process invocation/timeouts.
 
+## D-0025 — WASM backend via rustc cdylib without wasm-bindgen (Stage 07)
+
+- **Context:** docs/08 requires a third conformance backend that runs languages
+  in the browser; the project targets offline Windows builds and keeps core
+  crates dependency-light, while the generated Rust runtime is std-only.
+- **Options:** (a) add wasm-bindgen/wasm-pack toolchain; (b) compile the same
+  generated Rust directly with `rustc --crate-type=cdylib --target
+  wasm32-unknown-unknown` and expose a tiny C ABI (`syntaxia_run`,
+  `syntaxia_result_ptr/len`, exported `memory`); (c) compile the interpreter
+  itself to WASM.
+- **Decision:** (b). The generator takes `Target::Wasm` (prints push into
+  `__out`; user functions take an extra `__out: &mut Vec<String>`; `run()`
+  returns `Result<Vec<String>, String>`), and a small static export wrapper
+  writes status + UTF-8 bytes to linear memory. Build uses fixed flags
+  `-C opt-level=z -C panic=abort -C codegen-units=1 -C strip=symbols
+  -C lto=fat`; no wasm-bindgen/npm WASM tooling is added.
+- **Consequences:** One Rust source pipeline and shared conformance fixtures
+  cover native and wasm; Salam “سلام” produces a ~37 KB wasm module on the dev
+  toolchain. Consumers must decode memory via TextDecoder; the module shares
+  the existing dynamic runtime so size/perf trade-offs match Stage 06. Build
+  machines need `rustup target add wasm32-unknown-unknown` (CI installs it in
+  both jobs); missing target yields friendly E8008 diagnostics with the exact
+  install command.
+- **Revisit:** Stage 15/19 unboxed fast paths and streaming/bulk-memory tuning
+  once budgets exist; host file/network built-ins stay E8001 until stdlib and
+  security stages.
+
+## D-0026 — Stateless URL-hash share links and embed widget (Stage 07)
+
+- **Context:** Shareable language links must work in the browser preview and
+  desktop app with no account/server or secrets, while keeping project data
+  private and recoverable.
+- **Options:** (a) upload projects to a hosted paste service; (b) encode the
+  compact project JSON into the URL hash; (c) generate standalone HTML files per
+  share.
+- **Decision:** (b) `#share=<base64url(utf8-json)>` wrapping a minimal
+  `ProjectFile` (formatVersion 1, language, playgroundCode, rtlCode; output and
+  selection dropped). A 12,000-character cap keeps links practical; decode
+  validates the alphabet, UTF-8 and `parseProjectJson` and returns friendly
+  E8011–E8014 errors without touching saved work. App boot opens valid shared
+  projects in the editor with an explanatory banner and clears the hash so
+  autosave continues. `embed.html` reads the same hash and runs the program
+  with the browser interpreter so iframes work without builds or network.
+  `embed.html` is a second Vite input (`index.html` + `embed.html`).
+- **Consequences:** No backend, accounts or data retention; links are
+  self-contained and not searchable/indexed (hash is not sent to servers, though
+  browser extensions/history are out of scope). Large projects exceed the cap
+  and get a clear message to shorten or export the project file instead.
+  Clipboard copy failures show a manual-copy hint. Share payload contains the
+  language/program by design — documented in the dialog.
+- **Revisit:** Stage 12 community gallery can add opt-in hosted links/short
+  codes while keeping stateless links as the offline default.
+
+## D-0027 — Single-file offline web widget embedding base64 wasm (Stage 07)
+
+- **Context:** `export_web` should produce something a beginner can double-click
+  or paste into a website without a server, bundler or sibling asset files; the
+  CSP/offline rules also forbid remote dependencies.
+- **Options:** (a) emit `widget.html` + `program.wasm` + JS alongside (requires
+  a server/CORS/fetch restrictions under file://); (b) inline the wasm as
+  base64 inside one HTML file with vanilla JS; (c) bundle interpreter code and
+  source instead of wasm.
+- **Decision:** (b). `export_web` runs `build_wasm`, reads `program.wasm`,
+  base64-encodes it into `widget.html` along with escaped language name and
+  program source, white-gold inline CSS and a vanilla JS Run button labeled
+  “Run / اجرا”. Execution uses `WebAssembly.instantiate` on decoded bytes, calls
+  the exports and decodes memory with `TextDecoder`; runtime errors display
+  “Runtime error:” + bilingual message. `program.wasm` and `program.rs` are
+  still written beside the widget for inspection/reuse. Rust tests decode the
+  embedded base64 back to wasm magic bytes and run `node --check` on the inline
+  script; a live Playwright file:// smoke test confirmed the widget outputs
+  `سلام` offline during development, and a raw-string newline bug in the error
+  path was caught and fixed.
+- **Consequences:** One portable HTML file (~52 KB + base64 growth for Salam
+  hello; base64 adds ~33% over wasm size) with zero network. Editing the source
+  requires regenerating the widget. The widget shows the program read-only;
+  interactive editing/embedding uses the `embed.html` interpreter path.
+  Base64 decoding happens on click and is bounded by module size. rustc + wasm
+  target are required on the build machine, surfaced via friendly diagnostics.
+- **Revisit:** Stage 12/14 can add a size-optimized loader (compression or
+  shared wasm URL) and larger widget customization once gallery hosting exists.
+

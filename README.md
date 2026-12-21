@@ -8,12 +8,42 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 06 · Rust Codegen Native ✅
+## Status — Stage 07 · WASM & Web Export ✅
 
-Stages 00–06 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–07 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **Native Rust codegen & exe builder**: new `syntaxia-codegen` crate transpiles
+- **WebAssembly export**: `syntaxia-codegen` gained a third conformance backend.
+  `generate_wasm_rust` emits the same self-contained Rust with `cdylib` exports
+  (`syntaxia_run`, `syntaxia_result_ptr/len`, `memory`), `build_wasm` compiles it
+  with `rustc --target wasm32-unknown-unknown` using fixed safe size flags
+  (`opt-level=z`, `panic=abort`, `strip=symbols`, `lto=fat` — 37 KB for Salam
+  “سلام” on the dev toolchain), and `export_web` writes `program.wasm`,
+  `program.rs` and a **single-file offline `widget.html`** with the wasm embedded
+  as base64 (52 KB for that program) that runs in any browser with no network.
+  New 12th Tauri IPC command `export_web` compiles into app-data `builds/web`.
+  Generated widget scripts are syntax-checked in CI (`node --check`), wasm
+  modules are executed through Node's `WebAssembly` and compared byte-for-byte
+  with interpreter and native output on all 6 shared conformance cases plus a
+  clean bilingual runtime-error case. Requires `rustup target add
+  wasm32-unknown-unknown` on build machines.
+- **Shareable language links (stateless, no server)**: the editor **Share**
+  dialog encodes the project + program into a compact UTF-8 base64url `#share=`
+  URL hash (derived output dropped), rejects oversized/damaged links with
+  friendly bilingual errors (E8011–E8014), and shows an `<iframe>` embed snippet.
+  Opening a share link loads the language, program and share notice, then clears
+  the hash so autosave continues normally.
+- **Embeddable playground widget**: `embed.html` + React `EmbedWidget` decode the
+  same `#share=` payload and run the language directly in the page with the
+  browser interpreter — editable source, Run, bilingual output/errors, RTL for
+  Persian keywords, and a friendly invalid-link screen. `dist/` builds both
+  `index.html` and `embed.html`.
+- **Web export panel**: desktop **Export web widget** action with busy/success/
+  diagnostics/compiler-output states and widget/wasm paths + size + compile time;
+  browser preview shows an honest capability notice (E8010 if invoked) while
+  share/embed links work in the browser right away.
+
+- **Native Rust codegen & exe builder (Stage 06)**: `syntaxia-codegen` transpiles
   the shared AST into a standalone, readable Rust program (std only, no external
   crates) with a small runtime preserving interpreter semantics (numbers, text,
   lists, maps, structs, enums, null, functions/recursion, loops, operators,
@@ -101,13 +131,15 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 06 native Rust) | Editor — Persian RTL |
+| Editor — English (Stage 07 share + web export) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-06-editor-en.png) | ![Persian editor](docs/screenshots/stage-06-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-07-editor-en.png) | ![Persian editor](docs/screenshots/stage-07-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-06-welcome-en.png) | ![Dark editor](docs/screenshots/stage-06-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-07-welcome-en.png) | ![Dark editor](docs/screenshots/stage-07-editor-dark-en.png) |
+| **Share dialog** | **Embeddable widget (Persian RTL)** |
+| ![Share dialog](docs/screenshots/stage-07-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-07-embed-widget-fa.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-03-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-06-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 
@@ -120,13 +152,14 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (213)
-npm run test:e2e                          # Playwright UI/RTL/a11y (20 flows)
+npm test                                  # Vitest unit/component tests (221)
+npm run test:e2e                          # Playwright UI/RTL/a11y (22 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
+cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
 npm run tauri build                       # Windows exe + NSIS installer
 ```
 
@@ -140,13 +173,13 @@ crates/syntaxia-ir/       Versioned IR, validation, fixes, templates, storage
 crates/syntaxia-compiler/ IR-driven lexer, parser, AST, grammar generator
 crates/syntaxia-interpreter/ Sandboxed interpreter, trace, host permissions
 crates/syntaxia-types/    Gradual type checker (dynamic/inferred/strict)
-crates/syntaxia-codegen/  Rust transpiler, native builder, runtime template
-src/                      React + TypeScript UI (designer, parser, playground, i18n)
-src-tauri/                Tauri 2 Windows shell + 11 IPC commands
+crates/syntaxia-codegen/  Rust transpiler, native + WASM builders, web widget export
+src/                      React + TypeScript UI (designer, parser, playground, share, embed widget, i18n)
+src-tauri/                Tauri 2 Windows shell + 12 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
 examples/fixtures/        Shared validation/parser/interpreter/type fixtures
 examples/projects/        Runnable example project
-examples/conformance/     Shared interpreter ↔ native conformance programs
+examples/conformance/     Shared interpreter ↔ native ↔ WASM programs
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations
 e2e/                      Playwright flows, axe scans and screenshots

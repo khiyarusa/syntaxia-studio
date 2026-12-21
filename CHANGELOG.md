@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Stage 07 — WASM & Web Export
+- Added WASM codegen target and `build_wasm` (rustc `wasm32-unknown-unknown`
+  cdylib, fixed size flags opt-level=z/panic=abort/codegen-units=1/strip/lto=fat)
+  exposing `syntaxia_run`, `syntaxia_result_ptr`, `syntaxia_result_len` and
+  `memory`; status 1 carries bilingual runtime errors with no panic.
+- Added `export_web` (12th Tauri command) writing `program.wasm`, `program.rs`
+  and a single-file offline `widget.html` with base64-embedded wasm into
+  app-data `builds/web`; added `--target wasm` to `syntaxia-build` CLI.
+- Added three-way conformance tests (interpreter ↔ native ↔ WASM) across all 6
+  shared cases via a Node `WebAssembly` runner, clean runtime-error test, wasm
+  size bound, base64 decode magic check and `node --check` validation of the
+  widget inline script; CI installs the wasm target on Ubuntu and Windows.
+- Added stateless `#share=` base64url share links (compact project payload,
+  E8011–E8014 friendly errors, hash cleared after open) with Share dialog
+  (copy link, iframe embed snippet, share-opened/error banners) in EN/FA.
+- Added Vite multi-page `embed.html` + `EmbedWidget` playground widget using the
+  browser interpreter with editable source, Run, bilingual output/errors,
+  Persian RTL labels, invalid-link screen and axe/Playwright coverage.
+- Added Web export panel (desktop export status/paths/size/diagnostics; browser
+  honest notice), translations, CSS, 4 share unit tests, 4 App flow tests and 2
+  Playwright flows (22 total); screenshots, README/FA, capability matrix,
+  design system, development guide and decisions D-0025–D-0027 updated.
+
 ### Stage 06 — Rust Codegen Native
 - Added `syntaxia-codegen` crate: AST-to-Rust transpiler with self-contained
   std-only runtime matching interpreter semantics, safe identifier/string
