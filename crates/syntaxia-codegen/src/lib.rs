@@ -105,7 +105,7 @@ pub fn generate_rust(language: &LanguageDefinition, source: &str) -> CodegenOutp
                 .collect(),
         };
     }
-    let mut generator = Generator::new(language);
+    let mut generator = Generator::new(language, Target::Native);
     let code = generator.generate(&parsed.program.statements);
     if !generator.diagnostics.is_empty() {
         generator
@@ -124,6 +124,90 @@ pub fn generate_rust(language: &LanguageDefinition, source: &str) -> CodegenOutp
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Target {
+    Native,
+    Wasm,
+}
+
+/// Transpile a Syntaxia program into Rust with WebAssembly exports.
+pub fn generate_wasm_rust(language: &LanguageDefinition, source: &str) -> CodegenOutput {
+    let parsed = parse_program(language, source);
+    if !parsed.diagnostics.is_empty() {
+        return CodegenOutput {
+            ok: false,
+            code: String::new(),
+            diagnostics: parsed
+                .diagnostics
+                .into_iter()
+                .map(|item| CodegenDiagnostic {
+                    code: item.code,
+                    line: item.line,
+                    column: item.column,
+                    message: item.message,
+                    hint: item.hint,
+                    example: None,
+                })
+                .collect(),
+        };
+    }
+    let types = check_program(language, source);
+    if !types.ok {
+        return CodegenOutput {
+            ok: false,
+            code: String::new(),
+            diagnostics: types
+                .diagnostics
+                .into_iter()
+                .map(from_type_diagnostic)
+                .collect(),
+        };
+    }
+    let mut generator = Generator::new(language, Target::Wasm);
+    let code = generator.generate(&parsed.program.statements);
+    if !generator.diagnostics.is_empty() {
+        generator
+            .diagnostics
+            .sort_by_key(|item| (item.line, item.column));
+        return CodegenOutput {
+            ok: false,
+            code: String::new(),
+            diagnostics: generator.diagnostics,
+        };
+    }
+    CodegenOutput {
+        ok: true,
+        code: code.replace("\r\n", "\n"),
+        diagnostics: Vec::new(),
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WasmBuildResult {
+    pub ok: bool,
+    pub wasm_path: Option<String>,
+    pub source_path: Option<String>,
+    pub rust_source: String,
+    pub diagnostics: Vec<CodegenDiagnostic>,
+    pub compiler_output: Option<String>,
+    pub compile_ms: u64,
+    pub wasm_bytes: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WebExportResult {
+    pub ok: bool,
+    pub widget_path: Option<String>,
+    pub wasm_path: Option<String>,
+    pub source_path: Option<String>,
+    pub wasm_bytes: usize,
+    pub diagnostics: Vec<CodegenDiagnostic>,
+    pub compiler_output: Option<String>,
+    pub compile_ms: u64,
+}
+
 #[derive(Clone)]
 struct FunctionInfo {
     rust_name: String,
@@ -137,10 +221,11 @@ struct Generator<'a> {
     used_idents: HashSet<String>,
     variables: HashMap<String, String>,
     scopes: Vec<HashSet<String>>,
+    target: Target,
 }
 
 impl<'a> Generator<'a> {
-    fn new(language: &'a LanguageDefinition) -> Self {
+    fn new(language: &'a LanguageDefinition, target: Target) -> Self {
         Self {
             language,
             diagnostics: Vec::new(),
@@ -148,6 +233,7 @@ impl<'a> Generator<'a> {
             used_idents: HashSet::new(),
             variables: HashMap::new(),
             scopes: Vec::new(),
+            target,
         }
     }
 
@@ -297,15 +383,24 @@ impl<'a> Generator<'a> {
             body.push_str(&self.translate_statement(statement, 1));
         }
         self.pop_scope();
-        output.push_str("fn run() -> Result<(), String> {\n");
-        output.push_str(&body);
-        output.push_str("    Ok(())\n}\n\n");
-        output.push_str("fn main() {\n");
-        output.push_str("    if let Err(error) = run() {\n");
-        output.push_str("        eprintln!(\"Runtime error: {error}\");\n");
-        output.push_str("        std::process::exit(1);\n");
-        output.push_str("    }\n");
-        output.push_str("}\n");
+        if self.target == Target::Wasm {
+            output.push_str("fn run() -> Result<Vec<String>, String> {\n");
+            output.push_str("    let mut __out_storage: Vec<String> = Vec::new();\n");
+            output.push_str("    let __out = &mut __out_storage;\n");
+            output.push_str(&body);
+            output.push_str("    Ok(__out_storage)\n}\n\n");
+            output.push_str(WASM_EXPORT_WRAPPER);
+        } else {
+            output.push_str("fn run() -> Result<(), String> {\n");
+            output.push_str(&body);
+            output.push_str("    Ok(())\n}\n\n");
+            output.push_str("fn main() {\n");
+            output.push_str("    if let Err(error) = run() {\n");
+            output.push_str("        eprintln!(\"Runtime error: {error}\");\n");
+            output.push_str("        std::process::exit(1);\n");
+            output.push_str("    }\n");
+            output.push_str("}\n");
+        }
         output
     }
 
@@ -321,6 +416,9 @@ impl<'a> Generator<'a> {
         };
         self.push_scope();
         let mut args = Vec::new();
+        if self.target == Target::Wasm {
+            args.push("__out: &mut Vec<String>".to_string());
+        }
         for param in params {
             let ident = self.declare(param);
             args.push(format!("mut {ident}: Value"));
@@ -386,7 +484,11 @@ impl<'a> Generator<'a> {
                 column,
             } => {
                 let expr = self.translate_expr(value, *line, *column);
-                format!("{pad}println!(\"{{}}\", display_value(&({expr}), false));\n")
+                if self.target == Target::Wasm {
+                    format!("{pad}{{ let __printed_value = {expr}; __out.push(display_value(&__printed_value, false)); }}\n")
+                } else {
+                    format!("{pad}println!(\"{{}}\", display_value(&({expr}), false));\n")
+                }
             }
             Statement::If {
                 condition,
@@ -746,6 +848,12 @@ impl<'a> Generator<'a> {
                 );
                 return "Value::Null".to_string();
             }
+            if self.target == Target::Wasm {
+                if arg_codes.is_empty() {
+                    return format!("{}(__out)?", info.rust_name);
+                }
+                return format!("{}(__out, {})?", info.rust_name, arg_codes.join(", "));
+            }
             return format!("{}({})?", info.rust_name, arg_codes.join(", "));
         }
         self.diag(
@@ -915,5 +1023,356 @@ pub fn build_native(
             compile_ms: started.elapsed().as_millis() as u64,
             optimization,
         },
+    }
+}
+
+const WASM_EXPORT_WRAPPER: &str = r#"
+static mut RESULT_PTR: *const u8 = std::ptr::null();
+static mut RESULT_LEN: usize = 0;
+
+fn set_result(bytes: &[u8]) {
+    let mut boxed = bytes.to_vec().into_boxed_slice();
+    let pointer = boxed.as_mut_ptr();
+    let length = boxed.len();
+    std::mem::forget(boxed);
+    unsafe {
+        RESULT_PTR = pointer;
+        RESULT_LEN = length;
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn syntaxia_run() -> i32 {
+    match run() {
+        Ok(lines) => {
+            let mut text = lines.join("\n");
+            if !text.is_empty() {
+                text.push('\n');
+            }
+            set_result(text.as_bytes());
+            0
+        }
+        Err(error) => {
+            set_result(error.as_bytes());
+            1
+        }
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn syntaxia_result_ptr() -> *const u8 {
+    unsafe { RESULT_PTR }
+}
+
+#[no_mangle]
+pub extern "C" fn syntaxia_result_len() -> usize {
+    unsafe { RESULT_LEN }
+}
+"#;
+
+/// Compile a Syntaxia program to a WebAssembly module (wasm32-unknown-unknown).
+/// Requires the wasm32-unknown-unknown rustup target to be installed.
+pub fn build_wasm(
+    language: &LanguageDefinition,
+    source: &str,
+    output_dir: &Path,
+) -> WasmBuildResult {
+    let started = Instant::now();
+    let generated = generate_wasm_rust(language, source);
+    if !generated.ok {
+        return WasmBuildResult {
+            ok: false,
+            wasm_path: None,
+            source_path: None,
+            rust_source: generated.code,
+            diagnostics: generated.diagnostics,
+            compiler_output: None,
+            compile_ms: started.elapsed().as_millis() as u64,
+            wasm_bytes: 0,
+        };
+    }
+    if fs::create_dir_all(output_dir).is_err() {
+        return WasmBuildResult {
+            ok: false,
+            wasm_path: None,
+            source_path: None,
+            rust_source: generated.code,
+            diagnostics: vec![build_error(
+                "We couldn't create the web export folder. Check free disk space and try again.",
+                "نتوانستیم پوشهٔ خروجی وب را بسازیم. فضای خالی دیسک را بررسی کنید و دوباره تلاش کنید.",
+                "The export folder is inside the app data directory.",
+                "پوشهٔ خروجی داخل داده‌های برنامه است.",
+            )],
+            compiler_output: None,
+            compile_ms: started.elapsed().as_millis() as u64,
+            wasm_bytes: 0,
+        };
+    }
+    let source_path = output_dir.join("program.rs");
+    let wasm_path = output_dir.join("program.wasm");
+    if fs::write(&source_path, &generated.code).is_err() {
+        return WasmBuildResult {
+            ok: false,
+            wasm_path: None,
+            source_path: None,
+            rust_source: generated.code,
+            diagnostics: vec![build_error(
+                "We couldn't save the generated Rust file for the web build.",
+                "نتوانستیم فایل Rust تولیدشده برای ساخت وب را ذخیره کنیم.",
+                "The export folder must be writable.",
+                "پوشهٔ خروجی باید قابل نوشتن باشد.",
+            )],
+            compiler_output: None,
+            compile_ms: started.elapsed().as_millis() as u64,
+            wasm_bytes: 0,
+        };
+    }
+    let mut command = Command::new("rustc");
+    command.arg("--edition=2021");
+    command.arg("--crate-name").arg("syntaxia_program");
+    command.arg("--crate-type=cdylib");
+    command.arg("--target").arg("wasm32-unknown-unknown");
+    command.arg("-C").arg("opt-level=z");
+    command.arg("-C").arg("panic=abort");
+    command.arg("-C").arg("codegen-units=1");
+    command.arg("-C").arg("strip=symbols");
+    command.arg("-C").arg("lto=fat");
+    command.arg("-o").arg(&wasm_path);
+    command.arg(&source_path);
+    match command.output() {
+        Ok(output) if output.status.success() => {
+            let wasm_bytes = fs::metadata(&wasm_path).map(|m| m.len() as usize).unwrap_or(0);
+            WasmBuildResult {
+                ok: true,
+                wasm_path: Some(wasm_path.to_string_lossy().to_string()),
+                source_path: Some(source_path.to_string_lossy().to_string()),
+                rust_source: generated.code,
+                diagnostics: Vec::new(),
+                compiler_output: None,
+                compile_ms: started.elapsed().as_millis() as u64,
+                wasm_bytes,
+            }
+        }
+        Ok(output) => {
+            let combined = format!(
+                "{}{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            WasmBuildResult {
+                ok: false,
+                wasm_path: None,
+                source_path: Some(source_path.to_string_lossy().to_string()),
+                rust_source: generated.code,
+                diagnostics: vec![build_error(
+                    "The Rust compiler couldn't build the WebAssembly module. Make sure the wasm32-unknown-unknown target is installed with “rustup target add wasm32-unknown-unknown”.",
+                    "کامپایلر Rust نتوانست ماژول WebAssembly را بسازد. مطمئن شوید هدف wasm32-unknown-unknown با «rustup target add wasm32-unknown-unknown» نصب شده است.",
+                    "Install the target and try the web export again.",
+                    "هدف را نصب کنید و دوباره خروجی وب را بسازید.",
+                )],
+                compiler_output: Some(combined.chars().take(4000).collect()),
+                compile_ms: started.elapsed().as_millis() as u64,
+                wasm_bytes: 0,
+            }
+        }
+        Err(error) => WasmBuildResult {
+            ok: false,
+            wasm_path: None,
+            source_path: Some(source_path.to_string_lossy().to_string()),
+            rust_source: generated.code,
+            diagnostics: vec![build_error(
+                "I couldn't start the Rust compiler (rustc) for the web export. Install the Rust toolchain and wasm32-unknown-unknown target, then try again.",
+                "نتوانستم کامپایلر Rust (rustc) را برای خروجی وب اجرا کنم. جعبه‌ابزار Rust و هدف wasm32-unknown-unknown را نصب کنید و دوباره تلاش کنید.",
+                &format!("rustc error: {error}"),
+                "نصب Rust و هدف wasm را بررسی کنید.",
+            )],
+            compiler_output: Some(error.to_string()),
+            compile_ms: started.elapsed().as_millis() as u64,
+            wasm_bytes: 0,
+        },
+    }
+}
+
+fn base64_encode(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let combined = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((combined >> 18) & 63) as usize] as char);
+        out.push(TABLE[((combined >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((combined >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(combined & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+fn html_escape(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+/// Build the WebAssembly module and write a single-file, offline embeddable
+/// widget (`widget.html`) with the wasm embedded as base64. No network needed.
+pub fn export_web(
+    language: &LanguageDefinition,
+    source: &str,
+    output_dir: &Path,
+) -> WebExportResult {
+    let wasm = build_wasm(language, source, output_dir);
+    if !wasm.ok {
+        return WebExportResult {
+            ok: false,
+            widget_path: None,
+            wasm_path: None,
+            source_path: wasm.source_path,
+            wasm_bytes: 0,
+            diagnostics: wasm.diagnostics,
+            compiler_output: wasm.compiler_output,
+            compile_ms: wasm.compile_ms,
+        };
+    }
+    let wasm_path = wasm.wasm_path.clone().unwrap_or_default();
+    let bytes = match fs::read(&wasm_path) {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return WebExportResult {
+                ok: false,
+                widget_path: None,
+                wasm_path: None,
+                source_path: wasm.source_path,
+                wasm_bytes: 0,
+                diagnostics: vec![build_error(
+                    "The WebAssembly file was built but couldn't be read for the widget.",
+                    "فایل WebAssembly ساخته شد اما برای ویجت خوانده نشد.",
+                    "Check read permissions on the export folder.",
+                    "دسترسی خواندن پوشهٔ خروجی را بررسی کنید.",
+                )],
+                compiler_output: None,
+                compile_ms: wasm.compile_ms,
+            };
+        }
+    };
+    let encoded = base64_encode(&bytes);
+    let title = html_escape(&language.name);
+    let source_html = html_escape(source);
+    let dir = if language.keyword_language == syntaxia_ir::KeywordLanguage::Fa {
+        "rtl"
+    } else {
+        "ltr"
+    };
+    let html = format!(
+        r#"<!doctype html>
+<html lang="en" dir="{dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — Syntaxia Studio widget</title>
+<style>
+:root {{ color-scheme: light; }}
+body {{ margin: 0; padding: 20px; background: #FFFDF7; color: #2B2620; font-family: Inter, Vazirmatn, system-ui, sans-serif; }}
+.card {{ max-width: 760px; margin: 0 auto; background: #fff; border: 1.5px solid #EADFC0; border-radius: 20px; padding: 20px; box-shadow: 0 18px 48px rgba(139,101,8,.14); }}
+h1 {{ margin: 0 0 4px; font-size: 1.4rem; }}
+p.lead {{ margin: 0 0 14px; color: #5B5147; font-size: .9rem; }}
+pre {{ margin: 0 0 12px; padding: 12px; border-radius: 14px; background: #1d1814; color: #F5EBDA; font-family: 'JetBrains Mono', monospace; font-size: .8rem; overflow: auto; white-space: pre; direction: ltr; text-align: left; }}
+button {{ display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 18px; border-radius: 999px; border: 2px solid #D4A017; background: linear-gradient(180deg,#F7D566,#F2C94C); color: #2B2620; font-weight: 700; font-size: .9rem; cursor: pointer; }}
+button:focus-visible {{ outline: 3px solid #2B2620; outline-offset: 2px; }}
+#output {{ margin-top: 12px; min-height: 60px; }}
+#output.error {{ color: #B83232; }}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>{title}</h1>
+  <p class="lead">Made with Syntaxia Studio · Run / اجرا</p>
+  <pre aria-label="Program source">{source_html}</pre>
+  <button id="run" type="button">▶ Run / اجرا</button>
+  <pre id="output" aria-live="polite">Press Run to start · برای شروع اجرا را بزنید</pre>
+</div>
+<script>
+(function () {{
+  const WASM_BASE64 = "{encoded}";
+  const output = document.getElementById('output');
+  const button = document.getElementById('run');
+  function bytesFromBase64(text) {{
+    const binary = atob(text);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }}
+  async function run() {{
+    button.disabled = true;
+    output.classList.remove('error');
+    output.textContent = 'Running… / در حال اجرا…';
+    try {{
+      const {{ instance }} = await WebAssembly.instantiate(bytesFromBase64(WASM_BASE64), {{}});
+      const exports = instance.exports;
+      const status = exports.syntaxia_run();
+      const pointer = exports.syntaxia_result_ptr();
+      const length = exports.syntaxia_result_len();
+      const memory = new Uint8Array(exports.memory.buffer, pointer, length);
+      const text = new TextDecoder().decode(memory);
+      if (status === 0) {{
+        output.classList.remove('error');
+        output.textContent = text.length > 0 ? text : '(no output)';
+      }} else {{
+        output.classList.add('error');
+        output.textContent = 'Runtime error:\n' + text;
+      }}
+    }} catch (error) {{
+      output.classList.add('error');
+      output.textContent = 'Could not run the widget: ' + (error && error.message ? error.message : String(error));
+    }} finally {{
+      button.disabled = false;
+    }}
+  }}
+  button.addEventListener('click', run);
+}})();
+</script>
+</body>
+</html>
+"#
+    );
+    let widget_path = output_dir.join("widget.html");
+    if fs::write(&widget_path, html).is_err() {
+        return WebExportResult {
+            ok: false,
+            widget_path: None,
+            wasm_path: Some(wasm_path),
+            source_path: wasm.source_path,
+            wasm_bytes: bytes.len(),
+            diagnostics: vec![build_error(
+                "We couldn't save the web widget file. Check free disk space and try again.",
+                "نتوانستیم فایل ویجت وب را ذخیره کنیم. فضای خالی دیسک را بررسی کنید و دوباره تلاش کنید.",
+                "The export folder must be writable.",
+                "پوشهٔ خروجی باید قابل نوشتن باشد.",
+            )],
+            compiler_output: None,
+            compile_ms: wasm.compile_ms,
+        };
+    }
+    WebExportResult {
+        ok: true,
+        widget_path: Some(widget_path.to_string_lossy().to_string()),
+        wasm_path: Some(wasm_path),
+        source_path: wasm.source_path,
+        wasm_bytes: bytes.len(),
+        diagnostics: Vec::new(),
+        compiler_output: None,
+        compile_ms: wasm.compile_ms,
     }
 }

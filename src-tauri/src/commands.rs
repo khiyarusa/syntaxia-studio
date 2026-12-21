@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use syntaxia_codegen::{
-    build_native as codegen_build_native, generate_rust as codegen_generate_rust, CodegenOutput,
-    NativeBuildResult, OptimizationLevel,
+    build_native as codegen_build_native, export_web as codegen_export_web,
+    generate_rust as codegen_generate_rust, CodegenOutput, NativeBuildResult, OptimizationLevel,
+    WebExportResult,
 };
 use syntaxia_compiler::{parse_program as compiler_parse_program, ParseResult};
 use syntaxia_interpreter::{run_program_with_host, RunOptions, RunResult, SandboxHost};
@@ -111,6 +112,14 @@ pub fn build_native_inner(
     codegen_build_native(language, source, builds_root, optimization)
 }
 
+pub fn export_web_inner(
+    language: &LanguageDefinition,
+    source: &str,
+    builds_root: &Path,
+) -> WebExportResult {
+    codegen_export_web(language, source, &builds_root.join("web"))
+}
+
 pub fn run_program_inner(
     language: &LanguageDefinition,
     source: &str,
@@ -182,6 +191,15 @@ pub fn build_native(
         &state.builds_root,
         optimization.unwrap_or_default(),
     )
+}
+
+#[tauri::command]
+pub fn export_web(
+    state: State<'_, AppState>,
+    language: LanguageDefinition,
+    source: String,
+) -> WebExportResult {
+    export_web_inner(&language, &source, &state.builds_root)
 }
 
 #[tauri::command]
@@ -356,5 +374,25 @@ mod tests {
             .expect("run generated exe");
         assert!(output.status.success());
         assert_eq!(String::from_utf8_lossy(&output.stdout), "3\n");
+    }
+
+    #[test]
+    fn web_export_command_writes_wasm_and_widget() {
+        let dir = TempDir::new().unwrap();
+        let project = create_project_inner("salam").unwrap();
+        let source = "چاپ(\"سلام\")\n";
+        let result = export_web_inner(&project.language, source, dir.path());
+        assert!(
+            result.ok,
+            "{:?} {:?}",
+            result.diagnostics, result.compiler_output
+        );
+        let widget = result.widget_path.expect("widget path");
+        assert!(widget.ends_with("widget.html"));
+        assert!(std::path::Path::new(&widget).exists());
+        assert!(result.wasm_bytes > 0);
+        let html = std::fs::read_to_string(widget).expect("read widget");
+        assert!(html.contains("Run / اجرا"));
+        assert!(html.contains("WASM_BASE64"));
     }
 }

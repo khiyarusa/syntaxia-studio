@@ -30,6 +30,7 @@ pub fn run() {
             commands::run_program,
             commands::generate_rust,
             commands::build_native,
+            commands::export_web,
             commands::check_program,
         ])
         .run(tauri::generate_context!())

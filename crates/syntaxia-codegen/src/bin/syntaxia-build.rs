@@ -1,5 +1,5 @@
 //! Tiny CLI used by the benchmark script and developers:
-//!   cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source FILE --out DIR [--opt release|size|debug]
+//!   cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source FILE --out DIR [--opt release|size|debug] [--target native|wasm]
 //! Prints the executable path on success.
 
 use std::env;
@@ -7,7 +7,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::exit;
 
-use syntaxia_codegen::{build_native, OptimizationLevel};
+use syntaxia_codegen::{build_native, export_web, OptimizationLevel};
 use syntaxia_ir::templates::find_template;
 
 fn main() {
@@ -16,6 +16,7 @@ fn main() {
     let mut source_file: Option<String> = None;
     let mut out_dir: Option<String> = None;
     let mut optimization = OptimizationLevel::Release;
+    let mut target = String::from("native");
     let mut index = 0usize;
     while index < args.len() {
         match args[index].as_str() {
@@ -29,6 +30,10 @@ fn main() {
             }
             "--out" if index + 1 < args.len() => {
                 out_dir = Some(args[index + 1].clone());
+                index += 2;
+            }
+            "--target" if index + 1 < args.len() => {
+                target = args[index + 1].clone();
                 index += 2;
             }
             "--opt" if index + 1 < args.len() => {
@@ -47,7 +52,7 @@ fn main() {
     }
     let (Some(template_id), Some(source_file), Some(out_dir)) = (template, source_file, out_dir)
     else {
-        eprintln!("usage: syntaxia-build --template ID --source FILE --out DIR [--opt release|size|debug]");
+        eprintln!("usage: syntaxia-build --template ID --source FILE --out DIR [--opt release|size|debug] [--target native|wasm]");
         exit(2);
     };
     let language = match find_template(&template_id) {
@@ -65,6 +70,23 @@ fn main() {
         }
     };
     let output_dir = PathBuf::from(out_dir);
+    if target == "wasm" {
+        let result = export_web(&language, &source, &output_dir);
+        if result.ok {
+            if let Some(path) = result.widget_path {
+                println!("{path}");
+            }
+        } else {
+            for diagnostic in &result.diagnostics {
+                eprintln!("[{}] {}", diagnostic.code, diagnostic.message.en);
+            }
+            if let Some(output) = result.compiler_output {
+                eprintln!("{output}");
+            }
+            exit(1);
+        }
+        return;
+    }
     let result = build_native(&language, &source, &output_dir, optimization);
     if result.ok {
         if let Some(path) = result.executable_path {
