@@ -8,12 +8,27 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 12 · Gallery & Community ✅
+## Status — Stage 13 · Games & UI Packs ✅
 
-Stages 00–12 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–13 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **Offline-first community gallery**: bundled catalog
+- **Games 2D & UI windows packs (Stage 13)**: the two planned packs became
+  ready across interpreter, browser mirror, native Rust and WASM:
+  `games` (`distance`, `lerp`, `sign`, `rectOverlap`, `circleOverlap`,
+  `sprite`) and `ui` (`panel`, `button`, `textInput`, `checkbox`). Scene and
+  window descriptors are deterministic sorted maps (serialize with `toJson`),
+  with validated sizes/radii/booleans (`E6022`/`E6002`), pack toggles (default
+  on for core packs; disabling yields `E6020` runtime / `E8015` codegen),
+  type signatures in Inferred/Strict modes, 8 runnable
+  `examples/stdlib/*.syntaxia` files, 4 new shared runtime fixtures, 1 type
+  fixture and a games+UI three-way conformance program. Only `automation` and
+  `sqlite` remain honestly planned for Stage 16. Live canvas/window renderers
+  are not included yet — descriptors are ready for future previews/exporters.
+  Library packs card shows Ready switches for Games 2D and UI windows, EN/FA,
+  axe-clean.
+
+- **Offline-first community gallery (Stage 12)**: bundled catalog
   `examples/gallery/languages.json` with all six starters plus two community
   showcase languages (**Nava** English inferred indentation, **Mina** Persian
   poetry braces), each carrying a full validated IR language definition, tags,
@@ -228,23 +243,23 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 12 gallery) | Editor — Persian RTL |
+| Editor — English (Stage 13 pack switches) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-12-editor-en.png) | ![Persian editor](docs/screenshots/stage-12-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-13-editor-en.png) | ![Persian editor](docs/screenshots/stage-13-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-12-welcome-en.png) | ![Dark editor](docs/screenshots/stage-12-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-13-welcome-en.png) | ![Dark editor](docs/screenshots/stage-13-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-12-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-12-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-13-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-13-embed-widget-fa.png) |
 | **Community gallery** | **Community gallery (Persian RTL)** |
-| ![Gallery EN](docs/screenshots/stage-12-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-12-gallery-fa.png) |
+| ![Gallery EN](docs/screenshots/stage-13-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-13-gallery-fa.png) |
 | **Library packages** | **Library packages (Persian RTL)** |
-| ![Packages EN](docs/screenshots/stage-12-packages-en.png) | ![Packages FA](docs/screenshots/stage-12-packages-fa.png) |
+| ![Packages EN](docs/screenshots/stage-13-packages-en.png) | ![Packages FA](docs/screenshots/stage-13-packages-fa.png) |
 | **Docs guide** | **Docs guide (Persian RTL)** |
-| ![Docs guide](docs/screenshots/stage-12-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-12-docs-guide-fa.png) |
+| ![Docs guide](docs/screenshots/stage-13-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-13-docs-guide-fa.png) |
 | **Library packs** | **VS Code extension panel** |
-| ![Packs panel](docs/screenshots/stage-12-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-12-vscode-panel-en.png) |
+| ![Packs panel](docs/screenshots/stage-13-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-13-vscode-panel-en.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-11-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-12-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 Standard library reference: [`docs/stdlib.md`](docs/stdlib.md).
@@ -262,8 +277,8 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (258)
-npm run test:e2e                          # Playwright UI/RTL/a11y (29 flows)
+npm test                                  # Vitest unit/component tests (264)
+npm run test:e2e                          # Playwright UI/RTL/a11y (30 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates

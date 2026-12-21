@@ -18,6 +18,8 @@ and a capability row in [`capability-matrix.md`](capability-matrix.md).
     language. Turn it on in Library packs or remove this call.” (and the
     Persian equivalent).
   - `E8015` at native/WASM codegen time for the same situation.
+  - Ready packs in Stage 13: core, math, strings, JSON, dates/Jalali, files,
+    HTTP, crypto, games 2D and UI windows; planned: automation, SQLite.
 - **Defaults** (also applied to older projects): `core`, `math`, `strings`,
   `json`, `dates`, `files`, `http` and `crypto` are on; planned packs (`games`,
   `ui`, `automation`, `sqlite`) are off. File and network *language features*
@@ -62,8 +64,8 @@ and a capability row in [`capability-matrix.md`](capability-matrix.md).
 | `files` | Ready | 08 | `readFile`, `writeFile` (desktop sandbox only) |
 | `http` | Ready | 08 | `fetch` (permission-gated; real network pack later) |
 | `crypto` | Ready | 08 | `sha256`, `base64Encode`, `base64Decode` |
-| `games` | Planned | 13 | 2D canvas sprites, input, game loop |
-| `ui` | Planned | 13 | buttons, panels, windows |
+| `games` | Ready | 13 | `distance`, `lerp`, `sign`, `rectOverlap`, `circleOverlap`, `sprite` |
+| `ui` | Ready | 13 | `panel`, `button`, `textInput`, `checkbox` |
 | `automation` | Planned | 16 | permission-gated app control |
 | `sqlite` | Planned | 16 | local SQLite tables and queries |
 
@@ -174,18 +176,57 @@ draw(sha256("hello"))
 draw(base64Decode(base64Encode("سلام 😀")))
 ```
 
+### Games 2D
+
+Deterministic geometry and scene-descriptor helpers for 2D games. Scene
+descriptors are ordinary maps with a sorted `kind` key so they print and
+serialize with `toJson` consistently across backends.
+
+| Function | Signature | Notes |
+| --- | --- | --- |
+| `distance(x1, y1, x2, y2)` | `number` | Euclidean distance. |
+| `lerp(a, b, t)` | `number` | Linear mix (`a + (b - a) * t`). |
+| `sign(number)` | `number` | `1`, `-1` or `0`. |
+| `rectOverlap(ax, ay, aw, ah, bx, by, bw, bh)` | `boolean` | Axis-aligned rectangle overlap. |
+| `circleOverlap(x1, y1, r1, x2, y2, r2)` | `boolean` | Circle overlap; negative radius → `E6022`. |
+| `sprite(x, y, size, color, label)` | `map` | `{kind:"sprite", x, y, size, color, label}`; size ≤ 0 → `E6022`. |
+
+```syntaxia
+draw(distance(0, 0, 3, 4))
+draw(toJson(sprite(10, 20, 4, "#F2C94C", "player")))
+```
+
+### UI windows
+
+Deterministic descriptors for small window layouts. They are maps ready for
+rendering or JSON export.
+
+| Function | Signature | Notes |
+| --- | --- | --- |
+| `panel(title, width, height)` | `map` | `{kind:"panel", title, width, height}`; non-positive size → `E6022`. |
+| `button(label, x, y, width, height)` | `map` | `{kind:"button", label, x, y, width, height}`; non-positive size → `E6022`. |
+| `textInput(label, value)` | `map` | `{kind:"input", label, value}`. |
+| `checkbox(label, checked)` | `map` | `{kind:"checkbox", label, checked}`; second argument must be boolean (`E6002`). |
+
+```syntaxia
+draw(toJson(panel("Settings", 320, 200)))
+draw(toJson(checkbox("Sound", true)))
+```
+
 ## Runnable examples and tests
 
 - `examples/stdlib/core.syntaxia`, `math.syntaxia`, `strings.syntaxia`,
-  `json.syntaxia`, `dates.syntaxia`, `crypto.syntaxia` — executed by
+  `json.syntaxia`, `dates.syntaxia`, `games.syntaxia`, `ui.syntaxia`,
+  `crypto.syntaxia` — executed by
   `crates/syntaxia-interpreter/tests/stdlib_examples.rs` on every CI run.
-- `examples/fixtures/interpreter-cases.json` — 13 stdlib runtime fixtures
+- `examples/fixtures/interpreter-cases.json` — 17 stdlib runtime fixtures
   (output, Unicode/Persian/emoji, error codes) run on Rust and browser
   interpreters.
 - `examples/fixtures/type-cases.json` — inferred builtin types and argument
   type errors in Inferred/Strict modes.
-- `examples/conformance/cases.json` — three stdlib programs compared
-  byte-for-byte across interpreter, native Rust exe and compiled WASM module.
+- `examples/conformance/cases.json` — four stdlib programs (incl. games + UI)
+  compared byte-for-byte across interpreter, native Rust exe and compiled WASM
+  module.
 - `crates/syntaxia-codegen/tests/codegen_cases.rs` — disabled pack codegen
   diagnostic (`E8015`).
 - `src/App.test.tsx` and `e2e/foundation.spec.ts` — pack toggle, undo,
@@ -193,8 +234,11 @@ draw(base64Decode(base64Encode("سلام 😀")))
 
 ## Planned packs
 
-`games` and `ui` arrive in Stage 13 (canvas and windowed widget packs).
-`automation` and `sqlite` arrive with the security/package stages (16) because
-they need explicit permission models and bundled native drivers. They are
-listed in the Library packs card now with a stage badge and no fake controls,
-and tracked in the capability matrix.
+`games` and `ui` became ready packs in Stage 13 (geometry/hit-testing and
+scene/UI descriptors with full interpreter/native/WASM parity). `automation` and
+`sqlite` arrive with the security/package stages (16) because they need explicit
+permission models and bundled native drivers. They are listed in the Library
+packs card now with a stage badge and no fake controls, and tracked in the
+capability matrix. Canvas drawing and a live window renderer are not included
+yet; descriptors can be serialized with `toJson` and rendered by future UI
+previews or exported apps.

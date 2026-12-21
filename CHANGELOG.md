@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Stage 13 — Games & UI Packs
+- Turned `games` and `ui` packs into ready packs (registry stable/stage 13,
+  defaults on in IR/TS/templates) with functions in interpreter, TS mirror,
+  Rust/TS type checkers and native/WASM runtime template: `distance`, `lerp`,
+  `sign`, `rectOverlap`, `circleOverlap`, `sprite`, `panel`, `button`,
+  `textInput`, `checkbox`; validated sizes/radii/booleans E6022/E6002; pack
+  toggle diagnostics E6020/E8015.
+- Added runnable `examples/stdlib/games.syntaxia` and `ui.syntaxia`, 4 shared
+  runtime fixtures, 1 inferred type fixture, a games+UI three-way conformance
+  program, regenerated golden Rust runtime and docs golden; updated pack
+  planned-state tests (only automation/SQLite remain planned Stage 16) and
+  added Playwright Stage 13 flow (30 flows, 264 Vitest total).
+- Updated docs/stdlib.md, README/FA, capability matrix (honest descriptor-only
+  limit for live renderers), design system, development guide, decisions
+  D-0038/D-0039, stage-13 screenshots.
+
 ### Stage 12 — Gallery & Community
 - Added offline-first gallery catalog `examples/gallery/languages.json` with
   six starter languages plus community showcase Nava (EN inferred indentation)

@@ -821,3 +821,57 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 16 security hardening can add optional signatures; Stage
   10 docs generator could export docs alongside bundles.
 
+## D-0038 — Games 2D pack as pure deterministic geometry + scene descriptors (Stage 13)
+
+- **Context:** docs/09 lists a games 2D pack; Syntaxia languages run in the
+  sandboxed interpreter, native Rust and WASM widget with no rendering host
+  abstraction yet, and all three backends must stay byte-identical.
+- **Options:** (a) add side-effectful canvas draw calls and a host scene channel
+  across interpreter/codegen/WASM; (b) implement deterministic geometry and
+  scene-descriptor builders that return ordinary maps, serializable with
+  `toJson`; (c) defer the pack again.
+- **Decision:** (b). `games` becomes a ready pack with `distance`, `lerp`,
+  `sign`, `rectOverlap` (8 numbers), `circleOverlap` (6 numbers, negative radius
+  E6022) and `sprite(x, y, size, color, label)` returning
+  `{kind:"sprite", x, y, size, color, label}` (size ≤ 0 E6022). Descriptors are
+  BTreeMap-backed sorted maps so display and JSON output are identical in
+  interpreter, TS mirror, native exe and WASM. Defaults are on for ready packs
+  (legacy projects get games/ui true via serde/TS defaults and template JSON);
+  toggling off yields E6020 runtime / E8015 codegen. Type checkers return
+  `number`/`boolean` and `map<any>` for descriptors.
+- **Consequences:** Game logic, collision math and scene data work everywhere
+  including WASM and codegen; 8 runnable stdlib examples (games.syntaxia),
+  4 new fixtures and a three-way conformance program lock parity; golden
+  runtime/docs regenerated. A live canvas renderer and input/game-loop host API
+  remain future work (documented honestly in capability matrix); descriptors can
+  feed future previews or exported apps.
+- **Revisit:** Stage 18/19 or a dedicated UI stage can add a renderer consuming
+  sprite/UI descriptors; input/randomness would need host injection for
+  determinism.
+
+## D-0039 — UI windows pack as descriptor maps and unlocking planned packs (Stage 13)
+
+- **Context:** docs/09 lists UI windows pack; Stage 08 registered games/ui as
+  planned with no toggles; Stage 13 should make both usable with tests/docs
+  while keeping planned honesty for automation/SQLite.
+- **Options:** (a) build full window creation in the Tauri shell; (b) provide
+  deterministic window-descriptor maps (`panel`, `button`, `textInput`,
+  `checkbox`) usable in all backends; (c) leave UI planned.
+- **Decision:** (b). `ui` becomes ready with `panel(title, width, height)`,
+  `button(label, x, y, width, height)` (non-positive sizes E6022),
+  `textInput(label, value)` and `checkbox(label, checked)` (non-boolean second
+  argument E6002), returning sorted map descriptors with `kind` values
+  `panel`/`button`/`input`/`checkbox`. Type checkers validate `text`/`number`/
+  `boolean` arguments and return `map<any>`. Registry status/stage/functions
+  and `PackFlags` defaults updated; PacksPanel shows Ready switches and function
+  chips for games/ui while automation/SQLite keep Stage 16 planned badges and no
+  fake toggles. Tests cover pack-off E6020, helper outputs, descriptor JSON,
+  Persian UI labels and axe.
+- **Consequences:** Layouts can be described, serialized and tested across all
+  backends today; actual native window rendering is not included and is listed
+  honestly in the capability matrix. Each ready pack increases default-pack
+  docs/capability surface, so docs golden was regenerated.
+- **Revisit:** A future desktop UI renderer could consume panel/button/input
+  descriptors inside a sandboxed preview window; automation/SQLite remain
+  Stage 16 with permission/bundled-driver requirements.
+

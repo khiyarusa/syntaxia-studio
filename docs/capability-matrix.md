@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 12 (Gallery & Community)
+# Capability Matrix — Stage 13 (Games & UI Packs)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -31,10 +31,13 @@ UI so no capability is silently different. Future stages expand this table.
 | WASM Rust generation + compile (`cdylib`, `syntaxia_run`/result ptr+len/memory) | ✅ via IPC `export_web`, requires `rustc` + `wasm32-unknown-unknown` target | ❌ honest notice (E8010 if called) | Size flags opt-level=z/panic=abort/strip/lto=fat; stdlib runtime grows the module (size bound test < 400 KB) |
 | Three-way conformance: interpreter ↔ native exe ↔ WASM module | ✅ Ubuntu + Windows CI | ✅ interpreter via TS fixtures | 9 shared cases (incl. 3 stdlib) byte-identical; Node `WebAssembly` runner; runtime-error case clean bilingual error without panic |
 | Library packs IR (`language.packs`, 12 flags, safe old-project defaults) | ✅ | ✅ | Additive IR field; undoable/autosaved; registry `examples/fixtures/pack-registry.json` |
-| Ready packs in interpreter + native + WASM: core, math, strings, JSON, dates/Jalali, crypto | ✅ all three backends | ✅ TS interpreter mirror (fixtures) | 29 functions; Unicode/Persian/emoji-aware; deterministic; 13 shared runtime fixtures + 2 type fixtures + conformance cases |
+| Ready packs in interpreter + native + WASM: core, math, strings, JSON, dates/Jalali, games 2D, UI windows, crypto | ✅ all three backends | ✅ TS interpreter mirror (fixtures) | 39 functions; Unicode/Persian/emoji-aware; deterministic; 17 shared runtime fixtures + 3 type fixtures + conformance cases |
 | Files/HTTP pack toggles | ✅ gate desktop sandbox built-ins (`files`/`http` flags) | ⚠️ toggles stored; access unavailable with honest E6011 | Native/WASM file/fetch stay friendly E8001; real HTTP pack later |
 | Disabled pack diagnostics | ✅ E6020 runtime / E8015 codegen, bilingual | ✅ E6020 | Calls into off packs never silently no-op |
-| Planned packs (games 2D, UI windows, automation, SQLite) | ⚠️ listed with stage badges, no fake toggles | ⚠️ same | Games/UI Stage 13; automation/SQLite Stage 16 |
+| Games 2D pack helpers (`distance`, `lerp`, `sign`, `rectOverlap`, `circleOverlap`, `sprite`) | ✅ pack toggle default on; E6020 when off; native/WASM parity | ✅ | Deterministic descriptors; validated sizes/radii E6022 |
+| UI windows pack helpers (`panel`, `button`, `textInput`, `checkbox`) | ✅ pack toggle default on; E6020 when off; native/WASM parity | ✅ | Descriptor maps with boolean validation E6002; sizes E6022 |
+| Planned packs (automation, SQLite) | ⚠️ listed with Stage 16 badges, no fake toggles | ⚠️ same | Remain honestly planned for Stage 16 |
+| Live 2D canvas / window renderer | ❌ descriptors only (maps + toJson) | ❌ | Future preview/export consumer can render descriptors |
 | VS Code extension generator (grammar, config, snippets, extension.js, README/LICENSE, golden example) | ✅ via IPC `export_vscode_extension` into app-data `builds/vscode/` | ❌ honest notice (E9000 if called) | Generated from IR; golden `examples/vscode/salam/` compared byte-for-byte |
 | Deterministic VSIX package (stored ZIP + `extension.vsixmanifest` + `[Content_Types].xml`) | ✅ ready to install with `code --install-extension`, offline, no external zip/vsce dependency | ❌ | Unit tests verify ZIP entries, CRC32 and deterministic bytes |
 | VS Code diagnostics & formatter | ✅ basic bracket/string diagnostics (setting to disable) + whitespace formatter | n/a | Honest limits documented; richer diagnostics can use compiled WASM later |

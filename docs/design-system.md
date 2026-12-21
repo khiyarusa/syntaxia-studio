@@ -207,7 +207,9 @@ code-word language, nine words) and **Design choices**:
   or an honest planned note. Function lists sit in a standard details expander
   with small monospace code chips (`dir="ltr"`).
 - Planned pack badges and notes are tested in EN/FA, dark mode and axe scans;
-  the switch inherits the gold focus ring on its track.
+  the switch inherits the gold focus ring on its track. Stage 13 turned Games 2D
+  and UI windows into ready cards with the same switches and function-chip
+  expanders; only automation and SQLite keep dashed planned styling.
 
 ## VS Code extension panel (Stage 09)
 

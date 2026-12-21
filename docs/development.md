@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (29 flows) writes fresh Stage 12 screenshots to
+The Playwright suite (30 flows) writes fresh Stage 13 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages and gallery screens. Vitest runs 258 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages and gallery screens. Vitest runs 264 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -255,6 +255,30 @@ persist JSON state: browser localStorage key `syntaxia.studio.v1.gallery`
 and keyboard shortcuts are disabled while the gallery is open. Tests:
 `src/gallery.test.ts`, 2 App tests, Playwright Stage 12 flow with axe and
 EN/FA screenshots.
+
+### Games 2D and UI windows packs (Stage 13)
+
+`games` and `ui` are ready packs (registry status stable, stage 13, defaults on
+for old and new projects; `PackFlags` and template JSON updated). Functions are
+implemented in the Rust interpreter (`call_builtin`), TS mirror
+(`src/interpreter.ts`), type checkers (`syntaxia-types` + `src/typeChecker.ts`)
+and the generated-Rust runtime template (`std_*` helpers in
+`runtime_template.txt` + `translate_call`). Geometry helpers:
+`distance`, `lerp`, `sign`, `rectOverlap` (8 numeric args), `circleOverlap` (6
+numeric args; negative radius E6022). Descriptor builders return maps:
+`sprite(x, y, size, color, label)` → `{kind:"sprite", …}` (size ≤ 0 E6022),
+`panel(title, width, height)`, `button(label, x, y, width, height)` (non-positive
+size E6022), `textInput(label, value)`, `checkbox(label, checked)` (non-boolean
+checked E6002), all with `kind` keys so `toJson` output is deterministic sorted
+JSON. Pack toggles yield E6020 runtime / E8015 codegen; unknown arity E8002.
+Tests: 4 new interpreter fixtures (games helpers/descriptors, UI descriptors,
+disabled games/UI packs, negative radius), 1 inferred type fixture, an 8th/9th
+runnable `examples/stdlib/games.syntaxia` and `ui.syntaxia` (stdlib_examples
+expects 8 files), a games+UI three-way conformance program (10 total), golden
+Rust runtime regenerated, docs golden `examples/docs/salam/` regenerated (new
+enabled pack function lists), Playwright Stage 13 flow (helpers run, pack toggle
+E6020, Persian labels, axe, packs screenshot). Live canvas/window rendering is
+documented as future work; descriptors serialize via `toJson`.
 
 ### Type system semantics (Stage 05)
 
