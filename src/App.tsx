@@ -42,6 +42,7 @@ import { VscodePanel } from './components/VscodePanel';
 import { DocsPanel } from './components/DocsPanel';
 import { PackagesPanel } from './components/PackagesPanel';
 import { GalleryDialog } from './components/GalleryDialog';
+import { CopilotDialog } from './components/CopilotDialog';
 import { buildProjectFromGalleryEntry, type GalleryEntry } from './gallery';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
@@ -97,6 +98,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [showShare, setShowShare] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [pendingGallery, setPendingGallery] = useState<GalleryEntry | null>(null);
+  const [showCopilot, setShowCopilot] = useState(false);
   const [shareNotice, setShareNotice] = useState(false);
   const [shareError, setShareError] = useState<UserError | null>(null);
 
@@ -277,6 +279,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const openShare = useCallback(() => setShowShare(true), []);
   const closeShare = useCallback(() => setShowShare(false), []);
   const openGallery = useCallback(() => setShowGallery(true), []);
+  const openCopilot = useCallback(() => setShowCopilot(true), []);
+  const closeCopilot = useCallback(() => setShowCopilot(false), []);
   const closeGallery = useCallback(() => setShowGallery(false), []);
   const installGalleryEntry = useCallback((entry: GalleryEntry) => {
     dispatch({ type: 'load', project: buildProjectFromGalleryEntry(entry) });
@@ -315,7 +319,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingTemplateId || pendingGallery || showSettings || showShortcuts || showShare || showGallery) return;
+      if (pendingTemplateId || pendingGallery || showSettings || showShortcuts || showShare || showGallery || showCopilot) return;
       const target = event.target as HTMLElement | null;
       const isTyping =
         target !== null &&
@@ -362,6 +366,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
     showShortcuts,
     showShare,
     showGallery,
+    showCopilot,
     pendingGallery,
     retrySave,
   ]);
@@ -388,6 +393,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
         onOpenSettings={openSettings}
         onOpenShortcuts={openShortcuts}
         onOpenGallery={openGallery}
+        onOpenCopilot={openCopilot}
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
@@ -727,6 +733,20 @@ export function App({ bridge: injectedBridge }: AppProps) {
           bridge={bridge}
           onClose={closeGallery}
           onUse={handleGalleryUse}
+        />
+      )}
+      {showCopilot && project && (
+        <CopilotDialog
+          bridge={bridge}
+          project={project}
+          onClose={closeCopilot}
+          onApplyKeyword={(role, keywordLang, value) =>
+            dispatch({ type: 'setKeyword', role, lang: keywordLang, value })
+          }
+          onReplaceCode={(value) =>
+            dispatch({ type: 'setPlaygroundCode', value })
+          }
+          onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
         />
       )}
       {showSettings && <PreferencesDialog onClose={closeSettings} />}

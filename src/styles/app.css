@@ -4788,3 +4788,208 @@ body.embed-page {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Stage 14: offline copilot ---------- */
+
+.copilot-dialog {
+  max-width: 820px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.copilot-dialog .dialog-heading h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+}
+
+.copilot-intro {
+  margin: 0 !important;
+  color: var(--color-text-muted);
+  font-size: 0.87rem;
+  line-height: 1.65;
+}
+
+.copilot-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.copilot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.copilot-actions .btn.is-active {
+  border-color: var(--gold);
+  background: var(--color-tint);
+  color: var(--color-accent);
+}
+
+.copilot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.copilot-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.copilot-section h3 {
+  margin: 2px 0 0;
+  font-size: 1rem;
+}
+
+.copilot-keyword-list,
+.copilot-example-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.copilot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px;
+  border-radius: 14px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.copilot-card h4 {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.copilot-card p {
+  margin: 0 !important;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.copilot-word-current {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.copilot-word-current code {
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+}
+
+.copilot-alternatives {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.copilot-alternatives li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.copilot-problem {
+  margin: 0;
+}
+
+.copilot-finding-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.copilot-finding {
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.copilot-finding--warning {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--color-border));
+  background: var(--color-tint);
+}
+
+.copilot-finding__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.copilot-finding p {
+  margin: 5px 0 0 !important;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.copilot-chat {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 0.82rem;
+}
+
+.copilot-chat h3 {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+
+.copilot-chat ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.copilot-chat__copilot {
+  color: var(--color-text-muted);
+}
+
+.copilot-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.copilot-ask .field {
+  flex: 1 1 260px;
+  margin: 0;
+}

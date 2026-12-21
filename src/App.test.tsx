@@ -1285,3 +1285,70 @@ describe('Syntaxia Studio Stage 12 community gallery', () => {
     expect(screen.getByLabelText(/Language name/i)).toHaveValue('Bolt');
   });
 });
+
+describe('Syntaxia Studio Stage 14 offline copilot', () => {
+  it('suggests keywords, applies them, generates examples, runs binding demos and answers chat offline', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('button', { name: 'Copilot' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Offline copilot' });
+    expect(within(dialog).getByText(/no network · no telemetry · nothing leaves this device/i)).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Suggest keywords' }));
+    expect(within(dialog).getByRole('heading', { name: 'Keyword ideas' })).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Use Persian keyword بساز' }),
+    );
+    expect(await within(dialog).findByText(/use Undo if you change your mind/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Variable — Persian word/)).toHaveValue('بساز');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Generate example' }));
+    expect(within(dialog).getByRole('heading', { name: 'Runnable examples' })).toBeInTheDocument();
+    await user.click(within(dialog).getAllByRole('button', { name: 'Use in playground' })[0]);
+    expect((screen.getByLabelText('Program source') as HTMLTextAreaElement).value).toContain(
+      'Hello, Salam!',
+    );
+
+    await user.click(within(dialog).getByRole('button', { name: 'Binding demos' }));
+    expect(within(dialog).getByRole('heading', { name: 'Library binding demos' })).toBeInTheDocument();
+    const coreCard = within(dialog)
+      .getByRole('heading', { name: 'Core helpers' })
+      .closest('article') as HTMLElement;
+    await user.click(within(coreCard).getByRole('button', { name: 'Try sample' }));
+    expect(await within(coreCard).findByText('5')).toBeInTheDocument();
+
+    const ask = within(dialog).getByLabelText('Ask the copilot');
+    await user.type(ask, 'review');
+    await user.click(within(dialog).getByRole('button', { name: 'Ask' }));
+    expect(await within(dialog).findByText(/offline review of your language setup/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Language design review' })).toBeInTheDocument();
+    expect(within(dialog).getByText(/No pitfalls found/i)).toBeInTheDocument();
+  });
+
+  it('explains parser errors with next steps and applies a design fix', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('چاپ(');
+    await user.click(screen.getByRole('button', { name: 'Copilot' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Offline copilot' });
+    await user.click(within(dialog).getByRole('button', { name: 'Explain problems' }));
+    expect((await within(dialog).findAllByText(/Syntax issue/i)).length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText(/Next step/i).length).toBeGreaterThan(0);
+    expect(dialog.querySelectorAll('.diagnostic__code').length).toBeGreaterThan(0);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+    const variableEnglish = screen.getByLabelText('Variable — English word');
+    await user.clear(variableEnglish);
+    await user.type(variableEnglish, 'if');
+    await user.click(screen.getByRole('button', { name: 'Copilot' }));
+    const reopened = await screen.findByRole('dialog', { name: 'Offline copilot' });
+    await user.click(within(reopened).getByRole('button', { name: 'Explain problems' }));
+    expect((await within(reopened).findAllByText('E1005')).length).toBeGreaterThan(0);
+    await user.click(within(reopened).getByRole('button', { name: /Use “if_let” instead/i }));
+    await waitFor(() => expect(variableEnglish).toHaveValue('if_let'));
+  });
+});

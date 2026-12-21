@@ -17,6 +17,7 @@ interface TopBarProps {
   onOpenSettings: () => void;
   onOpenShortcuts: () => void;
   onOpenGallery: () => void;
+  onOpenCopilot: () => void;
 }
 
 export function TopBar({
@@ -31,6 +32,7 @@ export function TopBar({
   onOpenSettings,
   onOpenShortcuts,
   onOpenGallery,
+  onOpenCopilot,
 }: TopBarProps) {
   const { t, lang, persianDigits } = useI18n();
   const savedTime = saveStatus.savedAt
@@ -116,6 +118,16 @@ export function TopBar({
         <span className="mode-pill" title={bridgeMode === 'browser' ? t('browserNotice') : t('desktopApp')}>
           {bridgeMode === 'browser' ? t('webPreview') : t('desktopApp')}
         </span>
+
+        {showEditingControls && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-small top-bar__gallery"
+            onClick={onOpenCopilot}
+          >
+            {t('copilotButton')}
+          </button>
+        )}
 
         <button
           type="button"
