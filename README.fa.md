@@ -7,12 +7,37 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۰۷ · خروجی WASM و وب ✅
+## وضعیت — مرحلهٔ ۰۸ · بسته‌های کتابخانهٔ استاندارد ✅
 
-مرحله‌های ۰۰ تا ۰۷ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۰۸ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
 
-- **خروجی WebAssembly**: `syntaxia-codegen` حالا سومین بک‌اند هم‌خوانی است.
+- **بسته‌های کتابخانهٔ استاندارد**: فیلد افزودنی `language.packs` (۱۲ بسته) با
+  پیش‌فرض‌های امن برای پروژه‌های قدیمی، فهرست مرجع در
+  `examples/fixtures/pack-registry.json` و کارت **بسته‌های کتابخانه** در
+  انتخاب‌های طراحی (کلید روشن/خاموش، فهرست تابع‌ها پشت بازکننده، نشان صادقانهٔ
+  «در مرحلهٔ ۱۳/۱۶» برای بسته‌های برنامه‌ریزی‌شدهٔ بازی/رابط کاربری/خودکارسازی/
+  SQLite — بدون کلید الکی). تغییر بسته‌ها واگردپذیر و ذخیرهٔ خودکار است.
+- **بسته‌های آماده در هر سه بک‌اند**: `core` (`len`، `typeOf`)، `math`
+  (`abs`، `min`، `max`، `floor`، `ceil`، `round`، `sqrt`، `pow`، `clamp`)،
+  `strings` (`upper`، `lower`، `trim`، `contains`، `startsWith`، `endsWith`،
+  `replace`، `split`، `join`، `substring` — سازگار با یونیکد/ایموجی)، `json`
+  (`toJson`، `fromJson` با کلیدهای مرتب، خوانندهٔ سخت‌گیر و جفت جانشین
+  `\uXXXX`)، `dates` (`toJalali`، `toGregorian`، `isJalaliLeap` برای تقویم
+  جلالی حسابی)، `crypto` (`sha256`، `base64Encode`، `base64Decode`) و
+  کنترل دسترسی بسته‌های `files`/`http` برای توابع جعبهٔ شنی موجود. نتیجهٔ یکسان و
+  کدهای خطای دوزبانه (`E6020` بستهٔ خاموش، `E6022` عدد/بازهٔ نامعتبر، `E6023`
+  JSON، `E6024` Base64، `E6025` تاریخ، `E8015` خاموش بودن بسته در تولید کد)
+  در مفسر، آینهٔ مرورگر، Rust بومی و WASM (حلقهٔ هم‌خوانی سه‌طرفه حالا ۹ برنامه
+  دارد، ۳ برنامهٔ کتابخانه). توابع فایل/HTTP در بومی/WASM صادقانه `E8001`
+  می‌دهند.
+- **مستندات، نمونه‌ها و آزمون‌ها**: مستند جدید [`docs/stdlib.md`](docs/stdlib.md)
+  با جدول بسته‌ها، امضاها، نمونه‌ها و کدهای خطا؛ ۶ فایل اجرایی
+  `examples/stdlib/*.syntaxia` آزمون‌شده در CI؛ ۱۳ آزمون مفسر، ۲ آزمون نوع،
+  آزمون تشخیص تولید کد، آزمون‌های کلید/ذخیره در UI و جریان Playwright
+  (انگلیسی/فارسی، axe، تصاویر).
+
+- **خروجی WebAssembly (مرحلهٔ ۰۷)**: `syntaxia-codegen` حالا سومین بک‌اند هم‌خوانی است.
   `generate_wasm_rust` همان Rust مستقل را با خروجی‌های `cdylib`
   (`syntaxia_run`، `syntaxia_result_ptr/len`، `memory`) تولید می‌کند، `build_wasm`
   آن را با `rustc --target wasm32-unknown-unknown` و پرچم‌های ثابت اندازه
@@ -124,17 +149,20 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (اشتراک و خروجی وب مرحلهٔ ۰۷) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (بسته‌های کتابخانه مرحلهٔ ۰۸) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-07-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-07-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-08-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-08-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-07-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-07-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-08-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-08-editor-dark-en.png) |
 | **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
-| ![پنجرهٔ اشتراک](docs/screenshots/stage-07-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-07-embed-widget-fa.png) |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-08-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-08-embed-widget-fa.png) |
+| **بسته‌های کتابخانه** | **بسته‌های کتابخانه (فارسی، راست‌به‌چپ)** |
+| ![پنل بسته‌ها](docs/screenshots/stage-08-packs-panel-en.png) | ![پنل بسته‌ها فارسی](docs/screenshots/stage-08-packs-panel-fa.png) |
 
-تصاویر مراحل قبلی (`stage-00-*` تا `stage-06-*`) در `docs/screenshots/` باقی
+تصاویر مراحل قبلی (`stage-00-*` تا `stage-07-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
 تفاوت قابلیت‌ها در [`docs/capability-matrix.md`](docs/capability-matrix.md).
+مرجع کتابخانهٔ استاندارد: [`docs/stdlib.md`](docs/stdlib.md).
 
 ## شروع سریع
 
@@ -145,8 +173,8 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۲۱ آزمون Vitest
-npm run test:e2e                          # ۲۲ جریان Playwright
+npm test                                  # ۲۳۹ آزمون Vitest
+npm run test:e2e                          # ۲۴ جریان Playwright
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
 cargo run -p syntaxia-ir --example validate_templates

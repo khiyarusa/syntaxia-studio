@@ -8,12 +8,37 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 07 · WASM & Web Export ✅
+## Status — Stage 08 · Standard Library Packs ✅
 
-Stages 00–07 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–08 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **WebAssembly export**: `syntaxia-codegen` gained a third conformance backend.
+- **Standard-library packs**: new additive IR field `language.packs` (12 packs)
+  with safe old-project defaults, canonical registry in
+  `examples/fixtures/pack-registry.json`, and a **Library packs** card in
+  Design choices (On/Off switches, function lists behind expanders, honest
+  “Coming in Stage 13/16” badges for planned games/UI/automation/SQLite packs —
+  no fake toggles). Toggling is undoable and autosaved.
+- **Ready packs in all three backends**: `core` (`len`, `typeOf`), `math`
+  (`abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`, `pow`, `clamp`),
+  `strings` (`upper`, `lower`, `trim`, `contains`, `startsWith`, `endsWith`,
+  `replace`, `split`, `join`, `substring` — Unicode/emoji-aware), `json`
+  (`toJson`, `fromJson` with sorted keys, strict parser and `\uXXXX`
+  surrogate pairs), `dates` (`toJalali`, `toGregorian`, `isJalaliLeap` for the
+  arithmetic Jalali calendar), `crypto` (`sha256`, `base64Encode`,
+  `base64Decode`), plus `files`/`http` gating for the existing permission-
+  prompted sandbox built-ins. Identical results and bilingual error codes
+  (`E6020` disabled pack, `E6022` bad number/range, `E6023` JSON, `E6024`
+  Base64, `E6025` date, `E8015` codegen pack-off) across the interpreter, TS
+  browser mirror, native Rust and WASM (three-way conformance loop now has 9
+  programs, 3 stdlib). Native/WASM file/http built-ins stay honest `E8001`.
+- **Docs, examples, tests**: new [`docs/stdlib.md`](docs/stdlib.md) with pack
+  tables, signatures, examples and error codes; 6 runnable
+  `examples/stdlib/*.syntaxia` files tested in CI; 13 new interpreter fixtures,
+  2 type fixtures, codegen diagnostic test, UI toggle/persistence tests and
+  Playwright flow (EN/FA, axe, screenshots).
+
+- **WebAssembly export (Stage 07)**: `syntaxia-codegen` gained a third conformance backend.
   `generate_wasm_rust` emits the same self-contained Rust with `cdylib` exports
   (`syntaxia_run`, `syntaxia_result_ptr/len`, `memory`), `build_wasm` compiles it
   with `rustc --target wasm32-unknown-unknown` using fixed safe size flags
@@ -131,17 +156,20 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 07 share + web export) | Editor — Persian RTL |
+| Editor — English (Stage 08 library packs) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-07-editor-en.png) | ![Persian editor](docs/screenshots/stage-07-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-08-editor-en.png) | ![Persian editor](docs/screenshots/stage-08-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-07-welcome-en.png) | ![Dark editor](docs/screenshots/stage-07-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-08-welcome-en.png) | ![Dark editor](docs/screenshots/stage-08-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-07-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-07-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-08-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-08-embed-widget-fa.png) |
+| **Library packs** | **Library packs (Persian RTL)** |
+| ![Packs panel](docs/screenshots/stage-08-packs-panel-en.png) | ![Packs panel FA](docs/screenshots/stage-08-packs-panel-fa.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-06-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-07-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
+Standard library reference: [`docs/stdlib.md`](docs/stdlib.md).
 
 ## Quick start
 
@@ -152,8 +180,8 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (221)
-npm run test:e2e                          # Playwright UI/RTL/a11y (22 flows)
+npm test                                  # Vitest unit/component tests (239)
+npm run test:e2e                          # Playwright UI/RTL/a11y (24 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
 cargo run -p syntaxia-ir --example validate_templates
@@ -180,6 +208,8 @@ examples/templates/       Six starter Language Definition IR JSON files
 examples/fixtures/        Shared validation/parser/interpreter/type fixtures
 examples/projects/        Runnable example project
 examples/conformance/     Shared interpreter ↔ native ↔ WASM programs
+examples/stdlib/          Runnable standard-library pack examples
+examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations
 e2e/                      Playwright flows, axe scans and screenshots

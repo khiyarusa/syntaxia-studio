@@ -193,6 +193,22 @@ code-word language, nine words) and **Design choices**:
   Persian; light/dark tokens follow `prefers-color-scheme`. Focus rings,
   status/live regions and axe scans are covered in Playwright.
 
+## Library packs card (Stage 08)
+
+- **Library packs** card in Design choices: warm white-gold card with the
+  shared card heading pattern, responsive grid of pack cards
+  (`repeat(auto-fit, minmax(210px, 1fr))`). On cards get a gold border/soft
+  shadow; planned cards use a dashed border, muted surface and never show a
+  switch.
+- Each card: pack name (localized), pill badge (**Ready** green-tinted or
+  **Coming in Stage N** gold-tinted), plain-language localized description,
+  On/Off switch reusing the design-system switch tokens (label text updates
+  On/Off, accessible name “Turn {name} pack on or off” / Persian equivalent),
+  or an honest planned note. Function lists sit in a standard details expander
+  with small monospace code chips (`dir="ltr"`).
+- Planned pack badges and notes are tested in EN/FA, dark mode and axe scans;
+  the switch inherits the gold focus ring on its track.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

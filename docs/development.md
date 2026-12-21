@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (22 flows) writes fresh Stage 07 screenshots to
+The Playwright suite (24 flows) writes fresh Stage 08 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog and embed screens. Vitest runs 221 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed and packs screens. Vitest runs 239 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -119,6 +119,47 @@ language (Persian keywords → Persian RTL). Tests cover share round-trips,
 damaged/oversized payloads, App boot with valid/invalid links, dialog copy,
 Playwright share-open round-trip, embed execution, invalid embed link, axe on
 EN/FA dialogs and embed.
+
+### Standard-library packs (Stage 08)
+
+`examples/fixtures/pack-registry.json` is the canonical UI/copy registry for the
+12 packs (id, localized name/description, status, stage, function names) and is
+imported by `src/packs.ts` and asserted against the Rust `PackFlags` fields in
+tests. The IR additive field `language.packs` (`PackFlags` in
+`crates/syntaxia-ir/src/ir.rs`, mirrored in `src/bridge/types.ts` with
+`defaultPackFlags()` and normalized by `src/projectFile.ts`) defaults ready
+packs (`core`, `math`, `strings`, `json`, `dates`, `files`, `http`, `crypto`)
+on and planned packs off. `PacksPanel` dispatches the reducer action `setPack`
+(undoable, autosaved); `features.files` / `features.network` still gate
+permission prompts independently.
+
+The runtime implementation lives in three synchronized places with shared
+fixtures locking behavior:
+
+- Rust interpreter: `crates/syntaxia-interpreter/src/stdlib.rs`
+  (rounding, SHA-256, Base64 UTF-8, arithmetic Jalali calendar) plus JSON
+  stringify/parser and `call_builtin` in `interpreter.rs`; `require_pack`
+  produces `E6020`, and `readFile`/`writeFile`/`fetch` also call
+  `require_pack("files")`/`require_pack("http")`.
+- Browser mirror: `src/stdlib.ts` helpers + `callBuiltin` in
+  `src/interpreter.ts`; `src/typeChecker.ts` checks builtin signatures via
+  `checkBuiltinCall` (mirrored by `check_builtin_call` in
+  `crates/syntaxia-types/src/lib.rs`).
+- Native/WASM runtime template: `crates/syntaxia-codegen/src/runtime_template.txt`
+  (`std_*` helpers incl. JSON parser/stringifier, SHA-256, Base64, Jalali) and
+  `translate_call` maps builtins with arity checks; disabled packs produce
+  codegen diagnostic `E8015`. `examples/golden/salam_hello.rs` was regenerated
+  for the extended template.
+
+Determinism rules: `round` rounds halves away from zero everywhere; string
+lengths and `substring` count Unicode scalar values (characters); JSON output is
+compact with sorted keys and strict parsing depth limit 64; dates validate
+real Gregorian/Jalali days (`E6025`); Base64 validates alphabet, padding and
+UTF-8 (`E6024`); JSON errors `E6023`; numeric/range errors `E6022`. Shared
+fixtures (`interpreter-cases.json`, `type-cases.json`, `cases.json`) include
+stdlib programs so any divergence fails Ubuntu/Windows CI. Native/WASM file and
+network built-ins remain friendly `E8001`. Planned packs are represented in the
+registry with `status: "planned"` and rendered without switches.
 
 ### Type system semantics (Stage 05)
 
@@ -215,6 +256,8 @@ src/                       React + TypeScript UI
   ├─ keywordCategories.ts  jewel-colored word categories + favorites storage
   ├─ design/               tokens + WCAG contrast helpers + theme helpers
   ├─ share.ts              stateless #share= base64url payload + embed snippet
+  ├─ stdlib.ts             browser stdlib helpers (sha256, base64, Jalali)
+  ├─ packs.ts              pack registry import for the Library packs UI
   ├─ components/           mascot, palette, live sample, designer panel
   │                         (typing slider, syntax blocks, operators, features),
   │                         checks, dialogs, confetti, template picker, expert IR

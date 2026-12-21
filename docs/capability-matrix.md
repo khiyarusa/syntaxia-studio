@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 07 (WASM & Web Export)
+# Capability Matrix — Stage 08 (Standard Library Packs)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -28,8 +28,14 @@ UI so no capability is silently different. Future stages expand this table.
 | Rust source generation from AST (self-contained std-only Rust, dynamic runtime errors, safe string/identifier escaping) | ✅ via IPC `generate_rust` | ❌ honest notice (runs in Windows app) | Golden Rust snapshot + 6 shared conformance programs |
 | Native executable build (Debug/Release/Size, strip, panic=abort, static CRT on Windows) | ✅ via IPC `build_native`, requires `rustc` in PATH | ❌ honest notice (no fake buttons) | Outputs in app-data `builds/`; friendly diagnostics + compiler output on failure |
 | Interpreter ↔ native conformance (identical output) | ✅ Windows CI + Ubuntu CI compile & run real exes | n/a | 6 conformance cases incl. Unicode/escapes/structs/enums/null/generics |
-| WASM Rust generation + compile (`cdylib`, `syntaxia_run`/result ptr+len/memory) | ✅ via IPC `export_web`, requires `rustc` + `wasm32-unknown-unknown` target | ❌ honest notice (E8010 if called) | Size flags opt-level=z/panic=abort/strip/lto=fat; 37 KB for Salam hello on dev toolchain |
-| Three-way conformance: interpreter ↔ native exe ↔ WASM module | ✅ Ubuntu + Windows CI | ✅ interpreter via TS fixtures | All 6 shared cases byte-identical; Node `WebAssembly` runner; runtime-error case clean bilingual error without panic |
+| WASM Rust generation + compile (`cdylib`, `syntaxia_run`/result ptr+len/memory) | ✅ via IPC `export_web`, requires `rustc` + `wasm32-unknown-unknown` target | ❌ honest notice (E8010 if called) | Size flags opt-level=z/panic=abort/strip/lto=fat; stdlib runtime grows the module (size bound test < 400 KB) |
+| Three-way conformance: interpreter ↔ native exe ↔ WASM module | ✅ Ubuntu + Windows CI | ✅ interpreter via TS fixtures | 9 shared cases (incl. 3 stdlib) byte-identical; Node `WebAssembly` runner; runtime-error case clean bilingual error without panic |
+| Library packs IR (`language.packs`, 12 flags, safe old-project defaults) | ✅ | ✅ | Additive IR field; undoable/autosaved; registry `examples/fixtures/pack-registry.json` |
+| Ready packs in interpreter + native + WASM: core, math, strings, JSON, dates/Jalali, crypto | ✅ all three backends | ✅ TS interpreter mirror (fixtures) | 29 functions; Unicode/Persian/emoji-aware; deterministic; 13 shared runtime fixtures + 2 type fixtures + conformance cases |
+| Files/HTTP pack toggles | ✅ gate desktop sandbox built-ins (`files`/`http` flags) | ⚠️ toggles stored; access unavailable with honest E6011 | Native/WASM file/fetch stay friendly E8001; real HTTP pack later |
+| Disabled pack diagnostics | ✅ E6020 runtime / E8015 codegen, bilingual | ✅ E6020 | Calls into off packs never silently no-op |
+| Planned packs (games 2D, UI windows, automation, SQLite) | ⚠️ listed with stage badges, no fake toggles | ⚠️ same | Games/UI Stage 13; automation/SQLite Stage 16 |
+| Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |
 | Embeddable playground widget (`embed.html`) | ✅ built by Vite; runs browser interpreter | ✅ | Editable source, Run, output/errors, Persian RTL labels, invalid-link screen; tested in Playwright incl. axe |

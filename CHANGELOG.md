@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Stage 08 — Standard Library Packs
+- Added additive IR field `language.packs` (`PackFlags`, 12 packs) with safe
+  old-project defaults, canonical `examples/fixtures/pack-registry.json`, and a
+  **Library packs** card in Design choices (undoable/autosaved switches,
+  function lists, honest planned-stage badges with no fake toggles) fully EN/FA
+  and axe-scanned.
+- Implemented ready packs across interpreter, browser mirror, native Rust and
+  WASM: core (`len`, `typeOf`), math (`abs`, `min`, `max`, `floor`, `ceil`,
+  `round`, `sqrt`, `pow`, `clamp`), strings (`upper`, `lower`, `trim`,
+  `contains`, `startsWith`, `endsWith`, `replace`, `split`, `join`,
+  `substring`), JSON (`toJson`, `fromJson`), dates (`toJalali`, `toGregorian`,
+  `isJalaliLeap`), crypto (`sha256`, `base64Encode`, `base64Decode`) plus
+  `files`/`http` pack gating. Friendly bilingual errors E6020/E6022–E6025 and
+  codegen E8015; native/WASM file/http remains E8001.
+- Added signature checking for stdlib builtins in Inferred/Strict modes (TS +
+  Rust), regenerated golden Rust source for the extended runtime template.
+- Added 6 runnable `examples/stdlib/*.syntaxia` examples with Rust test, 13
+  interpreter fixtures, 2 type fixtures, 3 three-way conformance programs,
+  codegen diagnostic test, App pack tests, project-file normalization test and
+  Playwright Stage 08 flow (24 total); screenshots, `docs/stdlib.md`,
+  README/FA, capability matrix, design system, development guide and decisions
+  D-0028/D-0029 updated.
+
 ### Stage 07 — WASM & Web Export
 - Added WASM codegen target and `build_wasm` (rustc `wasm32-unknown-unknown`
   cdylib, fixed size flags opt-level=z/panic=abort/codegen-units=1/strip/lto=fat)

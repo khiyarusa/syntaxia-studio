@@ -527,3 +527,57 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 12/14 can add a size-optimized loader (compression or
   shared wasm URL) and larger widget customization once gallery hosting exists.
 
+## D-0028 — Standard library packs as additive IR flags with a shared registry (Stage 08)
+
+- **Context:** docs/09 requires user-toggleable stdlib packs, each with docs,
+  examples, tests and capability flags; old projects must keep working and the
+  IR stays the single source of truth.
+- **Options:** (a) hide packs behind feature flags only; (b) add a fixed
+  `PackFlags` struct to `LanguageDefinition` with serde defaults and a canonical
+  JSON registry for UI/copy; (c) load packs from external package files now.
+- **Decision:** (b). `PackFlags` has twelve booleans (`core`, `math`, `strings`,
+  `json`, `dates`, `files`, `http`, `games`, `ui`, `automation`, `sqlite`,
+  `crypto`); ready packs default on, planned packs default off. Existing
+  `features.files`/`features.network` remain independent gates for permission
+  prompts so legacy projects keep identical behavior and fixtures. The registry
+  `examples/fixtures/pack-registry.json` drives the Library packs card and is
+  mirrored by Rust tests; TS normalization (`src/projectFile.ts`) fills defaults
+  and rejects invalid flag shapes with E2005.
+- **Consequences:** Old projects open unchanged; turning a pack off produces
+  friendly E6020 (runtime) / E8015 (codegen) instead of silent no-ops; planned
+  packs are visibly tracked instead of fake toggles. The IR grows by one
+  additive field (`irVersion` stays 1). Localized builtin aliases are deferred
+  and documented in the capability matrix.
+- **Revisit:** Stage 11/12 package manager and gallery can add user-installed
+  packs using the same flag ids; Stage 13/16 flip planned packs to ready with
+  their stages; a later i18n stage can add Persian function-name aliases.
+
+## D-0029 — Deterministic stdlib semantics mirrored in interpreter, native and WASM (Stage 08)
+
+- **Context:** docs/09 and docs/28 require runnable examples, tests and parity
+  across backends; stdlib functions must behave identically in the browser
+  preview, native executables and WebAssembly widgets.
+- **Options:** (a) implement stdlib only in the interpreter and reject native/
+  WASM; (b) implement independent per backend and rely on spot tests; (c) define
+  deterministic semantics once and mirror them in Rust interpreter, TS
+  interpreter/typechecker and the generated-Rust runtime template, locked by
+  shared fixtures and three-way conformance.
+- **Decision:** (c). Deterministic rule set: `round` halves away from zero;
+  `len`/`substring` count Unicode scalar values; JSON output is compact with
+  sorted keys, JSON parser is strict with depth limit 64 and `\uXXXX` surrogate
+  handling; Jalali dates use validated arithmetic conversion returning
+  `YYYY/MM/DD`; Base64 validates alphabet/padding/UTF-8; SHA-256 is pure
+  implementation returning lowercase hex; error codes E6020/E6022/E6023/E6024/
+  E6025 with bilingual messages. TS typechecker and Rust typechecker share
+  builtin signatures (fixtures). `examples/stdlib/` examples run in CI; new
+  interpreter/type/conformance fixtures and codegen/WASM tests cover all
+  backends. Native/WASM file/http built-ins are intentionally not emitted
+  (friendly E8001) because generated programs have no permission-prompt sandbox.
+- **Consequences:** More generated-Rust runtime template code (golden snapshot
+  regenerated, WASM module still under the 400 KB test bound); zero network/
+  time/randomness keeps conformance deterministic; browser mirror and Rust
+  interpreter stay in lockstep via 13 new runtime fixtures and 2 type fixtures.
+- **Revisit:** Stage 13/16 packs (games/UI/automation/SQLite) with explicit
+  permissions; Stage 15 performance pass for JSON/SHA256 and unboxed fast
+  paths; later localized aliases share the same canonical function table.
+
