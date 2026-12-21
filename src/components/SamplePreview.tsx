@@ -77,6 +77,15 @@ export function buildSampleLines(
   return lines;
 }
 
+export function buildSampleSource(
+  language: LanguageDefinition,
+  sampleLang: 'en' | 'fa',
+): string {
+  return `${buildSampleLines(language, sampleLang)
+    .map((line) => line.map((token) => token.text).join(''))
+    .join('\n')}\n`;
+}
+
 export function SamplePreview({ language }: { language: LanguageDefinition }) {
   const { t, lang } = useI18n();
   const lines = buildSampleLines(language, lang);

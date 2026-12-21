@@ -95,6 +95,9 @@ function findShapeProblem(value: unknown): string | null {
     ) {
       return 'workspace.playgroundOutput';
     }
+    if (ws.rtlCode !== undefined && typeof ws.rtlCode !== 'boolean') {
+      return 'workspace.rtlCode';
+    }
   }
   return null;
 }
@@ -145,6 +148,7 @@ function normalizeProject(value: ProjectFile): ProjectFile {
       selectedBlockId: value.workspace?.selectedBlockId ?? null,
       playgroundCode: value.workspace?.playgroundCode ?? '',
       playgroundOutput: value.workspace?.playgroundOutput ?? [],
+      rtlCode: value.workspace?.rtlCode ?? false,
     },
   };
 }

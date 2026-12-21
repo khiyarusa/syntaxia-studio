@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'Designer core · Stage 02',
+  stageBadge: 'Grammar & parser · Stage 03',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -213,7 +213,27 @@ const en = {
   kind_systems: 'Systems',
   kind_web: 'Web',
   noTemplatesForFilter: 'No starters in this category yet. Try another filter.',
-  footerNote: 'Stage 02 · Designer core · White & gold workshop',
+  parserTitle: 'Try your syntax',
+  parserIntro:
+    'Write a tiny program in your language. This stage checks grammar only — running programs arrives with the playground.',
+  parserSourceLabel: 'Program source',
+  parserPlaceholder: 'Type a program using your words…',
+  parserInsertSample: 'Insert sample program',
+  parserEmptyHint:
+    'Start with the sample or type your own line — the parser will help you fix mistakes.',
+  parserRtlLabel: 'Right-to-left code display',
+  parserChecking: 'Checking grammar…',
+  parserSuccess: 'Grammar looks good!',
+  parserStatementsLabel: 'Statements',
+  parserTokensLabel: 'Tokens',
+  parserIssuesOne: '1 grammar issue',
+  parserIssuesMany: '{count} grammar issues',
+  parserIssueLocation: 'Line {line}, column {column}',
+  parserHintPrefix: 'Suggestion:',
+  parserAstSummary: 'For experts: Parsed syntax tree',
+  parserTokensSummary: 'Tokens',
+  parserMoreTokens: '+{count} more',
+  footerNote: 'Stage 03 · Grammar & parser · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -235,7 +255,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'هستهٔ طراح · مرحلهٔ ۰۲',
+  stageBadge: 'نحو و تحلیل‌گر · مرحلهٔ ۰۳',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -433,7 +453,27 @@ export const fa: Record<MessageKey, string> = {
   kind_systems: 'سیستمی',
   kind_web: 'وب',
   noTemplatesForFilter: 'هنوز شروع‌کننده‌ای در این دسته نیست. فیلتر دیگری را امتحان کن.',
-  footerNote: 'مرحلهٔ ۰۲ · هستهٔ طراح · کارگاه سفید و طلایی',
+  parserTitle: 'نحو زبانت را امتحان کن',
+  parserIntro:
+    'یک برنامهٔ کوچک به زبان خودت بنویس. این مرحله فقط نحو را بررسی می‌کند — اجرای برنامه در زمین بازی می‌آید.',
+  parserSourceLabel: 'کد برنامه',
+  parserPlaceholder: 'برنامه‌ای با واژه‌های خودت بنویس…',
+  parserInsertSample: 'درج برنامهٔ نمونه',
+  parserEmptyHint:
+    'با نمونه شروع کن یا خط خودت را بنویس — تحلیل‌گر در رفع اشکال کمک می‌کند.',
+  parserRtlLabel: 'نمایش کد راست‌به‌چپ',
+  parserChecking: 'در حال بررسی نحو…',
+  parserSuccess: 'نحو درست است!',
+  parserStatementsLabel: 'دستورها',
+  parserTokensLabel: 'توکن‌ها',
+  parserIssuesOne: '۱ مشکل نحوی',
+  parserIssuesMany: '{count} مشکل نحوی',
+  parserIssueLocation: 'خط {line}، ستون {column}',
+  parserHintPrefix: 'پیشنهاد:',
+  parserAstSummary: 'برای متخصص‌ها: درخت نحو تجزیه‌شده',
+  parserTokensSummary: 'توکن‌ها',
+  parserMoreTokens: '+{count} مورد دیگر',
+  footerNote: 'مرحلهٔ ۰۳ · نحو و تحلیل‌گر · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

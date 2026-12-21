@@ -32,6 +32,7 @@ import { TopBar } from './components/TopBar';
 import { TemplatePicker } from './components/TemplatePicker';
 import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
+import { ParserPanel } from './components/ParserPanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -486,6 +487,18 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                   onFeatureChange={(feature, value) =>
                     dispatch({ type: 'setFeature', feature, value })
+                  }
+                />
+                <ParserPanel
+                  bridge={bridge}
+                  language={project.language}
+                  source={project.workspace.playgroundCode}
+                  rtlCode={project.workspace.rtlCode}
+                  onSourceChange={(value) =>
+                    dispatch({ type: 'setPlaygroundCode', value })
+                  }
+                  onRtlCodeChange={(value) =>
+                    dispatch({ type: 'setRtlCode', value })
                   }
                 />
               </div>

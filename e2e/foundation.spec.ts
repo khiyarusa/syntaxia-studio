@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-02-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-03-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-02-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-03-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-02-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-03-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-02-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-03-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-02-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-03-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -452,5 +452,65 @@ test.describe('Stage 02 language designer core', () => {
     ).toHaveAttribute('aria-valuetext', 'Inferred');
     await expect(page.getByLabel('Sample program in Salam')).toContainText('{');
     await expectNoAxeViolations(page);
+  });
+});
+
+test.describe('Stage 03 grammar & parser', () => {
+  test('parses sample code, shows friendly diagnostics, RTL code and persistence', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    const parserCard = page.locator('.parser-card');
+    await expect(parserCard.getByRole('heading', { name: 'Try your syntax' })).toBeVisible();
+    const editor = page.getByLabel('Program source');
+    await expect(editor).toHaveValue('');
+
+    await page.getByRole('button', { name: 'Insert sample program' }).click();
+    await expect(editor).toHaveValue(/بگذار/);
+    await expect(page.getByText('Grammar looks good!')).toBeVisible();
+    await expect(page.getByText(/Statements: 5/)).toBeVisible();
+
+    await page.getByText('For experts: Parsed syntax tree').click();
+    await expect(page.locator('.parser-ast')).toContainText('"kind": "if"');
+    await page.locator('.parser-card summary').filter({ hasText: 'Tokens' }).click();
+    await expect(page.locator('.token-chip--keyword').first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await editor.fill('بگذار x = 1 $');
+    await expect(page.getByText('E5001')).toBeVisible();
+    await expect(page.getByText(/Line 1, column 13/)).toBeVisible();
+    await expect(page.getByText(/don't recognise the character/)).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('checkbox', { name: 'Right-to-left code display' }).check();
+    await expect(editor).toHaveAttribute('dir', 'rtl');
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Program source')).toHaveValue('بگذار x = 1 $');
+    await expect(page.getByLabel('Program source')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByText('E5001')).toBeVisible();
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'نحو زبانت را امتحان کن' })).toBeVisible();
+    await expect(page.getByText(/نویسهٔ «\$» را اینجا نمی‌شناسم/)).toBeVisible();
+    await expect(page.getByText(/خط ۱، ستون ۱۳/)).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
+  test('brace-style Webby sample parses cleanly', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Web', exact: true }).click();
+    await page.locator('.template-card').filter({ hasText: 'Webby' }).click();
+    await page.getByRole('button', { name: 'Start with Webby' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await page.getByRole('button', { name: 'Insert sample program' }).click();
+    await expect(page.getByText('Grammar looks good!')).toBeVisible();
+    await expect(page.getByLabel('Program source')).toHaveValue(/function/);
+    await expect(page.getByLabel('Program source')).toHaveValue(/\{/);
   });
 });

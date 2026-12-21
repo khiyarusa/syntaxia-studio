@@ -27,6 +27,8 @@ export type ProjectAction =
   | { type: 'setSyntaxStyle'; value: SyntaxStyle }
   | { type: 'setOperator'; operator: OperatorKey; value: boolean }
   | { type: 'setFeature'; feature: FeatureKey; value: boolean }
+  | { type: 'setPlaygroundCode'; value: string }
+  | { type: 'setRtlCode'; value: boolean }
   | { type: 'applyFix'; fix: FixAction }
   | { type: 'undo' }
   | { type: 'redo' };
@@ -82,6 +84,9 @@ function updateLanguage(
         ...language,
         features: { ...language.features, [action.feature]: action.value },
       };
+    case 'setPlaygroundCode':
+    case 'setRtlCode':
+      return language;
     case 'setKeyword': {
       const existing = language.keywords[action.role];
       if (!existing) return language;
@@ -124,13 +129,28 @@ export function projectReducer(
         if (language === project.language) return project;
         return { ...project, language };
       });
+    case 'setPlaygroundCode':
+      return commit(state, (project) => {
+        if (project.workspace.playgroundCode === action.value) return project;
+        return {
+          ...project,
+          workspace: { ...project.workspace, playgroundCode: action.value },
+        };
+      });
+    case 'setRtlCode':
+      return commit(state, (project) => {
+        if (project.workspace.rtlCode === action.value) return project;
+        return {
+          ...project,
+          workspace: { ...project.workspace, rtlCode: action.value },
+        };
+      });
     case 'undo': {
       if (!state.project || state.past.length === 0) return state;
       const previous = state.past[state.past.length - 1];
       return {
         project: {
           ...previous,
-          workspace: state.project.workspace,
           revision: state.project.revision + 1,
         },
         past: state.past.slice(0, -1),
@@ -143,7 +163,6 @@ export function projectReducer(
       return {
         project: {
           ...next,
-          workspace: state.project.workspace,
           revision: state.project.revision + 1,
         },
         past: [...state.past, state.project].slice(-HISTORY_LIMIT),

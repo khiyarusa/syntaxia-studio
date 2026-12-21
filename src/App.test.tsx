@@ -444,6 +444,83 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
   });
 });
 
+describe('Syntaxia Studio Stage 03 grammar & parser', () => {
+  it('parses the inserted sample, shows AST/tokens and reports friendly errors with undo', async () => {
+    const { user, storage, unmount } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    expect(
+      screen.getByRole('heading', { name: /Try your syntax/i }),
+    ).toBeInTheDocument();
+    const editor = screen.getByLabelText('Program source');
+    expect(editor).toHaveValue('');
+    expect(
+      screen.getByRole('button', { name: /Insert sample program/i }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Insert sample program/i }));
+    expect((editor as HTMLTextAreaElement).value).toContain('بگذار');
+    expect(await screen.findByText('Grammar looks good!')).toBeInTheDocument();
+    expect(screen.getByText(/Statements:/)).toHaveTextContent(/Statements: 5/);
+
+    // Syntax tree and tokens are available to experts.
+    await user.click(screen.getByText(/For experts: Parsed syntax tree/i));
+    expect(screen.getByLabelText(/For experts: Parsed syntax tree/i)).toHaveTextContent(
+      '"kind": "if"',
+    );
+    const tokensSummary = screen
+      .getAllByText(/^Tokens/)
+      .find((element) => element.tagName.toLowerCase() === 'summary');
+    expect(tokensSummary).toBeDefined();
+    await user.click(tokensSummary as HTMLElement);
+    expect(document.querySelector('.token-chip--keyword')).not.toBeNull();
+
+    // Invalid character -> localized diagnostic with location.
+    await user.clear(editor);
+    await user.type(editor, 'بگذار x = 1 $');
+    expect(await screen.findByText('E5001')).toBeInTheDocument();
+    expect(screen.getByText(/Line 1, column 13/)).toBeInTheDocument();
+    expect(screen.getByText(/don't recognise the character/i)).toBeInTheDocument();
+
+    // App-level undo reverts the last typed character and restores a valid parse.
+    await user.keyboard('{Control>}z{/Control}');
+    expect(await screen.findByText('Grammar looks good!')).toBeInTheDocument();
+
+    // RTL code display option persists in workspace state.
+    await user.click(screen.getByRole('checkbox', { name: /Right-to-left code display/i }));
+    expect(editor).toHaveAttribute('dir', 'rtl');
+    await waitForSaved();
+    unmount();
+
+    renderApp({ storage });
+    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    expect(screen.getByLabelText('Program source')).toHaveValue('بگذار x = 1 ');
+    expect(screen.getByLabelText('Program source')).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('reports disabled features in the parser and shows Persian parser UI', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    await user.click(screen.getByRole('checkbox', { name: /^lists/i }));
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('بگذار items = [1, 2]');
+    expect(await screen.findByText('E5006')).toBeInTheDocument();
+    expect(screen.getByText(/Lists are turned off/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'فارسی' }));
+    expect(
+      await screen.findByRole('heading', { name: 'نحو زبانت را امتحان کن' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('کد برنامه')).toBeInTheDocument();
+    expect(await screen.findByText(/فهرست‌ها در این زبان خاموش‌اند/)).toBeInTheDocument();
+    expect(screen.getByText(/خط ۱، ستون /)).toBeInTheDocument();
+  });
+});
+
 describe('Syntaxia Studio Stage 02 language designer core', () => {
   it('filters starter languages by template kind and clears hidden selection', async () => {
     const { user } = renderApp();

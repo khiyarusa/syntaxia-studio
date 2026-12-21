@@ -4,6 +4,7 @@ import type {
   Diagnostic,
   LanguageDefinition,
   LoadOutcome,
+  ParseResult,
   ProjectBridge,
   ProjectFile,
   SaveOutcome,
@@ -29,6 +30,8 @@ export function createTauriBridge(): ProjectBridge {
     loadProject: () => call<LoadOutcome | null>('load_project'),
     saveProject: (project: ProjectFile) =>
       call<SaveOutcome>('save_project', { project }),
+    parseProgram: (language: LanguageDefinition, source: string) =>
+      call<ParseResult>('parse_program', { language, source }),
   };
 }
 

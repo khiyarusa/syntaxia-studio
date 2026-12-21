@@ -12,6 +12,7 @@ function makeProject(): ProjectFile {
       selectedBlockId: null,
       playgroundCode: '',
       playgroundOutput: [],
+      rtlCode: false,
     },
   };
 }

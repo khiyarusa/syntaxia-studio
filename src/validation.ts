@@ -375,6 +375,34 @@ export function validateLanguage(language: LanguageDefinition): Diagnostic[] {
   }
 
   const ops: OperatorFlags = language.operators;
+  if (ops.logical) {
+    for (const role of Object.keys(language.keywords).sort()) {
+      const keyword = language.keywords[role];
+      if (!keyword) continue;
+      for (const lang of ['en', 'fa'] as const) {
+        const value = getSpelling(keyword, lang);
+        if (value === 'and' || value === 'or' || value === 'not') {
+          const taken = takenKeywords(language, lang, role);
+          const base = sanitizeKeyword(
+            `${value}_${role}`,
+            defaultKeyword(role, lang),
+          );
+          const suggestion = uniqueKeyword(base, taken);
+          diagnostics.push({
+            code: 'W1007',
+            severity: 'warning',
+            path: `keywords.${role}.${lang}`,
+            message: localized(
+              `“${value}” is a built-in logic word when Logic operators are on. Choose another word or turn Logic off.`,
+              `«${value}» وقتی عملگرهای منطقی روشن‌اند یک واژهٔ منطقی درون‌ساخت است. واژهٔ دیگری انتخاب کنید یا منطق را خاموش کنید.`,
+            ),
+            fix: setKeywordFix(role, lang, suggestion),
+          });
+        }
+      }
+    }
+  }
+
   if (!(ops.arithmetic || ops.comparison || ops.logical || ops.assignment)) {
     diagnostics.push({
       code: 'W1003',

@@ -105,6 +105,7 @@ export interface WorkspaceState {
   selectedBlockId: string | null;
   playgroundCode: string;
   playgroundOutput: string[];
+  rtlCode: boolean;
 }
 
 export interface ProjectFile {
@@ -163,6 +164,65 @@ export interface UserError {
   messageFa: string;
 }
 
+export interface ParseDiagnostic {
+  code: string;
+  severity: 'error';
+  line: number;
+  column: number;
+  message: LocalizedText;
+  hint?: LocalizedText;
+}
+
+export interface TokenView {
+  kind: 'keyword' | 'identifier' | 'number' | 'string' | 'operator' | 'punctuation';
+  text: string;
+  line: number;
+  column: number;
+}
+
+export interface AstMapEntry {
+  key: string;
+  value: AstExpr;
+}
+
+export type AstExpr =
+  | { kind: 'number'; value: number }
+  | { kind: 'string'; value: string }
+  | { kind: 'boolean'; value: boolean }
+  | { kind: 'identifier'; name: string }
+  | { kind: 'list'; items: AstExpr[] }
+  | { kind: 'map'; entries: AstMapEntry[] }
+  | { kind: 'unary'; op: string; operand: AstExpr }
+  | { kind: 'binary'; op: string; left: AstExpr; right: AstExpr }
+  | { kind: 'call'; callee: string; args: AstExpr[] }
+  | { kind: 'error' };
+
+export type AstStatement =
+  | { kind: 'let'; name: string; value: AstExpr }
+  | { kind: 'assign'; name: string; value: AstExpr }
+  | { kind: 'print'; value: AstExpr }
+  | {
+      kind: 'if';
+      condition: AstExpr;
+      thenBranch: AstStatement[];
+      elseBranch: AstStatement[];
+    }
+  | { kind: 'while'; condition: AstExpr; body: AstStatement[] }
+  | { kind: 'function'; name: string; params: string[]; body: AstStatement[] }
+  | { kind: 'return'; value: AstExpr | null }
+  | { kind: 'error' };
+
+export interface AstProgram {
+  statements: AstStatement[];
+}
+
+export interface ParseResult {
+  ok: boolean;
+  program: AstProgram;
+  diagnostics: ParseDiagnostic[];
+  tokens: TokenView[];
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -170,6 +230,7 @@ export interface ProjectBridge {
   createProject(templateId: string): Promise<ProjectFile>;
   loadProject(): Promise<LoadOutcome | null>;
   saveProject(project: ProjectFile): Promise<SaveOutcome>;
+  parseProgram(language: LanguageDefinition, source: string): Promise<ParseResult>;
 }
 
 export const IR_VERSION = 1;

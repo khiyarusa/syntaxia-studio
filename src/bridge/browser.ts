@@ -4,6 +4,7 @@ import type {
   LanguageDefinition,
   LoadOutcome,
   LoadSource,
+  ParseResult,
   ProjectBridge,
   ProjectFile,
   SaveOutcome,
@@ -13,6 +14,7 @@ import { PROJECT_FORMAT_VERSION } from './types';
 import { parseProjectJson, serializeProject } from '../projectFile';
 import { IR_VERSION } from './types';
 import { cloneTemplate, findTemplate, TEMPLATES } from '../templates';
+import { parseProgramLocal } from '../parser';
 
 const KEY_PREFIX = 'syntaxia.studio.v1';
 const PROJECT_KEY = `${KEY_PREFIX}.project`;
@@ -129,6 +131,7 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
           selectedBlockId: null,
           playgroundCode: '',
           playgroundOutput: [],
+          rtlCode: false,
         },
       };
     },
@@ -241,6 +244,13 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
         throw browserSaveError();
       }
       return { revision: project.revision };
+    },
+
+    async parseProgram(
+      language: LanguageDefinition,
+      source: string,
+    ): Promise<ParseResult> {
+      return parseProgramLocal(language, source);
     },
   };
 }

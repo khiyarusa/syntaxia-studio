@@ -1,0 +1,1379 @@
+/**
+ * Browser-side mirror of the canonical Rust parser in
+ * `crates/syntaxia-compiler`. Both implementations run the shared
+ * `examples/fixtures/parser-cases.json` file so acceptance, diagnostics and
+ * positions cannot drift silently. Stage 07 will unify them via WASM.
+ */
+import type {
+  AstExpr,
+  AstMapEntry,
+  AstStatement,
+  KeywordLanguage,
+  LanguageDefinition,
+  LocalizedText,
+  ParseDiagnostic,
+  ParseResult,
+  TokenView,
+} from './bridge/types';
+import { KEYWORD_ROLES } from './bridge/types';
+
+const ID_START = /^[\p{ID_Start}_]$/u;
+const ID_CONTINUE = /^[\p{ID_Continue}_]$/u;
+
+type TokenKind =
+  | 'keyword'
+  | 'identifier'
+  | 'number'
+  | 'string'
+  | 'logicalAnd'
+  | 'logicalOr'
+  | 'logicalNot'
+  | 'plus'
+  | 'minus'
+  | 'star'
+  | 'slash'
+  | 'percent'
+  | 'eqEq'
+  | 'notEq'
+  | 'lt'
+  | 'ltEq'
+  | 'gt'
+  | 'gtEq'
+  | 'equals'
+  | 'lparen'
+  | 'rparen'
+  | 'lbracket'
+  | 'rbracket'
+  | 'lbrace'
+  | 'rbrace'
+  | 'comma'
+  | 'colon'
+  | 'semicolon'
+  | 'newline'
+  | 'indent'
+  | 'dedent'
+  | 'eof';
+
+interface Token {
+  kind: TokenKind;
+  text: string;
+  role?: string;
+  value?: number;
+  line: number;
+  column: number;
+}
+
+const DEFAULT_KEYWORDS: Record<string, { en: string; fa: string }> = {
+  let: { en: 'let', fa: 'بگذار' },
+  print: { en: 'print', fa: 'چاپ' },
+  if: { en: 'if', fa: 'اگر' },
+  else: { en: 'else', fa: 'وگرنه' },
+  while: { en: 'while', fa: 'تا' },
+  function: { en: 'function', fa: 'کار' },
+  return: { en: 'return', fa: 'برگرد' },
+  true: { en: 'true', fa: 'درست' },
+  false: { en: 'false', fa: 'نادرست' },
+};
+
+function localized(en: string, fa: string): LocalizedText {
+  return { en, fa };
+}
+
+function diagnostic(
+  code: string,
+  line: number,
+  column: number,
+  en: string,
+  fa: string,
+  hint?: [string, string],
+): ParseDiagnostic {
+  return {
+    code,
+    severity: 'error',
+    line,
+    column,
+    message: localized(en, fa),
+    ...(hint ? { hint: localized(hint[0], hint[1]) } : {}),
+  };
+}
+
+function buildKeywordMap(language: LanguageDefinition): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const role of Object.keys(language.keywords).sort()) {
+    const keyword = language.keywords[role];
+    if (!keyword) continue;
+    const spelling =
+      language.keywordLanguage === 'en' ? keyword.en : keyword.fa;
+    if (spelling && !map.has(spelling)) map.set(spelling, role);
+  }
+  return map;
+}
+
+function digitValue(ch: string): number | null {
+  const code = ch.codePointAt(0) ?? 0;
+  if (code >= 48 && code <= 57) return code - 48;
+  if (code >= 0x06f0 && code <= 0x06f9) return code - 0x06f0;
+  if (code >= 0x0660 && code <= 0x0669) return code - 0x0660;
+  return null;
+}
+
+function normalizeNumber(raw: string): string {
+  return Array.from(raw)
+    .map((ch) => {
+      const digit = digitValue(ch);
+      return digit === null ? ch : String(digit);
+    })
+    .join('');
+}
+
+function tokenView(token: Token): TokenView | null {
+  let kind: TokenView['kind'] | null = null;
+  if (token.kind === 'keyword') kind = 'keyword';
+  else if (token.kind === 'identifier') kind = 'identifier';
+  else if (token.kind === 'number') kind = 'number';
+  else if (token.kind === 'string') kind = 'string';
+  else if (
+    [
+      'logicalAnd',
+      'logicalOr',
+      'logicalNot',
+      'plus',
+      'minus',
+      'star',
+      'slash',
+      'percent',
+      'eqEq',
+      'notEq',
+      'lt',
+      'ltEq',
+      'gt',
+      'gtEq',
+      'equals',
+    ].includes(token.kind)
+  ) {
+    kind = 'operator';
+  } else if (
+    [
+      'lparen',
+      'rparen',
+      'lbracket',
+      'rbracket',
+      'lbrace',
+      'rbrace',
+      'comma',
+      'colon',
+    ].includes(token.kind)
+  ) {
+    kind = 'punctuation';
+  }
+  if (!kind) return null;
+  return { kind, text: token.text, line: token.line, column: token.column };
+}
+
+interface LexResult {
+  tokens: Token[];
+  diagnostics: ParseDiagnostic[];
+}
+
+function lex(language: LanguageDefinition, source: string): LexResult {
+  const chars = Array.from(source);
+  const len = chars.length;
+  const keywords = buildKeywordMap(language);
+  const indentation = language.syntaxStyle === 'indentation';
+  const tokens: Token[] = [];
+  const diagnostics: ParseDiagnostic[] = [];
+  let pos = 0;
+  let line = 1;
+  let column = 1;
+  let atLineStart = indentation;
+  let lineHasTokens = false;
+  const indentStack: number[] = [0];
+
+  const advance = () => {
+    pos += 1;
+    column += 1;
+  };
+  const pushToken = (
+    kind: TokenKind,
+    text: string,
+    tokenLine: number,
+    tokenColumn: number,
+    extra?: Partial<Token>,
+  ) => {
+    lineHasTokens = true;
+    tokens.push({
+      kind,
+      text,
+      line: tokenLine,
+      column: tokenColumn,
+      ...extra,
+    });
+  };
+  const consumeNewline = () => {
+    if (chars[pos] === '\r' && chars[pos + 1] === '\n') pos += 2;
+    else if (pos < len) pos += 1;
+    line += 1;
+    column = 1;
+  };
+
+  while (pos < len) {
+    const ch = chars[pos] as string;
+    if (indentation && atLineStart) {
+      const lineStartLine = line;
+      let indent = 0;
+      while (pos < len && (chars[pos] === ' ' || chars[pos] === '\t')) {
+        if (chars[pos] === ' ') indent += 1;
+        else indent += 4 - (indent % 4);
+        advance();
+      }
+      const next = chars[pos];
+      const isBlank =
+        next === undefined ||
+        next === '\n' ||
+        next === '\r' ||
+        next === '#' ||
+        (next === '/' && chars[pos + 1] === '/');
+      if (isBlank) {
+        while (pos < len && chars[pos] !== '\n' && chars[pos] !== '\r') advance();
+        if (pos < len) consumeNewline();
+        atLineStart = true;
+        lineHasTokens = false;
+        continue;
+      }
+      const top = indentStack[indentStack.length - 1] ?? 0;
+      if (indent > top) {
+        indentStack.push(indent);
+        tokens.push({
+          kind: 'indent',
+          text: '',
+          line: lineStartLine,
+          column: 1,
+        });
+      } else if (indent < top) {
+        while (
+          indentStack.length > 1 &&
+          (indentStack[indentStack.length - 1] ?? 0) > indent
+        ) {
+          indentStack.pop();
+          tokens.push({
+            kind: 'dedent',
+            text: '',
+            line: lineStartLine,
+            column: 1,
+          });
+        }
+        if ((indentStack[indentStack.length - 1] ?? 0) !== indent) {
+          diagnostics.push(
+            diagnostic(
+              'E5003',
+              lineStartLine,
+              1,
+              "This line's indentation doesn't line up with an earlier block. Check the spaces at the start of the line.",
+              'تورفتگی این خط با بلاک قبلی هم‌تراز نیست. فاصله‌های ابتدای خط را بررسی کنید.',
+              [
+                'Use the same number of spaces as the matching block.',
+                'از همان تعداد فاصلهٔ بلاک هم‌رده استفاده کنید.',
+              ],
+            ),
+          );
+        }
+      }
+      atLineStart = false;
+      continue;
+    }
+
+    if (
+      ch === ' ' ||
+      ch === '\t' ||
+      (ch === '\r' && chars[pos + 1] !== '\n')
+    ) {
+      advance();
+      continue;
+    }
+
+    if (ch === '\n' || (ch === '\r' && chars[pos + 1] === '\n')) {
+      if (indentation && lineHasTokens) {
+        tokens.push({ kind: 'newline', text: '', line, column });
+        lineHasTokens = false;
+      }
+      consumeNewline();
+      atLineStart = indentation;
+      continue;
+    }
+
+    if (ch === '#' || (ch === '/' && chars[pos + 1] === '/')) {
+      while (pos < len && chars[pos] !== '\n' && chars[pos] !== '\r') advance();
+      continue;
+    }
+
+    const tokenLine = line;
+    const tokenColumn = column;
+
+    if (ch === '"') {
+      advance();
+      let value = '';
+      let closed = false;
+      while (pos < len) {
+        const current = chars[pos] as string;
+        if (current === '"') {
+          advance();
+          closed = true;
+          break;
+        }
+        if (current === '\n' || current === '\r') break;
+        if (current === '\\') {
+          advance();
+          if (pos < len) {
+            const escaped = chars[pos] as string;
+            const decoded =
+              escaped === 'n'
+                ? '\n'
+                : escaped === 't'
+                  ? '\t'
+                  : escaped === 'r'
+                    ? '\r'
+                    : escaped;
+            value += decoded;
+            advance();
+          }
+          continue;
+        }
+        value += current;
+        advance();
+      }
+      if (!closed) {
+        diagnostics.push(
+          diagnostic(
+            'E5002',
+            tokenLine,
+            tokenColumn,
+            'This text string never closes. Add a closing “"” at the end.',
+            'این رشتهٔ متنی بسته نشده است. یک «"» در انتهای آن اضافه کنید.',
+            [
+              'Strings start and end with double quotes.',
+              'رشته‌ها با دو گیومه شروع و تمام می‌شوند.',
+            ],
+          ),
+        );
+      }
+      pushToken('string', value, tokenLine, tokenColumn);
+      continue;
+    }
+
+    if (digitValue(ch) !== null) {
+      let raw = '';
+      while (pos < len && digitValue(chars[pos] as string) !== null) {
+        raw += chars[pos];
+        advance();
+      }
+      if (
+        pos + 1 < len &&
+        chars[pos] === '.' &&
+        digitValue(chars[pos + 1] as string) !== null
+      ) {
+        raw += '.';
+        advance();
+        while (pos < len && digitValue(chars[pos] as string) !== null) {
+          raw += chars[pos];
+          advance();
+        }
+      }
+      let value = Number(normalizeNumber(raw));
+      if (!Number.isFinite(value)) {
+        value = 0;
+        diagnostics.push(
+          diagnostic(
+            'E5011',
+            tokenLine,
+            tokenColumn,
+            'This number is too large for the parser to read. Try a smaller value.',
+            'این عدد برای خواندن توسط تحلیل‌گر خیلی بزرگ است. مقدار کوچک‌تری امتحان کنید.',
+          ),
+        );
+      }
+      pushToken('number', raw, tokenLine, tokenColumn, { value });
+      continue;
+    }
+
+    if (ID_START.test(ch)) {
+      let word = '';
+      while (pos < len && ID_CONTINUE.test(chars[pos] as string)) {
+        word += chars[pos];
+        advance();
+      }
+      const role = keywords.get(word);
+      if (role !== undefined) {
+        pushToken('keyword', word, tokenLine, tokenColumn, { role });
+      } else if (word === 'and') {
+        pushToken('logicalAnd', word, tokenLine, tokenColumn);
+      } else if (word === 'or') {
+        pushToken('logicalOr', word, tokenLine, tokenColumn);
+      } else if (word === 'not') {
+        pushToken('logicalNot', word, tokenLine, tokenColumn);
+      } else {
+        pushToken('identifier', word, tokenLine, tokenColumn);
+      }
+      continue;
+    }
+
+    const next = chars[pos + 1];
+    const twoChar: Partial<Record<string, TokenKind>> = {
+      '==': 'eqEq',
+      '!=': 'notEq',
+      '<=': 'ltEq',
+      '>=': 'gtEq',
+    };
+    const pair = `${ch}${next ?? ''}`;
+    const twoKind = twoChar[pair];
+    if (twoKind) {
+      advance();
+      advance();
+      pushToken(twoKind, pair, tokenLine, tokenColumn);
+      continue;
+    }
+
+    const single: Record<string, TokenKind> = {
+      '+': 'plus',
+      '-': 'minus',
+      '*': 'star',
+      '/': 'slash',
+      '%': 'percent',
+      '<': 'lt',
+      '>': 'gt',
+      '=': 'equals',
+      '(': 'lparen',
+      ')': 'rparen',
+      '[': 'lbracket',
+      ']': 'rbracket',
+      '{': 'lbrace',
+      '}': 'rbrace',
+      ',': 'comma',
+      ':': 'colon',
+      ';': 'semicolon',
+    };
+    const singleKind = single[ch];
+    if (singleKind) {
+      advance();
+      pushToken(singleKind, ch, tokenLine, tokenColumn);
+      continue;
+    }
+
+    diagnostics.push(
+      diagnostic(
+        'E5001',
+        tokenLine,
+        tokenColumn,
+        `I don't recognise the character “${ch}” here.`,
+        `نویسهٔ «${ch}» را اینجا نمی‌شناسم.`,
+        ['Check for a typo or a stray symbol.', 'املای آن را بررسی کنید یا نماد اضافه را بردارید.'],
+      ),
+    );
+    advance();
+  }
+
+  if (indentation) {
+    while (indentStack.length > 1) {
+      indentStack.pop();
+      tokens.push({ kind: 'dedent', text: '', line, column });
+    }
+  }
+  tokens.push({ kind: 'eof', text: '', line, column });
+  return { tokens, diagnostics };
+}
+
+const STARTER_ROLES = new Set(['let', 'print', 'if', 'while', 'function', 'return']);
+
+class Parser {
+  private language: LanguageDefinition;
+  private tokens: Token[];
+  private pos = 0;
+  private diagnostics: ParseDiagnostic[] = [];
+  private functionDepth = 0;
+
+  constructor(language: LanguageDefinition, tokens: Token[]) {
+    this.language = language;
+    this.tokens = tokens;
+  }
+
+  private peek(): Token {
+    return this.tokens[Math.min(this.pos, this.tokens.length - 1)] as Token;
+  }
+
+  private peekN(offset: number): Token {
+    return this.tokens[
+      Math.min(this.pos + offset, this.tokens.length - 1)
+    ] as Token;
+  }
+
+  private advance(): Token {
+    const token = this.peek();
+    if (this.pos < this.tokens.length) this.pos += 1;
+    return token;
+  }
+
+  private isEof(): boolean {
+    return this.peek().kind === 'eof';
+  }
+
+  private word(role: string): string {
+    const keyword = this.language.keywords[role];
+    const lang: KeywordLanguage = this.language.keywordLanguage;
+    const value = keyword ? keyword[lang] : '';
+    if (value.trim().length > 0) return value;
+    return DEFAULT_KEYWORDS[role]?.[lang] ?? role;
+  }
+
+  private displayEn(token: Token): string {
+    if (token.kind === 'eof') return 'the end of the program';
+    if (token.kind === 'newline') return 'the end of the line';
+    return `“${token.text}”`;
+  }
+
+  private displayFa(token: Token): string {
+    if (token.kind === 'eof') return 'پایان برنامه';
+    if (token.kind === 'newline') return 'پایان خط';
+    return `«${token.text}»`;
+  }
+
+  private error(
+    code: string,
+    token: Token,
+    en: string,
+    fa: string,
+    hint?: [string, string],
+  ) {
+    this.diagnostics.push(
+      diagnostic(code, token.line, token.column, en, fa, hint),
+    );
+  }
+
+  private featureError(feature: string, token: Token) {
+    const messages: Record<string, [string, string]> = {
+      functions: [
+        'Functions are turned off in this language. Turn functions on in Design choices or remove this usage.',
+        'توابع در این زبان خاموش‌اند. توابع را در انتخاب‌های طراحی روشن کنید یا این بخش را بردارید.',
+      ],
+      lists: [
+        'Lists are turned off in this language. Turn lists on in Design choices or remove this list.',
+        'فهرست‌ها در این زبان خاموش‌اند. فهرست‌ها را در انتخاب‌های طراحی روشن کنید یا این فهرست را بردارید.',
+      ],
+      maps: [
+        'Maps are turned off in this language. Turn maps on in Design choices or remove this map.',
+        'نگاشت‌ها در این زبان خاموش‌اند. نگاشت‌ها را در انتخاب‌های طراحی روشن کنید یا این نگاشت را بردارید.',
+      ],
+    };
+    const [en, fa] = messages[feature] ?? [
+      'This feature is turned off in this language. Turn it on in Design choices or remove this usage.',
+      'این قابلیت در این زبان خاموش است. آن را در انتخاب‌های طراحی روشن کنید یا این بخش را بردارید.',
+    ];
+    this.error('E5006', token, en, fa, [
+      'Design choices → Language features',
+      'انتخاب‌های طراحی → قابلیت‌های زبان',
+    ]);
+  }
+
+  private operatorError(group: string, token: Token) {
+    const messages: Record<string, [string, string]> = {
+      arithmetic: [
+        'Arithmetic operators are turned off in this language. Turn them on in Design choices or rewrite this expression.',
+        'عملگرهای حسابی در این زبان خاموش‌اند. آن‌ها را در انتخاب‌های طراحی روشن کنید یا این عبارت را تغییر دهید.',
+      ],
+      comparison: [
+        'Comparison operators are turned off in this language. Turn them on in Design choices or rewrite this expression.',
+        'عملگرهای مقایسه در این زبان خاموش‌اند. آن‌ها را در انتخاب‌های طراحی روشن کنید یا این عبارت را تغییر دهید.',
+      ],
+      logical: [
+        'Logic operators are turned off in this language. Turn them on in Design choices or rewrite this expression.',
+        'عملگرهای منطقی در این زبان خاموش‌اند. آن‌ها را در انتخاب‌های طراحی روشن کنید یا این عبارت را تغییر دهید.',
+      ],
+      assignment: [
+        'Assignment is turned off in this language. Turn Assignment on in Design choices or remove this line.',
+        'انتساب در این زبان خاموش است. آن را در انتخاب‌های طراحی روشن کنید یا این خط را بردارید.',
+      ],
+    };
+    const [en, fa] = messages[group] ?? [
+      'This operator group is turned off in this language. Turn it on in Design choices.',
+      'این گروه عملگر در این زبان خاموش است. آن را در انتخاب‌های طراحی روشن کنید.',
+    ];
+    this.error('E5007', token, en, fa, [
+      'Design choices → Operators',
+      'انتخاب‌های طراحی → عملگرها',
+    ]);
+  }
+
+  private skipSeparators() {
+    while (this.peek().kind === 'newline' || this.peek().kind === 'semicolon') {
+      this.advance();
+    }
+  }
+
+  private isStarter(token: Token): boolean {
+    return token.kind === 'keyword' && STARTER_ROLES.has(token.role ?? '');
+  }
+
+  private isExpressionStopper(token: Token): boolean {
+    if (
+      [
+        'newline',
+        'dedent',
+        'eof',
+        'rbrace',
+        'rparen',
+        'rbracket',
+        'semicolon',
+        'comma',
+        'colon',
+      ].includes(token.kind)
+    ) {
+      return true;
+    }
+    if (this.isStarter(token)) return true;
+    return token.kind === 'keyword' && token.role === 'else';
+  }
+
+  private recoverStatement() {
+    while (!this.isEof()) {
+      const token = this.peek();
+      if (
+        ['newline', 'dedent', 'rbrace', 'semicolon'].includes(token.kind) ||
+        this.isStarter(token)
+      ) {
+        break;
+      }
+      this.advance();
+    }
+  }
+
+  parseStatements(): AstStatement[] {
+    const statements: AstStatement[] = [];
+    for (;;) {
+      this.skipSeparators();
+      if (this.isEof()) break;
+      if (this.peek().kind === 'indent' || this.peek().kind === 'dedent') {
+        const token = this.advance();
+        this.error(
+          'E5004',
+          token,
+          "The indentation here doesn't match any block.",
+          'تورفتگی اینجا با هیچ بلاکی هم‌خوانی ندارد.',
+          [
+            'Check the spaces at the start of the line.',
+            'فاصله‌های ابتدای خط را بررسی کنید.',
+          ],
+        );
+        continue;
+      }
+      const start = this.pos;
+      const statement = this.parseStatement();
+      if (statement) statements.push(statement);
+      if (this.pos === start) {
+        const token = this.advance();
+        if (token.kind === 'eof') break;
+      }
+    }
+    return statements;
+  }
+
+  private parseStatement(): AstStatement | null {
+    const token = this.peek();
+    if (token.kind === 'keyword') {
+      switch (token.role) {
+        case 'let':
+          return this.parseLet();
+        case 'print':
+          return this.parsePrint();
+        case 'if':
+          return this.parseIf();
+        case 'while':
+          return this.parseWhile();
+        case 'function':
+          return this.parseFunction();
+        case 'return':
+          return this.parseReturn();
+      }
+    }
+    if (token.kind === 'identifier' && this.peekN(1).kind === 'equals') {
+      return this.parseAssign();
+    }
+    const bad = this.advance();
+    const words = [
+      this.word('let'),
+      this.word('print'),
+      this.word('if'),
+      this.word('while'),
+      this.word('function'),
+    ];
+    this.error(
+      'E5004',
+      bad,
+      `I didn't expect ${this.displayEn(bad)} here. Start a statement with one of your words like “${words[0]}”, “${words[1]}”, “${words[2]}”, “${words[3]}” or “${words[4]}”.`,
+      `اینجا انتظار ${this.displayFa(bad)} را نداشتم. جمله را با یکی از واژه‌های خودت مثل «${words[0]}»، «${words[1]}»، «${words[2]}»، «${words[3]}» یا «${words[4]}» شروع کن.`,
+      [
+        'Statements can start with a word or an assignment.',
+        'جمله‌ها می‌توانند با یک واژه یا یک انتساب شروع شوند.',
+      ],
+    );
+    this.recoverStatement();
+    return null;
+  }
+
+  private finishSimpleStatement() {
+    const kind = this.peek().kind;
+    if (kind === 'newline' || kind === 'semicolon') {
+      this.advance();
+    } else if (kind === 'eof' || kind === 'dedent' || kind === 'rbrace') {
+      return;
+    } else if (kind === 'indent') {
+      this.advance();
+    } else if (this.language.syntaxStyle === 'indentation') {
+      const token = this.peek();
+      this.error(
+        'E5005',
+        token,
+        'Add a line break after this statement.',
+        'بعد از این جمله یک خط جدید اضافه کنید.',
+      );
+    }
+  }
+
+  private expectName(): string | null {
+    const token = this.peek();
+    if (token.kind === 'identifier') {
+      this.advance();
+      return token.text;
+    }
+    if (token.kind === 'keyword') {
+      this.advance();
+      this.error(
+        'E5009',
+        token,
+        `“${token.text}” is one of your keywords, so it can't be used as a name here.`,
+        `«${token.text}» یکی از کلیدواژه‌های توست و اینجا نمی‌تواند نام باشد.`,
+        [
+          "Choose a name that isn't one of your keywords.",
+          'نامی انتخاب کن که یکی از کلیدواژه‌هایت نباشد.',
+        ],
+      );
+      return token.text;
+    }
+    const keywordLet = this.word('let');
+    this.error(
+      'E5005',
+      token,
+      `Add a name here (for example “score”), like “${keywordLet} score = 1”.`,
+      `اینجا یک نام اضافه کن (مثلاً «score»)، مانند «${keywordLet} score = 1».`,
+    );
+    return null;
+  }
+
+  private parseLet(): AstStatement | null {
+    this.advance();
+    const name = this.expectName();
+    if (name === null) {
+      if (!this.isExpressionStopper(this.peek())) this.advance();
+      this.finishSimpleStatement();
+      return null;
+    }
+    if (this.peek().kind === 'equals') {
+      this.advance();
+    } else {
+      const token = this.peek();
+      const keywordLet = this.word('let');
+      this.error(
+        'E5005',
+        token,
+        `Add “=” after the name, like “${keywordLet} score = 1”.`,
+        `بعد از نام «=» را اضافه کن، مانند «${keywordLet} score = 1».`,
+        [
+          'A variable needs a value after =.',
+          'متغیر بعد از = به یک مقدار نیاز دارد.',
+        ],
+      );
+      if (this.isExpressionStopper(token)) {
+        this.finishSimpleStatement();
+        return { kind: 'let', name, value: { kind: 'error' } };
+      }
+    }
+    const value = this.parseExpression();
+    this.finishSimpleStatement();
+    return { kind: 'let', name, value };
+  }
+
+  private parsePrint(): AstStatement {
+    this.advance();
+    const value = this.parseExpression();
+    this.finishSimpleStatement();
+    return { kind: 'print', value };
+  }
+
+  private parseAssign(): AstStatement {
+    const name = this.advance().text;
+    const equals = this.advance();
+    if (!this.language.operators.assignment) {
+      this.operatorError('assignment', equals);
+    }
+    const value = this.parseExpression();
+    this.finishSimpleStatement();
+    return { kind: 'assign', name, value };
+  }
+
+  private parseIf(): AstStatement {
+    this.advance();
+    const condition = this.parseExpression();
+    const thenBranch = this.parseBlock();
+    let elseBranch: AstStatement[] = [];
+    if (this.peek().kind === 'keyword' && this.peek().role === 'else') {
+      this.advance();
+      if (this.peek().kind === 'keyword' && this.peek().role === 'if') {
+        elseBranch = [this.parseIf()];
+      } else {
+        elseBranch = this.parseBlock();
+      }
+    }
+    return { kind: 'if', condition, thenBranch, elseBranch };
+  }
+
+  private parseWhile(): AstStatement {
+    this.advance();
+    const condition = this.parseExpression();
+    const body = this.parseBlock();
+    return { kind: 'while', condition, body };
+  }
+
+  private parseReturn(): AstStatement {
+    const token = this.advance();
+    if (!this.language.features.functions) {
+      this.featureError('functions', token);
+    } else if (this.functionDepth === 0) {
+      this.error(
+        'E5012',
+        token,
+        'Return can only be used inside a function.',
+        'برگرداندن فقط داخل یک تابع قابل استفاده است.',
+        [
+          'Put this line inside a function block.',
+          'این خط را داخل بلاک یک تابع بگذار.',
+        ],
+      );
+    }
+    const kind = this.peek().kind;
+    const value = ['newline', 'semicolon', 'eof', 'dedent', 'rbrace'].includes(
+      kind,
+    )
+      ? null
+      : this.parseExpression();
+    this.finishSimpleStatement();
+    return { kind: 'return', value };
+  }
+
+  private parseFunction(): AstStatement {
+    const startToken = this.advance();
+    if (!this.language.features.functions) {
+      this.featureError('functions', startToken);
+    }
+    const name = this.expectName() ?? '';
+    const params: string[] = [];
+    if (this.peek().kind === 'lparen') {
+      this.advance();
+      if (this.peek().kind === 'rparen') {
+        this.advance();
+      } else {
+        for (;;) {
+          if (this.peek().kind === 'rparen' || this.peek().kind === 'eof') {
+            break;
+          }
+          const param = this.expectName();
+          if (param === null) break;
+          params.push(param);
+          if (this.peek().kind === 'comma') this.advance();
+          else break;
+        }
+        if (this.peek().kind === 'rparen') {
+          this.advance();
+        } else {
+          const token = this.peek();
+          this.error(
+            'E5005',
+            token,
+            "Add “)” to close the function's name list.",
+            'برای بستن فهرست نام‌های تابع «)» را اضافه کنید.',
+          );
+        }
+      }
+    } else {
+      const token = this.peek();
+      this.error(
+        'E5005',
+        token,
+        'Add “(” after the function name.',
+        'بعد از نام تابع «(» را اضافه کنید.',
+        ['For example: function greet(name)', 'برای نمونه: function greet(name)'],
+      );
+    }
+    this.functionDepth += 1;
+    const body = this.parseBlock();
+    this.functionDepth = Math.max(0, this.functionDepth - 1);
+    return { kind: 'function', name, params, body };
+  }
+
+  private parseBlock(): AstStatement[] {
+    return this.language.syntaxStyle === 'braces'
+      ? this.parseBracesBlock()
+      : this.parseIndentBlock();
+  }
+
+  private parseBracesBlock(): AstStatement[] {
+    if (this.peek().kind === 'lbrace') {
+      this.advance();
+    } else {
+      const token = this.peek();
+      this.error(
+        'E5008',
+        token,
+        'Add “{” to open this block.',
+        'برای باز کردن این بلاک «{» را اضافه کنید.',
+        [
+          'Blocks in this language use { and }.',
+          'بلاک‌ها در این زبان از { و } استفاده می‌کنند.',
+        ],
+      );
+      return [];
+    }
+    const statements: AstStatement[] = [];
+    for (;;) {
+      this.skipSeparators();
+      if (this.isEof()) {
+        const token = this.peek();
+        this.error(
+          'E5008',
+          token,
+          'Add “}” to close this block.',
+          'برای بستن این بلاک «}» را اضافه کنید.',
+        );
+        break;
+      }
+      if (this.peek().kind === 'rbrace') {
+        this.advance();
+        break;
+      }
+      if (this.peek().kind === 'indent' || this.peek().kind === 'dedent') {
+        this.advance();
+        continue;
+      }
+      const start = this.pos;
+      const statement = this.parseStatement();
+      if (statement) statements.push(statement);
+      if (this.pos === start) this.advance();
+    }
+    return statements;
+  }
+
+  private parseIndentBlock(): AstStatement[] {
+    if (this.peek().kind === 'newline') {
+      this.advance();
+    } else {
+      const token = this.peek();
+      this.error(
+        'E5008',
+        token,
+        'Start this block on a new indented line.',
+        'این بلاک را در یک خط جدید با تورفتگی شروع کنید.',
+        [
+          'Blocks in this language are grouped by indentation.',
+          'بلاک‌ها در این زبان با تورفتگی گروه‌بندی می‌شوند.',
+        ],
+      );
+      if (!this.isExpressionStopper(token)) this.advance();
+      return [];
+    }
+    if (this.peek().kind !== 'indent') {
+      const token = this.peek();
+      this.error(
+        'E5008',
+        token,
+        'Indent the lines inside this block with spaces.',
+        'خط‌های داخل این بلاک را با فاصله تورفته کنید.',
+        [
+          'Add two spaces before the lines inside this block.',
+          'دو فاصله قبل از خط‌های داخل این بلاک اضافه کنید.',
+        ],
+      );
+      return [];
+    }
+    this.advance();
+    const statements: AstStatement[] = [];
+    for (;;) {
+      this.skipSeparators();
+      if (this.isEof()) break;
+      if (this.peek().kind === 'dedent') {
+        this.advance();
+        break;
+      }
+      if (this.peek().kind === 'indent') {
+        this.advance();
+        continue;
+      }
+      const start = this.pos;
+      const statement = this.parseStatement();
+      if (statement) statements.push(statement);
+      if (this.pos === start) this.advance();
+    }
+    return statements;
+  }
+
+  private parseExpression(): AstExpr {
+    return this.parseLogicalOr();
+  }
+
+  private parseLogicalOr(): AstExpr {
+    let left = this.parseLogicalAnd();
+    while (this.peek().kind === 'logicalOr') {
+      const token = this.advance();
+      if (!this.language.operators.logical) {
+        this.operatorError('logical', token);
+      }
+      const right = this.parseLogicalAnd();
+      left = { kind: 'binary', op: 'or', left, right };
+    }
+    return left;
+  }
+
+  private parseLogicalAnd(): AstExpr {
+    let left = this.parseEquality();
+    while (this.peek().kind === 'logicalAnd') {
+      const token = this.advance();
+      if (!this.language.operators.logical) {
+        this.operatorError('logical', token);
+      }
+      const right = this.parseEquality();
+      left = { kind: 'binary', op: 'and', left, right };
+    }
+    return left;
+  }
+
+  private parseEquality(): AstExpr {
+    let left = this.parseComparison();
+    for (;;) {
+      const kind = this.peek().kind;
+      const op = kind === 'eqEq' ? '==' : kind === 'notEq' ? '!=' : null;
+      if (op === null) break;
+      const token = this.advance();
+      if (!this.language.operators.comparison) {
+        this.operatorError('comparison', token);
+      }
+      const right = this.parseComparison();
+      left = { kind: 'binary', op, left, right };
+    }
+    return left;
+  }
+
+  private parseComparison(): AstExpr {
+    let left = this.parseAdditive();
+    for (;;) {
+      const kind = this.peek().kind;
+      const op =
+        kind === 'lt'
+          ? '<'
+          : kind === 'ltEq'
+            ? '<='
+            : kind === 'gt'
+              ? '>'
+              : kind === 'gtEq'
+                ? '>='
+                : null;
+      if (op === null) break;
+      const token = this.advance();
+      if (!this.language.operators.comparison) {
+        this.operatorError('comparison', token);
+      }
+      const right = this.parseAdditive();
+      left = { kind: 'binary', op, left, right };
+    }
+    return left;
+  }
+
+  private parseAdditive(): AstExpr {
+    let left = this.parseMultiplicative();
+    for (;;) {
+      const kind = this.peek().kind;
+      const op = kind === 'plus' ? '+' : kind === 'minus' ? '-' : null;
+      if (op === null) break;
+      const token = this.advance();
+      if (!this.language.operators.arithmetic) {
+        this.operatorError('arithmetic', token);
+      }
+      const right = this.parseMultiplicative();
+      left = { kind: 'binary', op, left, right };
+    }
+    return left;
+  }
+
+  private parseMultiplicative(): AstExpr {
+    let left = this.parseUnary();
+    for (;;) {
+      const kind = this.peek().kind;
+      const op = kind === 'star' ? '*' : kind === 'slash' ? '/' : kind === 'percent' ? '%' : null;
+      if (op === null) break;
+      const token = this.advance();
+      if (!this.language.operators.arithmetic) {
+        this.operatorError('arithmetic', token);
+      }
+      const right = this.parseUnary();
+      left = { kind: 'binary', op, left, right };
+    }
+    return left;
+  }
+
+  private parseUnary(): AstExpr {
+    const kind = this.peek().kind;
+    if (kind === 'minus') {
+      const token = this.advance();
+      if (!this.language.operators.arithmetic) {
+        this.operatorError('arithmetic', token);
+      }
+      const operand = this.parseUnary();
+      return { kind: 'unary', op: '-', operand };
+    }
+    if (kind === 'logicalNot') {
+      const token = this.advance();
+      if (!this.language.operators.logical) {
+        this.operatorError('logical', token);
+      }
+      const operand = this.parseUnary();
+      return { kind: 'unary', op: 'not', operand };
+    }
+    return this.parsePrimary();
+  }
+
+  private parseArguments(): AstExpr[] {
+    const args: AstExpr[] = [];
+    if (this.peek().kind === 'rparen') {
+      this.advance();
+      return args;
+    }
+    for (;;) {
+      if (this.peek().kind === 'rparen' || this.peek().kind === 'eof') break;
+      args.push(this.parseExpression());
+      if (this.peek().kind === 'comma') this.advance();
+      else break;
+    }
+    if (this.peek().kind === 'rparen') {
+      this.advance();
+    } else {
+      const token = this.peek();
+      this.error(
+        'E5005',
+        token,
+        'Add “)” to close this call.',
+        'برای بستن این فراخوانی «)» را اضافه کنید.',
+      );
+    }
+    return args;
+  }
+
+  private parsePrimary(): AstExpr {
+    const token = this.peek();
+    switch (token.kind) {
+      case 'number':
+        this.advance();
+        return { kind: 'number', value: token.value ?? 0 };
+      case 'string':
+        this.advance();
+        return { kind: 'string', value: token.text };
+      case 'keyword':
+        if (token.role === 'true') {
+          this.advance();
+          return { kind: 'boolean', value: true };
+        }
+        if (token.role === 'false') {
+          this.advance();
+          return { kind: 'boolean', value: false };
+        }
+        break;
+      case 'identifier': {
+        this.advance();
+        if (this.peek().kind === 'lparen') {
+          this.advance();
+          const args = this.parseArguments();
+          if (!this.language.features.functions) {
+            this.featureError('functions', token);
+          }
+          return { kind: 'call', callee: token.text, args };
+        }
+        return { kind: 'identifier', name: token.text };
+      }
+      case 'lparen': {
+        this.advance();
+        const inner = this.parseExpression();
+        if (this.peek().kind === 'rparen') {
+          this.advance();
+        } else {
+          const close = this.peek();
+          this.error(
+            'E5005',
+            close,
+            'Add “)” to close this group.',
+            'برای بستن این گروه «)» را اضافه کنید.',
+          );
+        }
+        return inner;
+      }
+      case 'lbracket': {
+        this.advance();
+        const items: AstExpr[] = [];
+        while (this.peek().kind !== 'rbracket' && this.peek().kind !== 'eof') {
+          items.push(this.parseExpression());
+          if (this.peek().kind === 'comma') this.advance();
+          else break;
+        }
+        if (this.peek().kind === 'rbracket') {
+          this.advance();
+        } else {
+          const close = this.peek();
+          this.error(
+            'E5005',
+            close,
+            'Add “]” to close the list.',
+            'برای بستن فهرست «]» را اضافه کنید.',
+          );
+        }
+        if (!this.language.features.lists) {
+          this.featureError('lists', token);
+        }
+        return { kind: 'list', items };
+      }
+      case 'lbrace': {
+        this.advance();
+        const entries: AstMapEntry[] = [];
+        while (this.peek().kind !== 'rbrace' && this.peek().kind !== 'eof') {
+          const keyToken = this.peek();
+          let key: string;
+          if (
+            keyToken.kind === 'string' ||
+            keyToken.kind === 'identifier' ||
+            keyToken.kind === 'number' ||
+            keyToken.kind === 'keyword'
+          ) {
+            this.advance();
+            key = keyToken.text;
+          } else {
+            const bad = this.advance();
+            this.error(
+              'E5004',
+              bad,
+              `I expected a map key here, but found ${this.displayEn(bad)}.`,
+              `اینجا انتظار کلید نگاشت داشتم، اما ${this.displayFa(bad)} پیدا شد.`,
+              [
+                'Map keys can be text in quotes or a name.',
+                'کلید نگاشت می‌تواند متن داخل گیومه یا یک نام باشد.',
+              ],
+            );
+            break;
+          }
+          if (this.peek().kind === 'colon') {
+            this.advance();
+          } else {
+            const colonToken = this.peek();
+            this.error(
+              'E5005',
+              colonToken,
+              'Add “:” after the map key.',
+              'بعد از کلید نگاشت «:» را اضافه کنید.',
+            );
+          }
+          const value = this.parseExpression();
+          entries.push({ key, value });
+          if (this.peek().kind === 'comma') this.advance();
+          else break;
+        }
+        if (this.peek().kind === 'rbrace') {
+          this.advance();
+        } else {
+          const close = this.peek();
+          this.error(
+            'E5005',
+            close,
+            'Add “}” to close the map.',
+            'برای بستن نگاشت «}» را اضافه کنید.',
+          );
+        }
+        if (!this.language.features.maps) {
+          this.featureError('maps', token);
+        }
+        return { kind: 'map', entries };
+      }
+      default:
+        break;
+    }
+    this.error(
+      'E5004',
+      token,
+      `I expected a value here, but found ${this.displayEn(token)}.`,
+      `اینجا انتظار یک مقدار داشتم، اما ${this.displayFa(token)} پیدا شد.`,
+      [
+        'Try a number, text in quotes, true/false, or a name.',
+        'یک عدد، متن داخل گیومه، true/false یا یک نام را امتحان کنید.',
+      ],
+    );
+    if (!this.isExpressionStopper(token)) this.advance();
+    return { kind: 'error' };
+  }
+}
+
+export function parseProgramLocal(
+  language: LanguageDefinition,
+  source: string,
+): ParseResult {
+  const { tokens, diagnostics } = lex(language, source);
+  const tokenViews = tokens
+    .map(tokenView)
+    .filter((view): view is TokenView => view !== null);
+  const parser = new Parser(language, tokens);
+  const statements = parser.parseStatements();
+  const parserDiagnostics = (
+    parser as unknown as { diagnostics: ParseDiagnostic[] }
+  ).diagnostics;
+  const allDiagnostics = [...diagnostics, ...parserDiagnostics];
+  allDiagnostics.sort((a, b) => a.line - b.line || a.column - b.column);
+  return {
+    ok: allDiagnostics.length === 0,
+    program: { statements },
+    diagnostics: allDiagnostics,
+    tokens: tokenViews,
+  };
+}
+
+export function statementKinds(result: ParseResult): string[] {
+  return result.program.statements.map((statement) => statement.kind);
+}
+
+export function generateGrammarSummary(language: LanguageDefinition): string {
+  const word = (role: string) =>
+    language.keywords[role]?.[language.keywordLanguage] ?? DEFAULT_KEYWORDS[role]?.[language.keywordLanguage] ?? role;
+  const languages = Object.keys(language.keywords).sort();
+  const block =
+    language.syntaxStyle === 'braces'
+      ? '"{" { statement } "}"'
+      : 'NEWLINE INDENT { statement } DEDENT';
+  const operators = [
+    language.operators.arithmetic ? '"+" | "-" | "*" | "/" | "%" (arithmetic)' : '',
+    language.operators.comparison ? '"==" | "!=" | "<" | "<=" | ">" | ">=" (comparison)' : '',
+    language.operators.logical ? '"and" | "or" | "not" (logic)' : '',
+  ].filter(Boolean);
+  return [
+    `(* Syntaxia grammar generated from IR v${language.irVersion} — ${language.name} (${language.id}) *)`,
+    'program = { statement } ;',
+    'statement = let | assign | print | if | while | function | return ;',
+    `let = "${word('let')}" identifier "=" expression ;`,
+    'assign = identifier "=" expression ;',
+    `print = "${word('print')}" expression ;`,
+    `if = "${word('if')}" expression block [ "${word('else')}" ( if | block ) ] ;`,
+    `while = "${word('while')}" expression block ;`,
+    `function = "${word('function')}" identifier "(" [ identifier { "," identifier } ] ")" block ;`,
+    `return = "${word('return')}" [ expression ] ;`,
+    `block = ${block} ;`,
+    `boolean = "${word('true')}" | "${word('false')}" ;`,
+    `operators = ${operators.length ? operators.join(' | ') : '(* none enabled *)'} ;`,
+    `(* keywords in code: ${KEYWORD_ROLES.map((role) => `${role}="${word(role)}"`).join(', ')}; roles=${languages.length} *)`,
+  ].join('\n');
+}
