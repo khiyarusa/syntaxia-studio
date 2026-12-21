@@ -1064,3 +1064,65 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 17 release signing verification and any future HTTP or
   provider integrations must update CSP/capabilities and these checks consciously.
 
+## D-0046 — Deterministic release manifest and versioned artifacts generated in Windows CI (Stage 17)
+
+- **Context:** docs/20 requires NSIS installer, WebView2 handling, Windows CI
+  builds and EN/FA release notes; release artifacts need integrity metadata and
+  must not depend on secrets or non-deterministic tooling.
+- **Options:** (a) rely on raw uploaded exe/installer without checksums/names;
+  (b) add a Node release script (Node already set up on Windows CI) that
+  verifies version consistency, copies bilingual notes/license/security file and
+  writes `SHA256SUMS.txt` + `release-manifest.json` with versioned artifact
+  names; (c) use a third-party release service/CLI needing tokens.
+- **Decision:** (b). `scripts/build_release_manifest.mjs` reads
+  `package.json` + `src-tauri/tauri.conf.json`, fails on version mismatch or
+  missing/empty exe artifacts, copies `docs/releases/<version>.{en,fa}.md`,
+  `LICENSE`, `SECURITY.md`, recursively hashes files with SHA-256 and writes
+  `SHA256SUMS.txt` and `release-manifest.json` (name, version, commit, builtAt,
+  platform, requirements, signing `codeSigned:false` note + file bytes/hashes).
+  The Windows CI Collect step names outputs
+  `syntaxia-studio_<version>_x64.exe` and `..._x64-setup.exe` and fails if the
+  NSIS installer is missing; the metadata step runs on every Windows build and
+  everything uploads as `windows-app`. `workflow_dispatch` allows manual builds.
+  WebView2 relies on Tauri's default `downloadBootstrapper` (Windows 10/11 ship
+  WebView2; no bundled runtime bloat). `src/release.test.ts` exercises temp
+  directories including nested files, notes/license copying, checksum lines and
+  friendly failures.
+- **Consequences:** Artifacts are versioned, hash-verifiable and documented in
+  EN/FA without new dependencies/secrets; CI logs list file hashes. Static notes
+  are matched to version; signing/updater remain owner-only steps.
+- **Revisit:** Stage 17 signing/updater (owner keys), GitHub Release publishing,
+  and clean-VM manual evidence before public distribution.
+
+## D-0047 — Honest unsigned public artifacts; signing and auto-update documented as owner-only (Stage 17)
+
+- **Context:** docs/20 lists code signing and auto-update; both require
+  certificate/private keys, publisher accounts and hosted endpoints, which are
+  secrets/accounts the repo cannot contain and the user asked to stop only on a
+  real blocker/secrets. Signing with self-signed certs or shipping broken
+  updater config would be misleading/insecure.
+- **Options:** (a) fake/self-sign and claim signed; (b) generate unsigned
+  artifacts with clear manifest signing status, provide complete owner-run
+  signing/updater path + verification checklist, and leave auto-update disabled
+  until keys/endpoint exist; (c) block the stage waiting for certificates.
+- **Decision:** (b). `release-manifest.json` records `signing.codeSigned=false`
+  and note; release notes EN/FA and README/FA state unsigned/auto-update-off
+  clearly. `docs/RELEASE-CHECKLIST.md` documents verifying SHA256 with
+  `Get-FileHash`, owner-only Authenticode signing via GitHub secrets + Tauri
+  `bundle.windows.certificateThumbprint`/digest/timestamp or custom signing,
+  verified with `Get-AuthenticodeSignature`; future updater path using
+  `tauri-plugin-updater` with offline keypair stored only in GitHub secrets
+  (`TAURI_SIGNING_PRIVATE_KEY[_PASSWORD]`), HTTPS `latest.json`, and N→N+1 VM
+  update test; GitHub Release creation remains explicit owner action. An
+  18-step Windows 10/11 clean-VM walkthrough template records exact verification
+  steps; honest status notes automated CI is green on windows-latest but
+  interactive Win10/11 evidence is pending owner hardware.
+- **Consequences:** No secrets in repo, no false security claims; users can
+  verify integrity via hashes/manifest; release process is auditable and ready
+  for owner signing/inspection. Manual clean-VM walkthrough remains a tracked
+  release gate before public distribution.
+- **Revisit:** When owner supplies certificate/updater secrets and runs
+  checklist, flip `codeSigned` truthfully (computed/verified, not hardcoded),
+  enable updater, publish release; add signed artifact verification to release
+  CI if desired.
+

@@ -15,6 +15,7 @@ export default tseslint.config(
       'coverage',
       'benchmarks/impl',
       'crates',
+      'scripts',
       'examples',
     ],
   },

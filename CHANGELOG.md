@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Stage 17 — Windows Release
+- Hardened Windows CI release output: versioned portable exe + NSIS installer
+  names, `workflow_dispatch` trigger, bilingual release notes
+  (`docs/releases/0.1.0.{en,fa}.md`), license/security copies and
+  `scripts/build_release_manifest.mjs` generating deterministic
+  `SHA256SUMS.txt` + `release-manifest.json` (version/commit/platform/
+  requirements/signing status/file sizes+hashes).
+- Added `src/release.test.ts` (2 tests, 275 Vitest total), `docs/RELEASE-CHECKLIST.md`
+  (artifact verification, owner-only signing/updater steps, 18-step Windows
+  10/11 clean-VM walkthrough template), expanded `docs/20-deployment-release.md`
+  with honest unsigned/auto-update-off/manual-pending status; updated README/FA,
+  capability matrix, development guide, decisions D-0046/D-0047.
+
 ### Stage 16 — Security Hardening
 - Hardened `SandboxHost` path resolution: NUL/colon/ADS/drive, leading slash and
   UNC, Windows reserved device names (CON/PRN/AUX/NUL/COM*/LPT*), alongside

@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 16 (Security Hardening)
+# Capability Matrix — Stage 17 (Windows Release)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -71,6 +71,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Webview CSP & capabilities | ✅ self-only scripts, IPC-only connect, no unsafe-eval, object/base/frame/worker/media none; capabilities only `core:default` | n/a (browser preview uses normal origin) | `scripts/security_checks.py` enforced in CI |
 | Secret hygiene & CI policy checks | ✅ tracked `.env` forbidden; private key/GitHub/AWS/OpenAI token pattern scan; built HTML asset origin checks | n/a | Runs every Ubuntu CI push |
 | Signed packages/auto-updates & clean-VM security audit | ❌ no signing keys/secrets in repo | ❌ | Tracked for Stage 17 Windows release (owner keys required) |
+| Windows release artifacts (portable exe + NSIS current-user installer) | ✅ Windows CI builds both; versioned names `syntaxia-studio_0.1.0_x64[_setup].exe` | n/a | NSIS built by Tauri 2; WebView2 bootstrapper default |
+| Release checksums & manifest | ✅ deterministic `SHA256SUMS.txt` + `release-manifest.json` with version/commit/sizes/hashes/signing status; notes EN/FA + LICENSE/SECURITY copied | n/a | `scripts/build_release_manifest.mjs` tested in Vitest; upload as `windows-app` artifact |
+| Bilingual release notes | ✅ `docs/releases/0.1.0.en.md` + `.fa.md` copied to artifacts | n/a | Listed in manifest/checksums |
+| Authenticode code signing | ❌ public 0.1.0 artifacts unsigned (owner certificate secret required) | n/a | Path/flags documented in docs/RELEASE-CHECKLIST.md; never store certs |
+| Auto-update | ❌ not enabled in 0.1.0 (owner updater keypair + HTTPS manifest endpoint required) | n/a | Documented path/requirements in checklist; honest status |
+| Clean-VM manual walkthrough Windows 10/11 | ⚠️ template (18 steps) + pending owner evidence; Windows CI runs on windows-latest | n/a | `docs/RELEASE-CHECKLIST.md` records exact verification/signing procedure |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |

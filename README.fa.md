@@ -7,10 +7,28 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۱۶ · سخت‌سازی امنیت ✅
+## وضعیت — مرحلهٔ ۱۷ · انتشار ویندوز ✅
 
-مرحله‌های ۰۰ تا ۱۶ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۱۷ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **خط لولهٔ انتشار ویندوز (مرحلهٔ ۱۷)**: CI ویندوز حالا خروجی‌های نسخه‌دار
+  (`syntaxia-studio_<version>_x64.exe` پرتابل و
+  `syntaxia-studio_<version>_x64-setup.exe` نصب‌کنندهٔ NSIS کاربر فعلی) را جمع
+  می‌کند، یادداشت‌های انتشار دوزبانه (`docs/releases/0.1.0.en.md` / `.fa.md`)،
+  `LICENSE` و `SECURITY.md` را کپی می‌کند و
+  `scripts/build_release_manifest.mjs` را اجرا می‌کند تا `SHA256SUMS.txt` و
+  `release-manifest.json` قطعی (نسخه هم‌خوان با package.json/tauri.conf، commit،
+  پلتفرم، نیازمندی‌ها، وضعیت امضا، اندازه و SHA-256 فایل‌ها) بنویسد. گردش کار از
+  `workflow_dispatch` پشتیبانی می‌کند؛ خروجی‌ها به‌عنوان artifact
+  `windows-app` آپلود می‌شوند. یادداشت‌های انتشار انگلیسی/فارسی و
+  `docs/RELEASE-CHECKLIST.md` (بررسی یکپارچگی با `Get-FileHash`، مسیر امضای
+  Authenticode/به‌روزرسانی مخصوص مالک، الگوی راهنمای دستی ۱۸ مرحله‌ای ویندوز
+  ۱۰/۱۱) اضافه شد؛ `docs/20-deployment-release.md` با وضعیت صادقانه به‌روز شد.
+  خروجی‌های عمومی ۰٫۱٫۰ امضاشده نیستند و به‌روزرسانی خودکار خاموش است تا مالک
+  گواهی/کلید به‌روزرسانی را بدهد و راهنمای دستی را اجرا کند (هرگز در مخزن ذخیره
+  نمی‌شود). ۲ آزمون Vitest جدید تولید مانیفست، چک‌سام‌ها، کپی یادداشت‌ها/مجوز و
+  خطاهای دوستانه را پوشش می‌دهند (مجموع ۲۷۵).
 
 - **سخت‌سازی امنیت (مرحلهٔ ۱۶)**: حل مسیر جعبهٔ شنی حالا NUL/دو‌نقطه (ADS/
   درایو)، اسلش آغازین/UNC و نام‌های دستگاه رزرو ویندوز (`CON`، `NUL`، `COM1`…)
@@ -308,6 +326,7 @@
 مرجع گالری: [`docs/gallery.md`](docs/gallery.md).
 مرجع دستیار: [`docs/copilot.md`](docs/copilot.md).
 مرجع امنیت: [`docs/security.md`](docs/security.md).
+چک‌لیست انتشار: [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md).
 
 ## شروع سریع
 
@@ -318,7 +337,7 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۷۳ آزمون Vitest
+npm test                                  # ۲۷۵ آزمون Vitest
 npm run test:e2e                          # ۳۲ جریان Playwright
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages

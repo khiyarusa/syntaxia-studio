@@ -1,4 +1,41 @@
-# Deployment Release
+# Deployment & Release
+
+See also [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) (artifact verification,
+owner signing/updater path, Windows 10/11 clean-VM walkthrough) and
+[`releases/0.1.0.en.md`](releases/0.1.0.en.md) / [`releases/0.1.0.fa.md`](releases/0.1.0.fa.md).
+
+## Current status — 0.1.0
+
+- **Build:** GitHub Actions `windows-latest` runs workspace clippy/tests,
+  `npm run tauri build` (NSIS current-user installer + exe), collects versioned
+  artifacts `syntaxia-studio_<version>_x64.exe` and
+  `syntaxia-studio_<version>_x64-setup.exe`, then
+  `node scripts/build_release_manifest.mjs --dir artifacts --version <version>`
+  copies bilingual release notes/license/SECURITY.md and writes deterministic
+  `SHA256SUMS.txt` + `release-manifest.json`. The Ubuntu job verifies format,
+  lint, typecheck, tests, build, security policy checks, performance budgets and
+  E2E/axe/screenshots.
+- **WebView2 handling:** Windows 10/11 ship WebView2; Tauri NSIS uses the
+  default `downloadBootstrapper` strategy to install it when missing (network
+  required only for that bootstrapper step). No WebView2 assets are bundled.
+- **Signing:** public CI artifacts are **unsigned** (`signing.codeSigned: false`
+  in the manifest). Authenticode signing needs the owner certificate/secret in
+  GitHub Actions and Tauri Windows signing config; never commit certificates.
+- **Auto-update:** not enabled in 0.1.0 (requires owner updater keypair, HTTPS
+  manifest endpoint and N→N+1 VM test). Path documented in the checklist.
+- **Manual Win10/11 walkthrough:** template + honest pending status in
+  `RELEASE-CHECKLIST.md`; CI covers automated Windows behavior on
+  `windows-latest` (Server image), not interactive 10/11 desktops.
+- **Version locations:** `package.json` and `src-tauri/tauri.conf.json` must
+  match (release script enforces); crate versions inherit workspace Cargo.toml;
+  `CHANGELOG.md` + `docs/releases/<version>.{en,fa}.md` are the source of notes.
+- **Commands:**
+  - Local manifest test: `node scripts/build_release_manifest.mjs --dir artifacts --version 0.1.0`
+  - Verify: `Get-FileHash ... -Algorithm SHA256` vs `SHA256SUMS.txt`
+  - Note: `artifacts/` is uploaded as the `windows-app` GitHub Actions artifact
+    for 14 days on every CI run.
+
+## Rules
 
 NSIS installer, WebView2 handling, code signing path, auto-update, GitHub Actions Windows builds, release notes in English and Persian.
 

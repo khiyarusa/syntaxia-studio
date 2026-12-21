@@ -8,10 +8,27 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 16 · Security Hardening ✅
+## Status — Stage 17 · Windows Release ✅
 
-Stages 00–16 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–17 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Windows release pipeline (Stage 17)**: Windows CI now collects versioned
+  artifacts (`syntaxia-studio_<version>_x64.exe` portable exe and
+  `syntaxia-studio_<version>_x64-setup.exe` NSIS current-user installer), copies
+  bilingual release notes (`docs/releases/0.1.0.en.md` / `.fa.md`), `LICENSE`
+  and `SECURITY.md`, and runs `scripts/build_release_manifest.mjs` to write
+  deterministic `SHA256SUMS.txt` + `release-manifest.json` (version mirrored
+  from package.json/tauri.conf, commit, platform, requirements, signing status,
+  file sizes/SHA-256). Workflow supports `workflow_dispatch`; artifacts remain
+  uploaded as the `windows-app` CI artifact. Added release notes EN/FA and
+  `docs/RELEASE-CHECKLIST.md` (artifact verification with `Get-FileHash`,
+  owner-only Authenticode/updater path, 18-step Windows 10/11 clean-VM manual
+  walkthrough template); expanded `docs/20-deployment-release.md` with honest
+  status. Public 0.1.0 artifacts are unsigned and auto-update is off until the
+  owner supplies certificate/updater keys and runs the clean-VM walkthrough
+  (never stored in the repo). 2 new Vitest tests cover manifest generation,
+  checksums, notes/license copying and friendly failures (275 total).
 
 - **Security hardening (Stage 16)**: sandbox path resolution now blocks NUL/
   colon (ADS/drive), leading slash/UNC, Windows reserved device names (`CON`,
@@ -320,6 +337,7 @@ Package manager reference: [`docs/packages.md`](docs/packages.md).
 Gallery reference: [`docs/gallery.md`](docs/gallery.md).
 Copilot reference: [`docs/copilot.md`](docs/copilot.md).
 Security reference: [`docs/security.md`](docs/security.md).
+Release checklist: [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md).
 
 ## Quick start
 
@@ -330,7 +348,7 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (273)
+npm test                                  # Vitest unit/component tests (275)
 npm run test:e2e                          # Playwright UI/RTL/a11y (32 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
@@ -375,6 +393,8 @@ docs/packages.md          Offline package manager reference
 docs/gallery.md           Community gallery, ratings & bundle reference
 docs/copilot.md           Offline copilot actions, intents & limits
 docs/security.md          Security model, sandbox, scanning & CSP checks
+docs/RELEASE-CHECKLIST.md Windows release verification, signing & manual walkthrough
+docs/releases/            Bilingual release notes (0.1.0 en/fa)
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations

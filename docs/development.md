@@ -358,6 +358,27 @@ CSP directives/no unsafe-eval/no remote connect, capabilities allowlist, built
 inline script bodies), tracked text secret patterns, and absence of tracked
 `.env` files. Docs: docs/security.md + SECURITY.md; decisions D-0044/D-0045.
 
+### Windows release pipeline (Stage 17)
+
+`.github/workflows/ci.yml` supports `workflow_dispatch`; the Windows job's
+Collect step reads version from `package.json` and copies the portable exe and
+NSIS installer to `artifacts/syntaxia-studio_<version>_x64.exe` and
+`..._x64-setup.exe`, failing if either is missing. The next step runs
+`node scripts/build_release_manifest.mjs --dir artifacts --version 0.1.0`,
+which verifies `package.json` and `src-tauri/tauri.conf.json` versions match,
+copies `docs/releases/<version>.{en,fa}.md`, `LICENSE` and `SECURITY.md`,
+computes SHA-256/bytes for all artifact files and writes deterministic
+`SHA256SUMS.txt` + `release-manifest.json` (name, version, commit, builtAt,
+platform, requirements, signing `codeSigned: false` note, files). The upload
+step includes all of it in `windows-app`. `src/release.test.ts` runs the script
+against a temp artifact folder (nested paths, bilingual notes, checksum formats,
+version mismatch/missing dir/no-exe failures). `docs/RELEASE-CHECKLIST.md`
+documents file-hash verification, the owner-only Authenticode/updater path and
+an 18-step Windows 10/11 clean-VM walkthrough; `docs/20-deployment-release.md`
+records honest current status (unsigned artifacts, auto-update off pending owner
+keys/hardware, manual walkthrough pending). No secrets or release tokens exist
+in the repo.
+
 ### Type system semantics (Stage 05)
 
 Modes: `dynamic` skips static checking; `inferred` checks expressions,
