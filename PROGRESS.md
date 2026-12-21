@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **15 / 20** (Stages 00–14 complete; Milestone 3 reached)
-- Current stage: **Stage 15 · Performance Hardening** (next)
+- Completed stages: **16 / 20** (Stages 00–15 complete; Milestone 3 reached)
+- Current stage: **Stage 16 · Security Hardening** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1960,7 +1960,102 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 15 · Performance Hardening — next
+## Stage 15 · Performance Hardening — ✅ Complete (2026-12-21)
 
-Not yet started. Will add performance budgets, measurement/benchmark expansion,
-regression gates and honest optimization per matching docs/stage.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50902891082>
+- Commits verified: `5c0e734`.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  273 Vitest tests, build, Rust fmt/clippy, eight-crate tests, **Performance
+  budgets** step passing, 32 Playwright flows (incl. cold-start budget), fresh
+  stage-15 screenshots.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests incl.
+  codegen performance tests and Tauri build/installer.
+
+### What was built
+
+- **Unboxed numeric fast path** (`crates/syntaxia-codegen/src/fast_numeric.rs`):
+  pure numeric programs (numbers, `+ - *`, numeric comparisons, boolean
+  `and/or/not`, top-level `let` without nested lets, assignment, numeric print,
+  `if`, `while` with boolean conditions, top-level numeric functions with all
+  paths returning) emit direct `f64` Rust with no `Value` boxing/`Result`
+  checks. All other programs (strings, `+` text, lists/maps, builtins, `/` `%`,
+  truthy-number conditions, nested lets/functions, unknown names/arity) fall
+  back to the dynamic generator so diagnostics/runtime errors stay exact; WASM
+  keeps dynamic path (conformance still green); golden Salam string snapshot
+  unchanged.
+- **Honest benchmark results** (Linux dev sandbox, `BENCHMARKS.md`):
+  loops 141.42 → **4.18 ms** (107.56× Python, 14.81× Node — Stage 06 loss fixed);
+  recursion 41.05 → **3.21 ms** (26.2× Python, 17.82× Node); strings 4.09 →
+  **3.90 ms** (7.62×); new `json_parse` suite **2.80 ms** (13.3× Python, 19.08×
+  Node); release binaries 361–417 KB.
+- **CI budgets/regression gates**: `benchmarks/check_budgets.py` rebuilds
+  release CLI, runs harness (output mismatch refused), gates loops ≥50× Python,
+  recursion ≥10×, strings/json ≥2×, binaries ≤2 MB; wired as Ubuntu CI step
+  (green above). Rust tests: small playground program median <100 ms
+  (`syntaxia-interpreter`) and 5,000-struct validation <250 ms (`syntaxia-ir`).
+  Vitest `src/performance.test.tsx`: browser interpreter <100 ms, 5,000-block
+  validation <250 ms, reducer update <50 ms, windowed TypesEditor renders 40
+  then 80 DOM blocks for 5,000 structs. Playwright cold-start to interactive
+  welcome <1.5 s (retries 1 on CI).
+- **Large-project UI**: `TypesEditor` windows each custom-type kind to 40
+  visible blocks with localized “Showing X of Y” hint and **Show more (X of Y)**
+  button (step 40), keeping large languages responsive; EN/FA.
+- **Tests/docs**: codegen fast-path tests (loops/fib parity with interpreter,
+  fallbacks for division/strings/truthiness, unknown function diagnostics still
+  E8003), new JSON benchmark files + harness update, BENCHMARKS.md rewritten
+  with Stage 15 baseline and honest gaps, README/FA, capability matrix, design
+  system, development guide, CHANGELOG, D-0042/D-0043; 273 Vitest / 32 E2E.
+
+### Self-review highlights
+
+- **bug-hunter**: fixed benchmark filename `json.py` shadowing Python stdlib
+  (renamed `json_parse`), corrected Pixel brace syntax in fast-path tests, set
+  interpreter step budget in fast-path loop test, and fixed a clippy
+  `question_mark` warning in fast-path validation.
+- **codegen-parity**: fast path only engages on statically safe pure numeric
+  subset; dynamic fallback covered by tests; native outputs compared to
+  interpreter and existing conformance/golden remain green.
+- **honesty**: benchmark gaps documented explicitly (Windows native timings,
+  Tauri cold start, HTTP/file/sort/map suites, automated 60 fps profiling);
+  budgets use conservative thresholds and no unverified claims.
+- **UI/a11y**: windowed list keeps Show more button/hint accessible and EN/FA;
+  no visual regressions; axe suite still green.
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Editor (Stage 15) | ![Editor EN](docs/screenshots/stage-15-editor-en.png) | ![Editor FA](docs/screenshots/stage-15-editor-fa.png) |
+| Copilot / packs | ![Copilot EN](docs/screenshots/stage-15-copilot-en.png) | ![Copilot FA](docs/screenshots/stage-15-copilot-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI clippy/tests
+  (incl. fast-path codegen tests) and builds installer; Windows timing/
+  walkthrough remains Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above), including the new
+  Performance budgets step.
+- [x] Docs and runnable examples updated (BENCHMARKS.md expanded with
+  json_parse and honest gaps; README/FA, guides, decisions).
+- [x] Persian RTL and accessibility checked (windowed type controls EN/FA,
+  full E2E axe suite green, fresh screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Fast numeric path covers pure numeric subset only; boxed dynamic/recursion
+  function results remain slower (Stage 19 typed functions planned); WASM uses
+  dynamic generator.
+- CI measures Linux native timings, browser preview cold start and DOM
+  windowing; Windows exe start time, Windows native benchmarks, HTTP/file/sort/
+  hash-map suites and automated 60 fps profiling are documented future release
+  evidence (Stage 16/17/19).
+
+---
+
+## Stage 16 · Security Hardening — next
+
+Not yet started. Will harden sandboxing, permissions, CSP, dependency/package
+security, input validation and red-team tests per matching docs/stage.
