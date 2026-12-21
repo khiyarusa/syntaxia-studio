@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fixtures from '../examples/fixtures/interpreter-cases.json';
 import type {
   FeatureKey,
+  PackKey,
   LanguageDefinition,
   OperatorKey,
   RunPermissions,
@@ -10,9 +11,10 @@ import { TEMPLATES, cloneTemplate } from './templates';
 import { runProgramLocal } from './interpreter';
 
 interface Patch {
-  op: 'setFeature' | 'setOperator';
+  op: 'setFeature' | 'setOperator' | 'setPack';
   feature?: string;
   operator?: string;
+  pack?: string;
   value?: boolean;
 }
 
@@ -51,6 +53,9 @@ function applyPatches(language: LanguageDefinition, patches: Patch[] = []): Lang
     } else if (patch.op === 'setOperator') {
       const operator = patch.operator as OperatorKey;
       next = { ...next, operators: { ...next.operators, [operator]: Boolean(patch.value) } };
+    } else if (patch.op === 'setPack') {
+      const pack = patch.pack as PackKey;
+      next = { ...next, packs: { ...next.packs, [pack]: Boolean(patch.value) } };
     }
   }
   return next;

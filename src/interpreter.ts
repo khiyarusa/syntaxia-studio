@@ -16,6 +16,16 @@ import type {
   TraceStep,
 } from './bridge/types';
 import { parseProgramLocal } from './parser';
+import {
+  StdlibError,
+  base64DecodeText,
+  base64EncodeText,
+  isJalaliLeap,
+  roundHalfAway,
+  sha256Hex,
+  toGregorianText,
+  toJalaliText,
+} from './stdlib';
 
 const DEFAULT_MAX_STEPS = 5000;
 const MAX_CALL_DEPTH = 100;
@@ -191,6 +201,202 @@ function valuesEqual(left: Value, right: Value): boolean {
       return left.typeName === other.typeName && left.variant === other.variant;
     }
   }
+}
+
+
+const PACK_LABELS: Record<string, [string, string]> = {
+  core: ['Core helpers', 'کمک‌کننده‌های هسته'],
+  math: ['Math', 'ریاضی'],
+  strings: ['Strings', 'رشته‌های متنی'],
+  json: ['JSON', 'JSON'],
+  dates: ['Dates & Jalali', 'تاریخ و جلالی'],
+  files: ['Files', 'فایل‌ها'],
+  http: ['HTTP', 'HTTP'],
+  crypto: ['Crypto basics', 'مبانی رمزنگاری'],
+};
+
+function escapeJsonString(text: string): string {
+  let out = '"';
+  for (const ch of text) {
+    const code = ch.codePointAt(0) as number;
+    if (ch === '"') out += '\\"';
+    else if (ch === '\\') out += '\\\\';
+    else if (ch === '\b') out += '\\b';
+    else if (ch === '\f') out += '\\f';
+    else if (ch === '\n') out += '\\n';
+    else if (ch === '\r') out += '\\r';
+    else if (ch === '\t') out += '\\t';
+    else if (code < 0x20) out += `\\u${code.toString(16).padStart(4, '0')}`;
+    else out += ch;
+  }
+  return `${out}"`;
+}
+
+function jsonStringifyValue(value: Value, depth = 0): string {
+  if (depth > 64) {
+    throw new StdlibError(
+      'E6023',
+      'toJson stopped because the value is nested too deeply.',
+      'toJson به دلیل تودرتویی بیش از حد مقدار متوقف شد.',
+    );
+  }
+  switch (value.kind) {
+    case 'number':
+      if (!Number.isFinite(value.value)) {
+        throw new StdlibError(
+          'E6023',
+          'toJson needs finite numbers; this number is not finite.',
+          'toJson به عددهای متناهی نیاز دارد؛ این عدد متناهی نیست.',
+        );
+      }
+      return formatNumber(value.value);
+    case 'string':
+      return escapeJsonString(value.value);
+    case 'boolean':
+      return value.value ? 'true' : 'false';
+    case 'null':
+      return 'null';
+    case 'list':
+      return `[${value.items.map((item) => jsonStringifyValue(item, depth + 1)).join(',')}]`;
+    case 'map': {
+      const parts = sortedKeys(value.entries.keys()).map(
+        (key) =>
+          `${escapeJsonString(key)}:${jsonStringifyValue(value.entries.get(key) as Value, depth + 1)}`,
+      );
+      return `{${parts.join(',')}}`;
+    }
+    default:
+      throw new StdlibError(
+        'E6023',
+        'toJson can write numbers, text, true/false, null, lists and maps.',
+        'toJson می‌تواند عدد، متن، true/false، null، فهرست و نگاشت را بنویسد.',
+      );
+  }
+}
+
+function parseJsonText(text: string): Value {
+  const fail = (position: number): never => {
+    throw new StdlibError(
+      'E6023',
+      `fromJson couldn't read this JSON near position ${position + 1}. Check quotes, commas and brackets.`,
+      `fromJson نتوانست این JSON را نزدیک جایگاه ${position + 1} بخواند. کوتیشن‌ها، ویرگول‌ها و براکت‌ها را بررسی کنید.`,
+    );
+  };
+  let index = 0;
+  const length = text.length;
+  const skipWhitespace = () => {
+    while (index < length && /[\s]/.test(text[index] as string)) index += 1;
+  };
+  const parseString = (): string => {
+    if (text[index] !== '"') fail(index);
+    index += 1;
+    let out = '';
+    while (index < length) {
+      const ch = text[index] as string;
+      index += 1;
+      if (ch === '"') return out;
+      if (ch === '\\') {
+        if (index >= length) fail(index);
+        const esc = text[index] as string;
+        index += 1;
+        if (esc === '"' || esc === '\\' || esc === '/') out += esc;
+        else if (esc === 'b') out += '\b';
+        else if (esc === 'f') out += '\f';
+        else if (esc === 'n') out += '\n';
+        else if (esc === 'r') out += '\r';
+        else if (esc === 't') out += '\t';
+        else if (esc === 'u') {
+          const hex = text.slice(index, index + 4);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail(index);
+          out += String.fromCharCode(parseInt(hex, 16));
+          index += 4;
+        } else fail(index);
+      } else {
+        const code = ch.charCodeAt(0);
+        if (code < 0x20) fail(index - 1);
+        out += ch;
+      }
+    }
+    return fail(index);
+  };
+  const parseValue = (depth: number): Value => {
+    if (depth > 64) fail(index);
+    skipWhitespace();
+    const ch = text[index];
+    if (ch === '"') return { kind: 'string', value: parseString() };
+    if (ch === '[') {
+      index += 1;
+      const items: Value[] = [];
+      skipWhitespace();
+      if (text[index] === ']') {
+        index += 1;
+        return { kind: 'list', items };
+      }
+      while (true) {
+        items.push(parseValue(depth + 1));
+        skipWhitespace();
+        if (text[index] === ',') {
+          index += 1;
+          continue;
+        }
+        if (text[index] === ']') {
+          index += 1;
+          return { kind: 'list', items };
+        }
+        fail(index);
+      }
+    }
+    if (ch === '{') {
+      index += 1;
+      const entries = new Map<string, Value>();
+      skipWhitespace();
+      if (text[index] === '}') {
+        index += 1;
+        return { kind: 'map', entries };
+      }
+      while (true) {
+        skipWhitespace();
+        if (text[index] !== '"') fail(index);
+        const key = parseString();
+        skipWhitespace();
+        if (text[index] !== ':') fail(index);
+        index += 1;
+        entries.set(key, parseValue(depth + 1));
+        skipWhitespace();
+        if (text[index] === ',') {
+          index += 1;
+          continue;
+        }
+        if (text[index] === '}') {
+          index += 1;
+          return { kind: 'map', entries };
+        }
+        fail(index);
+      }
+    }
+    if (text.startsWith('true', index)) {
+      index += 4;
+      return { kind: 'boolean', value: true };
+    }
+    if (text.startsWith('false', index)) {
+      index += 5;
+      return { kind: 'boolean', value: false };
+    }
+    if (text.startsWith('null', index)) {
+      index += 4;
+      return { kind: 'null' };
+    }
+    const match = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(index));
+    if (!match) return fail(index);
+    const number = Number(match[0]);
+    if (!Number.isFinite(number)) fail(index);
+    index += match[0].length;
+    return { kind: 'number', value: number };
+  };
+  const value = parseValue(0);
+  skipWhitespace();
+  if (index !== length) fail(index);
+  return value;
 }
 
 interface ResolvedPermissions {
@@ -891,8 +1097,41 @@ class Interpreter {
     this.fail('E6011', en, fa, undefined, permission);
   }
 
+  private requirePack(pack: string) {
+    const flags = this.language.packs as unknown as Record<string, boolean> | undefined;
+    if (flags === undefined || flags[pack] !== false) return;
+    const [enLabel, faLabel] = PACK_LABELS[pack] ?? [pack, pack];
+    this.fail(
+      'E6020',
+      `The ${enLabel} pack is turned off in this language. Turn it on in Library packs or remove this call.`,
+      `بستهٔ ${faLabel} در این زبان خاموش است. آن را در بسته‌های کتابخانه روشن کنید یا این فراخوانی را بردارید.`,
+      ['Design choices → Library packs', 'انتخاب‌های طراحی → بسته‌های کتابخانه'],
+    );
+  }
+
+  private expectNumber(value: Value, fnName: string, what: string): number {
+    if (value.kind === 'number' && Number.isFinite(value.value)) return value.value;
+    this.fail(
+      'E6002',
+      `${fnName} needs ${what} as a finite number, but got ${typeName(value)}.`,
+      `${fnName} به ${what} به‌صورت عدد متناهی نیاز دارد، اما ${typeName(value)} دریافت شد.`,
+    );
+  }
+
+  private callStd<T>(action: () => T): T {
+    try {
+      return action();
+    } catch (error) {
+      if (error instanceof StdlibError) {
+        this.fail(error.code, error.en, error.fa);
+      }
+      throw error;
+    }
+  }
+
   private callBuiltin(name: string, args: Value[]): Value {
     if (name === 'len') {
+      this.requirePack('core');
       this.expectArity(name, args, 1);
       const value = args[0] as Value;
       if (value.kind === 'string') return { kind: 'number', value: Array.from(value.value).length };
@@ -904,7 +1143,191 @@ class Interpreter {
         `len روی فهرست، نگاشت و رشتهٔ متنی کار می‌کند، نه ${typeName(value)}.`,
       );
     }
+    if (name === 'typeOf') {
+      this.requirePack('core');
+      this.expectArity(name, args, 1);
+      return { kind: 'string', value: typeName(args[0] as Value) };
+    }
+    if (name === 'abs') {
+      this.requirePack('math');
+      this.expectArity(name, args, 1);
+      return { kind: 'number', value: Math.abs(this.expectNumber(args[0] as Value, name, 'a number')) };
+    }
+    if (name === 'min' || name === 'max') {
+      this.requirePack('math');
+      this.expectArity(name, args, 2);
+      const a = this.expectNumber(args[0] as Value, name, 'a number');
+      const b = this.expectNumber(args[1] as Value, name, 'a number');
+      return { kind: 'number', value: name === 'min' ? Math.min(a, b) : Math.max(a, b) };
+    }
+    if (name === 'floor' || name === 'ceil' || name === 'sqrt' || name === 'round') {
+      this.requirePack('math');
+      this.expectArity(name, args, 1);
+      const value = this.expectNumber(args[0] as Value, name, 'a number');
+      if (name === 'sqrt') {
+        if (value < 0) {
+          this.fail(
+            'E6022',
+            'sqrt needs a number that is zero or more.',
+            'sqrt به عددی بزرگ‌تر یا مساوی صفر نیاز دارد.',
+          );
+        }
+        return { kind: 'number', value: Math.sqrt(value) };
+      }
+      const result =
+        name === 'floor'
+          ? Math.floor(value)
+          : name === 'ceil'
+            ? Math.ceil(value)
+            : roundHalfAway(value);
+      return { kind: 'number', value: result };
+    }
+    if (name === 'pow') {
+      this.requirePack('math');
+      this.expectArity(name, args, 2);
+      const base = this.expectNumber(args[0] as Value, name, 'a base number');
+      const exponent = this.expectNumber(args[1] as Value, name, 'an exponent number');
+      const result = Math.pow(base, exponent);
+      if (!Number.isFinite(result)) {
+        this.fail(
+          'E6022',
+          'pow produced a number that is too large or not valid.',
+          'pow عددی تولید کرد که خیلی بزرگ یا نامعتبر است.',
+        );
+      }
+      return { kind: 'number', value: result };
+    }
+    if (name === 'clamp') {
+      this.requirePack('math');
+      this.expectArity(name, args, 3);
+      const value = this.expectNumber(args[0] as Value, name, 'a number');
+      const low = this.expectNumber(args[1] as Value, name, 'the low bound');
+      const high = this.expectNumber(args[2] as Value, name, 'the high bound');
+      if (low > high) {
+        this.fail(
+          'E6022',
+          'clamp needs the low bound to be smaller than or equal to the high bound.',
+          'clamp به کران پایین کوچک‌تر یا مساوی کران بالا نیاز دارد.',
+        );
+      }
+      return { kind: 'number', value: Math.min(high, Math.max(low, value)) };
+    }
+    if (name === 'upper' || name === 'lower' || name === 'trim') {
+      this.requirePack('strings');
+      this.expectArity(name, args, 1);
+      const text = this.expectString(args[0] as Value, name, 'text');
+      return {
+        kind: 'string',
+        value: name === 'upper' ? text.toUpperCase() : name === 'lower' ? text.toLowerCase() : text.trim(),
+      };
+    }
+    if (name === 'contains' || name === 'startsWith' || name === 'endsWith') {
+      this.requirePack('strings');
+      this.expectArity(name, args, 2);
+      const text = this.expectString(args[0] as Value, name, 'text');
+      const part = this.expectString(args[1] as Value, name, 'the search text');
+      const result =
+        name === 'contains' ? text.includes(part) : name === 'startsWith' ? text.startsWith(part) : text.endsWith(part);
+      return { kind: 'boolean', value: result };
+    }
+    if (name === 'replace') {
+      this.requirePack('strings');
+      this.expectArity(name, args, 3);
+      const text = this.expectString(args[0] as Value, name, 'text');
+      const from = this.expectString(args[1] as Value, name, 'the text to find');
+      const to = this.expectString(args[2] as Value, name, 'the replacement text');
+      return { kind: 'string', value: text.split(from).join(to) };
+    }
+    if (name === 'split') {
+      this.requirePack('strings');
+      this.expectArity(name, args, 2);
+      const text = this.expectString(args[0] as Value, name, 'text');
+      const separator = this.expectString(args[1] as Value, name, 'a separator');
+      if (separator.length === 0) {
+        return {
+          kind: 'list',
+          items: Array.from(text).map((ch) => ({ kind: 'string', value: ch })),
+        };
+      }
+      return {
+        kind: 'list',
+        items: text.split(separator).map((part) => ({ kind: 'string', value: part })),
+      };
+    }
+    if (name === 'join') {
+      this.requirePack('strings');
+      this.expectArity(name, args, 2);
+      const items = args[0] as Value;
+      if (items.kind !== 'list') {
+        this.fail(
+          'E6002',
+          `join needs a list of text as the first value, but got ${typeName(items)}.`,
+          `join به فهرستی از متن به‌عنوان مقدار اول نیاز دارد، اما ${typeName(items)} دریافت شد.`,
+        );
+      }
+      const separator = this.expectString(args[1] as Value, name, 'a separator');
+      const parts = items.items.map((item) => this.expectString(item, name, 'a list of text'));
+      return { kind: 'string', value: parts.join(separator) };
+    }
+    if (name === 'substring') {
+      this.requirePack('strings');
+      this.expectArity(name, args, 3);
+      const text = this.expectString(args[0] as Value, name, 'text');
+      const chars = Array.from(text);
+      const start = this.expectNumber(args[1] as Value, name, 'a starting position');
+      const end = this.expectNumber(args[2] as Value, name, 'an ending position');
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start) {
+        this.fail(
+          'E6022',
+          'substring needs whole positions with 0 ≤ start ≤ end.',
+          'substring به جایگاه‌های صحیح با ۰ ≤ شروع ≤ پایان نیاز دارد.',
+        );
+      }
+      return { kind: 'string', value: chars.slice(start, end).join('') };
+    }
+    if (name === 'toJson') {
+      this.requirePack('json');
+      this.expectArity(name, args, 1);
+      return { kind: 'string', value: this.callStd(() => jsonStringifyValue(args[0] as Value)) };
+    }
+    if (name === 'fromJson') {
+      this.requirePack('json');
+      this.expectArity(name, args, 1);
+      const text = this.expectString(args[0] as Value, name, 'JSON text');
+      return this.callStd(() => parseJsonText(text));
+    }
+    if (name === 'toJalali') {
+      this.requirePack('dates');
+      this.expectArity(name, args, 3);
+      const gy = this.expectNumber(args[0] as Value, name, 'a year');
+      const gm = this.expectNumber(args[1] as Value, name, 'a month');
+      const gd = this.expectNumber(args[2] as Value, name, 'a day');
+      return { kind: 'string', value: this.callStd(() => toJalaliText(gy, gm, gd)) };
+    }
+    if (name === 'toGregorian') {
+      this.requirePack('dates');
+      this.expectArity(name, args, 3);
+      const jy = this.expectNumber(args[0] as Value, name, 'a year');
+      const jm = this.expectNumber(args[1] as Value, name, 'a month');
+      const jd = this.expectNumber(args[2] as Value, name, 'a day');
+      return { kind: 'string', value: this.callStd(() => toGregorianText(jy, jm, jd)) };
+    }
+    if (name === 'isJalaliLeap') {
+      this.requirePack('dates');
+      this.expectArity(name, args, 1);
+      const jy = this.expectNumber(args[0] as Value, name, 'a Jalali year');
+      return { kind: 'boolean', value: this.callStd(() => isJalaliLeap(jy)) };
+    }
+    if (name === 'sha256' || name === 'base64Encode' || name === 'base64Decode') {
+      this.requirePack('crypto');
+      this.expectArity(name, args, 1);
+      const text = this.expectString(args[0] as Value, name, 'text');
+      if (name === 'sha256') return { kind: 'string', value: sha256Hex(text) };
+      if (name === 'base64Encode') return { kind: 'string', value: base64EncodeText(text) };
+      return { kind: 'string', value: this.callStd(() => base64DecodeText(text)) };
+    }
     if (name === 'readFile') {
+      this.requirePack('files');
       this.requireFeature('files');
       this.expectArity(name, args, 1);
       this.expectString(args[0] as Value, name, 'a path');
@@ -925,6 +1348,7 @@ class Interpreter {
     }
     if (name === 'fetch') {
       this.requireFeature('network');
+      this.requirePack('http');
       this.expectArity(name, args, 1);
       this.expectString(args[0] as Value, name, 'a web address');
       this.permissionDiagnostic(
@@ -937,8 +1361,8 @@ class Interpreter {
       `I couldn't find a function called “${name}”. Check the spelling or declare it with a function block.`,
       `تابعی به نام «${name}» پیدا نکردم. املا را بررسی کنید یا آن را با بلاک تابع تعریف کنید.`,
       [
-        'Built-in helpers are len, readFile, writeFile and fetch.',
-        'تابع‌های آمادهٔ داخلی عبارت‌اند از len، readFile، writeFile و fetch.',
+        'Built-in helpers include len, typeOf, math, strings, JSON, dates, crypto, readFile, writeFile and fetch. Turn packs on in Library packs.',
+        'تابع‌های آمادهٔ داخلی شامل len، typeOf، ریاضی، رشته‌ها، JSON، تاریخ، رمزنگاری، readFile، writeFile و fetch هستند. بسته‌ها را در بسته‌های کتابخانه روشن کنید.',
       ],
     );
   }

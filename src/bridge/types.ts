@@ -117,6 +117,55 @@ export type TypeExpr =
   | { kind: 'nullable'; inner: TypeExpr }
   | { kind: 'union'; options: TypeExpr[] };
 
+export interface PackFlags {
+  core: boolean;
+  math: boolean;
+  strings: boolean;
+  json: boolean;
+  dates: boolean;
+  files: boolean;
+  http: boolean;
+  games: boolean;
+  ui: boolean;
+  automation: boolean;
+  sqlite: boolean;
+  crypto: boolean;
+}
+
+export type PackKey = keyof PackFlags;
+
+export const PACK_KEYS: PackKey[] = [
+  'core',
+  'math',
+  'strings',
+  'json',
+  'dates',
+  'files',
+  'http',
+  'games',
+  'ui',
+  'automation',
+  'sqlite',
+  'crypto',
+];
+
+export function defaultPackFlags(): PackFlags {
+  return {
+    core: true,
+    math: true,
+    strings: true,
+    json: true,
+    dates: true,
+    files: true,
+    http: true,
+    games: false,
+    ui: false,
+    automation: false,
+    sqlite: false,
+    crypto: true,
+  };
+}
+
 export interface LanguageDefinition {
   irVersion: number;
   id: string;
@@ -131,6 +180,7 @@ export interface LanguageDefinition {
   typing: TypingMode;
   features: FeatureFlags;
   types: TypeDefinitions;
+  packs: PackFlags;
 }
 
 export interface WorkspaceState {

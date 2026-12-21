@@ -1,10 +1,12 @@
 import type { ProjectFile, TypeDefinitions, UserError } from './bridge/types';
 import {
   IR_VERSION,
+  PACK_KEYS,
   PROJECT_FORMAT_VERSION,
   SYNTAX_STYLES,
   TEMPLATE_KINDS,
   defaultOperatorFlags,
+  defaultPackFlags,
 } from './bridge/types';
 
 export type ParseResult =
@@ -83,6 +85,14 @@ function findShapeProblem(value: unknown): string | null {
     if (!isRecord(lang.types)) return 'language.types';
     const problem = findTypesProblem(lang.types);
     if (problem) return problem;
+  }
+  if (lang.packs !== undefined) {
+    if (!isRecord(lang.packs)) return 'language.packs';
+    for (const key of PACK_KEYS) {
+      if (lang.packs[key] !== undefined && typeof lang.packs[key] !== 'boolean') {
+        return `language.packs.${key}`;
+      }
+    }
   }
   if (value.workspace !== undefined) {
     if (!isRecord(value.workspace)) return 'workspace';
@@ -186,6 +196,15 @@ function normalizeTypes(partial: Partial<TypeDefinitions> | undefined): TypeDefi
   };
 }
 
+function normalizePacks(partial: Partial<ProjectFile['language']['packs']> | undefined) {
+  const defaults = defaultPackFlags();
+  const result = { ...defaults };
+  for (const key of PACK_KEYS) {
+    result[key] = partial?.[key] ?? defaults[key];
+  }
+  return result;
+}
+
 function mergeOperators(partial: Partial<ProjectFile['language']['operators']> | undefined) {
   const defaults = defaultOperatorFlags();
   return {
@@ -214,6 +233,7 @@ function normalizeProject(value: ProjectFile): ProjectFile {
       operators: mergeOperators(raw.operators),
       features: mergeFeatures(language.features),
       types: normalizeTypes(raw.types),
+      packs: normalizePacks(raw.packs),
     },
     workspace: {
       selectedBlockId: value.workspace?.selectedBlockId ?? null,

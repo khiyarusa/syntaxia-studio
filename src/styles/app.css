@@ -3966,3 +3966,141 @@ body.embed-page {
   color: var(--color-danger-ink, #b83232);
   line-height: 1.6;
 }
+
+/* ---------- Stage 08: standard-library packs ---------- */
+
+.packs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-warm);
+}
+
+.packs-heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.packs-heading p {
+  margin: 5px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+
+.packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pack-card.is-on {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--color-border));
+  box-shadow: 0 6px 18px rgba(139, 101, 8, 0.08);
+}
+
+.pack-card.is-planned {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--color-bg) 75%, var(--color-surface));
+}
+
+.pack-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pack-card__top h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+.pack-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pack-badge--ready {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.pack-badge--planned {
+  background: var(--color-tint);
+  color: var(--color-accent);
+}
+
+.pack-desc {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.79rem;
+  line-height: 1.6;
+}
+
+.pack-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-top: auto;
+}
+
+.pack-toggle input:focus-visible + .switch__track {
+  outline: 3px solid color-mix(in srgb, var(--gold) 65%, transparent);
+  outline-offset: 2px;
+}
+
+.pack-planned-note {
+  margin: auto 0 0;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.pack-details {
+  margin-top: 2px;
+}
+
+.pack-details summary {
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.pack-fn-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.pack-fn-list code {
+  padding: 2px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+}

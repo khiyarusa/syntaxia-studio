@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'WASM & Web · Stage 07',
+  stageBadge: 'Standard library · Stage 08',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -324,6 +324,16 @@ const en = {
     'File and network helpers aren’t available in native builds yet. They arrive with the stdlib packs.',
   nativeCompilerOutput: 'Compiler output',
   nativeCodeAria: 'Generated Rust source code',
+  packsTitle: 'Library packs',
+  packsIntro:
+    'Turn standard-library packs on for this language. When a pack is off, calling it shows a friendly message instead of doing nothing.',
+  packStable: 'Ready',
+  packPlanned: 'Coming in Stage {stage}',
+  packPlannedNote: 'Not available yet — shown here so nothing is silently missing.',
+  packFunctionsLabel: 'Functions',
+  packEnabled: 'On',
+  packDisabled: 'Off',
+  packToggleAria: 'Turn {name} pack on or off',
   shareButton: 'Share',
   shareTitle: 'Share this language',
   shareIntro:
@@ -366,7 +376,7 @@ const en = {
   embedReady: 'Press Run to start',
   embedInvalidTitle: 'This embed link can’t be opened',
   embedNoShare: 'There is no shared project in this link. Ask for a fresh embed link.',
-  footerNote: 'Stage 07 · WASM & Web export · White & gold workshop',
+  footerNote: 'Stage 08 · Standard library packs · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -388,7 +398,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'WASM و وب · مرحلهٔ ۰۷',
+  stageBadge: 'کتابخانهٔ استاندارد · مرحلهٔ ۰۸',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -697,6 +707,16 @@ export const fa: Record<MessageKey, string> = {
     'توابع فایل و شبکه هنوز در ساخت بومی در دسترس نیستند. این قابلیت‌ها با بسته‌های کتابخانهٔ استاندارد می‌آیند.',
   nativeCompilerOutput: 'خروجی کامپایلر',
   nativeCodeAria: 'کد منبع Rust تولیدشده',
+  packsTitle: 'بسته‌های کتابخانه',
+  packsIntro:
+    'بسته‌های کتابخانهٔ استاندارد را برای این زبان روشن یا خاموش کن. وقتی بسته‌ای خاموش باشد، فراخوانی آن پیام دوستانه نشان می‌دهد و بی‌صدا کاری نمی‌کند.',
+  packStable: 'آماده',
+  packPlanned: 'در مرحلهٔ {stage}',
+  packPlannedNote: 'هنوز در دسترس نیست — اینجا نمایش داده می‌شود تا چیزی بی‌صدا حذف نشود.',
+  packFunctionsLabel: 'تابع‌ها',
+  packEnabled: 'روشن',
+  packDisabled: 'خاموش',
+  packToggleAria: 'بستهٔ {name} را روشن یا خاموش کن',
   shareButton: 'اشتراک‌گذاری',
   shareTitle: 'اشتراک‌گذاری این زبان',
   shareIntro:
@@ -739,7 +759,7 @@ export const fa: Record<MessageKey, string> = {
   embedReady: 'برای شروع اجرا را بزن',
   embedInvalidTitle: 'این پیوند جاسازی باز نمی‌شود',
   embedNoShare: 'پروژهٔ اشتراکی در این پیوند نیست. پیوند جاسازی تازه‌ای بگیر.',
-  footerNote: 'مرحلهٔ ۰۷ · خروجی WASM و وب · کارگاه سفید و طلایی',
+  footerNote: 'مرحلهٔ ۰۸ · بسته‌های کتابخانهٔ استاندارد · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

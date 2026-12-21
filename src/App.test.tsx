@@ -948,3 +948,40 @@ describe('Syntaxia Studio Stage 07 WASM and web export', () => {
     expect(screen.getByText(/4 KB/)).toBeInTheDocument();
   });
 });
+
+describe('Syntaxia Studio Stage 08 standard library packs', () => {
+  it('toggles library packs, autosaves, restores with undo and shows planned packs honestly', async () => {
+    const { user, storage } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(screen.getByRole('heading', { name: 'Library packs' })).toBeInTheDocument();
+    const math = screen.getByRole('checkbox', { name: 'Turn Math pack on or off' });
+    expect(math).toBeChecked();
+    await user.click(math);
+    expect(math).not.toBeChecked();
+    await waitForSaved();
+    expect(storage.getItem(BROWSER_STORAGE_KEYS.project)).toContain('"math": false');
+
+    await user.click(screen.getByRole('button', { name: /^Undo/i }));
+    expect(screen.getByRole('checkbox', { name: 'Turn Math pack on or off' })).toBeChecked();
+
+    const gamesCard = screen
+      .getByRole('heading', { name: 'Games 2D' })
+      .closest('article') as HTMLElement;
+    expect(within(gamesCard).getByText('Coming in Stage 13')).toBeInTheDocument();
+    expect(within(gamesCard).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(gamesCard).getByText(/nothing is silently missing/i)).toBeInTheDocument();
+  });
+
+  it('shows Persian pack names, descriptions and planned-stage labels', async () => {
+    const { user } = renderApp({ lang: 'fa' });
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(screen.getByRole('button', { name: /Salam/ }));
+    await user.click(screen.getByRole('button', { name: /شروع با Salam/ }));
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.getByRole('heading', { name: 'بسته‌های کتابخانه' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' })).toBeChecked();
+    expect(screen.getAllByText(/در مرحلهٔ ۱۳/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/هنوز در دسترس نیست/).length).toBeGreaterThanOrEqual(4);
+  });
+});

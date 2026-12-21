@@ -4,6 +4,7 @@ import type {
   KeywordLanguage,
   LanguageDefinition,
   OperatorKey,
+  PackKey,
   ProjectFile,
   SyntaxStyle,
   TypeDefinitions,
@@ -28,6 +29,7 @@ export type ProjectAction =
   | { type: 'setSyntaxStyle'; value: SyntaxStyle }
   | { type: 'setOperator'; operator: OperatorKey; value: boolean }
   | { type: 'setFeature'; feature: FeatureKey; value: boolean }
+  | { type: 'setPack'; pack: PackKey; value: boolean }
   | { type: 'setTypeDefinitions'; types: TypeDefinitions }
   | { type: 'setPlaygroundCode'; value: string }
   | { type: 'setRtlCode'; value: boolean }
@@ -86,6 +88,11 @@ function updateLanguage(
         ...language,
         features: { ...language.features, [action.feature]: action.value },
       };
+    case 'setPack':
+      return {
+        ...language,
+        packs: { ...language.packs, [action.pack]: action.value },
+      };
     case 'setTypeDefinitions':
       return { ...language, types: action.types };
     case 'setPlaygroundCode':
@@ -127,6 +134,7 @@ export function projectReducer(
     case 'setSyntaxStyle':
     case 'setOperator':
     case 'setFeature':
+    case 'setPack':
     case 'setTypeDefinitions':
     case 'applyFix':
       return commit(state, (project) => {

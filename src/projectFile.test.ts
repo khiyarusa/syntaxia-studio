@@ -94,4 +94,24 @@ describe('project file parsing and normalization', () => {
     const operatorResult = parseProjectJson(JSON.stringify(badOperator));
     expect(operatorResult.ok).toBe(false);
   });
+  it('fills default library packs for older projects and rejects invalid pack flags', () => {
+    const parsed = parseProjectJson(JSON.stringify(legacyProject));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.project.language.packs.math).toBe(true);
+      expect(parsed.project.language.packs.core).toBe(true);
+      expect(parsed.project.language.packs.games).toBe(false);
+    }
+    const bad = {
+      ...legacyProject,
+      language: { ...legacyProject.language, packs: { math: 'yes' } },
+    };
+    const result = parseProjectJson(JSON.stringify(bad));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('E2005');
+      expect(result.error.messageEn).toContain('packs.math');
+    }
+  });
+
 });

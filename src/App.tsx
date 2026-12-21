@@ -37,6 +37,7 @@ import { PlaygroundPanel } from './components/PlaygroundPanel';
 import { NativePanel } from './components/NativePanel';
 import { WebExportPanel } from './components/WebExportPanel';
 import { ShareDialog } from './components/ShareDialog';
+import { PacksPanel } from './components/PacksPanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -573,6 +574,12 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                   onTypesChange={(types) =>
                     dispatch({ type: 'setTypeDefinitions', types })
+                  }
+                />
+                <PacksPanel
+                  language={project.language}
+                  onPackChange={(pack, value) =>
+                    dispatch({ type: 'setPack', pack, value })
                   }
                 />
                 <ParserPanel

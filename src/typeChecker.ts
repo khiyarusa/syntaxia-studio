@@ -1007,6 +1007,51 @@ class TypeChecker {
       );
       return NUMBER;
     }
+    if (callee === 'typeOf') {
+      return this.checkBuiltinCall(callee, args, ['any'], TEXT);
+    }
+    if (['abs', 'floor', 'ceil', 'round', 'sqrt'].includes(callee)) {
+      return this.checkBuiltinCall(callee, args, ['number'], NUMBER);
+    }
+    if (callee === 'min' || callee === 'max' || callee === 'pow') {
+      return this.checkBuiltinCall(callee, args, ['number', 'number'], NUMBER);
+    }
+    if (callee === 'clamp') {
+      return this.checkBuiltinCall(callee, args, ['number', 'number', 'number'], NUMBER);
+    }
+    if (['upper', 'lower', 'trim'].includes(callee)) {
+      return this.checkBuiltinCall(callee, args, ['text'], TEXT);
+    }
+    if (['contains', 'startsWith', 'endsWith'].includes(callee)) {
+      return this.checkBuiltinCall(callee, args, ['text', 'text'], BOOLEAN);
+    }
+    if (callee === 'replace') {
+      return this.checkBuiltinCall(callee, args, ['text', 'text', 'text'], TEXT);
+    }
+    if (callee === 'split') {
+      return this.checkBuiltinCall(callee, args, ['text', 'text'], { kind: 'list', inner: TEXT });
+    }
+    if (callee === 'join') {
+      return this.checkBuiltinCall(callee, args, ['list', 'text'], TEXT);
+    }
+    if (callee === 'substring') {
+      return this.checkBuiltinCall(callee, args, ['text', 'number', 'number'], TEXT);
+    }
+    if (callee === 'toJson') {
+      return this.checkBuiltinCall(callee, args, ['any'], TEXT);
+    }
+    if (callee === 'fromJson') {
+      return this.checkBuiltinCall(callee, args, ['text'], ANY);
+    }
+    if (callee === 'toJalali' || callee === 'toGregorian') {
+      return this.checkBuiltinCall(callee, args, ['number', 'number', 'number'], TEXT);
+    }
+    if (callee === 'isJalaliLeap') {
+      return this.checkBuiltinCall(callee, args, ['number'], BOOLEAN);
+    }
+    if (['sha256', 'base64Encode', 'base64Decode'].includes(callee)) {
+      return this.checkBuiltinCall(callee, args, ['text'], TEXT);
+    }
     if (callee === 'readFile' || callee === 'writeFile' || callee === 'fetch') {
       const expectedCount = callee === 'writeFile' ? 2 : 1;
       if (args.length !== expectedCount) {
@@ -1033,12 +1078,44 @@ class TypeChecker {
       `I couldn't find a function called “${callee}”. Check the spelling or declare it with a function block.`,
       `تابعی به نام «${callee}» پیدا نکردم. املا را بررسی کنید یا آن را با بلاک تابع تعریف کنید.`,
       [
-        'Built-in helpers are len, readFile, writeFile and fetch.',
-        'تابع‌های داخلی len، readFile، writeFile و fetch هستند.',
+        'Built-in helpers include len, typeOf, math, strings, JSON, dates, crypto, readFile, writeFile and fetch. Turn packs on in Library packs.',
+        'تابع‌های داخلی شامل len، typeOf، ریاضی، رشته‌ها، JSON، تاریخ، رمزنگاری، readFile، writeFile و fetch هستند. بسته‌ها را در بسته‌های کتابخانه روشن کنید.',
       ],
       `${this.word('function')} ${callee}(...)`,
     );
     return ANY;
+  }
+
+  private checkBuiltinCall(
+    callee: string,
+    args: T[],
+    params: Array<'number' | 'text' | 'list' | 'any'>,
+    ret: T,
+  ): T {
+    if (args.length !== params.length) {
+      this.diag(
+        'E7006',
+        `${callee} needs ${params.length} value(s), but got ${args.length}.`,
+        `${callee} به ${params.length} مقدار نیاز دارد، اما ${args.length} دریافت شد.`,
+      );
+      return ret;
+    }
+    params.forEach((expected, index) => {
+      const arg = args[index] as T;
+      if (expected === 'any' || arg.kind === 'any') return;
+      if (expected === 'list') {
+        if (arg.kind === 'list') return;
+      } else if (arg.kind === expected) {
+        return;
+      }
+      const actualText = this.formatType(arg);
+      this.diag(
+        'E7007',
+        `${callee} needs ${expected === 'list' ? 'a list' : expected} for argument ${index + 1}, but got “${actualText}”.`,
+        `${callee} برای آرگومان ${index + 1} به ${expected === 'list' ? 'فهرست' : expected === 'number' ? 'عدد' : 'متن'} نیاز دارد، اما «${actualText}» دریافت شد.`,
+      );
+    });
+    return ret;
   }
 
   private bindGeneric(param: T, arg: T, map: Map<string, T>): boolean {
