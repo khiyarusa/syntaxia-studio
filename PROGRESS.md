@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **14 / 20** (Stages 00–13 complete; Milestone 2 reached)
-- Current stage: **Stage 14 · AI Copilot** (next)
+- Completed stages: **15 / 20** (Stages 00–14 complete; Milestone 3 reached)
+- Current stage: **Stage 15 · Performance Hardening** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1875,7 +1875,92 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 14 · AI Copilot — next
+## Stage 14 · AI Copilot — ✅ Complete (2026-12-21)
 
-Not yet started. Will add the AI copilot per the matching docs/stage while
-keeping offline/opt-in telemetry rules and all earlier gates intact.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50894773055>
+- Commits verified: `35a4653` series.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  270 Vitest tests, build, Rust fmt/clippy, eight-crate tests, 31 Playwright
+  flows, fresh stage-14 screenshots.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests and Tauri
+  exe + NSIS installer.
+
+### What was built
+
+- **`src/copilot.ts`** (pure local, no network/telemetry/keys):
+  `suggestKeywords` (curated EN/FA alternatives per keyword role filtered
+  against current words), `reviewDesign` (warning/advice/tip findings:
+  classes/async toggles not implemented yet, Files/Network feature vs pack
+  mismatch, long active keywords, short bilingual description, strict/inferred
+  reminders), `exampleSuggestions` (adaptive cookbook examples),
+  `bindingSuggestions` (keyword-correct runnable samples per enabled pack,
+  localized `true` for JSON), `problemArea`/`nextStepAdvice` for W/E1–E9,
+  `detectIntent` + `answerCopilotQuestion` EN/FA for keywords/errors/examples/
+  bindings/review/help.
+- **`CopilotDialog`** top-bar editor modal: green privacy pill, five quick
+  actions and Ask form; keywords apply via `setKeyword`; examples/samples
+  replace playground code; problem explanations combine validation (with
+  one-click fix buttons), `bridge.parseProgram` and `bridge.checkTypes`, with
+  area/location/message/hint/example/next step; binding Try sample runs via
+  `bridge.runProgram`; review findings with severity pills; chat log with
+  localized answers that also open matching actions. Everything undoable/
+  autosaved; fully EN/FA, RTL, focus-trapped, axe-clean.
+- **Tests**: `src/copilot.test.ts` (keyword alternatives, review pitfalls and
+  healthy design, every template's binding samples run through interpreter,
+  problem areas/next steps, intents/answers EN/FA), 2 App tests (apply Persian
+  keyword, insert example, live Core binding demo, chat review, parse error
+  explanation, E1005 one-click fix), Playwright Stage 14 flow (EN + FA, axe,
+  screenshots). 270 Vitest / 31 E2E total.
+- **Docs**: `docs/copilot.md`, README/FA, capability matrix (honest deferral of
+  cloud LLM providers and rationale), design system, development guide,
+  CHANGELOG, D-0040/D-0041. No new crates or IPC commands.
+
+### Self-review highlights
+
+- **bug-hunter**: fixed JSON binding sample using hardcoded `true` instead of
+  language's active truth keyword (caught by all-template interpreter test),
+  corrected workspace property access (`playgroundCode`), removed dead design
+  review check, adjusted label/duplicate-text test selectors, and fixed modal
+  backdrop blocking language toggle in E2E by closing dialog before switching.
+- **privacy/security**: strict CSP untouched; no keys, accounts, network,
+  telemetry or new dependencies; copilot is clearly optional; every mutation is
+  a visible undoable reducer action.
+- **a11y/RTL**: labelled quick actions/buttons/inputs, live response regions,
+  focus-trapped modal, EN/FA strings, RTL test and axe zero violations.
+- **quality bar**: deterministic and fast; tests cover every template; honest
+  limits documented (heuristic review, keyword intent matching, curated keyword
+  pools, no generative model).
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Offline copilot | ![Copilot EN](docs/screenshots/stage-14-copilot-en.png) | ![Copilot FA](docs/screenshots/stage-14-copilot-fa.png) |
+| Library packs | ![Packs EN](docs/screenshots/stage-14-packs-panel-en.png) | ![Packs FA](docs/screenshots/stage-14-packs-panel-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — shared TS/bridge logic
+  runs in WebView2 frontend built/tested in Windows CI; interactive walkthrough
+  tracked for Stage 17.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (docs/copilot.md, adaptive examples/
+  binding samples runnable in UI, README/FA, guides, decisions).
+- [x] Persian RTL and accessibility checked (copilot EN/FA, axe, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Copilot is deterministic/heuristic, not a generative LLM; intent matching is
+  keyword-based; curated keyword pools cover the nine built-in roles.
+- Cloud bring-your-own-provider AI is intentionally deferred pending explicit
+  consent/CSP/secret-handling design (capability matrix).
+
+---
+
+## Stage 15 · Performance Hardening — next
+
+Not yet started. Will add performance budgets, measurement/benchmark expansion,
+regression gates and honest optimization per matching docs/stage.
