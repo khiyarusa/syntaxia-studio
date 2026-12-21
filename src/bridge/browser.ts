@@ -16,6 +16,7 @@ import type {
   SaveOutcome,
   TypeCheckResult,
   UserError,
+  WebExportResult,
 } from './types';
 import { PROJECT_FORMAT_VERSION } from './types';
 import { parseProjectJson, serializeProject } from '../projectFile';
@@ -31,6 +32,16 @@ const JOURNAL_KEY = `${KEY_PREFIX}.journal`;
 const BACKUP_KEY = `${KEY_PREFIX}.backup`;
 const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
 const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
+
+const WEB_BROWSER_ERROR: CodegenDiagnostic = {
+  code: 'E8010',
+  line: 1,
+  column: 1,
+  message: {
+    en: 'WebAssembly widgets are compiled in the Windows desktop app. Share links and the embeddable playground widget work right here in the browser preview.',
+    fa: 'ویجت‌های WebAssembly در برنامهٔ دسکتاپ ویندوز کامپایل می‌شوند. پیوند اشتراک و ویجت جاسازی‌پذیر زمین بازی همین‌جا در پیش‌نمایش مرورگر کار می‌کنند.',
+  },
+};
 
 const NATIVE_BROWSER_ERROR: CodegenDiagnostic = {
   code: 'E8000',
@@ -305,6 +316,19 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
         compilerOutput: null,
         compileMs: 0,
         optimization,
+      };
+    },
+
+    async exportWeb(_language: LanguageDefinition, _source: string): Promise<WebExportResult> {
+      return {
+        ok: false,
+        widgetPath: null,
+        wasmPath: null,
+        sourcePath: null,
+        wasmBytes: 0,
+        diagnostics: [WEB_BROWSER_ERROR],
+        compilerOutput: null,
+        compileMs: 0,
       };
     },
   };

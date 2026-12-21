@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-06-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-07-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-06-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-07-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-06-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-07-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-06-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-07-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-06-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-07-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -546,7 +546,7 @@ test.describe('Stage 04 interpreter playground', () => {
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'زمین بازی' })).toBeVisible();
     await expect(page.getByRole('button', { name: /اجرای برنامه/ })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'خروجی' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'خروجی', exact: true })).toBeVisible();
     await expect(page.getByText(/گام ۸ از ۸/)).toBeVisible();
     await expectNoAxeViolations(page);
   });
@@ -698,6 +698,102 @@ test.describe('Stage 06 native Rust output', () => {
     await expect(page.getByRole('heading', { name: 'ساخت برنامهٔ بومی' })).toBeVisible();
     await expect(
       page.getByText(/در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
+    ).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});
+
+test.describe('Stage 07 WASM and web export', () => {
+  test('share dialog, stateless share link round-trip and embedded playground run', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    await startWithSalam(page);
+
+    const source = 'بگذار نام = "دنیا"\nچاپ("سلام " + نام)\n';
+    await page.getByLabel('Program source').fill(source);
+    await expect(page.getByRole('heading', { name: 'Export web widget' })).toBeVisible();
+    await expect(
+      page.getByText(/WebAssembly export is compiled in the Windows desktop app/i),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Export web widget$/ })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Share this language' });
+    await expect(dialog).toBeVisible();
+    const linkField = page.getByLabel('Share link URL');
+    const shareUrl = await linkField.inputValue();
+    expect(shareUrl).toContain('#share=');
+    const embedField = page.getByLabel('Embed iframe code');
+    const snippet = await embedField.inputValue();
+    const embedMatch = snippet.match(/src="([^"]+)"/);
+    expect(embedMatch).not.toBeNull();
+    expect(snippet).toContain('embed.html#share=');
+    await expectNoAxeViolations(page);
+    await page.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-07-share-dialog-en.png'),
+    });
+
+    await dialog.getByRole('button', { name: 'Copy' }).first().click();
+    await expect(dialog.getByRole('button', { name: 'Copied!' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+
+    const sharedPage = await context.newPage();
+    const sharedErrors: string[] = [];
+    sharedPage.on('pageerror', (error) => sharedErrors.push(error.message));
+    await sharedPage.goto(shareUrl);
+    await expect(
+      sharedPage.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(sharedPage.getByText(/Opened from a share link/i)).toBeVisible();
+    await expect(sharedPage.getByLabel('Program source')).toHaveValue(source);
+    expect(new URL(sharedPage.url()).hash).toBe('');
+    await expectNoAxeViolations(sharedPage);
+
+    const embedPage = await context.newPage();
+    const embedErrors: string[] = [];
+    embedPage.on('pageerror', (error) => embedErrors.push(error.message));
+    await embedPage.goto(embedMatch![1]);
+    await expect(embedPage.locator('.embed-shell')).toHaveAttribute('dir', 'rtl');
+    await expect(embedPage.getByRole('heading', { name: 'Salam' })).toBeVisible();
+    await expect(embedPage.getByLabel('کد برنامه')).toHaveValue(source);
+    await embedPage.getByRole('button', { name: /اجرا/ }).click();
+    await expect(embedPage.locator('.embed-output pre')).toHaveText('سلام دنیا');
+    await expectNoAxeViolations(embedPage);
+    await embedPage.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-07-embed-widget-fa.png'),
+    });
+
+    const brokenEmbed = await context.newPage();
+    await brokenEmbed.goto('/embed.html#share=broken!');
+    await expect(
+      brokenEmbed.getByRole('heading', { name: /This embed link can’t be opened/i }),
+    ).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(sharedErrors).toEqual([]);
+    expect(embedErrors).toEqual([]);
+    await sharedPage.close();
+    await embedPage.close();
+    await brokenEmbed.close();
+  });
+
+  test('Persian share dialog and web export notice are accessible', async ({ page }) => {
+    await startWithSalam(page);
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await page.getByRole('button', { name: 'اشتراک‌گذاری', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'اشتراک‌گذاری این زبان' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/چیزی به سروری فرستاده نمی‌شود/)).toBeVisible();
+    await expectNoAxeViolations(page);
+    await dialog.getByRole('button', { name: 'انجام شد' }).click();
+
+    await expect(page.getByRole('heading', { name: 'خروجی ویجت وب' })).toBeVisible();
+    await expect(
+      page.getByText(/خروجی WebAssembly در برنامهٔ دسکتاپ ویندوز کامپایل می‌شود/),
     ).toBeVisible();
     await expectNoAxeViolations(page);
   });

@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'Native Rust · Stage 06',
+  stageBadge: 'WASM & Web · Stage 07',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -324,7 +324,49 @@ const en = {
     'File and network helpers aren’t available in native builds yet. They arrive with the stdlib packs.',
   nativeCompilerOutput: 'Compiler output',
   nativeCodeAria: 'Generated Rust source code',
-  footerNote: 'Stage 06 · Native Rust · White & gold workshop',
+  shareButton: 'Share',
+  shareTitle: 'Share this language',
+  shareIntro:
+    'Anyone with this link opens your language and program in Syntaxia Studio. The project travels inside the link itself — nothing is uploaded to a server.',
+  shareLinkLabel: 'Share link',
+  shareLinkAria: 'Share link URL',
+  shareEmbedLabel: 'Embed in a website (iframe)',
+  shareEmbedAria: 'Embed iframe code',
+  shareEmbedHint:
+    'The embed widget runs the language right in the page using the browser interpreter — no server or build needed.',
+  copyButton: 'Copy',
+  copiedLabel: 'Copied!',
+  copyFailed: 'Could not copy automatically. Select the text and copy it manually.',
+  shareClose: 'Close',
+  shareDone: 'Done',
+  shareTooLong:
+    'This language is too large to fit in a share link. Remove extra custom types or shorten the program, or export the project file instead.',
+  shareOpenedNotice:
+    'Opened from a share link. Saving keeps a copy in your workspace.',
+  shareErrorDismiss: 'Dismiss',
+  webTitle: 'Export web widget',
+  webIntro:
+    'Compile this language to WebAssembly and wrap it in a single offline HTML file you can embed anywhere.',
+  webBrowserNotice:
+    'WebAssembly export is compiled in the Windows desktop app. Share links and the embeddable playground work in the browser preview right now.',
+  exportWebButton: 'Export web widget',
+  exportingWeb: 'Exporting…',
+  webSuccessTitle: 'Web widget ready!',
+  webWidgetLabel: 'Widget file',
+  webWasmLabel: 'WebAssembly module',
+  webWasmSize: '{kb} KB',
+  webEmptyHint: 'Write a program above, then export it as a web widget.',
+  webUnsupportedNote:
+    'File and network helpers aren’t available in WebAssembly exports yet. They arrive with the stdlib packs.',
+  embedTitle: 'Syntaxia playground',
+  embedSourceLabel: 'Program source',
+  embedOutputLabel: 'Output',
+  embedRun: 'Run',
+  embedRunning: 'Running…',
+  embedReady: 'Press Run to start',
+  embedInvalidTitle: 'This embed link can’t be opened',
+  embedNoShare: 'There is no shared project in this link. Ask for a fresh embed link.',
+  footerNote: 'Stage 07 · WASM & Web export · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -346,7 +388,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'Rust بومی · مرحلهٔ ۰۶',
+  stageBadge: 'WASM و وب · مرحلهٔ ۰۷',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -655,7 +697,49 @@ export const fa: Record<MessageKey, string> = {
     'توابع فایل و شبکه هنوز در ساخت بومی در دسترس نیستند. این قابلیت‌ها با بسته‌های کتابخانهٔ استاندارد می‌آیند.',
   nativeCompilerOutput: 'خروجی کامپایلر',
   nativeCodeAria: 'کد منبع Rust تولیدشده',
-  footerNote: 'مرحلهٔ ۰۶ · Rust بومی · کارگاه سفید و طلایی',
+  shareButton: 'اشتراک‌گذاری',
+  shareTitle: 'اشتراک‌گذاری این زبان',
+  shareIntro:
+    'هر کسی با این پیوند، زبان و برنامه‌ات را در سینتاکسیا استودیو باز می‌کند. پروژه داخل خود پیوند حمل می‌شود — چیزی به سروری فرستاده نمی‌شود.',
+  shareLinkLabel: 'پیوند اشتراک',
+  shareLinkAria: 'نشانی پیوند اشتراک',
+  shareEmbedLabel: 'جاسازی در یک وب‌سایت (iframe)',
+  shareEmbedAria: 'کد iframe جاسازی',
+  shareEmbedHint:
+    'ویجت جاسازی‌شده زبان را با مفسر مرورگر همان‌جا در صفحه اجرا می‌کند — بدون سرور یا ساخت.',
+  copyButton: 'کپی',
+  copiedLabel: 'کپی شد!',
+  copyFailed: 'کپی خودکار ممکن نشد. متن را انتخاب کن و دستی کپی کن.',
+  shareClose: 'بستن',
+  shareDone: 'انجام شد',
+  shareTooLong:
+    'این زبان برای جا شدن در پیوند اشتراک خیلی بزرگ است. نوع‌های سفارشی اضافه را بردار یا برنامه را کوتاه‌تر کن، یا فایل پروژه را خروجی بگیر.',
+  shareOpenedNotice:
+    'از یک پیوند اشتراک باز شد. ذخیره کردن یک نسخه در کارگاه نگه می‌دارد.',
+  shareErrorDismiss: 'بستن',
+  webTitle: 'خروجی ویجت وب',
+  webIntro:
+    'این زبان را به WebAssembly کامپایل کن و در یک فایل HTML آفلاین تک‌فایلی بسته‌بندی کن تا هر جا بخواهی جاسازی شود.',
+  webBrowserNotice:
+    'خروجی WebAssembly در برنامهٔ دسکتاپ ویندوز کامپایل می‌شود. پیوند اشتراک و زمین بازی جاسازی‌پذیر همین حالا در پیش‌نمایش مرورگر کار می‌کنند.',
+  exportWebButton: 'خروجی ویجت وب',
+  exportingWeb: 'در حال خروجی…',
+  webSuccessTitle: 'ویجت وب آماده شد!',
+  webWidgetLabel: 'فایل ویجت',
+  webWasmLabel: 'ماژول WebAssembly',
+  webWasmSize: '{kb} کیلوبایت',
+  webEmptyHint: 'بالا یک برنامه بنویس، بعد آن را به‌صورت ویجت وب خروجی بگیر.',
+  webUnsupportedNote:
+    'توابع فایل و شبکه هنوز در خروجی WebAssembly در دسترس نیستند. این قابلیت‌ها با بسته‌های کتابخانهٔ استاندارد می‌آیند.',
+  embedTitle: 'زمین بازی سینتاکسیا',
+  embedSourceLabel: 'کد برنامه',
+  embedOutputLabel: 'خروجی',
+  embedRun: 'اجرا',
+  embedRunning: 'در حال اجرا…',
+  embedReady: 'برای شروع اجرا را بزن',
+  embedInvalidTitle: 'این پیوند جاسازی باز نمی‌شود',
+  embedNoShare: 'پروژهٔ اشتراکی در این پیوند نیست. پیوند جاسازی تازه‌ای بگیر.',
+  footerNote: 'مرحلهٔ ۰۷ · خروجی WASM و وب · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

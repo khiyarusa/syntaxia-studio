@@ -370,6 +370,17 @@ export interface NativeBuildResult {
   optimization: OptimizationLevel;
 }
 
+export interface WebExportResult {
+  ok: boolean;
+  widgetPath: string | null;
+  wasmPath: string | null;
+  sourcePath: string | null;
+  wasmBytes: number;
+  diagnostics: CodegenDiagnostic[];
+  compilerOutput: string | null;
+  compileMs: number;
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -390,6 +401,7 @@ export interface ProjectBridge {
     source: string,
     optimization?: OptimizationLevel,
   ): Promise<NativeBuildResult>;
+  exportWeb(language: LanguageDefinition, source: string): Promise<WebExportResult>;
 }
 
 export const IR_VERSION = 1;

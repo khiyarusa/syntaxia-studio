@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { encodeSharePayload } from './share';
 import { I18nProvider } from './i18n/I18nProvider';
 import {
   BROWSER_STORAGE_KEYS,
@@ -855,5 +856,95 @@ describe('Syntaxia Studio Stage 02 language designer core', () => {
     await screen.findByRole('heading', { level: 1, name: /Language identity/i });
     expect(screen.getByRole('radio', { name: /Braces/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^classes/i })).toBeChecked();
+  });
+});
+
+describe('Syntaxia Studio Stage 07 WASM and web export', () => {
+  it('opens the share dialog, copies a stateless link and shows the embed snippet', async () => {
+    const { user } = renderApp();
+    const writeText = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockResolvedValue(undefined);
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('button', { name: /^Share$/ }));
+
+    const linkField = await screen.findByLabelText('Share link URL');
+    expect((linkField as HTMLTextAreaElement).value).toContain('#share=');
+    const embedField = screen.getByLabelText('Embed iframe code');
+    expect((embedField as HTMLTextAreaElement).value).toContain('embed.html#share=');
+    expect(screen.getByText(/nothing is uploaded to a server/i)).toBeInTheDocument();
+
+    const copyButtons = screen.getAllByRole('button', { name: /^Copy$/ });
+    await user.click(copyButtons[0]);
+    expect(writeText).toHaveBeenCalledWith(String((linkField as HTMLTextAreaElement).value));
+    expect(await screen.findByText('Copied!')).toBeInTheDocument();
+    expect(copyButtons).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens a shared project from the URL hash and shows a notice', async () => {
+    const storage = new MemoryStorage();
+    const bridge = createBrowserBridge(storage);
+    const project = await bridge.createProject('pixel');
+    project.language.name = 'Shared Pixel';
+    const encoded = encodeSharePayload(project);
+    window.history.replaceState(null, '', `/#share=${encoded}`);
+    renderApp({ storage, bridge });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Opened from a share link/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Shared Pixel').length).toBeGreaterThan(0);
+    expect(window.location.hash).toBe('');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('shows a friendly bilingual error for a damaged share link', async () => {
+    window.history.replaceState(null, '', '/#share=not-a-project!');
+    renderApp();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/damaged or incomplete/i);
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('browser preview shows honest web export notice; desktop export shows the widget result', async () => {
+    const first = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(first.user, 'Salam');
+    expect(screen.getByRole('heading', { name: 'Export web widget' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/WebAssembly export is compiled in the Windows desktop app/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Export web widget/i })).not.toBeInTheDocument();
+    first.unmount();
+
+    const storage = new MemoryStorage();
+    const base = createBrowserBridge(storage);
+    const desktopBridge: ProjectBridge = {
+      ...base,
+      mode: 'desktop',
+      exportWeb: async () => ({
+        ok: true,
+        widgetPath: 'C:\\builds\\web\\widget.html',
+        wasmPath: 'C:\\builds\\web\\program.wasm',
+        sourcePath: 'C:\\builds\\web\\program.rs',
+        wasmBytes: 4096,
+        diagnostics: [],
+        compilerOutput: null,
+        compileMs: 120,
+      }),
+    };
+    const second = renderApp({ storage, bridge: desktopBridge });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(second.user, 'Salam');
+    const editor = screen.getByLabelText('Program source');
+    await second.user.click(editor);
+    await second.user.paste('چاپ("سلام")');
+    await second.user.click(screen.getByRole('button', { name: /Export web widget/i }));
+    expect(await screen.findByText('Web widget ready!')).toBeInTheDocument();
+    expect(screen.getByText(/widget\.html/)).toBeInTheDocument();
+    expect(screen.getByText(/4 KB/)).toBeInTheDocument();
   });
 });

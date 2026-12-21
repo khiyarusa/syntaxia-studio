@@ -35,6 +35,8 @@ import { DesignerPanel } from './components/DesignerPanel';
 import { ParserPanel } from './components/ParserPanel';
 import { PlaygroundPanel } from './components/PlaygroundPanel';
 import { NativePanel } from './components/NativePanel';
+import { WebExportPanel } from './components/WebExportPanel';
+import { ShareDialog } from './components/ShareDialog';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -50,6 +52,7 @@ import {
   SaveErrorBanner,
 } from './components/Banners';
 import { AlertIcon, InfoIcon } from './components/Icons';
+import { decodeSharePayload, readShareHash } from './share';
 
 type BootState = 'loading' | 'ready' | 'error';
 type View = 'welcome' | 'editor';
@@ -85,6 +88,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [celebrating, setCelebrating] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  const [shareNotice, setShareNotice] = useState(false);
+  const [shareError, setShareError] = useState<UserError | null>(null);
 
   const editorHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const focusEditorOnRender = useRef(false);
@@ -118,14 +124,41 @@ export function App({ bridge: injectedBridge }: AppProps) {
       if (request !== bootRequest.current) return;
       setAppInfo(info);
       setTemplates(loadedTemplates);
-      if (loaded) {
-        dispatch({ type: 'load', project: loaded.project });
-        setRecoveryWarnings(loaded.recovered ? loaded.warnings : null);
-        setView('editor');
-      } else {
-        dispatch({ type: 'reset' });
-        setRecoveryWarnings(null);
-        setView('welcome');
+      const encodedShare = readShareHash(window.location.hash);
+      let openedShare = false;
+      if (encodedShare !== null) {
+        const shared = decodeSharePayload(encodedShare);
+        try {
+          window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}`,
+          );
+        } catch {
+          // Hash cleanup is best-effort; the shared project still opens.
+        }
+        if (shared.ok) {
+          dispatch({ type: 'load', project: shared.project });
+          setRecoveryWarnings(null);
+          setShareNotice(true);
+          setShareError(null);
+          setView('editor');
+          openedShare = true;
+        } else {
+          setShareError(shared.error);
+          setShareNotice(false);
+        }
+      }
+      if (!openedShare) {
+        if (loaded) {
+          dispatch({ type: 'load', project: loaded.project });
+          setRecoveryWarnings(loaded.recovered ? loaded.warnings : null);
+          setView('editor');
+        } else {
+          dispatch({ type: 'reset' });
+          setRecoveryWarnings(null);
+          setView('welcome');
+        }
       }
       setBootState('ready');
     } catch (error) {
@@ -233,6 +266,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const closeSettings = useCallback(() => setShowSettings(false), []);
   const openShortcuts = useCallback(() => setShowShortcuts(true), []);
   const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
+  const openShare = useCallback(() => setShowShare(true), []);
+  const closeShare = useCallback(() => setShowShare(false), []);
 
   const toggleFavorite = useCallback((categoryId: CategoryId) => {
     setFavorites((current) =>
@@ -249,7 +284,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingTemplateId || showSettings || showShortcuts) return;
+      if (pendingTemplateId || showSettings || showShortcuts || showShare) return;
       const target = event.target as HTMLElement | null;
       const isTyping =
         target !== null &&
@@ -294,6 +329,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
     pendingTemplateId,
     showSettings,
     showShortcuts,
+    showShare,
     retrySave,
   ]);
 
@@ -321,6 +357,25 @@ export function App({ bridge: injectedBridge }: AppProps) {
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
+        {shareError && (
+          <div className="banner banner--error share-error-banner" role="alert">
+            <span className="banner__icon" aria-hidden="true">
+              <AlertIcon size={22} />
+            </span>
+            <div className="banner__body">
+              <p className="banner__text">
+                {lang === 'fa' ? shareError.messageFa : shareError.messageEn}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={() => setShareError(null)}
+            >
+              {t('shareErrorDismiss')}
+            </button>
+          </div>
+        )}
         {bootState === 'loading' && <LoadingView />}
 
         {bootState === 'error' && bootError && (
@@ -390,6 +445,23 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
         {isEditor && project && (
           <section className="editor" aria-labelledby="editor-title">
+            {shareNotice && (
+              <div className="banner banner--info share-opened-banner" role="status">
+                <span className="banner__icon" aria-hidden="true">
+                  <InfoIcon size={20} />
+                </span>
+                <div className="banner__body">
+                  <p className="banner__text">{t('shareOpenedNotice')}</p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => setShareNotice(false)}
+                >
+                  {t('shareErrorDismiss')}
+                </button>
+              </div>
+            )}
             {recoveryWarnings && (
               <RecoveryBanner
                 warnings={recoveryWarnings}
@@ -426,17 +498,26 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => {
-                  setSelectedTemplateId(null);
-                  setCreateError(null);
-                  setView('welcome');
-                }}
-              >
-                {t('changeTemplate')}
-              </button>
+              <div className="editor-toolbar__actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={openShare}
+                >
+                  {t('shareButton')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setSelectedTemplateId(null);
+                    setCreateError(null);
+                    setView('welcome');
+                  }}
+                >
+                  {t('changeTemplate')}
+                </button>
+              </div>
             </div>
 
             <div className="editor-workspace">
@@ -516,6 +597,11 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   language={project.language}
                   source={project.workspace.playgroundCode}
                 />
+                <WebExportPanel
+                  bridge={bridge}
+                  language={project.language}
+                  source={project.workspace.playgroundCode}
+                />
               </div>
 
               <div className="editor-side">
@@ -576,6 +662,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
       {showSettings && <PreferencesDialog onClose={closeSettings} />}
       {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
+      {showShare && project && (
+        <ShareDialog project={project} onClose={closeShare} />
+      )}
       <Confetti active={celebrating} onDone={endCelebration} />
     </div>
   );

@@ -14,6 +14,7 @@ import type {
   RunResult,
   SaveOutcome,
   TypeCheckResult,
+  WebExportResult,
 } from './types';
 import { normalizeUserError } from './types';
 
@@ -52,6 +53,8 @@ export function createTauriBridge(): ProjectBridge {
       source: string,
       optimization: OptimizationLevel = 'release',
     ) => call<NativeBuildResult>('build_native', { language, source, optimization }),
+    exportWeb: (language: LanguageDefinition, source: string) =>
+      call<WebExportResult>('export_web', { language, source }),
   };
 }
 
