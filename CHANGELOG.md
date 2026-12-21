@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Stage 04 — Interpreter Playground
+- Added `syntaxia-interpreter` crate: sandboxed tree-walking interpreter with
+  arithmetic/comparison/logic (short-circuit), strings, lists/maps, indexing,
+  functions/recursion, `len`, loops/conditionals, friendly bilingual runtime
+  diagnostics with line/column and hints, step budget (`E6008`) and call-depth
+  guard (`E6016`). Parser now supports postfix index expressions and records
+  statement line/column.
+- Added capability-based `Host`/`Permissions` boundary: `readFile`, `writeFile`
+  and `fetch` built-ins prompt for permission (`E6010`), fail honestly when
+  unavailable (`E6011`), and desktop Tauri `run_program` (8th IPC command) uses
+  a `SandboxHost` rooted in app-data `sandbox/` with relative-only paths,
+  traversal/symlink rejection and 1 MB limits; browser preview stays fully
+  sandboxed with an explicit message.
+- Added Playground panel: Run program (Ctrl/Cmd+Enter), output console,
+  variables inspector, recorded trace with Previous/Next/Latest steps and a
+  time-travel slider that replays past output/variable snapshots, plus the
+  Allow once / Deny permission prompt flow. Shared Rust ↔ TypeScript
+  interpreter fixtures (20 cases) lock output, variables, diagnostics and
+  permissions; added runnable `run_demo` example, 155 Vitest tests, 15
+  Playwright flows and Stage 04 EN/FA/dark screenshots.
+
 ### Stage 03 — Grammar & Parser Generator
 - Added `syntaxia-compiler` crate: IR-driven EBNF grammar generator, Unicode/
   Persian lexer (indentation or brace blocks, comments, Persian digits, full

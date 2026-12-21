@@ -38,15 +38,39 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (12 flows) writes fresh Stage 03 screenshots to
+The Playwright suite (15 flows) writes fresh Stage 04 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 127 tests
-across validation parity, parser fixture parity, reducer/history, browser
+`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 155 tests
+across validation/parser/interpreter fixture parity, reducer/history, browser
 storage/project normalization, i18n/formatting, tokens/contrast, theme helpers
-and App flows. Rust runs `syntaxia-ir` tests plus `syntaxia-compiler` parser
-fixtures, AST/precedence tests and proptest panic-freedom tests.
+and App flows. Rust runs `syntaxia-ir` tests, `syntaxia-compiler` parser tests
+and `syntaxia-interpreter` fixtures, sandbox host tests, trace tests and
+proptest panic-freedom tests.
+
+### Interpreter & sandbox semantics (Stage 04)
+
+The interpreter consumes the shared AST. Values are numbers, text, booleans,
+lists, maps, functions and internal null (only produced by bare `return`).
+Truthiness: false/0/empty text/empty list/empty map/null are false; functions
+are true. `and`/`or` short-circuit and return booleans; `+` adds numbers or
+concatenates two strings; comparisons work on two numbers or two strings.
+Scopes are a stack of call frames with global lookup (top-level + active call
+frames); functions are recursive and arity-checked, but first-class closures
+are not supported yet. Built-ins: `len` (text in Unicode scalars, list, map),
+`readFile(path)`, `writeFile(path, text)` (returns true), `fetch(url)`. Host
+access goes only through the `Host` trait / `Permissions`; `DefaultHost` asks
+for permission then reports unavailable if granted, while desktop `SandboxHost`
+serves files from `<app-data>/sandbox` with relative-only paths, symlink and
+`..` rejection and a 1 MB limit (network always unavailable until Stage 08/16).
+Step trace: `let`, `assign`, `print`, `if`, `while` (each condition check),
+`function`, `return`, and `call`; each step snapshots visible non-function
+variables and `outputCount`; 5,000 step default budget (configurable) and 100
+call-depth cap produce friendly `E6008`/`E6016` errors. Shared fixtures
+`examples/fixtures/interpreter-cases.json` (20 cases) keep Rust and the TS
+mirror aligned on output, final variables and diagnostic code/line/column/
+permission.
 
 ### Parser semantics (Stage 03)
 
@@ -55,11 +79,12 @@ spellings form keywords, `syntaxStyle` chooses indentation (INDENT/DEDENT
 blocks) or braces, `operators` flags enable arithmetic/comparison/logic/
 assignment operators (`and`, `or`, `not` for logic), and `features` gate
 functions, lists and maps with friendly `E5006` errors. `let` declarations and
-`print` statements always work; comments use `//` or `#`. Parser diagnostics use
-`E5001`–`E5012` with 1-based line/column and bilingual messages plus hints.
-Both Rust and TypeScript parsers run `examples/fixtures/parser-cases.json`
-(18 cases) for acceptance, statement kinds, diagnostic codes and positions;
-Stage 07 will unify them through WASM.
+`print` statements always work; comments use `//` or `#`; postfix indexing
+`expr[index]` reads lists/maps/text. Statements carry line/column for runtime
+diagnostics. Parser diagnostics use `E5001`–`E5012` with 1-based line/column
+and bilingual messages plus hints. Both Rust and TypeScript parsers run
+`examples/fixtures/parser-cases.json` (20 cases) for acceptance, statement
+kinds, diagnostic codes and positions; Stage 07 will unify them through WASM.
 
 ## Architecture (Stage 01)
 
@@ -76,9 +101,13 @@ crates/syntaxia-compiler/  Rust front-end
   ├─ lexer.rs              Unicode/Persian lexer, indentation/braces, comments
   ├─ parser.rs             recursive-descent parser, recovery, gating
   └─ ast.rs                serializable AST, tokens, parse diagnostics
-src-tauri/                 Tauri 2 shell + 7 IPC commands (app_info,
+crates/syntaxia-interpreter/ Sandboxed runtime
+  ├─ host.rs               Host trait, Permissions, DefaultHost, SandboxHost
+  └─ interpreter.rs        tree-walker, trace/time-travel, runtime diagnostics
+src-tauri/                 Tauri 2 shell + 8 IPC commands (app_info,
                            list_templates, create_project, load_project,
-                           save_project, validate_project, parse_program)
+                           save_project, validate_project, parse_program,
+                           run_program)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures

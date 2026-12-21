@@ -8,10 +8,30 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 03 · Grammar & Parser Generator ✅
+## Status — Stage 04 · Interpreter Playground ✅
 
-Stages 00–03 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–04 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Sandboxed tree-walking interpreter & playground**: run programs safely with
+  a step limit and recursion guard; output console; variables inspector; full
+  recorded trace with Previous/Next/Latest step controls and a time-travel
+  slider that replays output and variable snapshots at any earlier step.
+  Supports arithmetic/comparison/logic operators with short-circuiting, strings
+  and concatenation, lists/maps with indexing (`xs[0]`, `m["key"]`), `len`,
+  user functions with recursion, loops, conditionals, comments, and friendly
+  bilingual runtime diagnostics with line/column and suggestions.
+- **Capability-based sandbox & permission prompts**: `readFile`, `writeFile`
+  and `fetch` built-ins are gated by language features and a `Host` boundary.
+  Programs pause on a friendly permission prompt (Allow once / Deny). In the
+  Windows app, granted file access is confined to an app-data sandbox folder
+  (relative paths only, no `..`/symlink escape, 1 MB limit); network access is
+  requested but honestly reported unavailable until the network pack
+  (Stage 08/16); browser preview stays fully sandboxed and says so.
+- **Language designer & parser**: six starters with kind filter, typing slider,
+  syntax blocks, operators, nine features, guided warnings, live sample,
+  IR-driven EBNF grammar/parser (Unicode/Persian, indentation/braces, index
+  expressions, recovery diagnostics, AST/token views, RTL code display).
 
 - **IR-driven grammar & parser**: a new Rust `syntaxia-compiler` crate generates
   a human-readable EBNF grammar from the Language Definition IR and parses real
@@ -40,13 +60,13 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 03 parser panel) | Editor — Persian RTL |
+| Editor — English (Stage 04 playground) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-03-editor-en.png) | ![Persian editor](docs/screenshots/stage-03-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-04-editor-en.png) | ![Persian editor](docs/screenshots/stage-04-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-03-welcome-en.png) | ![Dark editor](docs/screenshots/stage-03-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-04-welcome-en.png) | ![Dark editor](docs/screenshots/stage-04-editor-dark-en.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-02-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-03-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 
@@ -59,12 +79,13 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (127)
-npm run test:e2e                          # Playwright UI/RTL/a11y (12 flows)
+npm test                                  # Vitest unit/component tests (155)
+npm run test:e2e                          # Playwright UI/RTL/a11y (15 flows)
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
+cargo run -p syntaxia-interpreter --example run_demo
 npm run tauri build                       # Windows exe + NSIS installer
 ```
 
@@ -76,10 +97,11 @@ design, parser semantics and CI details.
 ```text
 crates/syntaxia-ir/       Versioned IR, validation, fixes, templates, storage
 crates/syntaxia-compiler/ IR-driven lexer, parser, AST, grammar generator
-src/                      React + TypeScript UI (designer, parser panel, i18n)
-src-tauri/                Tauri 2 Windows shell + 7 IPC commands
+crates/syntaxia-interpreter/ Sandboxed interpreter, trace, host permissions
+src/                      React + TypeScript UI (designer, parser, playground, i18n)
+src-tauri/                Tauri 2 Windows shell + 8 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
-examples/fixtures/        Shared validation + parser fixtures (Rust ↔ TS)
+examples/fixtures/        Shared validation, parser + interpreter fixtures (Rust ↔ TS)
 examples/projects/        Runnable example project
 e2e/                      Playwright flows, axe scans and screenshots
 docs/                     Vision, stages, design system, capability matrix

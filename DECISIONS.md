@@ -268,3 +268,58 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 04 interpreter state (variables, output) can extend
   workspace similarly while keeping defaults backward compatible.
 
+## D-0016 — Interpreter scope, trace and time-travel model (Stage 04)
+
+- **Context:** The playground needs instant execution, beginner-friendly
+  errors, a step debugger/variable inspector and time-travel for teaching, with
+  parity between the Rust core (desktop IPC) and browser preview.
+- **Options:** (a) execute AST directly with no trace; (b) full closure model
+  and rich stdlib in Stage 04; (c) tree-walking evaluator over a call-frame
+  scope stack with a deterministic recorded trace and a compact built-in set
+  (`len`, file/network gated calls) mirrored in TS and locked by fixtures.
+- **Decision:** (c). Trace records `let`, `assign`, `print`, `if`, `while`
+  checks, `function`, `return` and `call` steps with visible non-function
+  variables and `outputCount`; the UI replays parsed output/variables at any
+  step. Default budget 5,000 steps and max call depth 100 prevent hangs and
+  stack overflows. Closures/first-class functions and collection mutation are
+  explicitly deferred and documented in the capability matrix.
+- **Consequences:** Teaching-friendly, bounded and panic-free execution with
+  strong Rust/TS parity; later stages can extend the value/scope model while
+  keeping fixtures as conformance contracts.
+- **Revisit:** Stage 05 typing rules, Stage 08 stdlib packs, Stage 15/16
+  performance/security hardening.
+
+## D-0017 — Capability sandbox and permission prompts (Stage 04)
+
+- **Context:** docs/06 requires sandboxed file/network access with permission
+  prompts, while the interpreter core must never touch OS resources directly
+  and browser preview cannot access files or network.
+- **Options:** (a) direct `std::fs`/network in interpreter; (b) deny silently;
+  (c) explicit `Host` trait + `Permissions`; built-ins gate on language
+  features (`E6009`), ask permission (`E6010`, structured permission key),
+  report unavailable (`E6011`), and only desktop Tauri supplies a constrained
+  `SandboxHost` (app-data `sandbox/`, relative paths only, traversal/symlink
+  rejection, 1 MB limit); network stays unavailable until Stage 08/16.
+- **Decision:** (c). UI shows Allow once / Deny prompts; denied or allowed
+  browser runs stay sandboxed and explain the limitation; desktop file access
+  is real but confined; every failure is bilingual and documented.
+- **Consequences:** No untrusted program can read/write outside the sandbox or
+  reach the network; capability matrix states exactly what works where.
+  Stage 08/16 will add a real network pack with its own prompt/audit rules.
+- **Revisit:** Stage 16 security hardening audit of sandbox host limits and
+  permission UX.
+
+## D-0018 — Postfix index expressions and statement positions (Stage 04)
+
+- **Context:** Stage 03 produced list/map literals but no way to read elements,
+  and AST nodes had no positions for runtime error locations.
+- **Decision:** Add `Expr::Index { target, index }` (postfix `expr[index]`,
+  read-only) and `line`/`column` fields to statements in both Rust and TS
+  parsers/AST; extend grammar generator and parser fixtures. Workspace already
+  stores code/rtlCode with undo/autosave.
+- **Consequences:** Interpreter can evaluate `xs[i]`, strings and `m["k"]`
+  with friendly indexing diagnostics and line/column on runtime errors; AST JSON
+  grows position fields. Adding mutation/assignment targets remains future work.
+- **Revisit:** Stage 05/18 if assignment to indexed elements or slices are
+  added.
+

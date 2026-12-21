@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 03 (Grammar & Parser Generator)
+# Capability Matrix — Stage 04 (Interpreter Playground)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests and the future web export; it is clearly labelled in the
@@ -15,7 +15,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Lexer/parser for indentation & braces, Unicode/Persian identifiers, Persian digits, comments, functions, lists, maps, operators, else-if | ✅ via IPC `parse_program` | ✅ TS mirror locked by shared fixtures | 18 shared parser fixtures (codes, positions, statement kinds) |
 | Friendly parser diagnostics EN/FA with line/column + suggestions and recovery | ✅ | ✅ | Never panics (proptest + prefix fuzzing) |
 | Try-your-syntax panel with AST + token views + RTL code option | ✅ | ✅ | `workspace.rtlCode` persisted + undoable |
-| Execution / interpreter / playground output | ❌ planned Stage 04 | ❌ planned Stage 04 | Parser panel clearly says grammar only |
+| Tree-walking interpreter (variables, functions/recursion, lists/maps, indexing, `len`, logic/arithmetic/comparison, short-circuit, step & recursion guards) | ✅ via IPC `run_program` | ✅ TS mirror locked by shared fixtures | 20 shared interpreter fixtures (output, variables, diagnostic code/position/permission) |
+| Playground output console, variables inspector, step trace + time-travel slider | ✅ | ✅ | 5,000 step budget; Previous/Next/Latest + range slider; Ctrl/Cmd+Enter to run |
+| Permission prompts for file/network built-ins | ✅ prompt + sandbox host | ⚠️ prompt shown; access unavailable with honest message | Allow once / Deny; browser stays fully sandboxed (documented) |
+| Sandboxed file read/write | ✅ desktop app-data `sandbox/` folder, relative paths only, 1 MB limit, symlink/traversal guards | ❌ unavailable (friendly E6011) | No OS access arises from interpreter core; `Host` boundary only |
+| Sandboxed network access | ⚠️ permission gate + friendly unavailable message | ❌ unavailable | Real network pack arrives Stage 08 / security hardening Stage 16 |
+| Execution features not yet supported | lists/maps read-only indexing, no closures/first-class functions, no class objects, bare `return` yields null | same | Documented clearly; later stages extend |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |
 | Build button / share / gallery | ❌ planned Stage 06/12 | ❌ planned Stage 12 | Not shown as fake controls |
 | Versioned IR (`irVersion: 1`) & project wrapper (`formatVersion: 1`) | ✅ | ✅ | Same JSON shapes; shared Rust/TS fixtures |

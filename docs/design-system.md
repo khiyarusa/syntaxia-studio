@@ -121,6 +121,22 @@ code-word language, nine words) and **Design choices**:
   in isolated token chips; status regions are `aria-live="polite"` and issues
   use the same bilingual diagnostic typography as validation.
 
+## Playground panel (Stage 04)
+
+- **Playground** card below “Try your syntax”: header with primary **Run
+  program** button (disabled when source empty or running), empty/ready states,
+  success callout, rose-tinted runtime issue cards with code/line/column and
+  hint, dark **Output** console (cream text on espresso, `aria-live`), compact
+  **Variables** rows (gold variable name, monospace value, RTL-safe `dir=auto`),
+  and **Time-travel steps** section with Previous/Next/Latest buttons, a gold
+  range slider, localized step kind + line/column and `Step X of Y` badge.
+- **Permission card**: warm gold-bordered prompt with icon, localized action
+  title (`Allow this program to read a file?`), sandbox explanation, Deny and
+  primary Allow once buttons; focuses via `role=alert`. Browser preview
+  explains that file/network access needs the Windows app instead of pretending.
+- New strings exist in both EN/FA, numbers follow Persian numerals preference,
+  and runtime location/step text is localized.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in
