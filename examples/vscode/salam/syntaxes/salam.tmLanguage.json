@@ -1,0 +1,45 @@
+{
+  "fileTypes": [
+    "salam"
+  ],
+  "name": "Salam Language",
+  "patterns": [
+    {
+      "match": "(#|//).*$",
+      "name": "comment.line.syntaxia"
+    },
+    {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.syntaxia",
+      "patterns": [
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.syntaxia"
+        }
+      ]
+    },
+    {
+      "match": "\\b[0-9\\u06F0-\\u06F9\\u0660-\\u0669]+(\\.[0-9\\u06F0-\\u06F9\\u0660-\\u0669]+)?\\b",
+      "name": "constant.numeric.syntaxia"
+    },
+    {
+      "match": "\\b(اگر|برگرد|بگذار|تا|درست|نادرست|وگرنه|چاپ|کار)\\b",
+      "name": "keyword.control.syntaxia"
+    },
+    {
+      "match": "([+\\-*/%]|[=<>!]=?|\\b(and|or|not)\\b)",
+      "name": "keyword.operator.syntaxia"
+    },
+    {
+      "match": "[\\p{L}_][\\p{L}\\p{N}_]*(?=\\s*\\()",
+      "name": "entity.name.function.syntaxia"
+    },
+    {
+      "match": "[\\p{L}_][\\p{L}\\p{N}_]*",
+      "name": "variable.other.syntaxia"
+    }
+  ],
+  "repository": {},
+  "scopeName": "source.salam"
+}

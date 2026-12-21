@@ -17,6 +17,7 @@ use syntaxia_ir::{
     SaveOutcome, UserError, IR_VERSION, PROJECT_FORMAT_VERSION,
 };
 use syntaxia_types::{check_program as compiler_check_program, TypeCheckResult};
+use syntaxia_vscode::{export_extension as codegen_export_extension, VscodeExportResult};
 use tauri::State;
 
 pub const CURRENT_PROJECT_ID: &str = "current";
@@ -120,6 +121,13 @@ pub fn export_web_inner(
     codegen_export_web(language, source, &builds_root.join("web"))
 }
 
+pub fn export_vscode_inner(
+    language: &LanguageDefinition,
+    builds_root: &Path,
+) -> VscodeExportResult {
+    codegen_export_extension(language, &builds_root.join("vscode"))
+}
+
 pub fn run_program_inner(
     language: &LanguageDefinition,
     source: &str,
@@ -200,6 +208,14 @@ pub fn export_web(
     source: String,
 ) -> WebExportResult {
     export_web_inner(&language, &source, &state.builds_root)
+}
+
+#[tauri::command]
+pub fn export_vscode_extension(
+    state: State<'_, AppState>,
+    language: LanguageDefinition,
+) -> VscodeExportResult {
+    export_vscode_inner(&language, &state.builds_root)
 }
 
 #[tauri::command]
@@ -394,5 +410,22 @@ mod tests {
         let html = std::fs::read_to_string(widget).expect("read widget");
         assert!(html.contains("Run / اجرا"));
         assert!(html.contains("WASM_BASE64"));
+    }
+
+    #[test]
+    fn vscode_export_command_writes_extension_folder_and_vsix() {
+        let dir = TempDir::new().unwrap();
+        let project = create_project_inner("salam").unwrap();
+        let result = export_vscode_inner(&project.language, dir.path());
+        assert!(result.ok, "{:?}", result.diagnostics);
+        let vsix = result.vsix_path.expect("vsix path");
+        assert!(vsix.ends_with("salam-0.1.0.vsix"));
+        let folder = result.folder_path.expect("folder path");
+        assert!(std::path::Path::new(&folder)
+            .join("syntaxes/salam.tmLanguage.json")
+            .exists());
+        let bytes = std::fs::read(&vsix).expect("read vsix");
+        assert_eq!(&bytes[..4], b"PK\x03\x04");
+        assert_eq!(result.files.len(), 9);
     }
 }

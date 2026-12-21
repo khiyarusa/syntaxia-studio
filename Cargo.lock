@@ -2864,6 +2864,7 @@ dependencies = [
  "syntaxia-interpreter",
  "syntaxia-ir",
  "syntaxia-types",
+ "syntaxia-vscode",
  "tauri",
  "tauri-build",
  "tempfile",
@@ -2878,6 +2879,16 @@ dependencies = [
  "serde_json",
  "syntaxia-compiler",
  "syntaxia-ir",
+]
+
+[[package]]
+name = "syntaxia-vscode"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "syntaxia-ir",
+ "tempfile",
 ]
 
 [[package]]

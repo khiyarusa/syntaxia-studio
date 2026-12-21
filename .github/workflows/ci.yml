@@ -55,10 +55,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Rust clippy (core)
-        run: cargo clippy -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen --all-targets -- -D warnings
+        run: cargo clippy -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode --all-targets -- -D warnings
 
       - name: Rust core tests (unit, integration, property)
-        run: cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
+        run: cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode
 
       - name: Validate runnable template example
         run: cargo run -p syntaxia-ir --example validate_templates

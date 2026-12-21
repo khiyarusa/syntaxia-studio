@@ -1,0 +1,32 @@
+{
+  "Function": {
+    "body": "کار ${1:name}(${2:args})\n\t${3:body}\n\tبرگرد ${4:value}",
+    "description": "Declare a function · تعریف تابع",
+    "prefix": "کار"
+  },
+  "If block": {
+    "body": "اگر ${1:condition}\n\t${2:body}",
+    "description": "Run code when a condition is true · اجرای شرطی",
+    "prefix": "اگر"
+  },
+  "If else block": {
+    "body": "اگر ${1:condition}\n\t${2:body}\nوگرنه\n\t${3:other}",
+    "description": "Two-way condition · شرط دوطرفه",
+    "prefix": "اگر else"
+  },
+  "Let variable": {
+    "body": "بگذار ${1:name} = ${2:value}",
+    "description": "Create a variable · ساختن متغیر",
+    "prefix": "بگذار"
+  },
+  "Print value": {
+    "body": "چاپ(${1:value})",
+    "description": "Print a value · چاپ یک مقدار",
+    "prefix": "چاپ"
+  },
+  "While loop": {
+    "body": "تا ${1:condition}\n\t${2:body}",
+    "description": "Repeat while a condition is true · حلقهٔ تکرار",
+    "prefix": "تا"
+  }
+}

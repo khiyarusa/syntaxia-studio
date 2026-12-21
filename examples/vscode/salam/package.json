@@ -1,0 +1,70 @@
+{
+  "activationEvents": [
+    "onLanguage:salam"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Formatters",
+    "Linters"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "syntaxia.salam.newFile",
+        "title": "Salam: New File"
+      }
+    ],
+    "configuration": {
+      "properties": {
+        "syntaxia.salam.diagnostics.enabled": {
+          "default": true,
+          "description": "Show basic bracket and string diagnostics for this language.",
+          "type": "boolean"
+        }
+      },
+      "title": "Salam Language"
+    },
+    "grammars": [
+      {
+        "language": "salam",
+        "path": "./syntaxes/salam.tmLanguage.json",
+        "scopeName": "source.salam"
+      }
+    ],
+    "languages": [
+      {
+        "aliases": [
+          "Salam",
+          "salam"
+        ],
+        "configuration": "./language-configuration.json",
+        "extensions": [
+          ".salam"
+        ],
+        "id": "salam"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "salam",
+        "path": "./snippets/salam.json"
+      }
+    ]
+  },
+  "description": "Syntax highlighting, snippets, diagnostics and formatter for Salam. A friendly Persian-keyword teaching language for your first programs and games.",
+  "displayName": "Salam Language",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "keywords": [
+    "syntaxia",
+    "salam",
+    "language"
+  ],
+  "license": "MIT",
+  "main": "./extension.js",
+  "name": "salam-language",
+  "publisher": "syntaxia-studio",
+  "version": "0.1.0"
+}
