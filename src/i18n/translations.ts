@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'Docs & examples · Stage 10',
+  stageBadge: 'Package manager · Stage 11',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -324,6 +324,23 @@ const en = {
     'File and network helpers aren’t available in native builds yet. They arrive with the stdlib packs.',
   nativeCompilerOutput: 'Compiler output',
   nativeCodeAria: 'Generated Rust source code',
+  packagesTitle: 'Library packages',
+  packagesIntro:
+    'Install helper libraries written in this language. The catalog is bundled offline and installs are saved locally.',
+  packagesEmpty: 'No packages for this language yet. Switch to Salam, Pixel or Core to try the bundled catalog.',
+  packageInstall: 'Install',
+  packageInstalling: 'Installing…',
+  packageUninstall: 'Uninstall',
+  packageInstalledBadge: 'Installed',
+  packageTryExample: 'Try example',
+  packageInsertHelpers: 'Insert helpers',
+  packageDependencies: 'Needs',
+  packageFunctions: 'Functions',
+  packageAllowSensitive: 'I reviewed the source — allow file and network helpers',
+  packageDiagnostics: 'Package messages',
+  packageExampleTitle: 'Example result',
+  packageNoExample: 'This package has no example.',
+  packageUninstalled: 'Package removed.',
   docsTitle: 'Docs & examples',
   docsIntro:
     'Auto-generated documentation and runnable examples that never go stale — run every example right here in your language.',
@@ -429,7 +446,7 @@ const en = {
   embedReady: 'Press Run to start',
   embedInvalidTitle: 'This embed link can’t be opened',
   embedNoShare: 'There is no shared project in this link. Ask for a fresh embed link.',
-  footerNote: 'Stage 10 · Docs & examples generator · White & gold workshop',
+  footerNote: 'Stage 11 · Package manager · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -451,7 +468,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'مستندات و نمونه‌ها · مرحلهٔ ۱۰',
+  stageBadge: 'مدیر بسته · مرحلهٔ ۱۱',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -760,6 +777,23 @@ export const fa: Record<MessageKey, string> = {
     'توابع فایل و شبکه هنوز در ساخت بومی در دسترس نیستند. این قابلیت‌ها با بسته‌های کتابخانهٔ استاندارد می‌آیند.',
   nativeCompilerOutput: 'خروجی کامپایلر',
   nativeCodeAria: 'کد منبع Rust تولیدشده',
+  packagesTitle: 'کتابخانه‌های کد',
+  packagesIntro:
+    'کتابخانه‌های کمکی نوشته‌شده با این زبان را نصب کن. فهرست آفلاین همراه برنامه است و نصب‌ها به‌صورت محلی ذخیره می‌شوند.',
+  packagesEmpty: 'هنوز بسته‌ای برای این زبان نیست. برای امتحان فهرست همراه، به سلام، پیکسل یا هسته برو.',
+  packageInstall: 'نصب',
+  packageInstalling: 'در حال نصب…',
+  packageUninstall: 'حذف',
+  packageInstalledBadge: 'نصب‌شده',
+  packageTryExample: 'امتحان نمونه',
+  packageInsertHelpers: 'درج کمک‌کننده‌ها',
+  packageDependencies: 'نیاز دارد به',
+  packageFunctions: 'تابع‌ها',
+  packageAllowSensitive: 'کد را بررسی کردم — اجازهٔ کمک‌کننده‌های فایل و شبکه',
+  packageDiagnostics: 'پیام‌های بسته',
+  packageExampleTitle: 'نتیجهٔ نمونه',
+  packageNoExample: 'این بسته نمونه‌ای ندارد.',
+  packageUninstalled: 'بسته حذف شد.',
   docsTitle: 'مستندات و نمونه‌ها',
   docsIntro:
     'مستندات خودکار و نمونه‌های اجرایی که هرگز کهنه نمی‌شوند — هر نمونه را همین‌جا با زبان خودت اجرا کن.',
@@ -865,7 +899,7 @@ export const fa: Record<MessageKey, string> = {
   embedReady: 'برای شروع اجرا را بزن',
   embedInvalidTitle: 'این پیوند جاسازی باز نمی‌شود',
   embedNoShare: 'پروژهٔ اشتراکی در این پیوند نیست. پیوند جاسازی تازه‌ای بگیر.',
-  footerNote: 'مرحلهٔ ۱۰ · سازندهٔ مستندات و نمونه‌ها · کارگاه سفید و طلایی',
+  footerNote: 'مرحلهٔ ۱۱ · مدیر بسته · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

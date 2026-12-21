@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -734,7 +734,7 @@ test.describe('Stage 07 WASM and web export', () => {
     expect(snippet).toContain('embed.html#share=');
     await expectNoAxeViolations(page);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-share-dialog-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-share-dialog-en.png'),
     });
 
     await dialog.getByRole('button', { name: 'Copy' }).first().click();
@@ -764,7 +764,7 @@ test.describe('Stage 07 WASM and web export', () => {
     await expect(embedPage.locator('.embed-output pre')).toHaveText('سلام دنیا');
     await expectNoAxeViolations(embedPage);
     await embedPage.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-embed-widget-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-embed-widget-fa.png'),
     });
 
     const brokenEmbed = await context.newPage();
@@ -821,7 +821,7 @@ test.describe('Stage 08 standard library packs', () => {
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-packs-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-packs-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -834,7 +834,7 @@ test.describe('Stage 08 standard library packs', () => {
     await expect(page.getByText(/در مرحلهٔ ۱۳/).first()).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-packs-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-packs-panel-fa.png'),
       animations: 'disabled',
     });
 
@@ -873,7 +873,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     await expect(page.getByText(/Publishing to the VS Code Marketplace needs your own/i)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.vscode-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-vscode-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-vscode-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -885,7 +885,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     await expect(page.getByRole('button', { name: /خروجی افزونهٔ VS Code/ })).toHaveCount(0);
     await expectNoAxeViolations(page);
     await page.locator('.vscode-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-vscode-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-vscode-panel-fa.png'),
       animations: 'disabled',
     });
   });
@@ -908,7 +908,7 @@ test.describe('Stage 10 docs and examples generator', () => {
     await expect(docs.locator('.docs-output pre')).toHaveText('Hello, Salam!');
     await expectNoAxeViolations(page);
     await docs.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-docs-guide-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-docs-guide-en.png'),
       animations: 'disabled',
     });
 
@@ -941,8 +941,78 @@ test.describe('Stage 10 docs and examples generator', () => {
     await docs.getByRole('button', { name: 'اجرای این گام' }).click();
     await expect(docs.locator('.docs-output pre')).toHaveText('2');
     await docs.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-10-docs-guide-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-11-docs-guide-fa.png'),
       animations: 'disabled',
     });
+  });
+});
+
+test.describe('Stage 11 package manager', () => {
+  test('installs packages, runs examples, persists lock, protects dependencies and is localized', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    const packages = page.locator('.packages-card');
+    await expect(packages.getByRole('heading', { name: 'Library packages' })).toBeVisible();
+    const greetings = packages
+      .locator('.package-card')
+      .filter({ has: page.getByRole('heading', { name: 'Salam Greetings' }) });
+    const polish = packages
+      .locator('.package-card')
+      .filter({ has: page.getByRole('heading', { name: 'Salam Polish' }) });
+    await expect(greetings).toBeVisible();
+    await expect(polish).toBeVisible();
+
+    await greetings.getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(greetings.getByText('Installed', { exact: true })).toBeVisible();
+    await greetings.getByRole('button', { name: 'Try example' }).click();
+    await expect(greetings.locator('.docs-output pre')).toHaveText('سلام دنیا');
+    await expectNoAxeViolations(page);
+    await packages.screenshot({
+      path: resolve(SHOTS_DIR, 'stage-11-packages-en.png'),
+      animations: 'disabled',
+    });
+
+    await polish.getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(polish.getByText('Installed', { exact: true })).toBeVisible();
+    await greetings.getByRole('button', { name: 'Uninstall' }).click();
+    await expect(greetings.getByText('E1105')).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('.packages-card').getByText('Library packages')).toBeVisible();
+    const reloadedPolish = page
+      .locator('.packages-card .package-card')
+      .filter({ has: page.getByRole('heading', { name: 'Salam Polish' }) });
+    await expect(reloadedPolish.getByText('Installed', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(
+      page.locator('.packages-card').getByRole('heading', { name: 'کتابخانه‌های کد' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator('.packages-card .package-card')
+        .filter({ has: page.getByRole('heading', { name: 'خوشامد سلام' }) }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.locator('.packages-card').screenshot({
+      path: resolve(SHOTS_DIR, 'stage-11-packages-fa.png'),
+      animations: 'disabled',
+    });
+  });
+
+  test('sensitive Pixel package needs explicit opt-in before install', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.template-card').filter({ hasText: 'Pixel' }).click();
+    await page.getByRole('button', { name: 'Start with Pixel' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Language identity' })).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    const net = page.locator('.packages-card .package-card').filter({ hasText: 'Pixel Net' });
+    await net.getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(net.locator('.diagnostic__code').filter({ hasText: 'W1101' })).toBeVisible();
+    await net.getByRole('checkbox', { name: /allow file and network helpers/i }).check();
+    await net.getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(net.getByText('Installed', { exact: true })).toBeVisible();
+    await expectNoAxeViolations(page);
   });
 });

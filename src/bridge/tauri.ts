@@ -19,6 +19,7 @@ import type {
   WebExportResult,
 } from './types';
 import { normalizeUserError } from './types';
+import type { PackageActionResult, PackageCatalogResult } from '../packages';
 
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {
@@ -61,6 +62,11 @@ export function createTauriBridge(): ProjectBridge {
       call<VscodeExportResult>('export_vscode_extension', { language }),
     exportDocs: (language: LanguageDefinition) =>
       call<DocsExportResult>('export_docs', { language }),
+    listPackages: () => call<PackageCatalogResult>('list_packages'),
+    installPackage: (packageId: string, allowSensitive = false) =>
+      call<PackageActionResult>('install_package', { packageId, allowSensitive }),
+    uninstallPackage: (packageId: string) =>
+      call<PackageActionResult>('uninstall_package', { packageId }),
   };
 }
 

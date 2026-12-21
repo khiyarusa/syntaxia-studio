@@ -40,6 +40,7 @@ import { ShareDialog } from './components/ShareDialog';
 import { PacksPanel } from './components/PacksPanel';
 import { VscodePanel } from './components/VscodePanel';
 import { DocsPanel } from './components/DocsPanel';
+import { PackagesPanel } from './components/PackagesPanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -582,6 +583,16 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   language={project.language}
                   onPackChange={(pack, value) =>
                     dispatch({ type: 'setPack', pack, value })
+                  }
+                />
+                <PackagesPanel
+                  bridge={bridge}
+                  language={project.language}
+                  onInsertCode={(code) =>
+                    dispatch({
+                      type: 'setPlaygroundCode',
+                      value: `${code}\n${project.workspace.playgroundCode}`,
+                    })
                   }
                 />
                 <ParserPanel

@@ -26,6 +26,14 @@ import { IR_VERSION } from './types';
 import { cloneTemplate, findTemplate, TEMPLATES } from '../templates';
 import { parseProgramLocal } from '../parser';
 import { runProgramLocal } from '../interpreter';
+import {
+  BUILTIN_PACKAGES,
+  parseLock,
+  resolveInstall,
+  resolveUninstall,
+  serializeLock,
+} from '../packages';
+import type { PackageActionResult, PackageCatalogResult } from '../packages';
 import { checkTypesLocal } from '../typeChecker';
 
 const KEY_PREFIX = 'syntaxia.studio.v1';
@@ -34,6 +42,7 @@ const JOURNAL_KEY = `${KEY_PREFIX}.journal`;
 const BACKUP_KEY = `${KEY_PREFIX}.backup`;
 const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
 const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
+const PACKAGES_KEY = `${KEY_PREFIX}.packages`;
 
 const DOCS_BROWSER_ERROR: Diagnostic = {
   code: 'E9100',
@@ -81,6 +90,7 @@ export const BROWSER_STORAGE_KEYS = {
   backup: BACKUP_KEY,
   corruptProject: CORRUPT_PROJECT_KEY,
   corruptJournal: CORRUPT_JOURNAL_KEY,
+  packages: PACKAGES_KEY,
 } as const;
 
 export interface StorageLike {
@@ -376,5 +386,81 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
         elapsedMs: 0,
       };
     },
+
+    async listPackages(): Promise<PackageCatalogResult> {
+      let raw: string | null = null;
+      try {
+        raw = store.getItem(PACKAGES_KEY);
+      } catch {
+        raw = null;
+      }
+      return { catalog: BUILTIN_PACKAGES, installed: parseLock(raw) };
+    },
+
+    async installPackage(
+      packageId: string,
+      allowSensitive = false,
+    ): Promise<PackageActionResult> {
+      const installedRaw = safePackageRead(store);
+      const installed = parseLock(installedRaw);
+      const result = resolveInstall(BUILTIN_PACKAGES, installed, packageId, allowSensitive);
+      if (!result.ok) return result;
+      try {
+        store.setItem(PACKAGES_KEY, serializeLock(result.installed));
+      } catch {
+        return {
+          ...result,
+          ok: false,
+          added: [],
+          diagnostics: [
+            ...result.diagnostics,
+            {
+              code: 'E1109',
+              severity: 'error',
+              packageId,
+              message: {
+                en: "We couldn't save the installed packages in this browser. Nothing changed.",
+                fa: 'نتوانستیم بسته‌های نصب‌شده را در این مرورگر ذخیره کنیم. چیزی تغییر نکرد.',
+              },
+            },
+          ],
+        };
+      }
+      return result;
+    },
+
+    async uninstallPackage(packageId: string): Promise<PackageActionResult> {
+      const installed = parseLock(safePackageRead(store));
+      const result = resolveUninstall(BUILTIN_PACKAGES, installed, packageId);
+      if (!result.ok) return result;
+      try {
+        store.setItem(PACKAGES_KEY, serializeLock(result.installed));
+      } catch {
+        return {
+          ...result,
+          ok: false,
+          diagnostics: [
+            {
+              code: 'E1109',
+              severity: 'error',
+              packageId,
+              message: {
+                en: "We couldn't save the installed packages in this browser. Nothing changed.",
+                fa: 'نتوانستیم بسته‌های نصب‌شده را در این مرورگر ذخیره کنیم. چیزی تغییر نکرد.',
+              },
+            },
+          ],
+        };
+      }
+      return result;
+    },
   };
+}
+
+function safePackageRead(store: StorageLike): string | null {
+  try {
+    return store.getItem(PACKAGES_KEY);
+  } catch {
+    return null;
+  }
 }

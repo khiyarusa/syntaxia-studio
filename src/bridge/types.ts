@@ -1,3 +1,5 @@
+import type { PackageActionResult, PackageCatalogResult } from '../packages';
+
 export type KeywordLanguage = 'en' | 'fa';
 
 export type TypingMode = 'dynamic' | 'inferred' | 'strict';
@@ -473,6 +475,9 @@ export interface ProjectBridge {
   exportWeb(language: LanguageDefinition, source: string): Promise<WebExportResult>;
   exportVscode(language: LanguageDefinition): Promise<VscodeExportResult>;
   exportDocs(language: LanguageDefinition): Promise<DocsExportResult>;
+  listPackages(): Promise<PackageCatalogResult>;
+  installPackage(packageId: string, allowSensitive?: boolean): Promise<PackageActionResult>;
+  uninstallPackage(packageId: string): Promise<PackageActionResult>;
 }
 
 export const IR_VERSION = 1;

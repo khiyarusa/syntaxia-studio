@@ -1120,3 +1120,65 @@ describe('Syntaxia Studio Stage 10 docs and examples', () => {
     expect(screen.getByText(/11 files · 6 runnable examples/)).toBeInTheDocument();
   });
 });
+
+describe('Syntaxia Studio Stage 11 package manager', () => {
+  it('installs packages with dependencies, runs examples, inserts helpers, and protects dependencies on uninstall', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(await screen.findByRole('heading', { name: 'Library packages' })).toBeInTheDocument();
+    const greetings = (
+      await screen.findByRole('heading', { name: 'Salam Greetings' })
+    ).closest('article') as HTMLElement;
+    expect(screen.getByRole('heading', { name: 'Salam Polish' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pixel Math' })).not.toBeInTheDocument();
+
+    await user.click(within(greetings).getByRole('button', { name: /^Install$/ }));
+    expect(await within(greetings).findByText('Installed')).toBeInTheDocument();
+    await user.click(within(greetings).getByRole('button', { name: 'Try example' }));
+    expect(await within(greetings).findByText('سلام دنیا')).toBeInTheDocument();
+
+    await user.click(within(greetings).getByRole('button', { name: 'Insert helpers' }));
+    expect((screen.getByLabelText('Program source') as HTMLTextAreaElement).value).toContain(
+      'کار خوشامد',
+    );
+
+    const polish = screen
+      .getByRole('heading', { name: 'Salam Polish' })
+      .closest('article') as HTMLElement;
+    await user.click(within(polish).getByRole('button', { name: /^Install$/ }));
+    await waitFor(() =>
+      expect(within(polish).getByText('Installed')).toBeInTheDocument(),
+    );
+    expect(within(greetings).getByText('Installed')).toBeInTheDocument();
+    await user.click(within(polish).getByRole('button', { name: 'Try example' }));
+    expect(await within(polish).findByText('سلام دنیا!')).toBeInTheDocument();
+
+    await user.click(within(greetings).getByRole('button', { name: 'Uninstall' }));
+    expect(await within(greetings).findByText('E1105')).toBeInTheDocument();
+    await user.click(within(polish).getByRole('button', { name: 'Uninstall' }));
+    await waitFor(() =>
+      expect(within(polish).queryByText('Installed')).not.toBeInTheDocument(),
+    );
+    await user.click(within(greetings).getByRole('button', { name: 'Uninstall' }));
+    await waitFor(() =>
+      expect(within(greetings).queryByText('Installed')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('blocks sensitive packages until the user reviews and opts in', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Pixel');
+    const net = (
+      await screen.findByRole('heading', { name: /Pixel Net/ })
+    ).closest('article') as HTMLElement;
+    await user.click(within(net).getByRole('button', { name: /^Install$/ }));
+    expect(within(net).getAllByText(/opt in before installing/i).length).toBeGreaterThan(0);
+    await user.click(
+      within(net).getByRole('checkbox', { name: /allow file and network helpers/i }),
+    );
+    await user.click(within(net).getByRole('button', { name: /^Install$/ }));
+    expect(await within(net).findByText('Installed')).toBeInTheDocument();
+  });
+});

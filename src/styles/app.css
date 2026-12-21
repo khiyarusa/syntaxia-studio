@@ -4454,3 +4454,129 @@ body.embed-page {
     transition: none;
   }
 }
+
+/* ---------- Stage 11: package manager ---------- */
+
+.packages-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-warm);
+}
+
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.package-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 16px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.package-card.is-installed {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--color-border));
+  box-shadow: 0 6px 18px rgba(139, 101, 8, 0.08);
+}
+
+.package-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.package-card__top h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+.package-version {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.package-desc,
+.package-meta,
+.package-deps {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.package-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.73rem;
+}
+
+.package-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.package-deps {
+  font-size: 0.74rem;
+}
+
+.package-fn-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.76rem;
+}
+
+.package-fn-list code {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+}
+
+.package-security {
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--color-border));
+  background: var(--color-tint);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.package-security ul {
+  margin: 5px 0 6px;
+  padding-inline-start: 18px;
+}
+
+.package-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.package-consent input {
+  margin-top: 3px;
+}
