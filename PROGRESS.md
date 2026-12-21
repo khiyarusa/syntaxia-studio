@@ -4,9 +4,9 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **3 / 20** (Stage 00 · Foundation, Stage 01 · Cute Shell Design System, Stage 02 · Language IR Designer Core)
-- Current stage: **Stage 03 · Grammar & Parser Generator** (starting next)
-- Last updated: 2026-12-20
+- Completed stages: **4 / 20** (Stage 00 · Foundation, Stage 01 · Cute Shell Design System, Stage 02 · Language IR Designer Core, Stage 03 · Grammar & Parser Generator)
+- Current stage: **Stage 04 · Interpreter Playground** (next)
+- Last updated: 2026-12-21
 
 ---
 
@@ -485,8 +485,154 @@ Stage 00/01 screenshots remain archived.
 
 ---
 
-## Stage 03 · Grammar & Parser Generator — next
+## Stage 03 · Grammar & Parser Generator — ✅ Complete (2026-12-21)
 
-Not started yet. Will generate lexer/parser from the IR with full Unicode and
-Persian identifiers, friendly recovery diagnostics and fix suggestions per
-docs/04, docs/28, without weakening Stages 00–02.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50723730907>
+- Commit verified: `33cb966` (`docs: stage 03 grammar and parser docs and decisions`)
+- **Web, core & accessibility (Ubuntu)** — success (1m49s): ESLint, typecheck,
+  127 Vitest tests, build, Rust fmt, clippy for `syntaxia-ir` +
+  `syntaxia-compiler`, core tests (17 unit + 5 property + 6 template + 2
+  fixtures + compiler 6 parser cases + 4 property/fuzz tests), template
+  validator + parse demo examples, 12 Playwright flows incl. Stage 03 parser
+  flows and axe scans on EN/FA/dark/error states.
+- **Windows desktop app (Tauri 2)** — success (5m18s): workspace clippy/tests
+  (including `parse_program` command tests) and `tauri build` exe + NSIS
+  installer.
+
+### Implementation plan
+
+- **Rust**: new `crates/syntaxia-compiler` (grammar generator, lexer, parser,
+  AST/result types); additive `WorkspaceState.rtlCode`; W1007 keyword/logic-word
+  collision warning + fixtures; Tauri `parse_program` command (7 IPC total).
+- **TypeScript**: mirror parser `src/parser.ts` with identical AST/diagnostic
+  shapes; shared fixtures `examples/fixtures/parser-cases.json` (18 cases);
+  `ParserPanel` with source textarea, sample insertion, live status, issue
+  cards, AST/token expert details and RTL code toggle; reducer actions for
+  workspace code/RTL with undo/redo and autosave.
+- **Risks**: parser panics/loops on malformed input; Rust/TS semantic drift;
+  indentation/brace block recovery mistakes; disabled features/operators
+  silently accepted; source loss on crash; keyboard undo colliding with textarea.
+- **Test strategy**: 18 shared parser fixtures executed by Rust and TS
+  (acceptance, statement kinds, exact diagnostic codes + line/column), Rust
+  AST/precedence/grammar/Persian tests, proptest arbitrary Unicode/braces
+  panic-freedom, prefix-truncation recovery test, long/deep input test; TS
+  parser unit tests; App component tests for sample parse, diagnostics, undo,
+  persistence, disabled feature, Persian UI; Playwright Stage 03 flows + axe.
+
+### What was built
+
+- **IR-driven grammar & parser**: `generate_grammar` produces EBNF with actual
+  keywords, block style, enabled operators/features, comments and Unicode
+  identifier note; lexer supports Unicode/Persian identifiers, Persian digits
+  in numbers (normalized), string escapes, `//`/`#` comments, indentation
+  INDENT/DEDENT or braces, comments/blank lines safe; recursive-descent parser
+  supports let, assignment, print, if/else/else-if, while, function, return,
+  calls, lists, maps, unary/binary precedence (or < and < equality <
+  comparison < additive < multiplicative < unary), boolean/string/number/
+  identifier/grouping; feature/operator gating (`E5006`/`E5007`), keyword as
+  name (`E5009`), return outside function (`E5012`), indentation mismatch
+  (`E5003`), unterminated string (`E5002`), unexpected character (`E5001`),
+  missing tokens (`E5005`), block errors (`E5008`), too-large number (`E5011`),
+  recovery at statement boundaries, bilingual messages + hints, deterministic
+  sorting, no panics.
+- **Parser panel**: center-canvas card below designer; empty state + “Insert
+  sample program” using the same IR-driven sample; live status; success callout
+  with statement/token counts; issue list with code, line/column localized
+  digits and suggestions; expandable AST JSON and token chips; persisted RTL
+  code display option (`workspace.rtlCode`) with explicit `dir`; workspace
+  source/flag undoable/reset across launches and crash-safe.
+- **W1007**: keyword spellings colliding with `and`/`or`/`not` when logic
+  operators are on produce a warning with one-click rename fix (shared fixture).
+- **Rust ↔ TS parity**: parser fixtures and validation fixtures run against both
+  implementations; browser preview and E2E exercise the TS mirror while Windows
+  CI exercises the Rust command.
+- **Docs/screenshots**: README/FA, development parser semantics & architecture,
+  design-system parser panel, capability matrix (execution explicitly planned
+  Stage 04), changelog, decisions D-0013/0014/0015, Stage 03 screenshots.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stages 00–02 gates kept green; Ubuntu + Windows CI green
+  before Stage 04; Stage 03 scope described honestly (grammar only, no
+  execution).
+- **architecture-guardian**: compiler crate consumes IR only; grammar generator
+  derives from IR; AST/parse result serializable; shared fixture files as
+  contract; no new capability/permission; additive workspace field.
+- **compiler-guardian / type-system-checker**: panic-free parser (proptest +
+  prefixes + long/deep inputs), deterministic diagnostics, recovery at
+  statement boundaries, keyword/feature/operator validation locked by fixtures;
+  full type system remains Stage 05.
+- **codegen-parity**: parser mirror parity locked by shared fixtures (documented
+  in D-0013, unification Stage 07); no codegen backends yet.
+- **bug-hunter**: fixed lexer indentation-mismatch recovery creating a stray
+  DEDENT that produced a second error (now mismatched indent dedents safely to
+  the nearest reliable block); fixture expectation for unterminated string
+  updated to include the missing-`)` follow-up error; removed dead
+  `keyword_lookup` and unused imports; verified Rust and TS parser agree on all
+  18 cases including Persian offsets.
+- **test-engineer**: 18 parser fixtures, 25 additional Vitest tests (127 total),
+  2 new Playwright flows (12 total), Rust compiler tests + proptest; grammar
+  generator and AST serialization tests.
+- **cute-ux-guardian**: friendly parser panel with sample insertion, clear
+  success state, warm issue cards with actionable suggestions, gold token chips,
+  no raw stack traces; honest copy that programs do not run yet.
+- **accessibility-checker**: labelled textarea/checkbox, native focus rings,
+  `aria-live` parser results, localized line/column, axe zero violations on
+  parser success/error states and Persian parser UI, reduced motion preserved.
+- **i18n-rtl-checker**: all new strings in EN/FA dictionaries; Persian parser
+  messages and numbers (خط ۱، ستون ۱۳) tested; RTL code display toggle persisted;
+  RTL screenshots/overflow/axe green.
+- **docs-examples-writer**: parse demo runnable example, parser fixtures as
+  executable docs, README/FA, development, design system, capability matrix,
+  changelog, decisions.
+- **performance-optimizer**: no performance claims; production JS 353.2 KB
+  (106.9 KB gzip), CSS 101.6 KB (30.7 KB gzip); parser linear-time scan for typical inputs; no benchmark
+  claims.
+- **security-auditor**: parser treats all source as untrusted data, no
+  eval/exec/network/filesystem, no panics; CSP unchanged; one new IPC command
+  with typed JSON args/results; no secrets.
+- **release-manager**: Windows build/test/installer pipeline green with new
+  compiler crate included in workspace.
+- **growth-community**: no new community surface; parser panel makes creating/
+  sharing language syntax more tangible for future gallery.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-03-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-03-welcome-fa.png) |
+| Editor + designer + Try your syntax | ![Editor EN](docs/screenshots/stage-03-editor-en.png) | ![Editor FA](docs/screenshots/stage-03-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-03-editor-dark-en.png) | — |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI tests Rust parser
+  + `parse_program` command and builds exe/NSIS; interactive manual Windows
+  walkthrough remains tracked for Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (compiler demo, parser fixtures,
+  README/FA, development, design system, capability matrix, changelog,
+  decisions).
+- [x] Persian RTL and accessibility checked (Persian parser UI/messages/offset
+  parity, RTL code display, axe scans, keyboard flow).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Grammar only: no execution/interpreter, variable inspector, step debugger or
+  sandboxed I/O yet — Stage 04.
+- Operator symbols and logic words are canonical (`+ - * / %`,
+  comparisons, `and/or/not`); customizable operator symbols are future IR work.
+- Visual block canvas zoom/minimap remain deferred as tracked in capability
+  matrix.
+
+---
+
+## Stage 04 · Interpreter Playground — next
+
+Not started yet. Will build the tree-walking interpreter, live playground,
+step debugger/variable inspector/time-travel and sandboxed file/network
+permission prompts per docs/06, docs/15, docs/27, without weakening Stages
+00–03.
