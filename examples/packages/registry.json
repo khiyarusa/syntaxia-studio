@@ -1,0 +1,101 @@
+[
+  {
+    "id": "salam-greetings",
+    "version": "1.0.0",
+    "name": { "en": "Salam Greetings", "fa": "خوشامد سلام" },
+    "description": {
+      "en": "A friendly greeting helper for Salam programs.",
+      "fa": "کمک‌کنندهٔ خوشامدگویی دوستانه برای برنامه‌های سلام."
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "languageId": "salam",
+    "dependencies": [],
+    "functions": [
+      {
+        "name": "خوشامد",
+        "params": ["نام"],
+        "summary": { "en": "Returns a Persian greeting for a name.", "fa": "یک سلام فارسی برای نام برمی‌گرداند." }
+      }
+    ],
+    "example": "چاپ(خوشامد(\"دنیا\"))\n",
+    "source": "کار خوشامد(نام)\n  برگرد \"سلام \" + نام\n"
+  },
+  {
+    "id": "salam-polish",
+    "version": "1.1.0",
+    "name": { "en": "Salam Polish", "fa": "آراستن سلام" },
+    "description": {
+      "en": "Adds a formal greeting built on Salam Greetings.",
+      "fa": "یک سلام رسمی بر پایهٔ خوشامد سلام اضافه می‌کند."
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "languageId": "salam",
+    "dependencies": [{ "id": "salam-greetings", "constraint": "^1.0.0" }],
+    "functions": [
+      {
+        "name": "رسمی",
+        "params": ["نام"],
+        "summary": { "en": "Returns a formal greeting with an exclamation mark.", "fa": "یک سلام رسمی با علامت تعجب برمی‌گرداند." }
+      }
+    ],
+    "example": "چاپ(رسمی(\"دنیا\"))\n",
+    "source": "کار رسمی(نام)\n  برگرد خوشامد(نام) + \"!\"\n"
+  },
+  {
+    "id": "pixel-math",
+    "version": "1.2.0",
+    "name": { "en": "Pixel Math", "fa": "ریاضی پیکسل" },
+    "description": {
+      "en": "Square and average helpers for Pixel games.",
+      "fa": "کمک‌کننده‌های مربع و میانگین برای بازی‌های پیکسل."
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [],
+    "functions": [
+      { "name": "square", "params": ["x"], "summary": { "en": "Multiplies a number by itself.", "fa": "عدد را در خودش ضرب می‌کند." } },
+      { "name": "average", "params": ["a", "b"], "summary": { "en": "Average of two numbers.", "fa": "میانگین دو عدد." } }
+    ],
+    "example": "draw(square(6) + average(2, 4))\n",
+    "source": "def square(x) {\n  give x * x\n}\ndef average(a, b) {\n  give (a + b) / 2\n}\n"
+  },
+  {
+    "id": "pixel-net",
+    "version": "0.1.0",
+    "name": { "en": "Pixel Net (needs opt-in)", "fa": "شبکهٔ پیکسل (نیاز به تأیید)" },
+    "description": {
+      "en": "A small helper that fetches a web address. Flagged by the security scan so you can review it before installing.",
+      "fa": "کمک‌کنندهٔ کوچکی که یک نشانی وب را می‌گیرد. بازبینی امنیتی آن را نشان می‌دهد تا پیش از نصب بررسی کنی."
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [],
+    "functions": [
+      { "name": "ping", "params": ["url"], "summary": { "en": "Fetches text from a web address (needs network permission).", "fa": "متن را از نشانی وب می‌گیرد (نیاز به اجازهٔ شبکه)." } }
+    ],
+    "example": "draw(ping(\"https://example.com\"))\n",
+    "source": "def ping(url) {\n  give fetch(url)\n}\n"
+  },
+  {
+    "id": "core-utils",
+    "version": "2.0.0",
+    "name": { "en": "Core Utils", "fa": "کمک‌کننده‌های هسته" },
+    "description": {
+      "en": "Typed helpers for strict Core languages.",
+      "fa": "کمک‌کننده‌های نوع‌دار برای زبان‌های سخت‌گیر هسته."
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "languageId": "core",
+    "dependencies": [],
+    "functions": [
+      { "name": "double", "params": ["n"], "summary": { "en": "Doubles a number.", "fa": "عدد را دو برابر می‌کند." } }
+    ],
+    "example": "print(double(21))\n",
+    "source": "fn double(n: number): number {\n  return n * 2\n}\n"
+  }
+]

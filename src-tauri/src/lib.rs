@@ -16,6 +16,7 @@ pub fn run() {
                 store,
                 data_dir.join("sandbox"),
                 data_dir.join("builds"),
+                data_dir.join("packages"),
             ));
             Ok(())
         })
@@ -33,6 +34,9 @@ pub fn run() {
             commands::export_web,
             commands::export_vscode_extension,
             commands::export_docs,
+            commands::list_packages,
+            commands::install_package,
+            commands::uninstall_package,
             commands::check_program,
         ])
         .run(tauri::generate_context!())

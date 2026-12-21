@@ -2867,6 +2867,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "syntaxia-packages"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "syntaxia-interpreter",
+ "syntaxia-ir",
+ "tempfile",
+]
+
+[[package]]
 name = "syntaxia-studio"
 version = "0.1.0"
 dependencies = [
@@ -2876,6 +2887,7 @@ dependencies = [
  "syntaxia-docs",
  "syntaxia-interpreter",
  "syntaxia-ir",
+ "syntaxia-packages",
  "syntaxia-types",
  "syntaxia-vscode",
  "tauri",

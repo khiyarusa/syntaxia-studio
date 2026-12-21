@@ -1,0 +1,211 @@
+[
+  {
+    "id": "edge-ok",
+    "version": "1.0.0",
+    "name": {
+      "en": "Edge OK",
+      "fa": "لبه سالم"
+    },
+    "description": {
+      "en": "A valid package.",
+      "fa": "یک بستهٔ معتبر."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [],
+    "functions": [
+      {
+        "name": "ok",
+        "params": [],
+        "summary": {
+          "en": "Returns 1.",
+          "fa": "۱ برمی‌گرداند."
+        }
+      }
+    ],
+    "example": "draw(ok())\n",
+    "source": "def ok() {\n  give 1\n}\n"
+  },
+  {
+    "id": "edge-old-dep",
+    "version": "1.0.0",
+    "name": {
+      "en": "Old dep",
+      "fa": "وابستگی قدیمی"
+    },
+    "description": {
+      "en": "Needs a missing major version.",
+      "fa": "به نسخهٔ اصلی ناموجود نیاز دارد."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [
+      {
+        "id": "edge-ok",
+        "constraint": "^2.0.0"
+      }
+    ],
+    "functions": [
+      {
+        "name": "old",
+        "params": [],
+        "summary": {
+          "en": "Test helper.",
+          "fa": "کمک‌کنندهٔ آزمایشی."
+        }
+      }
+    ],
+    "example": "draw(old())\n",
+    "source": "def old() {\n  give 0\n}\n"
+  },
+  {
+    "id": "edge-missing-dep",
+    "version": "1.0.0",
+    "name": {
+      "en": "Missing dep",
+      "fa": "وابستگی گم‌شده"
+    },
+    "description": {
+      "en": "Depends on a package that is not in the catalog.",
+      "fa": "به بسته‌ای وابسته است که در فهرست نیست."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [
+      {
+        "id": "ghost-package",
+        "constraint": ">=1.0.0"
+      }
+    ],
+    "functions": [
+      {
+        "name": "ghost",
+        "params": [],
+        "summary": {
+          "en": "Test helper.",
+          "fa": "کمک‌کنندهٔ آزمایشی."
+        }
+      }
+    ],
+    "example": "draw(ghost())\n",
+    "source": "def ghost() {\n  give 0\n}\n"
+  },
+  {
+    "id": "cycle-a",
+    "version": "1.0.0",
+    "name": {
+      "en": "Cycle A",
+      "fa": "چرخه الف"
+    },
+    "description": {
+      "en": "Part of a dependency cycle.",
+      "fa": "بخشی از یک چرخهٔ وابستگی."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [
+      {
+        "id": "cycle-b",
+        "constraint": "*"
+      }
+    ],
+    "functions": [
+      {
+        "name": "a",
+        "params": [],
+        "summary": {
+          "en": "Test helper.",
+          "fa": "کمک‌کنندهٔ آزمایشی."
+        }
+      }
+    ],
+    "example": "draw(a())\n",
+    "source": "def a() {\n  give 1\n}\n"
+  },
+  {
+    "id": "cycle-b",
+    "version": "1.0.0",
+    "name": {
+      "en": "Cycle B",
+      "fa": "چرخه ب"
+    },
+    "description": {
+      "en": "Part of a dependency cycle.",
+      "fa": "بخشی از یک چرخهٔ وابستگی."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [
+      {
+        "id": "cycle-a",
+        "constraint": "*"
+      }
+    ],
+    "functions": [
+      {
+        "name": "b",
+        "params": [],
+        "summary": {
+          "en": "Test helper.",
+          "fa": "کمک‌کنندهٔ آزمایشی."
+        }
+      }
+    ],
+    "example": "draw(b())\n",
+    "source": "def b() {\n  give 2\n}\n"
+  },
+  {
+    "id": "edge-bad-version",
+    "version": "v1",
+    "name": {
+      "en": "Bad version",
+      "fa": "نسخهٔ نامعتبر"
+    },
+    "description": {
+      "en": "Invalid semver and id shape.",
+      "fa": "نسخه‌بندی و شناسهٔ نامعتبر."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [],
+    "functions": [],
+    "example": "",
+    "source": "def bad() {\n  give 0\n}\n"
+  },
+  {
+    "id": "edge-paths",
+    "version": "1.0.0",
+    "name": {
+      "en": "Edge Paths",
+      "fa": "مسیرهای لبه"
+    },
+    "description": {
+      "en": "Uses file and network helpers in source.",
+      "fa": "از کمک‌کننده‌های فایل و شبکه استفاده می‌کند."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [],
+    "functions": [
+      {
+        "name": "read",
+        "params": [
+          "name"
+        ],
+        "summary": {
+          "en": "Reads.",
+          "fa": "می‌خواند."
+        }
+      }
+    ],
+    "example": "draw(1)\n",
+    "source": "def read(name) {\n  give readFile(name)\n}\n"
+  }
+]

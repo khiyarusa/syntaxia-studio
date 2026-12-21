@@ -14,8 +14,12 @@ use syntaxia_docs::{export_docs as codegen_export_docs, DocsExportResult};
 use syntaxia_interpreter::{run_program_with_host, RunOptions, RunResult, SandboxHost};
 use syntaxia_ir::templates::{all_templates, find_template};
 use syntaxia_ir::{
-    validate_language, Diagnostic, LanguageDefinition, LoadOutcome, ProjectFile, ProjectStore,
-    SaveOutcome, UserError, IR_VERSION, PROJECT_FORMAT_VERSION,
+    validate_language, Diagnostic, LanguageDefinition, LoadOutcome, LocalizedText, ProjectFile,
+    ProjectStore, SaveOutcome, UserError, IR_VERSION, PROJECT_FORMAT_VERSION,
+};
+use syntaxia_packages::{
+    builtin_registry, load_lock, resolve_install, resolve_uninstall, save_lock,
+    PackageActionResult, PackageCatalogResult,
 };
 use syntaxia_types::{check_program as compiler_check_program, TypeCheckResult};
 use syntaxia_vscode::{export_extension as codegen_export_extension, VscodeExportResult};
@@ -27,14 +31,21 @@ pub struct AppState {
     store: ProjectStore,
     sandbox_root: PathBuf,
     builds_root: PathBuf,
+    packages_root: PathBuf,
 }
 
 impl AppState {
-    pub fn new(store: ProjectStore, sandbox_root: PathBuf, builds_root: PathBuf) -> Self {
+    pub fn new(
+        store: ProjectStore,
+        sandbox_root: PathBuf,
+        builds_root: PathBuf,
+        packages_root: PathBuf,
+    ) -> Self {
         Self {
             store,
             sandbox_root,
             builds_root,
+            packages_root,
         }
     }
 }
@@ -133,6 +144,66 @@ pub fn export_docs_inner(language: &LanguageDefinition, builds_root: &Path) -> D
     codegen_export_docs(language, &builds_root.join("docs"))
 }
 
+fn package_storage_error(package_id: &str, detail: String) -> syntaxia_packages::PackageDiagnostic {
+    syntaxia_packages::PackageDiagnostic {
+        code: "E1109".to_string(),
+        severity: "error".to_string(),
+        package_id: package_id.to_string(),
+        message: LocalizedText::new(
+            format!("We couldn't save the package list. {detail}"),
+            format!("نتوانستیم فهرست بسته‌ها را ذخیره کنیم. {detail}"),
+        ),
+    }
+}
+
+pub fn list_packages_inner(packages_root: &Path) -> PackageCatalogResult {
+    PackageCatalogResult {
+        catalog: builtin_registry(),
+        installed: load_lock(&packages_root.join("lock.json")),
+    }
+}
+
+pub fn install_package_inner(
+    packages_root: &Path,
+    package_id: &str,
+    allow_sensitive: bool,
+) -> PackageActionResult {
+    let lock_path = packages_root.join("lock.json");
+    let installed = load_lock(&lock_path);
+    let mut result = resolve_install(
+        &builtin_registry(),
+        &installed,
+        package_id,
+        None,
+        allow_sensitive,
+    );
+    if result.ok {
+        if let Err(error) = save_lock(&lock_path, &result.installed) {
+            result.ok = false;
+            result.added.clear();
+            result
+                .diagnostics
+                .push(package_storage_error(package_id, error));
+        }
+    }
+    result
+}
+
+pub fn uninstall_package_inner(packages_root: &Path, package_id: &str) -> PackageActionResult {
+    let lock_path = packages_root.join("lock.json");
+    let installed = load_lock(&lock_path);
+    let mut result = resolve_uninstall(&builtin_registry(), &installed, package_id);
+    if result.ok {
+        if let Err(error) = save_lock(&lock_path, &result.installed) {
+            result.ok = false;
+            result
+                .diagnostics
+                .push(package_storage_error(package_id, error));
+        }
+    }
+    result
+}
+
 pub fn run_program_inner(
     language: &LanguageDefinition,
     source: &str,
@@ -226,6 +297,29 @@ pub fn export_vscode_extension(
 #[tauri::command]
 pub fn export_docs(state: State<'_, AppState>, language: LanguageDefinition) -> DocsExportResult {
     export_docs_inner(&language, &state.builds_root)
+}
+
+#[tauri::command]
+pub fn list_packages(state: State<'_, AppState>) -> PackageCatalogResult {
+    list_packages_inner(&state.packages_root)
+}
+
+#[tauri::command]
+pub fn install_package(
+    state: State<'_, AppState>,
+    package_id: String,
+    allow_sensitive: Option<bool>,
+) -> PackageActionResult {
+    install_package_inner(
+        &state.packages_root,
+        &package_id,
+        allow_sensitive.unwrap_or(false),
+    )
+}
+
+#[tauri::command]
+pub fn uninstall_package(state: State<'_, AppState>, package_id: String) -> PackageActionResult {
+    uninstall_package_inner(&state.packages_root, &package_id)
 }
 
 #[tauri::command]
@@ -452,5 +546,36 @@ mod tests {
             .exists());
         assert!(result.example_count >= 6);
         assert!(result.files.len() >= 12);
+    }
+
+    #[test]
+    fn package_commands_resolve_dependencies_scan_and_persist_lock() {
+        let dir = TempDir::new().unwrap();
+        let installed = install_package_inner(dir.path(), "salam-polish", false);
+        assert!(installed.ok, "{:?}", installed.diagnostics);
+        assert_eq!(installed.added.len(), 2);
+        assert_eq!(installed.installed.len(), 2);
+        assert!(dir.path().join("lock.json").exists());
+        let catalog = list_packages_inner(dir.path());
+        assert_eq!(catalog.installed.len(), 2);
+        assert!(catalog.catalog.iter().any(|pkg| pkg.id == "salam-polish"));
+
+        let blocked = uninstall_package_inner(dir.path(), "salam-greetings");
+        assert!(!blocked.ok);
+        assert_eq!(blocked.diagnostics[0].code, "E1105");
+
+        let removed = uninstall_package_inner(dir.path(), "salam-polish");
+        assert!(removed.ok);
+        assert_eq!(removed.installed.len(), 1);
+
+        let sensitive = install_package_inner(dir.path(), "pixel-net", false);
+        assert!(!sensitive.ok);
+        assert_eq!(sensitive.diagnostics[0].code, "W1101");
+        let allowed = install_package_inner(dir.path(), "pixel-net", true);
+        assert!(allowed.ok);
+        assert!(allowed
+            .installed
+            .iter()
+            .any(|entry| entry.id == "pixel-net"));
     }
 }
