@@ -190,7 +190,9 @@ export function PackagesPanel({ bridge, language, onInsertCode }: PackagesPanelP
                         </li>
                       ))}
                     </ul>
-                    {warnings.some((finding) => finding.code === 'W1101') && (
+                    {warnings.some(
+                      (finding) => finding.code === 'W1101' || finding.code === 'W1103',
+                    ) && (
                       <label className="package-consent">
                         <input
                           type="checkbox"
@@ -202,7 +204,11 @@ export function PackagesPanel({ bridge, language, onInsertCode }: PackagesPanelP
                             }))
                           }
                         />
-                        <span>{t('packageAllowSensitive')}</span>
+                        <span>
+                          {warnings.some((finding) => finding.code === 'W1101')
+                            ? t('packageAllowSensitive')
+                            : t('packageAllowHidden')}
+                        </span>
                       </label>
                     )}
                   </div>

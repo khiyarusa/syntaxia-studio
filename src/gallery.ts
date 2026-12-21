@@ -4,6 +4,7 @@ import galleryJson from '../examples/gallery/languages.json';
 import type { LanguageDefinition, LocalizedText, ProjectFile } from './bridge/types';
 import { parseProjectJson } from './projectFile';
 import { validateLanguage } from './validation';
+import { containsBidiControls } from './packages';
 
 export interface GalleryExample {
   id: string;
@@ -109,6 +110,12 @@ export function parseGalleryBundle(raw: string): GalleryBundleResult {
     );
   }
   const entry = envelope.entry as Record<string, unknown> | undefined;
+  if (typeof entry === 'object' && entry !== null && containsBidiControls(JSON.stringify(entry))) {
+    return invalidBundle(
+      'This language bundle contains hidden bidirectional text control characters. Nothing was imported.',
+      'این بستهٔ زبان کاراکترهای کنترلی دوسویهٔ پنهان دارد. چیزی وارد نشد.',
+    );
+  }
   if (typeof entry !== 'object' || entry === null) {
     return invalidBundle(
       'This language bundle has no language entry. Nothing was imported.',

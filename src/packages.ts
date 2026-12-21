@@ -168,6 +168,20 @@ function warning(packageId: string, code: string, en: string, fa: string): Packa
   return { code, severity: 'warning', packageId, message: local(en, fa) };
 }
 
+const BIDI_CONTROL_CODES = new Set<number>([
+  0x061c, 0x200e, 0x200f, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067,
+  0x2068, 0x2069,
+]);
+
+/** Hidden bidirectional control characters (Trojan Source style). ZWNJ is allowed. */
+export function containsBidiControls(text: string): boolean {
+  for (const ch of text) {
+    const code = ch.codePointAt(0);
+    if (code !== undefined && BIDI_CONTROL_CODES.has(code)) return true;
+  }
+  return false;
+}
+
 export function scanPackage(manifest: PackageManifest): PackageDiagnostic[] {
   const findings: PackageDiagnostic[] = [];
   const invalid: string[] = [];
@@ -203,6 +217,26 @@ export function scanPackage(manifest: PackageManifest): PackageDiagnostic[] {
         'W1101',
         `This package uses file or network helpers (${risky.join(', ')}). Review its source and opt in before installing.`,
         `این بسته از کمک‌کننده‌های فایل یا شبکه استفاده می‌کند (${risky.join('، ')}). کد آن را بررسی کن و پیش از نصب تأیید بده.`,
+      ),
+    );
+  }
+  const sensitiveTexts = [
+    manifest.source,
+    manifest.example,
+    manifest.name.en,
+    manifest.name.fa,
+    manifest.description.en,
+    manifest.description.fa,
+    manifest.author,
+    ...manifest.functions.flatMap((fn) => [fn.name, fn.summary.en, fn.summary.fa]),
+  ];
+  if (sensitiveTexts.some((text) => containsBidiControls(text))) {
+    findings.push(
+      warning(
+        manifest.id,
+        'W1103',
+        'This package contains hidden bidirectional text control characters. Review its source carefully before installing.',
+        'این بسته کاراکترهای کنترلی دوسویهٔ پنهان دارد. پیش از نصب کد آن را با دقت بررسی کن.',
       ),
     );
   }
@@ -317,7 +351,12 @@ export function resolveInstall(
         if (manifest) {
           for (const finding of scanPackage(manifest)) {
             diagnostics.push(finding);
-            if (finding.code === 'W1101' && !allowSensitive) return false;
+            if (
+              (finding.code === 'W1101' || finding.code === 'W1103') &&
+              !allowSensitive
+            ) {
+              return false;
+            }
           }
           selected.set(id, manifest);
           return true;
@@ -358,7 +397,10 @@ export function resolveInstall(
       if (finding.severity === 'error') {
         diagnostics.push(finding);
         ok = false;
-      } else if (finding.code === 'W1101' && !allowSensitive) {
+      } else if (
+        (finding.code === 'W1101' || finding.code === 'W1103') &&
+        !allowSensitive
+      ) {
         diagnostics.push(finding);
         ok = false;
       } else {

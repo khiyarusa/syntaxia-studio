@@ -227,6 +227,17 @@ fn valid_package_id(id: &str) -> bool {
             .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '-')
 }
 
+/// Hidden bidirectional control characters (Trojan Source style) that can make
+/// source code or names display differently from how they execute.
+pub fn contains_bidi_controls(text: &str) -> bool {
+    text.chars().any(|ch| {
+        matches!(
+            ch as u32,
+            0x061C | 0x200E | 0x200F | 0x202A..=0x202E | 0x2066..=0x2069
+        )
+    })
+}
+
 /// Validate a manifest and scan its source for risky helpers.
 pub fn scan_package(manifest: &PackageManifest) -> Vec<PackageDiagnostic> {
     let mut findings = Vec::new();
@@ -291,6 +302,31 @@ pub fn scan_package(manifest: &PackageManifest) -> Vec<PackageDiagnostic> {
                 "این بسته از کمک‌کننده‌های فایل یا شبکه استفاده می‌کند ({}). کد آن را بررسی کن و پیش از نصب تأیید بده.",
                 risky.join("، ")
             ),
+        ));
+    }
+    let mut sensitive_texts: Vec<&str> = vec![
+        manifest.source.as_str(),
+        manifest.example.as_str(),
+        manifest.name.en.as_str(),
+        manifest.name.fa.as_str(),
+        manifest.description.en.as_str(),
+        manifest.description.fa.as_str(),
+        manifest.author.as_str(),
+    ];
+    for function in &manifest.functions {
+        sensitive_texts.push(function.name.as_str());
+        sensitive_texts.push(function.summary.en.as_str());
+        sensitive_texts.push(function.summary.fa.as_str());
+    }
+    if sensitive_texts
+        .iter()
+        .any(|text| contains_bidi_controls(text))
+    {
+        findings.push(warning(
+            "W1103",
+            &manifest.id,
+            "This package contains hidden bidirectional text control characters. Review its source carefully before installing.".to_string(),
+            "این بسته کاراکترهای کنترلی دوسویهٔ پنهان دارد. پیش از نصب کد آن را با دقت بررسی کن.".to_string(),
         ));
     }
     if manifest.source.len() > 20_000 {
@@ -431,7 +467,7 @@ pub fn resolve_install(
                     .find(|package| package.id == id && package.version == *version)
                 {
                     for finding in scan_package(manifest) {
-                        if finding.code == "W1101" && !allow_sensitive {
+                        if matches!(finding.code.as_str(), "W1101" | "W1103") && !allow_sensitive {
                             diagnostics.push(finding);
                             return false;
                         }
@@ -489,7 +525,7 @@ pub fn resolve_install(
             if finding.severity == "error" {
                 ok = false;
                 diagnostics.push(finding);
-            } else if finding.code == "W1101" && !allow_sensitive {
+            } else if matches!(finding.code.as_str(), "W1101" | "W1103") && !allow_sensitive {
                 diagnostics.push(finding);
                 ok = false;
             } else {
@@ -728,6 +764,14 @@ mod tests {
         assert!(!satisfies("0.3.0", "^0.2.0"));
         assert!(satisfies("1.0.0", "*"));
         assert!(!satisfies("v1", "^1.0.0"));
+    }
+
+    #[test]
+    fn bidi_controls_are_detected_but_persian_zwnj_is_allowed() {
+        assert!(contains_bidi_controls("hello \u{202E} world"));
+        assert!(contains_bidi_controls("\u{2066}"));
+        assert!(!contains_bidi_controls("می‌شود"));
+        assert!(!contains_bidi_controls("سلام دنیا"));
     }
 
     #[test]

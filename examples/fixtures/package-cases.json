@@ -7,8 +7,12 @@
     "packageId": "pixel-math",
     "allowSensitive": false,
     "expectedOk": true,
-    "expectedAdded": ["pixel-math@1.2.0"],
-    "expectedInstalled": ["pixel-math@1.2.0"],
+    "expectedAdded": [
+      "pixel-math@1.2.0"
+    ],
+    "expectedInstalled": [
+      "pixel-math@1.2.0"
+    ],
     "expectedCodes": []
   },
   {
@@ -19,8 +23,14 @@
     "packageId": "salam-polish",
     "allowSensitive": false,
     "expectedOk": true,
-    "expectedAdded": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
-    "expectedInstalled": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
+    "expectedAdded": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
+    "expectedInstalled": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
     "expectedCodes": []
   },
   {
@@ -33,7 +43,9 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["W1101"]
+    "expectedCodes": [
+      "W1101"
+    ]
   },
   {
     "name": "allows sensitive package after opt-in",
@@ -43,9 +55,15 @@
     "packageId": "pixel-net",
     "allowSensitive": true,
     "expectedOk": true,
-    "expectedAdded": ["pixel-net@0.1.0"],
-    "expectedInstalled": ["pixel-net@0.1.0"],
-    "expectedCodes": ["W1101"]
+    "expectedAdded": [
+      "pixel-net@0.1.0"
+    ],
+    "expectedInstalled": [
+      "pixel-net@0.1.0"
+    ],
+    "expectedCodes": [
+      "W1101"
+    ]
   },
   {
     "name": "unknown package is friendly",
@@ -57,7 +75,9 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["E1106"]
+    "expectedCodes": [
+      "E1106"
+    ]
   },
   {
     "name": "missing dependency is reported",
@@ -69,7 +89,9 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["E1102"]
+    "expectedCodes": [
+      "E1102"
+    ]
   },
   {
     "name": "version conflict is reported",
@@ -81,7 +103,9 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["E1104"]
+    "expectedCodes": [
+      "E1104"
+    ]
   },
   {
     "name": "dependency cycle is reported",
@@ -93,7 +117,9 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["E1103"]
+    "expectedCodes": [
+      "E1103"
+    ]
   },
   {
     "name": "invalid manifest is rejected",
@@ -105,7 +131,9 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["E1101"]
+    "expectedCodes": [
+      "E1101"
+    ]
   },
   {
     "name": "file helper package needs opt-in",
@@ -117,43 +145,64 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["W1101"]
+    "expectedCodes": [
+      "W1101"
+    ]
   },
   {
     "name": "reinstalling an installed package is idempotent",
     "catalog": "main",
-    "installed": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
+    "installed": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
     "action": "install",
     "packageId": "salam-polish",
     "allowSensitive": false,
     "expectedOk": true,
     "expectedAdded": [],
-    "expectedInstalled": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
+    "expectedInstalled": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
     "expectedCodes": []
   },
   {
     "name": "uninstall removes an unused package",
     "catalog": "main",
-    "installed": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
+    "installed": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
     "action": "uninstall",
     "packageId": "salam-polish",
     "allowSensitive": false,
     "expectedOk": true,
     "expectedAdded": [],
-    "expectedInstalled": ["salam-greetings@1.0.0"],
+    "expectedInstalled": [
+      "salam-greetings@1.0.0"
+    ],
     "expectedCodes": []
   },
   {
     "name": "uninstall refuses removing a required dependency",
     "catalog": "main",
-    "installed": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
+    "installed": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
     "action": "uninstall",
     "packageId": "salam-greetings",
     "allowSensitive": false,
     "expectedOk": false,
     "expectedAdded": [],
-    "expectedInstalled": ["salam-greetings@1.0.0", "salam-polish@1.1.0"],
-    "expectedCodes": ["E1105"]
+    "expectedInstalled": [
+      "salam-greetings@1.0.0",
+      "salam-polish@1.1.0"
+    ],
+    "expectedCodes": [
+      "E1105"
+    ]
   },
   {
     "name": "uninstall unknown package is friendly",
@@ -165,6 +214,40 @@
     "expectedOk": false,
     "expectedAdded": [],
     "expectedInstalled": [],
-    "expectedCodes": ["E1106"]
+    "expectedCodes": [
+      "E1106"
+    ]
+  },
+  {
+    "name": "hidden bidi controls block install by default",
+    "catalog": "edge",
+    "installed": [],
+    "action": "install",
+    "packageId": "edge-bidi",
+    "allowSensitive": false,
+    "expectedOk": false,
+    "expectedAdded": [],
+    "expectedInstalled": [],
+    "expectedCodes": [
+      "W1103"
+    ]
+  },
+  {
+    "name": "bidi package allowed after explicit opt-in",
+    "catalog": "edge",
+    "installed": [],
+    "action": "install",
+    "packageId": "edge-bidi",
+    "allowSensitive": true,
+    "expectedOk": true,
+    "expectedAdded": [
+      "edge-bidi@1.0.0"
+    ],
+    "expectedInstalled": [
+      "edge-bidi@1.0.0"
+    ],
+    "expectedCodes": [
+      "W1103"
+    ]
   }
 ]

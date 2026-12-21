@@ -207,5 +207,33 @@
     ],
     "example": "draw(1)\n",
     "source": "def read(name) {\n  give readFile(name)\n}\n"
+  },
+  {
+    "id": "edge-bidi",
+    "version": "1.0.0",
+    "name": {
+      "en": "Edge Bidi",
+      "fa": "دوسویه لبه"
+    },
+    "description": {
+      "en": "Contains hidden bidirectional control characters in source.",
+      "fa": "دارای کاراکترهای کنترلی دوسویهٔ پنهان در کد."
+    },
+    "author": "Tests",
+    "license": "MIT",
+    "languageId": "pixel",
+    "dependencies": [],
+    "functions": [
+      {
+        "name": "bidi",
+        "params": [],
+        "summary": {
+          "en": "Returns 3.",
+          "fa": "۳ برمی‌گرداند."
+        }
+      }
+    ],
+    "example": "draw(bidi())\n",
+    "source": "def bidi() {\n  // ‮ reversed comment\n  give 3\n}\n"
   }
 ]

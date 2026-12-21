@@ -95,6 +95,16 @@ describe('stage 12 community gallery', () => {
           },
         },
       }),
+      JSON.stringify({
+        formatVersion: 1,
+        kind: 'syntaxia-language',
+        entry: {
+          ...nava,
+          examples: [
+            { ...nava.examples[0], source: 'print("hi")\n// \u202ereversed' },
+          ],
+        },
+      }),
     ];
     for (const input of badInputs) {
       const result = parseGalleryBundle(input);

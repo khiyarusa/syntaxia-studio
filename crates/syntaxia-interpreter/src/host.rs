@@ -103,6 +103,43 @@ impl Host for DefaultHost {
     }
 }
 
+fn is_reserved_device_name(part: &std::ffi::OsStr) -> bool {
+    let Some(text) = part.to_str() else {
+        return false;
+    };
+    let stem = text
+        .split('.')
+        .next()
+        .unwrap_or(text)
+        .trim()
+        .to_ascii_uppercase();
+    matches!(
+        stem.as_str(),
+        "CON"
+            | "PRN"
+            | "AUX"
+            | "NUL"
+            | "COM1"
+            | "COM2"
+            | "COM3"
+            | "COM4"
+            | "COM5"
+            | "COM6"
+            | "COM7"
+            | "COM8"
+            | "COM9"
+            | "LPT1"
+            | "LPT2"
+            | "LPT3"
+            | "LPT4"
+            | "LPT5"
+            | "LPT6"
+            | "LPT7"
+            | "LPT8"
+            | "LPT9"
+    )
+}
+
 const MAX_SANDBOX_FILE_BYTES: u64 = 1_000_000;
 
 /// File-system host limited to a dedicated sandbox directory. It rejects
@@ -130,6 +167,15 @@ impl SandboxHost {
         if path_text.trim().is_empty() {
             return Err(HostError::Failed("Use a non-empty file name.".into()));
         }
+        if path_text.contains('\0')
+            || path_text.contains(':')
+            || path_text.starts_with('/')
+            || path_text.starts_with('\\')
+        {
+            return Err(HostError::Failed(
+                "Only relative file names inside the sandbox are allowed.".into(),
+            ));
+        }
         let path = Path::new(path_text);
         if path.is_absolute() {
             return Err(HostError::Failed(
@@ -138,7 +184,13 @@ impl SandboxHost {
         }
         for component in path.components() {
             match component {
-                Component::Normal(_) => {}
+                Component::Normal(part) => {
+                    if is_reserved_device_name(part) {
+                        return Err(HostError::Failed(
+                            "That file name is reserved by the system. Choose another name.".into(),
+                        ));
+                    }
+                }
                 _ => {
                     return Err(HostError::Failed(
                         "The path must stay inside the sandbox folder.".into(),
