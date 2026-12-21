@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **18 / 20** (Stages 00–17 complete; Milestone 3 reached)
-- Current stage: **Stage 18 · Advanced Language Features** (next)
+- Completed stages: **19 / 20** (Stages 00–18 complete; Milestone 3 reached)
+- Current stage: **Stage 19 · Extreme Performance** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -2229,7 +2229,79 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 18 · Advanced Language Features — next
+## Stage 18 · Advanced Language Features — ✅ Complete (2026-12-21)
 
-Not yet started. Will add advanced language features (classes/async/modules or
-per docs stage) with parity, tests, docs and honest capability updates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50917249458>
+- Commits verified: `ce0e7af`.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  286 Vitest tests, build, security checks, Rust fmt/clippy, eight-crate tests,
+  performance budgets, 32 Playwright flows.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests incl.
+  native/WASM index-assignment conformance, Tauri exe + NSIS + release manifest.
+
+### What was built
+
+- **Mutable lists/maps via index assignment**: new AST/statement
+  `IndexAssign { name, index, value }` (`indexAssign` in TS) parsed from
+  `name[index] = value` in Rust + TS parsers; friendly bilingual E5005 for
+  missing `]`/`=` and assignment-operator gating preserved.
+- **Semantics & parity**: Rust interpreter `assign_index_value` and TS mirror
+  mutate lists in place (whole in-range index; E6012 out-of-range, E6002 wrong
+  index type) and maps insert/overwrite text keys (E6002 wrong key), reject
+  scalar/text targets (E6002), E6001/unknown vars, and leave data unchanged on
+  errors. Type checkers add E7004/E7008/E7020/E7021 checks for list/map element
+  and index/key types. Native/WASM runtime template gains `value_index_set`;
+  codegen emits guarded `value_index_set(&mut ident, &index, value)?`; numeric
+  fast path rejects IndexAssign and falls back safely. Golden generated Rust
+  regenerated for template change.
+- **Tests/examples**: parser fixture (`indexAssign` kinds), 5 interpreter
+  fixtures, 5 type fixtures, one three-way conformance program (interpreter ↔
+  native exe ↔ WASM byte-identical), runnable
+  `examples/features/list-map-mutation.syntaxia` tested in `stdlib_examples.rs`.
+  Vitest rose to 286 (fixture loops); record_property? no. All prior golden,
+  budgets and E2E flows remain green.
+- **Docs/honesty**: new `docs/advanced-features.md` (syntax, semantics, errors,
+  type rules, backend parity, tests, deferred scope), README/FA, capability
+  matrix updated (list/map mutation supported; classes/async runtime, generic
+  custom types, closures, flow narrowing, Persian builtin aliases explicitly
+  deferred), development guide, CHANGELOG, D-0048/D-0049. No UI strings/IPC
+  needed; parser diagnostics already bilingual.
+
+### Self-review highlights
+
+- **bug-hunter**: updated exhaustive Rust match sites (`fast_numeric`,
+  typechecker, interpreter, codegen) after adding AST variant; verified failed
+  index writes leave variables unchanged; checked parser recovery diagnostics;
+  examples test asserts exact sorted-map/list output.
+- **codegen-parity**: conformance program exercises mutated list/map
+  display/JSON output across all three backends; fast path safely excluded.
+- **honesty**: did not oversell classes/async/closures; capability matrix and
+  copilot warnings remain truthful; scope decision recorded.
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs parser/
+  interpreter/type/native/WASM conformance tests and builds installer; manual
+  walkthrough tracked Stage 17 checklist.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (docs/advanced-features.md, example
+  file, fixtures, conformance, golden, README/FA, guides, decisions).
+- [x] Persian RTL and accessibility checked (bilingual parser/type/runtime
+  diagnostics covered by shared fixtures; E2E/axe suite unchanged and green).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Still deferred/documented: classes/async runtime objects, generic custom
+  types, first-class closures/anonymous functions, flow-sensitive narrowing,
+  localized Persian builtin aliases, live canvas/UI renderers.
+
+---
+
+## Stage 19 · Extreme Performance — next
+
+Not yet started (final stage). Will push performance further (typed/unboxed
+functions, larger benchmark suites, Windows/release performance evidence,
+budgets/regression gates) and complete final milestone/release documentation.
