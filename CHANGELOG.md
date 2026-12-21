@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Stage 05 — Type System
+- Added `syntaxia-types` crate: gradual type checker for dynamic (skipped),
+  inferred and strict modes; type annotations, nullable (`T?`), inline/named
+  unions, list/map generics, generic functions, structs, enums, null-safety,
+  bilingual diagnostics with hints and concrete examples (E7001–E7020).
+- Extended parser/AST with type annotations, generic type parameters, nullable
+  and union type syntax, `null` literal, struct literals (`Point { x: 1 }`),
+  postfix member access (`p.x`, `Status.Ok`), and matching interpreter runtime
+  values (`null`, structs, enums) plus TS mirrors; parser/interpreter fixtures
+  expanded (23 parser, 21 interpreter cases).
+- Extended IR with additive `types` definitions (structs/enums/unions) and
+  validation E1010–E1012 (invalid/duplicate names, bad fields/variants/unknown
+  types, cycles with one-click `setTypes` repair); templates ship sample types;
+  legacy projects default to empty definitions. Added Custom types editor with
+  add/edit/remove and undo/autosave.
+- Added 9th Tauri IPC command `check_program` and browser mirror; Playground
+  type gate with inferred type chips, example snippets, Run blocked on type
+  errors; strict-mode sample program includes annotations automatically.
+- Added 25 shared Rust ↔ TS type fixtures, 56 new Vitest assertions (211 total),
+  4 new Playwright flows (19 total), and Stage 05 EN/FA/dark screenshots.
+
 ### Stage 04 — Interpreter Playground
 - Added `syntaxia-interpreter` crate: sandboxed tree-walking interpreter with
   arithmetic/comparison/logic (short-circuit), strings, lists/maps, indexing,

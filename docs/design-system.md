@@ -137,6 +137,22 @@ code-word language, nine words) and **Design choices**:
 - New strings exist in both EN/FA, numbers follow Persian numerals preference,
   and runtime location/step text is localized.
 
+## Type system UI (Stage 05)
+
+- **Custom types editor** inside Design choices: warm-bordered type blocks with
+  a gold kind chip (Struct/Enum/Union), compact name input, × remove action,
+  struct field rows (name + monospace type + remove + add field), comma-
+  separated enum variants and union member types, and add buttons. All inputs
+  have localized accessible names including the owning type.
+- **Type check box** in the Playground: dashed neutral notice for Dynamic
+  mode, checking status, green success callout with mode + inferred type chips,
+  or rose error block with localized issue cards (code, line/column, message,
+  hint, and an `Example:` code snippet) plus a friendly note that Run is blocked
+  until types are fixed.
+- **Strict sample preview**: sample code adds `: text`, `: number`,
+  `list<number>` annotations in Strict mode, highlighted with a soft blue type
+  token colour inside the dark code window.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

@@ -323,3 +323,64 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 05/18 if assignment to indexed elements or slices are
   added.
 
+## D-0019 — Gradual typing modes and inference scope (Stage 05)
+
+- **Context:** docs/05 asks for optional gradual typing (dynamic, inferred,
+  strict) with primitives, lists, maps, structs, enums, unions, generics and
+  null-safety, plus plain-language errors with examples.
+- **Options:** (a) full Hindley–Milner inference with type variables; (b) simple
+  local inference over expressions/variables with explicit annotations for
+  function contracts, generics and null-safety.
+- **Decision:** (b). Dynamic skips static checks. Inferred infers variable,
+  expression, list/map, call-result and indexing types; annotations are
+  optional. Strict additionally requires annotations on variables (E7001) and
+  function parameters (E7002). Unannotated parameters/returns are treated as
+  `any`; generic functions use declared `<T>` parameters with structural
+  argument binding and return substitution; `any` is an explicit escape hatch.
+  Null-safety (feature flag) gates `T?`, null literal assignment and `E7010`;
+  without it nullable syntax reports E7011. Full flow-sensitive narrowing and
+  class/async object types remain future work (capability matrix).
+- **Consequences:** Predictable, explainable rules for beginners and experts;
+  no hidden unification surprises; fixtures lock Rust/TS behavior. Later
+  stages can add narrowing without breaking existing valid programs.
+- **Revisit:** Stage 18 advanced features or when flow-sensitive types are
+  requested; keep `examples/fixtures/type-cases.json` as contract.
+
+## D-0020 — Type definitions in IR with setTypes guided repair (Stage 05)
+
+- **Context:** Structs, enums and unions need a source of truth in the
+  Language Definition IR, validation must guide invalid/cyclic choices, and
+  existing projects must keep loading.
+- **Decision:** Add additive `types` field (empty default) with struct fields,
+  enum variants and union member type strings. Validation adds E1010 (invalid/
+  reserved/duplicate type names), E1011 (field/variant/member naming and type
+  references) and E1012 (cyclic definitions). All fixes use a single
+  `FixAction::SetTypes` payload carrying a corrected copy of the type table,
+  so one-click repair works uniformly in Rust/TS/UI and stays undoable. Cycle
+  detection reports the reacting field/member and replaces it with `any`
+  through a guided fix; detection covers structs and unions (enums have no
+  references). Templates ship examples; legacy projects default empty.
+- **Consequences:** Type definitions stay declarative and version-compatible;
+  cycle repair is non-destructive and editable. `SetTypes` is a larger fix
+  payload but simple and robust.
+- **Revisit:** Stage 29 if named generic custom types or migrations change the
+  type definition schema.
+
+## D-0021 — Parser/interpreter mirror for annotations, null, structs and enums (Stage 05)
+
+- **Context:** Type checking programs needs syntax for annotations, null,
+  struct literals and member/enum access, and the Playground browser preview
+  must run the same programs as the Windows app.
+- **Decision:** Extend Rust parser/AST and interpreter with type annotations
+  (`let`, params, returns, generic params), nullable/union type syntax, `null`,
+  `Point { field: value }` struct literals (when a matching struct exists in
+  IR), postfix member access (`p.x`, `Status.Ok`), runtime struct/enum values
+  and guarded errors E6017/E6018; mirror all of it in TypeScript and lock
+  behavior with expanded parser (23) and interpreter (21) fixtures. Real
+  TypeScript mirror remains until Stage 07 WASM unification.
+- **Consequences:** Typed programs work identically in desktop IPC and browser
+  preview; runtime remains dynamic and protects against invalid member/field
+  access even if checks are skipped in Dynamic mode.
+- **Revisit:** Stage 07 replaces TS mirrors with shared WASM core; Stage 18
+  extends custom type syntax.
+

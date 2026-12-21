@@ -7,10 +7,25 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۰۴ · زمین بازی مفسر ✅
+## وضعیت — مرحلهٔ ۰۵ · سیستم نوع ✅
 
-مرحله‌های ۰۰ تا ۰۴ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۰۵ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **سیستم نوع تدریجی**: حالت‌های پویا / استنتاجی / سخت‌گیر؛ حاشیه‌نویسی نوع
+  اختیاری برای متغیرها و تابع‌ها (`let x: number`، `number?`، `number | text`،
+  `list<number>`، `map<text>`)، تابع‌های جنریک (`function identity<T>(value: T): T`)،
+  ساختارها، شمارشی‌ها، اتحادها و اجرای ایمنی تهی. خطاهای نوع دوزبانه با خط/ستون،
+  راهنمای کوتاه و نمونهٔ مشخص ارائه می‌شوند؛ بررسی نوع از طریق نهمین فرمان IPC
+  (`check_program`) و آینهٔ مرورگر با فایل‌های آزمون مشترک انجام می‌شود. ویرایشگر
+  «نوع‌های سفارشی» در طراح امکان افزودن/ویرایش/حذف ساختار، شمارشی و اتحاد را
+  می‌دهد و تعریف‌های چرخه‌ای/نامعتبر را با یک کلیک اصلاح می‌کند (E1010–E1012).
+- **زمین بازی نوع‌دار**: در حالت استنتاجی/سخت‌گیر، زمین بازی قبل از اجرا نوع‌ها
+  را بررسی می‌کند، نوع‌های استنتاج‌شده را نشان می‌دهد و در صورت خطا اجرا را با
+  پیام دوستانه متوقف می‌کند. `null`، مقدار ساختار (`Point { x: 1, y: 2 }`) و
+  حالت شمارشی (`Status.Ok`) در تحلیل‌گر، مفسر و بررسی‌کنندهٔ نوع کار می‌کنند.
+- **نمونه‌های سخت‌گیر معتبر**: دکمهٔ «درج برنامهٔ نمونه» در حالت سخت‌گیر
+  حاشیه‌نویسی نوع را خودکار اضافه می‌کند تا نمونه همیشه قابل اجرا باشد.
 
 - **مفسر درختی در جعبهٔ شنی و زمین بازی**: اجرای امن برنامه‌ها با سقف گام و
   محدودیت بازگشت؛ کنسول خروجی؛ بازرس متغیرها؛ رد کامل گام‌ها با دکمه‌های
@@ -56,11 +71,11 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (زمین بازی مرحلهٔ ۰۴) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (سیستم نوع مرحلهٔ ۰۵) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-04-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-04-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-05-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-05-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-04-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-04-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-05-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-05-editor-dark-en.png) |
 
 تصاویر مراحل قبلی (`stage-00-*` تا `stage-03-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
@@ -75,10 +90,10 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۱۵۵ آزمون Vitest
-npm run test:e2e                          # ۱۵ جریان Playwright
+npm test                                  # ۲۱۱ آزمون Vitest
+npm run test:e2e                          # ۱۹ جریان Playwright
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo

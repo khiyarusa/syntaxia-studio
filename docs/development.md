@@ -38,16 +38,37 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (15 flows) writes fresh Stage 04 screenshots to
+The Playwright suite (19 flows) writes fresh Stage 05 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 155 tests
-across validation/parser/interpreter fixture parity, reducer/history, browser
-storage/project normalization, i18n/formatting, tokens/contrast, theme helpers
-and App flows. Rust runs `syntaxia-ir` tests, `syntaxia-compiler` parser tests
-and `syntaxia-interpreter` fixtures, sandbox host tests, trace tests and
-proptest panic-freedom tests.
+`wcag21aa` on English, Persian and dark-mode screens. Vitest runs 211 tests
+across validation/parser/interpreter/type fixture parity, reducer/history,
+browser storage/project normalization, i18n/formatting, tokens/contrast,
+theme helpers and App flows. Rust runs `syntaxia-ir` tests,
+`syntaxia-compiler` parser tests, `syntaxia-interpreter` fixtures/sandbox/trace
+tests and `syntaxia-types` checker fixtures.
+
+### Type system semantics (Stage 05)
+
+Modes: `dynamic` skips static checking; `inferred` checks expressions,
+operators, calls, assignments, indexing, struct/enum access, annotations and
+inferred variable types; `strict` additionally requires explicit annotations on
+variables (E7001) and function parameters (E7002). Annotations support
+`number`, `text`, `boolean`, `any`, `null`, `list<T>`, `map<T>`, nullable
+`T?` (requires the null-safety feature, else E7011), unions `A | B`, custom
+structs/enums/unions, and generic type parameters declared on functions
+(`function identity<T>(value: T): T`). Unannotated function parameters are
+treated as `any`; unannotated return types are `any` until annotated (documented
+in D-0019). Custom type definitions live in IR `types` and are validated with
+E1010–E1012 including cyclic detection with one-click `setTypes` repair.
+Error codes: E7001 missing variable type, E7002 missing param type, E7003
+unknown type, E7004 undefined variable, E7005 undefined function, E7006
+arity, E7007 argument type, E7008 assignment type, E7009 operator type, E7010
+null-safety violation, E7011 nullable without null-safety, E7012 struct
+literal/field, E7013 member/variant access, E7014 return type, E7016 type
+argument arity, E7020 indexing. Diagnostics include hint + example and are
+locked by 25 shared `examples/fixtures/type-cases.json` fixtures.
 
 ### Interpreter & sandbox semantics (Stage 04)
 
@@ -104,10 +125,12 @@ crates/syntaxia-compiler/  Rust front-end
 crates/syntaxia-interpreter/ Sandboxed runtime
   ├─ host.rs               Host trait, Permissions, DefaultHost, SandboxHost
   └─ interpreter.rs        tree-walker, trace/time-travel, runtime diagnostics
-src-tauri/                 Tauri 2 shell + 8 IPC commands (app_info,
+crates/syntaxia-types/     Gradual type checker (dynamic/inferred/strict),
+                           type resolution, inference, generics, examples
+src-tauri/                 Tauri 2 shell + 9 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
-                           run_program)
+                           run_program, check_program)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures

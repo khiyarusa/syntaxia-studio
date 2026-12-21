@@ -8,10 +8,26 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 04 · Interpreter Playground ✅
+## Status — Stage 05 · Type System ✅
 
-Stages 00–04 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–05 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Gradual type system**: dynamic / inferred / strict modes; optional type
+  annotations on variables and functions (`let x: number`, `name: text`,
+  `list<number>`, `map<text>`, `number?`, `number | text`), generic functions
+  (`function identity<T>(value: T): T`), structs, enums, unions, and null-safety
+  enforcement. Plain-language bilingual type errors include line/column, a
+  one-line hint and a concrete example; type checking runs through the 9th Tauri
+  IPC command (`check_program`) and a fixture-locked browser mirror. The
+  designer has a Custom types editor (add/edit/remove structs, enums, unions)
+  with guided one-click repair for cyclic/invalid definitions (E1010–E1012).
+- **Typed playground**: before running in Inferred/Strict mode the Playground
+  checks types, shows inferred variable types, and blocks running on type
+  errors with friendly feedback. `null`, struct literals (`Point { x: 1, y: 2 }`)
+  and enum variants (`Status.Ok`) work in parser, interpreter and type checker.
+- **Verified strict samples**: `Insert sample program` adds type annotations
+  automatically in Strict mode so beginners always get a runnable example.
 
 - **Sandboxed tree-walking interpreter & playground**: run programs safely with
   a step limit and recursion guard; output console; variables inspector; full
@@ -60,11 +76,11 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 04 playground) | Editor — Persian RTL |
+| Editor — English (Stage 05 type system) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-04-editor-en.png) | ![Persian editor](docs/screenshots/stage-04-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-05-editor-en.png) | ![Persian editor](docs/screenshots/stage-05-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-04-welcome-en.png) | ![Dark editor](docs/screenshots/stage-04-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-05-welcome-en.png) | ![Dark editor](docs/screenshots/stage-05-editor-dark-en.png) |
 
 Older stage screenshots (`stage-00-*` … `stage-03-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
@@ -79,10 +95,10 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (155)
-npm run test:e2e                          # Playwright UI/RTL/a11y (15 flows)
+npm test                                  # Vitest unit/component tests (211)
+npm run test:e2e                          # Playwright UI/RTL/a11y (19 flows)
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
@@ -98,10 +114,11 @@ design, parser semantics and CI details.
 crates/syntaxia-ir/       Versioned IR, validation, fixes, templates, storage
 crates/syntaxia-compiler/ IR-driven lexer, parser, AST, grammar generator
 crates/syntaxia-interpreter/ Sandboxed interpreter, trace, host permissions
+crates/syntaxia-types/    Gradual type checker (dynamic/inferred/strict)
 src/                      React + TypeScript UI (designer, parser, playground, i18n)
-src-tauri/                Tauri 2 Windows shell + 8 IPC commands
+src-tauri/                Tauri 2 Windows shell + 9 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
-examples/fixtures/        Shared validation, parser + interpreter fixtures (Rust ↔ TS)
+examples/fixtures/        Shared validation, parser, interpreter, type fixtures
 examples/projects/        Runnable example project
 e2e/                      Playwright flows, axe scans and screenshots
 docs/                     Vision, stages, design system, capability matrix

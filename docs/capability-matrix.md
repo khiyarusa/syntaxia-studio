@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 04 (Interpreter Playground)
+# Capability Matrix — Stage 05 (Type System)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests and the future web export; it is clearly labelled in the
@@ -20,6 +20,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Permission prompts for file/network built-ins | ✅ prompt + sandbox host | ⚠️ prompt shown; access unavailable with honest message | Allow once / Deny; browser stays fully sandboxed (documented) |
 | Sandboxed file read/write | ✅ desktop app-data `sandbox/` folder, relative paths only, 1 MB limit, symlink/traversal guards | ❌ unavailable (friendly E6011) | No OS access arises from interpreter core; `Host` boundary only |
 | Sandboxed network access | ⚠️ permission gate + friendly unavailable message | ❌ unavailable | Real network pack arrives Stage 08 / security hardening Stage 16 |
+| Gradual type checker (dynamic skipped, inferred, strict) | ✅ via IPC `check_program` | ✅ TS mirror locked by 25 shared type fixtures | Diagnostics with code/line/column, EN/FA message, hint and example |
+| Type annotations: primitives, `list<T>`, `map<T>`, nullable `T?`, unions, generic functions `<T>` | ✅ | ✅ | Parsed into AST and checked; nullable requires null-safety feature (E7011) |
+| Custom types: structs, enums, unions with designer editor and validation (E1010–E1012, cyclic guided fix) | ✅ | ✅ | Stored in IR `types`; old projects default to empty definitions |
+| Runtime values for null, struct literals, struct fields, enum variants | ✅ | ✅ | Displayed in output/variables; runtime guards mirror type rules |
+| Playground type gate, inferred type chips, bilingual example snippets | ✅ | ✅ | Run blocked on type errors in Inferred/Strict; Dynamic stays runtime-only |
+| Type system not yet supported | classes/async runtime objects, generic custom types, first-class closures, flow-sensitive narrowing | same | Documented; Stage 18/08 extend language features |
 | Execution features not yet supported | lists/maps read-only indexing, no closures/first-class functions, no class objects, bare `return` yields null | same | Documented clearly; later stages extend |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |
 | Build button / share / gallery | ❌ planned Stage 06/12 | ❌ planned Stage 12 | Not shown as fake controls |
