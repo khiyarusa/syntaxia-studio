@@ -93,7 +93,7 @@ fn golden_generated_rust_source_is_stable() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let golden = fs::read_to_string(manifest_dir.join("../../examples/golden/salam_hello.rs"))
         .expect("read golden Rust file");
-    assert_eq!(generated.code, golden);
+    assert_eq!(generated.code, golden.replace("\r\n", "\n"));
 }
 
 #[test]

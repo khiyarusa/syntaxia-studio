@@ -119,7 +119,7 @@ pub fn generate_rust(language: &LanguageDefinition, source: &str) -> CodegenOutp
     }
     CodegenOutput {
         ok: true,
-        code,
+        code: code.replace("\r\n", "\n"),
         diagnostics: Vec::new(),
     }
 }
