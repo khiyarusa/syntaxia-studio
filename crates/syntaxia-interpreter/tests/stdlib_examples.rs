@@ -15,7 +15,11 @@ fn every_stdlib_example_runs_and_prints_output() {
         .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("syntaxia"))
         .collect();
     files.sort();
-    assert_eq!(files.len(), 6, "expected one runnable example per pack");
+    assert_eq!(
+        files.len(),
+        8,
+        "expected one runnable example per ready pack"
+    );
     for path in files {
         let source = fs::read_to_string(&path).expect("read example");
         let result = run_program(&language, &source, RunOptions::default());

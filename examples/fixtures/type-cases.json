@@ -388,5 +388,18 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "inferred games and UI builtin types",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let d = distance(0, 0, 3, 4)\nlet screen = panel(\"Hi\", 100, 50)\ndraw(d)\ndraw(screen)\n",
+    "expectedOk": true,
+    "expectedDiagnostics": []
   }
 ]

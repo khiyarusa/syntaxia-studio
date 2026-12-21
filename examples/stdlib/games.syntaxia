@@ -1,0 +1,6 @@
+draw(distance(0, 0, 3, 4))
+draw(lerp(10, 20, 0.25))
+draw(sign(-7))
+draw(rectOverlap(0, 0, 10, 10, 5, 5, 10, 10))
+draw(circleOverlap(0, 0, 5, 8, 0, 4))
+draw(toJson(sprite(10, 20, 4, "#F2C94C", "player")))

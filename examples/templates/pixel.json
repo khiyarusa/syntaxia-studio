@@ -107,8 +107,8 @@
     "dates": true,
     "files": true,
     "http": true,
-    "games": false,
-    "ui": false,
+    "games": true,
+    "ui": true,
     "automation": false,
     "sqlite": false,
     "crypto": true

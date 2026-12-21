@@ -95,5 +95,22 @@
       "3",
       "64"
     ]
+  },
+  {
+    "name": "Games and UI scene descriptors",
+    "template": "pixel",
+    "source": "draw(distance(0, 0, 6, 8))\ndraw(lerp(0, 10, 0.5))\ndraw(sign(9))\ndraw(rectOverlap(0, 0, 10, 10, 5, 5, 10, 10))\ndraw(circleOverlap(0, 0, 5, 8, 0, 4))\ndraw(toJson(sprite(10, 20, 4, \"#F2C94C\", \"player\")))\ndraw(toJson(panel(\"Settings\", 320, 200)))\ndraw(toJson(button(\"Play\", 20, 30, 120, 36)))\ndraw(toJson(textInput(\"Name\", \"Mina\")))\ndraw(toJson(checkbox(\"Sound\", true)))\n",
+    "expectedOutput": [
+      "10",
+      "5",
+      "1",
+      "true",
+      "true",
+      "{\"color\":\"#F2C94C\",\"kind\":\"sprite\",\"label\":\"player\",\"size\":4,\"x\":10,\"y\":20}",
+      "{\"height\":200,\"kind\":\"panel\",\"title\":\"Settings\",\"width\":320}",
+      "{\"height\":36,\"kind\":\"button\",\"label\":\"Play\",\"width\":120,\"x\":20,\"y\":30}",
+      "{\"kind\":\"input\",\"label\":\"Name\",\"value\":\"Mina\"}",
+      "{\"checked\":true,\"kind\":\"checkbox\",\"label\":\"Sound\"}"
+    ]
   }
 ]

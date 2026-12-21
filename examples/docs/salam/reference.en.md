@@ -34,6 +34,8 @@ A friendly Persian-keyword teaching language for your first programs and games.
 - **فایل‌ها** (`files`): `readFile`, `writeFile`
 - **HTTP** (`http`): `fetch`
 - **مبانی رمزنگاری** (`crypto`): `sha256`, `base64Encode`, `base64Decode`
+- **بازی‌های دوبعدی** (`games`): `distance`, `lerp`, `sign`, `rectOverlap`, `circleOverlap`, `sprite`
+- **پنجره‌های رابط کاربری** (`ui`): `panel`, `button`, `textInput`, `checkbox`
 
 ## Quick sample
 

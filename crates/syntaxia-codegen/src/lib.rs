@@ -823,6 +823,10 @@ impl<'a> Generator<'a> {
             "readFile" | "writeFile" => Some("files"),
             "fetch" => Some("http"),
             "sha256" | "base64Encode" | "base64Decode" => Some("crypto"),
+            "distance" | "lerp" | "sign" | "rectOverlap" | "circleOverlap" | "sprite" => {
+                Some("games")
+            }
+            "panel" | "button" | "textInput" | "checkbox" => Some("ui"),
             _ => None,
         };
         if let Some(pack) = builtin_pack {
@@ -835,6 +839,8 @@ impl<'a> Generator<'a> {
                     "dates" => ("Dates & Jalali", "تاریخ و جلالی"),
                     "files" => ("Files", "فایل‌ها"),
                     "http" => ("HTTP", "HTTP"),
+                    "games" => ("Games 2D", "بازی‌های دوبعدی"),
+                    "ui" => ("UI windows", "پنجره‌های رابط کاربری"),
                     _ => ("Crypto basics", "مبانی رمزنگاری"),
                 };
                 self.diag(
@@ -891,11 +897,16 @@ impl<'a> Generator<'a> {
         let builtin_expected: Option<usize> = match callee {
             "typeOf" | "abs" | "floor" | "ceil" | "round" | "sqrt" | "upper" | "lower" | "trim"
             | "toJson" | "fromJson" | "isJalaliLeap" | "sha256" | "base64Encode"
-            | "base64Decode" => Some(1),
-            "min" | "max" | "pow" | "contains" | "startsWith" | "endsWith" | "split" | "join" => {
-                Some(2)
+            | "base64Decode" | "sign" => Some(1),
+            "min" | "max" | "pow" | "contains" | "startsWith" | "endsWith" | "split" | "join"
+            | "textInput" | "checkbox" => Some(2),
+            "clamp" | "replace" | "substring" | "toJalali" | "toGregorian" | "lerp" | "panel" => {
+                Some(3)
             }
-            "clamp" | "replace" | "substring" | "toJalali" | "toGregorian" => Some(3),
+            "distance" => Some(4),
+            "sprite" | "button" => Some(5),
+            "circleOverlap" => Some(6),
+            "rectOverlap" => Some(8),
             _ => None,
         };
         if let Some(expected) = builtin_expected {
@@ -952,6 +963,49 @@ impl<'a> Generator<'a> {
                 "sha256" => format!("std_sha256(&({}))?", arg_codes[0]),
                 "base64Encode" => format!("std_base64_encode(&({}))?", arg_codes[0]),
                 "base64Decode" => format!("std_base64_decode(&({}))?", arg_codes[0]),
+                "distance" => format!(
+                    "std_distance(&({}), &({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2], arg_codes[3]
+                ),
+                "lerp" => format!(
+                    "std_lerp(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "sign" => format!("std_sign(&({}))?", arg_codes[0]),
+                "rectOverlap" => format!(
+                    "std_rect_overlap(&({}), &({}), &({}), &({}), &({}), &({}), &({}), &({}))?",
+                    arg_codes[0],
+                    arg_codes[1],
+                    arg_codes[2],
+                    arg_codes[3],
+                    arg_codes[4],
+                    arg_codes[5],
+                    arg_codes[6],
+                    arg_codes[7]
+                ),
+                "circleOverlap" => format!(
+                    "std_circle_overlap(&({}), &({}), &({}), &({}), &({}), &({}))?",
+                    arg_codes[0],
+                    arg_codes[1],
+                    arg_codes[2],
+                    arg_codes[3],
+                    arg_codes[4],
+                    arg_codes[5]
+                ),
+                "sprite" => format!(
+                    "std_sprite(&({}), &({}), &({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2], arg_codes[3], arg_codes[4]
+                ),
+                "panel" => format!(
+                    "std_panel(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "button" => format!(
+                    "std_button(&({}), &({}), &({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2], arg_codes[3], arg_codes[4]
+                ),
+                "textInput" => format!("std_text_input(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "checkbox" => format!("std_checkbox(&({}), &({}))?", arg_codes[0], arg_codes[1]),
                 _ => "Value::Null".to_string(),
             };
             return code;

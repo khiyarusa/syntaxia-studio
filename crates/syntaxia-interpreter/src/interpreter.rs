@@ -1418,6 +1418,8 @@ impl<'a> Interpreter<'a> {
             "dates" => ("Dates & Jalali", "تاریخ و جلالی"),
             "files" => ("Files", "فایل‌ها"),
             "http" => ("HTTP", "HTTP"),
+            "games" => ("Games 2D", "بازی‌های دوبعدی"),
+            "ui" => ("UI windows", "پنجره‌های رابط کاربری"),
             "crypto" => ("Crypto basics", "مبانی رمزنگاری"),
             other => (other, other),
         };
@@ -1698,6 +1700,168 @@ impl<'a> Interpreter<'a> {
                     _ => base64_decode_text(&text).map_err(|error| self.std_failure(error))?,
                 };
                 Ok(Value::String(output))
+            }
+            "distance" => {
+                self.require_pack("games")?;
+                self.expect_arity(name, &args, 4)?;
+                let x1 = self.expect_number(&args[0], name, "a number")?;
+                let y1 = self.expect_number(&args[1], name, "a number")?;
+                let x2 = self.expect_number(&args[2], name, "a number")?;
+                let y2 = self.expect_number(&args[3], name, "a number")?;
+                Ok(Value::Number(((x2 - x1).powi(2) + (y2 - y1).powi(2)).sqrt()))
+            }
+            "lerp" => {
+                self.require_pack("games")?;
+                self.expect_arity(name, &args, 3)?;
+                let a = self.expect_number(&args[0], name, "a start number")?;
+                let b = self.expect_number(&args[1], name, "an end number")?;
+                let t = self.expect_number(&args[2], name, "a mix number")?;
+                Ok(Value::Number(a + (b - a) * t))
+            }
+            "sign" => {
+                self.require_pack("games")?;
+                self.expect_arity(name, &args, 1)?;
+                let value = self.expect_number(&args[0], name, "a number")?;
+                Ok(Value::Number(if value > 0.0 {
+                    1.0
+                } else if value < 0.0 {
+                    -1.0
+                } else {
+                    0.0
+                }))
+            }
+            "rectOverlap" => {
+                self.require_pack("games")?;
+                self.expect_arity(name, &args, 8)?;
+                let mut n = [0.0f64; 8];
+                for (index, slot) in n.iter_mut().enumerate() {
+                    *slot = self.expect_number(&args[index], name, "a number")?;
+                }
+                let overlap = n[0] < n[4] + n[6]
+                    && n[0] + n[2] > n[4]
+                    && n[1] < n[5] + n[7]
+                    && n[1] + n[3] > n[5];
+                Ok(Value::Boolean(overlap))
+            }
+            "circleOverlap" => {
+                self.require_pack("games")?;
+                self.expect_arity(name, &args, 6)?;
+                let mut n = [0.0f64; 6];
+                for (index, slot) in n.iter_mut().enumerate() {
+                    *slot = self.expect_number(&args[index], name, "a number")?;
+                }
+                if n[2] < 0.0 || n[5] < 0.0 {
+                    return Err(self.error(
+                        "E6022",
+                        "circleOverlap needs radii that are zero or more.".to_string(),
+                        "circleOverlap به شعاع‌هایی بزرگ‌تر یا مساوی صفر نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                let dx = n[3] - n[0];
+                let dy = n[4] - n[1];
+                let reach = n[2] + n[5];
+                Ok(Value::Boolean(dx * dx + dy * dy <= reach * reach))
+            }
+            "sprite" => {
+                self.require_pack("games")?;
+                self.expect_arity(name, &args, 5)?;
+                let x = self.expect_number(&args[0], name, "an x position")?;
+                let y = self.expect_number(&args[1], name, "a y position")?;
+                let size = self.expect_number(&args[2], name, "a size")?;
+                if size <= 0.0 {
+                    return Err(self.error(
+                        "E6022",
+                        "sprite needs a size greater than zero.".to_string(),
+                        "sprite به اندازه‌ای بزرگ‌تر از صفر نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                let color = self.expect_string(&args[3], name, "a color")?;
+                let label = self.expect_string(&args[4], name, "a label")?;
+                let mut map = BTreeMap::new();
+                map.insert("kind".to_string(), Value::String("sprite".to_string()));
+                map.insert("x".to_string(), Value::Number(x));
+                map.insert("y".to_string(), Value::Number(y));
+                map.insert("size".to_string(), Value::Number(size));
+                map.insert("color".to_string(), Value::String(color));
+                map.insert("label".to_string(), Value::String(label));
+                Ok(Value::Map(map))
+            }
+            "panel" => {
+                self.require_pack("ui")?;
+                self.expect_arity(name, &args, 3)?;
+                let title = self.expect_string(&args[0], name, "a title")?;
+                let width = self.expect_number(&args[1], name, "a width")?;
+                let height = self.expect_number(&args[2], name, "a height")?;
+                if width <= 0.0 || height <= 0.0 {
+                    return Err(self.error(
+                        "E6022",
+                        "panel needs a width and height greater than zero.".to_string(),
+                        "panel به عرض و ارتفاعی بزرگ‌تر از صفر نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                let mut map = BTreeMap::new();
+                map.insert("kind".to_string(), Value::String("panel".to_string()));
+                map.insert("title".to_string(), Value::String(title));
+                map.insert("width".to_string(), Value::Number(width));
+                map.insert("height".to_string(), Value::Number(height));
+                Ok(Value::Map(map))
+            }
+            "button" => {
+                self.require_pack("ui")?;
+                self.expect_arity(name, &args, 5)?;
+                let label = self.expect_string(&args[0], name, "a label")?;
+                let x = self.expect_number(&args[1], name, "an x position")?;
+                let y = self.expect_number(&args[2], name, "a y position")?;
+                let width = self.expect_number(&args[3], name, "a width")?;
+                let height = self.expect_number(&args[4], name, "a height")?;
+                if width <= 0.0 || height <= 0.0 {
+                    return Err(self.error(
+                        "E6022",
+                        "button needs a width and height greater than zero.".to_string(),
+                        "button به عرض و ارتفاعی بزرگ‌تر از صفر نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                let mut map = BTreeMap::new();
+                map.insert("kind".to_string(), Value::String("button".to_string()));
+                map.insert("label".to_string(), Value::String(label));
+                map.insert("x".to_string(), Value::Number(x));
+                map.insert("y".to_string(), Value::Number(y));
+                map.insert("width".to_string(), Value::Number(width));
+                map.insert("height".to_string(), Value::Number(height));
+                Ok(Value::Map(map))
+            }
+            "textInput" => {
+                self.require_pack("ui")?;
+                self.expect_arity(name, &args, 2)?;
+                let label = self.expect_string(&args[0], name, "a label")?;
+                let value = self.expect_string(&args[1], name, "a value")?;
+                let mut map = BTreeMap::new();
+                map.insert("kind".to_string(), Value::String("input".to_string()));
+                map.insert("label".to_string(), Value::String(label));
+                map.insert("value".to_string(), Value::String(value));
+                Ok(Value::Map(map))
+            }
+            "checkbox" => {
+                self.require_pack("ui")?;
+                self.expect_arity(name, &args, 2)?;
+                let label = self.expect_string(&args[0], name, "a label")?;
+                let Value::Boolean(checked) = &args[1] else {
+                    return Err(self.error(
+                        "E6002",
+                        format!("checkbox needs true or false as its second value, but got {}.", args[1].type_name()),
+                        format!("checkbox به true یا false به‌عنوان مقدار دوم نیاز دارد، اما {} دریافت شد.", args[1].type_name()),
+                        None,
+                    ));
+                };
+                let mut map = BTreeMap::new();
+                map.insert("kind".to_string(), Value::String("checkbox".to_string()));
+                map.insert("label".to_string(), Value::String(label));
+                map.insert("checked".to_string(), Value::Boolean(*checked));
+                Ok(Value::Map(map))
             }
             "readFile" => {
                 self.require_feature("files", "Files", "فایل‌ها")?;

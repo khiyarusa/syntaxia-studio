@@ -1,0 +1,4 @@
+draw(toJson(panel("Settings", 320, 200)))
+draw(toJson(button("Play", 20, 30, 120, 36)))
+draw(toJson(textInput("Name", "Mina")))
+draw(toJson(checkbox("Sound", true)))

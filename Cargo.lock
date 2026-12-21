@@ -2882,6 +2882,7 @@ name = "syntaxia-studio"
 version = "0.1.0"
 dependencies = [
  "serde",
+ "serde_json",
  "syntaxia-codegen",
  "syntaxia-compiler",
  "syntaxia-docs",

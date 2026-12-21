@@ -615,5 +615,97 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "stdlib games helpers and sprite descriptor",
+    "template": "pixel",
+    "source": "draw(distance(0, 0, 3, 4))\ndraw(lerp(10, 20, 0.25))\ndraw(sign(-7))\ndraw(sign(0))\ndraw(rectOverlap(0, 0, 10, 10, 5, 5, 10, 10))\ndraw(rectOverlap(0, 0, 4, 4, 10, 10, 4, 4))\ndraw(circleOverlap(0, 0, 5, 8, 0, 4))\ndraw(circleOverlap(0, 0, 1, 5, 0, 1))\ndraw(toJson(sprite(10, 20, 4, \"#F2C94C\", \"player\")))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "5",
+      "12.5",
+      "-1",
+      "0",
+      "true",
+      "false",
+      "true",
+      "false",
+      "{\"color\":\"#F2C94C\",\"kind\":\"sprite\",\"label\":\"player\",\"size\":4,\"x\":10,\"y\":20}"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib UI window descriptors",
+    "template": "pixel",
+    "source": "draw(toJson(panel(\"Settings\", 320, 200)))\ndraw(toJson(button(\"Play\", 20, 30, 120, 36)))\ndraw(toJson(textInput(\"Name\", \"Mina\")))\ndraw(toJson(checkbox(\"Sound\", true)))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "{\"height\":200,\"kind\":\"panel\",\"title\":\"Settings\",\"width\":320}",
+      "{\"height\":36,\"kind\":\"button\",\"label\":\"Play\",\"width\":120,\"x\":20,\"y\":30}",
+      "{\"kind\":\"input\",\"label\":\"Name\",\"value\":\"Mina\"}",
+      "{\"checked\":true,\"kind\":\"checkbox\",\"label\":\"Sound\"}"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "disabled games pack is a friendly error",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setPack",
+        "pack": "games",
+        "value": false
+      }
+    ],
+    "source": "draw(distance(0, 0, 3, 4))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "disabled UI pack is a friendly error",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setPack",
+        "pack": "ui",
+        "value": false
+      }
+    ],
+    "source": "draw(panel(\"Hi\", 10, 10))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "negative radius in circleOverlap is a friendly error",
+    "template": "pixel",
+    "source": "draw(circleOverlap(0, 0, -1, 0, 0, 2))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6022",
+        "line": 1,
+        "column": 1
+      }
+    ]
   }
 ]

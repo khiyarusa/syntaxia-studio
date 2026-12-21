@@ -1164,6 +1164,179 @@ fn std_is_jalali_leap(value: &Value) -> Result<Value, String> {
     Ok(Value::Boolean(std_is_jalali_leap_number(jy)))
 }
 
+// ---- Games 2D and UI windows packs (Stage 13) ----
+
+fn std_number_args<const N: usize>(values: [&Value; N], name: &str) -> Result<[f64; N], String> {
+    let mut out = [0.0f64; N];
+    for (index, value) in values.iter().enumerate() {
+        out[index] = std_expect_number(value, name, "a number")?;
+    }
+    Ok(out)
+}
+
+fn std_distance(a: &Value, b: &Value, c: &Value, d: &Value) -> Result<Value, String> {
+    let [x1, y1, x2, y2] = std_number_args([a, b, c, d], "distance")?;
+    Ok(Value::Number(((x2 - x1).powi(2) + (y2 - y1).powi(2)).sqrt()))
+}
+
+fn std_lerp(a: &Value, b: &Value, t: &Value) -> Result<Value, String> {
+    let [start, end, mix] = std_number_args([a, b, t], "lerp")?;
+    Ok(Value::Number(start + (end - start) * mix))
+}
+
+fn std_sign(value: &Value) -> Result<Value, String> {
+    let number = std_expect_number(value, "sign", "a number")?;
+    Ok(Value::Number(if number > 0.0 {
+        1.0
+    } else if number < 0.0 {
+        -1.0
+    } else {
+        0.0
+    }))
+}
+
+fn std_rect_overlap(
+    ax: &Value,
+    ay: &Value,
+    aw: &Value,
+    ah: &Value,
+    bx: &Value,
+    by: &Value,
+    bw: &Value,
+    bh: &Value,
+) -> Result<Value, String> {
+    let [ax, ay, aw, ah, bx, by, bw, bh] =
+        std_number_args([ax, ay, aw, ah, bx, by, bw, bh], "rectOverlap")?;
+    let overlap = ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    Ok(Value::Boolean(overlap))
+}
+
+fn std_circle_overlap(
+    x1: &Value,
+    y1: &Value,
+    r1: &Value,
+    x2: &Value,
+    y2: &Value,
+    r2: &Value,
+) -> Result<Value, String> {
+    let [x1, y1, r1, x2, y2, r2] = std_number_args([x1, y1, r1, x2, y2, r2], "circleOverlap")?;
+    if r1 < 0.0 || r2 < 0.0 {
+        return Err(error_text(
+            "circleOverlap needs radii that are zero or more.",
+            "circleOverlap به شعاع‌هایی بزرگ‌تر یا مساوی صفر نیاز دارد.",
+        ));
+    }
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    let reach = r1 + r2;
+    Ok(Value::Boolean(dx * dx + dy * dy <= reach * reach))
+}
+
+fn std_sprite(
+    x: &Value,
+    y: &Value,
+    size: &Value,
+    color: &Value,
+    label: &Value,
+) -> Result<Value, String> {
+    let x = std_expect_number(x, "sprite", "an x position")?;
+    let y = std_expect_number(y, "sprite", "a y position")?;
+    let size = std_expect_number(size, "sprite", "a size")?;
+    if size <= 0.0 {
+        return Err(error_text(
+            "sprite needs a size greater than zero.",
+            "sprite به اندازه‌ای بزرگ‌تر از صفر نیاز دارد.",
+        ));
+    }
+    let color = std_expect_text(color, "sprite", "a color")?;
+    let label = std_expect_text(label, "sprite", "a label")?;
+    Ok(make_map(vec![
+        ("kind".to_string(), Value::Text("sprite".to_string())),
+        ("x".to_string(), Value::Number(x)),
+        ("y".to_string(), Value::Number(y)),
+        ("size".to_string(), Value::Number(size)),
+        ("color".to_string(), Value::Text(color.to_string())),
+        ("label".to_string(), Value::Text(label.to_string())),
+    ]))
+}
+
+fn std_panel(title: &Value, width: &Value, height: &Value) -> Result<Value, String> {
+    let title = std_expect_text(title, "panel", "a title")?;
+    let width = std_expect_number(width, "panel", "a width")?;
+    let height = std_expect_number(height, "panel", "a height")?;
+    if width <= 0.0 || height <= 0.0 {
+        return Err(error_text(
+            "panel needs a width and height greater than zero.",
+            "panel به عرض و ارتفاعی بزرگ‌تر از صفر نیاز دارد.",
+        ));
+    }
+    Ok(make_map(vec![
+        ("kind".to_string(), Value::Text("panel".to_string())),
+        ("title".to_string(), Value::Text(title.to_string())),
+        ("width".to_string(), Value::Number(width)),
+        ("height".to_string(), Value::Number(height)),
+    ]))
+}
+
+fn std_button(
+    label: &Value,
+    x: &Value,
+    y: &Value,
+    width: &Value,
+    height: &Value,
+) -> Result<Value, String> {
+    let label = std_expect_text(label, "button", "a label")?;
+    let x = std_expect_number(x, "button", "an x position")?;
+    let y = std_expect_number(y, "button", "a y position")?;
+    let width = std_expect_number(width, "button", "a width")?;
+    let height = std_expect_number(height, "button", "a height")?;
+    if width <= 0.0 || height <= 0.0 {
+        return Err(error_text(
+            "button needs a width and height greater than zero.",
+            "button به عرض و ارتفاعی بزرگ‌تر از صفر نیاز دارد.",
+        ));
+    }
+    Ok(make_map(vec![
+        ("kind".to_string(), Value::Text("button".to_string())),
+        ("label".to_string(), Value::Text(label.to_string())),
+        ("x".to_string(), Value::Number(x)),
+        ("y".to_string(), Value::Number(y)),
+        ("width".to_string(), Value::Number(width)),
+        ("height".to_string(), Value::Number(height)),
+    ]))
+}
+
+fn std_text_input(label: &Value, value: &Value) -> Result<Value, String> {
+    let label = std_expect_text(label, "textInput", "a label")?;
+    let value = std_expect_text(value, "textInput", "a value")?;
+    Ok(make_map(vec![
+        ("kind".to_string(), Value::Text("input".to_string())),
+        ("label".to_string(), Value::Text(label.to_string())),
+        ("value".to_string(), Value::Text(value.to_string())),
+    ]))
+}
+
+fn std_checkbox(label: &Value, checked: &Value) -> Result<Value, String> {
+    let label = std_expect_text(label, "checkbox", "a label")?;
+    let Value::Boolean(checked) = checked else {
+        return Err(error_text(
+            &format!(
+                "checkbox needs true or false as its second value, but got {}.",
+                std_type_name(checked)
+            ),
+            &format!(
+                "checkbox به true یا false به‌عنوان مقدار دوم نیاز دارد، اما {} دریافت شد.",
+                std_type_name(checked)
+            ),
+        ));
+    };
+    Ok(make_map(vec![
+        ("kind".to_string(), Value::Text("checkbox".to_string())),
+        ("label".to_string(), Value::Text(label.to_string())),
+        ("checked".to_string(), Value::Boolean(*checked)),
+    ]))
+}
+
 // ---- Generated program ----
 fn run() -> Result<(), String> {
     println!("{}", display_value(&(Value::Text("سلام".to_string())), false));

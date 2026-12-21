@@ -1414,6 +1414,48 @@ impl<'a> TypeChecker<'a> {
             "sha256" | "base64Encode" | "base64Decode" => {
                 self.check_builtin_call(callee, args, &["text"], Type::Text)
             }
+            "distance" => self.check_builtin_call(
+                callee,
+                args,
+                &["number", "number", "number", "number"],
+                Type::Number,
+            ),
+            "lerp" => {
+                self.check_builtin_call(callee, args, &["number", "number", "number"], Type::Number)
+            }
+            "sign" => self.check_builtin_call(callee, args, &["number"], Type::Number),
+            "rectOverlap" => self.check_builtin_call(callee, args, &["number"; 8], Type::Boolean),
+            "circleOverlap" => self.check_builtin_call(callee, args, &["number"; 6], Type::Boolean),
+            "sprite" => self.check_builtin_call(
+                callee,
+                args,
+                &["number", "number", "number", "text", "text"],
+                Type::Map(Box::new(Type::Any)),
+            ),
+            "panel" => self.check_builtin_call(
+                callee,
+                args,
+                &["text", "number", "number"],
+                Type::Map(Box::new(Type::Any)),
+            ),
+            "button" => self.check_builtin_call(
+                callee,
+                args,
+                &["text", "number", "number", "number", "number"],
+                Type::Map(Box::new(Type::Any)),
+            ),
+            "textInput" => self.check_builtin_call(
+                callee,
+                args,
+                &["text", "text"],
+                Type::Map(Box::new(Type::Any)),
+            ),
+            "checkbox" => self.check_builtin_call(
+                callee,
+                args,
+                &["text", "boolean"],
+                Type::Map(Box::new(Type::Any)),
+            ),
             "readFile" | "writeFile" | "fetch" => {
                 let expected_count = if callee == "writeFile" { 2 } else { 1 };
                 if args.len() != expected_count {
@@ -1508,6 +1550,8 @@ impl<'a> TypeChecker<'a> {
                     "فهرست"
                 } else if *expected == "number" {
                     "عدد"
+                } else if *expected == "boolean" {
+                    "درست یا نادرست"
                 } else {
                     "متن"
                 };
