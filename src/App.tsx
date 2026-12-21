@@ -34,6 +34,7 @@ import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
 import { ParserPanel } from './components/ParserPanel';
 import { PlaygroundPanel } from './components/PlaygroundPanel';
+import { NativePanel } from './components/NativePanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -506,6 +507,11 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                 />
                 <PlaygroundPanel
+                  bridge={bridge}
+                  language={project.language}
+                  source={project.workspace.playgroundCode}
+                />
+                <NativePanel
                   bridge={bridge}
                   language={project.language}
                   source={project.workspace.playgroundCode}

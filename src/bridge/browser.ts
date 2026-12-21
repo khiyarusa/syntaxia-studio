@@ -1,9 +1,13 @@
 import type {
   AppInfo,
+  CodegenDiagnostic,
+  CodegenOutput,
   Diagnostic,
   LanguageDefinition,
   LoadOutcome,
   LoadSource,
+  NativeBuildResult,
+  OptimizationLevel,
   ParseResult,
   ProjectBridge,
   RunOptions,
@@ -27,6 +31,16 @@ const JOURNAL_KEY = `${KEY_PREFIX}.journal`;
 const BACKUP_KEY = `${KEY_PREFIX}.backup`;
 const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
 const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
+
+const NATIVE_BROWSER_ERROR: CodegenDiagnostic = {
+  code: 'E8000',
+  line: 1,
+  column: 1,
+  message: {
+    en: 'Native Rust generation and executable builds run in the Windows desktop app. Open this project there to build a native app.',
+    fa: 'تولید کد Rust و ساخت فایل اجرایی فقط در برنامهٔ دسکتاپ ویندوز انجام می‌شود. پروژه را همانجا باز کنید تا برنامهٔ بومی بسازید.',
+  },
+};
 
 export const BROWSER_STORAGE_KEYS = {
   project: PROJECT_KEY,
@@ -271,6 +285,27 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
       source: string,
     ): Promise<TypeCheckResult> {
       return checkTypesLocal(language, source);
+    },
+
+    async generateRust(_language: LanguageDefinition, _source: string): Promise<CodegenOutput> {
+      return { ok: false, code: '', diagnostics: [NATIVE_BROWSER_ERROR] };
+    },
+
+    async buildNative(
+      _language: LanguageDefinition,
+      _source: string,
+      optimization: OptimizationLevel = 'release',
+    ): Promise<NativeBuildResult> {
+      return {
+        ok: false,
+        executablePath: null,
+        sourcePath: null,
+        rustSource: '',
+        diagnostics: [NATIVE_BROWSER_ERROR],
+        compilerOutput: null,
+        compileMs: 0,
+        optimization,
+      };
     },
   };
 }

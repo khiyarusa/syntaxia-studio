@@ -1,9 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import type {
   AppInfo,
+  CodegenOutput,
   Diagnostic,
   LanguageDefinition,
   LoadOutcome,
+  NativeBuildResult,
+  OptimizationLevel,
   ParseResult,
   ProjectBridge,
   ProjectFile,
@@ -42,6 +45,13 @@ export function createTauriBridge(): ProjectBridge {
     ) => call<RunResult>('run_program', { language, source, options }),
     checkTypes: (language: LanguageDefinition, source: string) =>
       call<TypeCheckResult>('check_program', { language, source }),
+    generateRust: (language: LanguageDefinition, source: string) =>
+      call<CodegenOutput>('generate_rust', { language, source }),
+    buildNative: (
+      language: LanguageDefinition,
+      source: string,
+      optimization: OptimizationLevel = 'release',
+    ) => call<NativeBuildResult>('build_native', { language, source, optimization }),
   };
 }
 

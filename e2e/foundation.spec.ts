@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-05-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-06-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-05-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-06-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-05-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-06-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-05-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-06-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-05-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-06-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -675,6 +675,30 @@ test.describe('Stage 05 type system', () => {
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     await expect(page.getByText('نوع‌ها درست هستند!')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'نوع‌های سفارشی' })).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});
+
+test.describe('Stage 06 native Rust output', () => {
+  test('browser preview shows the native-build notice and no fake build button', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    await expect(page.getByRole('heading', { name: 'Build a native app' })).toBeVisible();
+    await expect(
+      page.getByText(/run in the Windows desktop app/i),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/File and network helpers aren’t available in native builds yet/),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Build executable/ })).toHaveCount(0);
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'ساخت برنامهٔ بومی' })).toBeVisible();
+    await expect(
+      page.getByText(/در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
+    ).toBeVisible();
     await expectNoAxeViolations(page);
   });
 });

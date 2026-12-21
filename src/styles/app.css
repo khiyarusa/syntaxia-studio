@@ -3402,6 +3402,86 @@ kbd {
   }
 }
 
+/* ---------- Native build panel (Stage 06) ---------- */
+
+.native-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-warm);
+}
+
+.native-heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.native-heading p {
+  margin: 5px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+
+.native-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.native-browser .browser-notice {
+  margin: 0;
+  max-width: none;
+}
+
+.native-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.native-optimization {
+  gap: 6px;
+}
+
+.native-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.native-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
+  background: var(--color-success-bg);
+}
+
+.native-path {
+  margin: 3px 0 0;
+  font-size: 0.79rem;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.native-path code {
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  unicode-bidi: plaintext;
+}
+
+.native-code {
+  max-height: 320px;
+  white-space: pre;
+}
+
 /* ---------- Motion ---------- */
 
 @keyframes floaty {

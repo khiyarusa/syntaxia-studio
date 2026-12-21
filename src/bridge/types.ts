@@ -342,6 +342,34 @@ export interface TypeCheckResult {
   inferred: Record<string, string>;
 }
 
+export interface CodegenDiagnostic {
+  code: string;
+  line: number;
+  column: number;
+  message: LocalizedText;
+  hint?: LocalizedText;
+  example?: string;
+}
+
+export interface CodegenOutput {
+  ok: boolean;
+  code: string;
+  diagnostics: CodegenDiagnostic[];
+}
+
+export type OptimizationLevel = 'debug' | 'release' | 'size';
+
+export interface NativeBuildResult {
+  ok: boolean;
+  executablePath: string | null;
+  sourcePath: string | null;
+  rustSource: string;
+  diagnostics: CodegenDiagnostic[];
+  compilerOutput: string | null;
+  compileMs: number;
+  optimization: OptimizationLevel;
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -356,6 +384,12 @@ export interface ProjectBridge {
     options?: RunOptions,
   ): Promise<RunResult>;
   checkTypes(language: LanguageDefinition, source: string): Promise<TypeCheckResult>;
+  generateRust(language: LanguageDefinition, source: string): Promise<CodegenOutput>;
+  buildNative(
+    language: LanguageDefinition,
+    source: string,
+    optimization?: OptimizationLevel,
+  ): Promise<NativeBuildResult>;
 }
 
 export const IR_VERSION = 1;

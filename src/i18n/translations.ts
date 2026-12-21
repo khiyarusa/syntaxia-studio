@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'Type system · Stage 05',
+  stageBadge: 'Native Rust · Stage 06',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -301,7 +301,30 @@ const en = {
   inferredTypesTitle: 'Inferred types',
   typeExampleLabel: 'Example:',
   typeRunBlocked: 'Fix the type issues above before running the program.',
-  footerNote: 'Stage 05 · Type system · White & gold workshop',
+  nativeTitle: 'Build a native app',
+  nativeIntro:
+    'Turn your program into a standalone Rust program and compile a real Windows executable.',
+  nativeBrowserNotice:
+    'Native Rust generation and executable builds run in the Windows desktop app. Your language and program stay editable here in the browser preview.',
+  optimizationLabel: 'Optimization',
+  opt_debug: 'Debug',
+  opt_release: 'Release (fast)',
+  opt_size: 'Small size',
+  generateRust: 'Generate Rust',
+  buildNative: 'Build executable',
+  buildingNative: 'Building…',
+  generatingRust: 'Generating…',
+  nativeSuccessTitle: 'Native build ready!',
+  nativeExecutableLabel: 'Executable',
+  nativeSourceSavedLabel: 'Rust source',
+  nativeSourceLabel: 'Generated Rust source',
+  nativeCompileTime: 'Compiled in {ms} ms',
+  nativeEmptyHint: 'Write a program above, then build it as a native app.',
+  nativeUnsupportedNote:
+    'File and network helpers aren’t available in native builds yet. They arrive with the stdlib packs.',
+  nativeCompilerOutput: 'Compiler output',
+  nativeCodeAria: 'Generated Rust source code',
+  footerNote: 'Stage 06 · Native Rust · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -323,7 +346,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'سیستم نوع · مرحلهٔ ۰۵',
+  stageBadge: 'Rust بومی · مرحلهٔ ۰۶',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -609,7 +632,30 @@ export const fa: Record<MessageKey, string> = {
   inferredTypesTitle: 'نوع‌های استنتاج‌شده',
   typeExampleLabel: 'نمونه:',
   typeRunBlocked: 'قبل از اجرای برنامه مشکلات نوع بالا را درست کن.',
-  footerNote: 'مرحلهٔ ۰۵ · سیستم نوع · کارگاه سفید و طلایی',
+  nativeTitle: 'ساخت برنامهٔ بومی',
+  nativeIntro:
+    'برنامه‌ات را به یک برنامهٔ مستقل Rust تبدیل کن و یک فایل اجرایی واقعی ویندوز بساز.',
+  nativeBrowserNotice:
+    'تولید کد Rust بومی و ساخت فایل اجرایی در برنامهٔ دسکتاپ ویندوز انجام می‌شود. زبان و برنامه‌ات همین‌جا در پیش‌نمایش مرورگر قابل ویرایش می‌مانند.',
+  optimizationLabel: 'بهینه‌سازی',
+  opt_debug: 'اشکال‌زدایی',
+  opt_release: 'انتشار (سریع)',
+  opt_size: 'حجم کم',
+  generateRust: 'تولید کد Rust',
+  buildNative: 'ساخت فایل اجرایی',
+  buildingNative: 'در حال ساخت…',
+  generatingRust: 'در حال تولید…',
+  nativeSuccessTitle: 'ساخت بومی آماده شد!',
+  nativeExecutableLabel: 'فایل اجرایی',
+  nativeSourceSavedLabel: 'کد Rust',
+  nativeSourceLabel: 'کد Rust تولیدشده',
+  nativeCompileTime: 'ساخته‌شده در {ms} میلی‌ثانیه',
+  nativeEmptyHint: 'بالا یک برنامه بنویس، بعد آن را به‌صورت برنامهٔ بومی بساز.',
+  nativeUnsupportedNote:
+    'توابع فایل و شبکه هنوز در ساخت بومی در دسترس نیستند. این قابلیت‌ها با بسته‌های کتابخانهٔ استاندارد می‌آیند.',
+  nativeCompilerOutput: 'خروجی کامپایلر',
+  nativeCodeAria: 'کد منبع Rust تولیدشده',
+  footerNote: 'مرحلهٔ ۰۶ · Rust بومی · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

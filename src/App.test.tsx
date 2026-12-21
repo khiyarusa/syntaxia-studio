@@ -444,6 +444,68 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
   });
 });
 
+describe('Syntaxia Studio Stage 06 native Rust output', () => {
+  it('browser preview shows an honest native-build capability notice', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(screen.getByRole('heading', { name: 'Build a native app' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/run in the Windows desktop app/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Build executable/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('desktop bridge generates Rust source and builds an executable', async () => {
+    const storage = new MemoryStorage();
+    const base = createBrowserBridge(storage);
+    let lastOptimization = '';
+    const desktopBridge: ProjectBridge = {
+      ...base,
+      mode: 'desktop',
+      generateRust: async () => ({
+        ok: true,
+        code: 'fn main() { println!("hi"); }',
+        diagnostics: [],
+      }),
+      buildNative: async (_language, _source, optimization = 'release') => {
+        lastOptimization = optimization;
+        return {
+          ok: true,
+          executablePath: 'C:\\builds\\program.exe',
+          sourcePath: 'C:\\builds\\program.rs',
+          rustSource: 'fn main() { println!("hi"); }',
+          diagnostics: [],
+          compilerOutput: null,
+          compileMs: 42,
+          optimization,
+        };
+      },
+    };
+    const { user } = renderApp({ storage, bridge: desktopBridge });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('چاپ("سلام")');
+
+    await user.click(screen.getByRole('button', { name: /Generate Rust/i }));
+    await waitFor(() =>
+      expect(document.querySelector('.native-code')?.textContent).toContain(
+        'fn main()',
+      ),
+    );
+
+    await user.click(screen.getByRole('radio', { name: /Small size/i }));
+    await user.click(screen.getByRole('button', { name: /Build executable/i }));
+    expect(await screen.findByText('Native build ready!')).toBeInTheDocument();
+    expect(lastOptimization).toBe('size');
+    expect(screen.getByText(/program\.exe/)).toBeInTheDocument();
+  });
+});
+
 describe('Syntaxia Studio Stage 05 type system', () => {
   it('adds custom types in the designer and fixes a cyclic definition with one click', async () => {
     const { user } = renderApp();
