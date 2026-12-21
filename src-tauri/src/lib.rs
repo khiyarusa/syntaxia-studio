@@ -32,6 +32,7 @@ pub fn run() {
             commands::build_native,
             commands::export_web,
             commands::export_vscode_extension,
+            commands::export_docs,
             commands::check_program,
         ])
         .run(tauri::generate_context!())

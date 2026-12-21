@@ -10,6 +10,7 @@ use syntaxia_codegen::{
     WebExportResult,
 };
 use syntaxia_compiler::{parse_program as compiler_parse_program, ParseResult};
+use syntaxia_docs::{export_docs as codegen_export_docs, DocsExportResult};
 use syntaxia_interpreter::{run_program_with_host, RunOptions, RunResult, SandboxHost};
 use syntaxia_ir::templates::{all_templates, find_template};
 use syntaxia_ir::{
@@ -128,6 +129,10 @@ pub fn export_vscode_inner(
     codegen_export_extension(language, &builds_root.join("vscode"))
 }
 
+pub fn export_docs_inner(language: &LanguageDefinition, builds_root: &Path) -> DocsExportResult {
+    codegen_export_docs(language, &builds_root.join("docs"))
+}
+
 pub fn run_program_inner(
     language: &LanguageDefinition,
     source: &str,
@@ -216,6 +221,11 @@ pub fn export_vscode_extension(
     language: LanguageDefinition,
 ) -> VscodeExportResult {
     export_vscode_inner(&language, &state.builds_root)
+}
+
+#[tauri::command]
+pub fn export_docs(state: State<'_, AppState>, language: LanguageDefinition) -> DocsExportResult {
+    export_docs_inner(&language, &state.builds_root)
 }
 
 #[tauri::command]
@@ -427,5 +437,20 @@ mod tests {
         let bytes = std::fs::read(&vsix).expect("read vsix");
         assert_eq!(&bytes[..4], b"PK\x03\x04");
         assert_eq!(result.files.len(), 9);
+    }
+
+    #[test]
+    fn docs_export_command_writes_markdown_site_and_examples() {
+        let dir = TempDir::new().unwrap();
+        let project = create_project_inner("salam").unwrap();
+        let result = export_docs_inner(&project.language, dir.path());
+        assert!(result.ok, "{:?}", result.diagnostics);
+        let folder = result.folder_path.expect("folder path");
+        assert!(std::path::Path::new(&folder).join("index.html").exists());
+        assert!(std::path::Path::new(&folder)
+            .join("examples/hello.syntaxia")
+            .exists());
+        assert!(result.example_count >= 6);
+        assert!(result.files.len() >= 12);
     }
 }

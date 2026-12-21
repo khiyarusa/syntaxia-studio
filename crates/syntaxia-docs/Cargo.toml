@@ -1,0 +1,17 @@
+[package]
+name = "syntaxia-docs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Documentation, runnable cookbook examples and offline docs site generator for Syntaxia Studio languages"
+repository = "https://github.com/khiyarusa/syntaxia-studio"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+syntaxia-ir = { path = "../syntaxia-ir" }
+syntaxia-interpreter = { path = "../syntaxia-interpreter" }
+syntaxia-types = { path = "../syntaxia-types" }
+
+[dev-dependencies]
+tempfile = "3"

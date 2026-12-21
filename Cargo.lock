@@ -2832,6 +2832,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "syntaxia-docs"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "syntaxia-interpreter",
+ "syntaxia-ir",
+ "syntaxia-types",
+ "tempfile",
+]
+
+[[package]]
 name = "syntaxia-interpreter"
 version = "0.1.0"
 dependencies = [
@@ -2861,6 +2873,7 @@ dependencies = [
  "serde",
  "syntaxia-codegen",
  "syntaxia-compiler",
+ "syntaxia-docs",
  "syntaxia-interpreter",
  "syntaxia-ir",
  "syntaxia-types",

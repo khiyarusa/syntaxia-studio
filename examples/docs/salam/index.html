@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salam — documentation</title>
+<style>
+:root { color-scheme: light dark; --bg:#fffdf7; --surface:#ffffff; --ink:#2b2620; --muted:#5b5147; --gold:#d4a017; --gold-bright:#f2c94c; --line:#eadfc0; --code:#1d1814; --code-ink:#f5ebda; }
+@media (prefers-color-scheme: dark) { :root { --bg:#171310; --surface:#221d18; --ink:#f5ebda; --muted:#c9b99f; --line:#3a2f24; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,'IBM Plex Sans Arabic',Vazirmatn,system-ui,sans-serif; line-height:1.65; }
+main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+.hero { padding: 28px; border-radius: 24px; border: 1.5px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--gold-bright) 18%, var(--surface)), var(--surface)); box-shadow: 0 18px 48px rgba(139,101,8,.14); }
+.eyebrow { margin:0 0 6px; color:var(--gold); font-weight:700; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+h1 { margin:0 0 6px; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing:-.02em; }
+h2 { margin: 34px 0 12px; font-size: 1.35rem; }
+h3 { margin: 0 0 4px; font-size: 1.05rem; }
+p { margin: 0 0 10px; color: var(--muted); }
+code, pre { font-family:'JetBrains Mono', ui-monospace, Consolas, monospace; }
+pre { margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; background: var(--code); color: var(--code-ink); overflow: auto; font-size: .8rem; line-height: 1.55; }
+.example { padding: 18px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--surface); margin-bottom: 14px; }
+.example .output { background: color-mix(in srgb, var(--code) 88%, var(--gold)); }
+.label { font-size: .72rem; font-weight: 700; color: var(--muted); margin: 4px 0 6px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: .85rem; }
+th, td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+nav a { color: var(--gold); font-weight: 600; text-decoration: none; margin-inline-end: 14px; }
+nav a:hover { text-decoration: underline; }
+section[dir="rtl"] { font-family: Vazirmatn,'IBM Plex Sans Arabic',Tahoma,sans-serif; }
+.fade-in { animation: rise 380ms ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero fade-in">
+    <p class="eyebrow">Syntaxia Studio · IR v1</p>
+    <h1>Salam</h1>
+    <p>A friendly Persian-keyword teaching language for your first programs and games.</p>
+    <p dir="rtl" lang="fa">یک زبان آموزشی دوستانه با کلیدواژه‌های فارسی برای اولین برنامه‌ها و بازی‌ها.</p>
+    <nav><a href="#english">English</a><a href="#persian" lang="fa">فارسی</a><a href="#reference">Reference</a><a href="#cookbook">Cookbook</a></nav>
+  </header>
+
+  <section id="english" lang="en" dir="ltr" class="fade-in">
+    <h2>Getting started</h2>
+    <p>Version 0.1.0. Open this example in the playground, press Run and change it step by step.</p>
+    <pre dir="ltr"><code>چاپ(&quot;Hello, Salam!&quot;)</code></pre>
+    <h2 id="cookbook">Cookbook</h2>
+    <article class="example"><h3>Hello world</h3><p>Your first program prints a friendly message.</p><pre dir="ltr"><code>چاپ(&quot;Hello, Salam!&quot;)</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>Hello, Salam!</code></pre></article>
+<article class="example"><h3>Variables</h3><p>Store a value in a named box and print it.</p><pre dir="ltr"><code>بگذار x = 2
+چاپ(x)</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>2</code></pre></article>
+<article class="example"><h3>Decisions</h3><p>Run one branch when a condition is true and another otherwise.</p><pre dir="ltr"><code>اگر 2 &lt; 3
+  چاپ(&quot;yes&quot;)
+وگرنه
+  چاپ(&quot;no&quot;)</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>yes</code></pre></article>
+<article class="example"><h3>Loops</h3><p>Count from 1 to 3 with a loop.</p><pre dir="ltr"><code>بگذار i = 1
+تا i &lt;= 3
+  چاپ(i)
+  i = i + 1</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>1
+2
+3</code></pre></article>
+<article class="example"><h3>Functions</h3><p>Package a calculation in a function and call it.</p><pre dir="ltr"><code>کار add(a, b)
+  برگرد a + b
+چاپ(add(2, 3))</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>5</code></pre></article>
+<article class="example"><h3>Math pack</h3><p>Use the Math library pack to take an absolute value.</p><pre dir="ltr"><code>چاپ(abs(-5))</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>5</code></pre></article>
+<article class="example"><h3>Strings pack</h3><p>Use the Strings library pack to change letter case.</p><pre dir="ltr"><code>چاپ(upper(&quot;hello&quot;))</code></pre><p class="label">Output</p><pre dir="ltr" class="output"><code>HELLO</code></pre></article>
+
+  </section>
+
+  <section id="persian" lang="fa" dir="rtl" class="fade-in">
+    <h2>شروع کار</h2>
+    <p>نسخهٔ 0.1.0. این نمونه را در زمین بازی باز کن، اجرا را بزن و قدم‌به‌قدم تغییرش بده.</p>
+    <h2>دفترچهٔ نمونه‌ها</h2>
+    <article class="example"><h3>سلام دنیا</h3><p>اولین برنامه‌ات یک پیام دوستانه چاپ می‌کند.</p><pre dir="ltr"><code>چاپ(&quot;Hello, Salam!&quot;)</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>Hello, Salam!</code></pre></article>
+<article class="example"><h3>متغیرها</h3><p>یک مقدار را در جعبه‌ای به نام ذخیره کن و چاپش کن.</p><pre dir="ltr"><code>بگذار x = 2
+چاپ(x)</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>2</code></pre></article>
+<article class="example"><h3>تصمیم‌ها</h3><p>وقتی شرطی درست است یک شاخه و در غیر این صورت شاخهٔ دیگر را اجرا کن.</p><pre dir="ltr"><code>اگر 2 &lt; 3
+  چاپ(&quot;yes&quot;)
+وگرنه
+  چاپ(&quot;no&quot;)</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>yes</code></pre></article>
+<article class="example"><h3>حلقه‌ها</h3><p>با یک حلقه از ۱ تا ۳ بشمار.</p><pre dir="ltr"><code>بگذار i = 1
+تا i &lt;= 3
+  چاپ(i)
+  i = i + 1</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>1
+2
+3</code></pre></article>
+<article class="example"><h3>تابع‌ها</h3><p>یک محاسبه را در تابعی بسته‌بندی کن و صدایش بزن.</p><pre dir="ltr"><code>کار add(a, b)
+  برگرد a + b
+چاپ(add(2, 3))</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>5</code></pre></article>
+<article class="example"><h3>بستهٔ ریاضی</h3><p>از بستهٔ کتابخانهٔ ریاضی برای قدر مطلق استفاده کن.</p><pre dir="ltr"><code>چاپ(abs(-5))</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>5</code></pre></article>
+<article class="example"><h3>بستهٔ رشته‌ها</h3><p>از بستهٔ کتابخانهٔ رشته‌ها برای تغییر بزرگی حروف استفاده کن.</p><pre dir="ltr"><code>چاپ(upper(&quot;hello&quot;))</code></pre><p class="label">خروجی</p><pre dir="ltr" class="output"><code>HELLO</code></pre></article>
+
+  </section>
+
+  <section id="reference" dir="ltr">
+    <h2>Keyword reference <span lang="fa" dir="rtl">/ مرجع کلمات کلیدی</span></h2>
+    <table>
+      <thead><tr><th>Role</th><th>English</th><th>Persian</th></tr></thead>
+      <tbody><tr><td>وگرنه</td><td><code dir="ltr">else</code></td><td><code dir="ltr">وگرنه</code></td></tr>
+<tr><td>نادرست</td><td><code dir="ltr">false</code></td><td><code dir="ltr">نادرست</code></td></tr>
+<tr><td>تعریف تابع</td><td><code dir="ltr">function</code></td><td><code dir="ltr">کار</code></td></tr>
+<tr><td>اگر</td><td><code dir="ltr">if</code></td><td><code dir="ltr">اگر</code></td></tr>
+<tr><td>ساختن متغیر</td><td><code dir="ltr">let</code></td><td><code dir="ltr">بگذار</code></td></tr>
+<tr><td>چاپ یک مقدار</td><td><code dir="ltr">print</code></td><td><code dir="ltr">چاپ</code></td></tr>
+<tr><td>بازگرداندن مقدار</td><td><code dir="ltr">return</code></td><td><code dir="ltr">برگرد</code></td></tr>
+<tr><td>درست</td><td><code dir="ltr">true</code></td><td><code dir="ltr">درست</code></td></tr>
+<tr><td>تا وقتی</td><td><code dir="ltr">while</code></td><td><code dir="ltr">تا</code></td></tr>
+</tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

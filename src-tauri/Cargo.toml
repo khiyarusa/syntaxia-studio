@@ -23,6 +23,7 @@ syntaxia-interpreter = { path = "../crates/syntaxia-interpreter" }
 syntaxia-types = { path = "../crates/syntaxia-types" }
 syntaxia-codegen = { path = "../crates/syntaxia-codegen" }
 syntaxia-vscode = { path = "../crates/syntaxia-vscode" }
+syntaxia-docs = { path = "../crates/syntaxia-docs" }
 
 [dev-dependencies]
 tempfile = "3"
