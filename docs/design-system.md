@@ -209,6 +209,20 @@ code-word language, nine words) and **Design choices**:
 - Planned pack badges and notes are tested in EN/FA, dark mode and axe scans;
   the switch inherits the gold focus ring on its track.
 
+## VS Code extension panel (Stage 09)
+
+- **VS Code extension** card below web export: same card/heading rhythm as the
+  web-export panel. Browser preview shows a warm notice explaining generation
+  runs in the Windows desktop app (no fake buttons) plus a note that publishing
+  needs the user's own Marketplace account.
+- Desktop UI: primary **Export VS Code extension** button with busy label,
+  localization-aware validation diagnostics (code + path + rose card),
+  green success callout with VSIX path + KB size, extension folder path,
+  localized file count and elapsed time, and a details expander listing
+  generated files as monospace chips (`dir="ltr"`).
+- All strings EN/FA, axe-scanned in browser notice; screenshots of the panel in
+  English and Persian attached to the stage report.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

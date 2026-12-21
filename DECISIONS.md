@@ -581,3 +581,58 @@ consequences, and how to revisit it.
   permissions; Stage 15 performance pass for JSON/SHA256 and unboxed fast
   paths; later localized aliases share the same canonical function table.
 
+## D-0030 — VS Code extension generated in Rust from the IR with a golden example (Stage 09)
+
+- **Context:** docs/11 requires a VS Code extension per language with syntax
+  highlighting, snippets, diagnostics, formatter, debugger hook and one-click
+  publishable package, generated from the single source of truth IR on Windows
+  with no account/secrets.
+- **Options:** (a) shell out to `yo code`/`vsce` and require npm network tools;
+  (b) implement generation in TypeScript only; (c) add a pure-Rust
+  `syntaxia-vscode` crate producing all files and a deterministic VSIX, exposed
+  through Tauri IPC, CLI and golden files.
+- **Decision:** (c). `generate_extension` produces LF-normalized JSON/JS/MD
+  files from the IR: active-language keywords in the TextMate grammar, enabled
+  operator groups, Persian/Arabic-Indic digits, Unicode identifiers; snippets
+  use the language's own active keywords and indentation/braces style;
+  dependency-free `extension.js` implements basic bracket/string diagnostics
+  (toggleable), a whitespace formatter, a New File command and a
+  `registerDebugHook` debug configuration provider. `export_extension` validates
+  the language first with `validate_language` (refuses errors with bilingual
+  diagnostics), writes `<slug>-vscode/` and a deterministic stored-ZIP
+  `<slug>-<version>.vsix` with `extension.vsixmanifest` and
+  `[Content_Types].xml` into app-data `builds/vscode/`. The golden example
+  `examples/vscode/salam/` locks output; tests run `node --check` and execute
+  diagnostics in Node with a minimal `vscode` stub; a stored-ZIP reader test
+  verifies every VSIX entry. Browser preview shows honest E9000 notice.
+- **Consequences:** No external generators/dependencies; VSIX installs offline
+  with `code --install-extension`; CI runs tests on Ubuntu and Windows. Richer
+  diagnostics/debugging formatter can later reuse the compiled WASM core and a
+  full DAP server; these limits are documented honestly in docs/vscode.md and
+  the capability matrix. Marketplace publishing still requires the user's own
+  publisher/token and is therefore an explicit user-run step, never stored.
+- **Revisit:** Stage 07 WASM module could power full diagnostics in the
+  extension host; Stage 14/18 can add DAP adapter and `vsce` packaging option.
+
+## D-0031 — Deterministic stored-ZIP VSIX without external dependencies (Stage 09)
+
+- **Context:** VSIX packages are ZIP archives; adding the `zip` crate or calling
+  `vsce package` introduces network/toolchain dependencies and non-deterministic
+  timestamps, while CI must test packaging offline on Windows and Ubuntu.
+- **Options:** (a) depend on `zip` crate; (b) write a minimal stored-entry ZIP
+  writer in pure Rust; (c) skip VSIX and output only a folder.
+- **Decision:** (b). `write_stored_zip` emits local file headers, central
+  directory and EOCD with method 0 (stored), CRC32, UTF-8 filename flag and fixed
+  DOS timestamp/date (1980-01-01), in a fixed entry order
+  (`extension.vsixmanifest`, `[Content_Types].xml`, then sorted generator file
+  order). Tests compare `build_vsix` across two calls for byte equality, parse
+  local headers back into entries, assert manifest/content-types and every
+  `extension/...` file matches `generate_extension`, and verify CRC32 against
+  the standard vector. A Node/golden test verifies generated files are valid.
+- **Consequences:** VSIX generation is dependency-free, fast and deterministic;
+  packages are slightly larger than deflated zips but tiny (~20–30 KB for a
+  typical language) and valid for `code --install-extension`. If a future VSIX
+  needs compression or signatures, the writer is isolated in one function.
+- **Revisit:** Stage 17 release/signing can add compression or Marketplace
+  publishing workflow if the owner supplies a publisher token.
+

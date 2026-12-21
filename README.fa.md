@@ -7,12 +7,27 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۰۸ · بسته‌های کتابخانهٔ استاندارد ✅
+## وضعیت — مرحلهٔ ۰۹ · سازندهٔ افزونهٔ VS Code ✅
 
-مرحله‌های ۰۰ تا ۰۸ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۰۹ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
 
-- **بسته‌های کتابخانهٔ استاندارد**: فیلد افزودنی `language.packs` (۱۲ بسته) با
+- **سازندهٔ افزونهٔ VS Code**: کریت جدید `syntaxia-vscode` هر زبان را به یک پوشهٔ
+  افزونهٔ کامل و بستهٔ `.vsix` قابل نصب آفلاین تبدیل می‌کند (بدون وابستگی zip/vsce
+  بیرونی): گرامر TextMate از IR (کلیدواژه‌های فارسی/انگلیسی، کامنت، رشته، عدد
+  شامل ارقام فارسی، گروه‌های عملگر روشن، فراخوانی تابع، شناسه‌های یونیکد)،
+  پیکربندی زبان، قطعه‌کدها از کلیدواژه‌ها و سبک تورفتگی/آکولاد خود زبان،
+  `extension.js` بدون وابستگی (تشخیص پایهٔ براکت/رشته با تنظیم، قالب‌بند
+  فاصله‌ها، فرمان «فایل جدید»، قلاب پیکربندی اشکال‌زدایی)، README/CHANGELOG/
+  LICENSE و VSIX با ZIP ذخیره‌شده شامل `extension.vsixmanifest` و
+  `[Content_Types].xml`. نمونهٔ طلایی در `examples/vscode/salam/`، CLI
+  `syntaxia-extension`، سیزدهمین فرمان IPC تauri به نام
+  `export_vscode_extension` در `builds/vscode/` داده‌های برنامه، پنل **افزونهٔ
+  VS Code** در دسکتاپ با تشخیص اعتبارسنجی، مسیرها، تعداد فایل و فهرست فایل‌ها؛
+  پیش‌نمایش مرورگر اطلاع صادقانه (`E9000`) نشان می‌دهد. انتشار به حساب و توکن
+  بازار VS Code خود کاربر نیاز دارد (هرگز درخواست یا ذخیره نمی‌شود).
+
+- **بسته‌های کتابخانهٔ استاندارد (مرحلهٔ ۰۸)**: فیلد افزودنی `language.packs` (۱۲ بسته) با
   پیش‌فرض‌های امن برای پروژه‌های قدیمی، فهرست مرجع در
   `examples/fixtures/pack-registry.json` و کارت **بسته‌های کتابخانه** در
   انتخاب‌های طراحی (کلید روشن/خاموش، فهرست تابع‌ها پشت بازکننده، نشان صادقانهٔ
@@ -149,20 +164,21 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (بسته‌های کتابخانه مرحلهٔ ۰۸) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (پنل VS Code مرحلهٔ ۰۹) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-08-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-08-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-09-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-09-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-08-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-08-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-09-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-09-editor-dark-en.png) |
 | **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
-| ![پنجرهٔ اشتراک](docs/screenshots/stage-08-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-08-embed-widget-fa.png) |
-| **بسته‌های کتابخانه** | **بسته‌های کتابخانه (فارسی، راست‌به‌چپ)** |
-| ![پنل بسته‌ها](docs/screenshots/stage-08-packs-panel-en.png) | ![پنل بسته‌ها فارسی](docs/screenshots/stage-08-packs-panel-fa.png) |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-09-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-09-embed-widget-fa.png) |
+| **بسته‌های کتابخانه** | **پنل افزونهٔ VS Code** |
+| ![پنل بسته‌ها](docs/screenshots/stage-09-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-09-vscode-panel-en.png) |
 
-تصاویر مراحل قبلی (`stage-00-*` تا `stage-07-*`) در `docs/screenshots/` باقی
+تصاویر مراحل قبلی (`stage-00-*` تا `stage-08-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
 تفاوت قابلیت‌ها در [`docs/capability-matrix.md`](docs/capability-matrix.md).
 مرجع کتابخانهٔ استاندارد: [`docs/stdlib.md`](docs/stdlib.md).
+مرجع سازندهٔ VS Code: [`docs/vscode.md`](docs/vscode.md).
 
 ## شروع سریع
 
@@ -173,14 +189,15 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۳۹ آزمون Vitest
-npm run test:e2e                          # ۲۴ جریان Playwright
+npm test                                  # ۲۴۱ آزمون Vitest
+npm run test:e2e                          # ۲۵ جریان Playwright
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
 cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
+cargo run -p syntaxia-vscode --bin syntaxia-extension -- --template salam --out /tmp/salam-vscode
 npm run tauri build                       # خروجی اجرایی و نصب‌کنندهٔ NSIS
 ```
 

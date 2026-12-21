@@ -8,12 +8,29 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 08 · Standard Library Packs ✅
+## Status — Stage 09 · VS Code Extension Generator ✅
 
-Stages 00–08 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–09 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **Standard-library packs**: new additive IR field `language.packs` (12 packs)
+- **VS Code extension generator**: new `crates/syntaxia-vscode` turns a
+  language into a complete extension folder + deterministic offline-installable
+  `.vsix` (no external zip/vsce dependency): TextMate grammar generated from the
+  IR (keywords EN/FA, comments, strings, numbers incl. Persian digits, enabled
+  operator groups, function calls, Unicode identifiers), language
+  configuration, snippets built from the language's own keywords and
+  indentation/braces style, dependency-free `extension.js` (basic bracket/string
+  diagnostics with a setting, whitespace formatter, `New File` command, debug
+  configuration hook), README/CHANGELOG/LICENSE and a stored-ZIP VSIX with
+  `extension.vsixmanifest` + `[Content_Types].xml`. Golden example in
+  `examples/vscode/salam/`, CLI `syntaxia-extension`, 13th Tauri IPC command
+  `export_vscode_extension` into app-data `builds/vscode/`, desktop
+  **VS Code extension** panel with validation diagnostics, paths, file count and
+  file list; browser preview shows an honest notice (`E9000`). Publishing needs
+  the user's own Marketplace account/token (never requested or stored).
+- **Selected docs**: [`docs/vscode.md`](docs/vscode.md).
+
+- **Standard-library packs (Stage 08)**: new additive IR field `language.packs` (12 packs)
   with safe old-project defaults, canonical registry in
   `examples/fixtures/pack-registry.json`, and a **Library packs** card in
   Design choices (On/Off switches, function lists behind expanders, honest
@@ -156,20 +173,21 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 08 library packs) | Editor — Persian RTL |
+| Editor — English (Stage 09 VS Code panel) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-08-editor-en.png) | ![Persian editor](docs/screenshots/stage-08-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-09-editor-en.png) | ![Persian editor](docs/screenshots/stage-09-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-08-welcome-en.png) | ![Dark editor](docs/screenshots/stage-08-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-09-welcome-en.png) | ![Dark editor](docs/screenshots/stage-09-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-08-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-08-embed-widget-fa.png) |
-| **Library packs** | **Library packs (Persian RTL)** |
-| ![Packs panel](docs/screenshots/stage-08-packs-panel-en.png) | ![Packs panel FA](docs/screenshots/stage-08-packs-panel-fa.png) |
+| ![Share dialog](docs/screenshots/stage-09-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-09-embed-widget-fa.png) |
+| **Library packs** | **VS Code extension panel** |
+| ![Packs panel](docs/screenshots/stage-09-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-09-vscode-panel-en.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-07-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-08-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 Standard library reference: [`docs/stdlib.md`](docs/stdlib.md).
+VS Code generator reference: [`docs/vscode.md`](docs/vscode.md).
 
 ## Quick start
 
@@ -180,14 +198,15 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (239)
-npm run test:e2e                          # Playwright UI/RTL/a11y (24 flows)
+npm test                                  # Vitest unit/component tests (241)
+npm run test:e2e                          # Playwright UI/RTL/a11y (25 flows)
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
 cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
+cargo run -p syntaxia-vscode --bin syntaxia-extension -- --template salam --out /tmp/salam-vscode
 npm run tauri build                       # Windows exe + NSIS installer
 ```
 
@@ -202,13 +221,16 @@ crates/syntaxia-compiler/ IR-driven lexer, parser, AST, grammar generator
 crates/syntaxia-interpreter/ Sandboxed interpreter, trace, host permissions
 crates/syntaxia-types/    Gradual type checker (dynamic/inferred/strict)
 crates/syntaxia-codegen/  Rust transpiler, native + WASM builders, web widget export
+crates/syntaxia-vscode/   VS Code extension + deterministic VSIX generator
 src/                      React + TypeScript UI (designer, parser, playground, share, embed widget, i18n)
-src-tauri/                Tauri 2 Windows shell + 12 IPC commands
+src-tauri/                Tauri 2 Windows shell + 13 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
 examples/fixtures/        Shared validation/parser/interpreter/type fixtures
 examples/projects/        Runnable example project
 examples/conformance/     Shared interpreter ↔ native ↔ WASM programs
 examples/stdlib/          Runnable standard-library pack examples
+examples/vscode/salam/    Golden generated VS Code extension example
+docs/vscode.md            VS Code extension generator reference
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations

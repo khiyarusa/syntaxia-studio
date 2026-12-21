@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (24 flows) writes fresh Stage 08 screenshots to
+The Playwright suite (25 flows) writes fresh Stage 09 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed and packs screens. Vitest runs 239 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs and VS Code panel screens. Vitest runs 241 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -161,6 +161,25 @@ stdlib programs so any divergence fails Ubuntu/Windows CI. Native/WASM file and
 network built-ins remain friendly `E8001`. Planned packs are represented in the
 registry with `status: "planned"` and rendered without switches.
 
+### VS Code extension generator (Stage 09)
+
+`crates/syntaxia-vscode` exposes `generate_extension(language)` (pure list of
+LF-normalized `ExtensionFile`s), `build_vsix(language)` (deterministic stored-ZIP
+writer with CRC32, fixed DOS timestamps, `extension.vsixmanifest` and
+`[Content_Types].xml`) and `export_extension(language, output_dir)` (validates
+the language with `validate_language`, refuses errors, writes
+`<slug>-vscode/` + `<slug>-<version>.vsix` into the app-data `builds/vscode/`
+folder and returns folder/VSIX paths, sizes, file list and elapsed ms). The
+grammar uses the active keyword language, enabled operator groups, comments
+`#`/`//`, strings with escapes, ASCII + Persian/Arabic-Indic numbers, function
+calls and Unicode identifiers. `extension.js` is dependency-free CommonJS with
+bracket/string diagnostics, whitespace formatting, a new-file command and a
+debug configuration provider hook; it is syntax-checked and executed in Node
+tests with a tiny `vscode` stub. The 13th Tauri command
+`export_vscode_extension` wraps `export_vscode_inner`; browser bridge returns
+`E9000` with an honest notice. `syntaxia-extension` CLI prints the VSIX path and
+`examples/vscode/salam/` is a golden generated extension checked byte-for-byte.
+
 ### Type system semantics (Stage 05)
 
 Modes: `dynamic` skips static checking; `inferred` checks expressions,
@@ -242,11 +261,13 @@ crates/syntaxia-types/     Gradual type checker (dynamic/inferred/strict),
 crates/syntaxia-codegen/   Rust transpiler (native + WASM targets), runtime
                            template, rustc build orchestration (Debug/Release/
                            Size), WASM builder and single-file widget exporter
-src-tauri/                 Tauri 2 shell + 12 IPC commands (app_info,
+crates/syntaxia-vscode/    VS Code extension generator (grammar, snippets,
+                           extension host script) + deterministic VSIX writer
+src-tauri/                 Tauri 2 shell + 13 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
                            run_program, check_program, generate_rust,
-                           build_native, export_web)
+                           build_native, export_web, export_vscode_extension)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
@@ -321,7 +342,7 @@ browser interpreter so it works in any page without a build step.
 
 ### IPC capability surface
 
-Twelve allowlisted commands are exposed (no shell, filesystem or network
+Thirteen allowlisted commands are exposed (no shell, filesystem or network
 plugin
 in `src-tauri/capabilities/default.json`. The CSP blocks remote scripts, styles
 and fonts; all fonts are bundled locally via `@fontsource`.

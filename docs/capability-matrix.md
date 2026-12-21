@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 08 (Standard Library Packs)
+# Capability Matrix — Stage 09 (VS Code Extension Generator)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -35,6 +35,11 @@ UI so no capability is silently different. Future stages expand this table.
 | Files/HTTP pack toggles | ✅ gate desktop sandbox built-ins (`files`/`http` flags) | ⚠️ toggles stored; access unavailable with honest E6011 | Native/WASM file/fetch stay friendly E8001; real HTTP pack later |
 | Disabled pack diagnostics | ✅ E6020 runtime / E8015 codegen, bilingual | ✅ E6020 | Calls into off packs never silently no-op |
 | Planned packs (games 2D, UI windows, automation, SQLite) | ⚠️ listed with stage badges, no fake toggles | ⚠️ same | Games/UI Stage 13; automation/SQLite Stage 16 |
+| VS Code extension generator (grammar, config, snippets, extension.js, README/LICENSE, golden example) | ✅ via IPC `export_vscode_extension` into app-data `builds/vscode/` | ❌ honest notice (E9000 if called) | Generated from IR; golden `examples/vscode/salam/` compared byte-for-byte |
+| Deterministic VSIX package (stored ZIP + `extension.vsixmanifest` + `[Content_Types].xml`) | ✅ ready to install with `code --install-extension`, offline, no external zip/vsce dependency | ❌ | Unit tests verify ZIP entries, CRC32 and deterministic bytes |
+| VS Code diagnostics & formatter | ✅ basic bracket/string diagnostics (setting to disable) + whitespace formatter | n/a | Honest limits documented; richer diagnostics can use compiled WASM later |
+| Debugger hook | ⚠️ configuration provider hook `registerDebugHook` registered | n/a | Full Debug Adapter Protocol server not shipped yet |
+| VS Code Marketplace publishing | ⚠️ generated folder/VSIX + instructions; `npx @vscode/vsce publish` is a user-run network step | n/a | Needs user's own publisher account/token; never requested/stored |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Stage 09 — VS Code Extension Generator
+- Added `crates/syntaxia-vscode`: pure extension generation from the language IR
+  (`package.json`, `language-configuration.json`, TextMate grammar, keyword-based
+  snippets, dependency-free `extension.js` with diagnostics/formatter/new-file
+  command/debug hook, README/CHANGELOG/LICENSE/.vscodeignore), deterministic
+  stored-ZIP `.vsix` writer with manifest + content types, output folder export
+  with validation refusal, CLI `syntaxia-extension`, golden example
+  `examples/vscode/salam/`.
+- Added 13th Tauri IPC command `export_vscode_extension` (app-data
+  `builds/vscode/`) with Windows CI command test, browser E9000 notice, desktop
+  **VS Code extension** panel (validation diagnostics, VSIX/folder paths, size,
+  file count, generated file list) and EN/FA/axe tests.
+- Added Rust tests (golden files, JSON validity, `node --check`, Node vscode-stub
+  diagnostics execution, VSIX ZIP extraction/determinism/CRC32, invalid-language
+  refusal, all-template property), 2 App tests and Playwright Stage 09 flow
+  (25 total); docs/vscode.md, README/FA, capability matrix, design system,
+  development guide, decisions D-0030/D-0031, stage-09 screenshots; CI now
+  clippies/tests `syntaxia-vscode`.
+
 ### Stage 08 — Standard Library Packs
 - Added additive IR field `language.packs` (`PackFlags`, 12 packs) with safe
   old-project defaults, canonical `examples/fixtures/pack-registry.json`, and a
