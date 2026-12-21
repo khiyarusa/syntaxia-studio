@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **9 / 20** (Stages 00–08 complete; Milestone 1 reached)
-- Current stage: **Stage 09 · VS Code Extension Generator** (next)
+- Completed stages: **10 / 20** (Stages 00–09 complete; Milestone 2 reached)
+- Current stage: **Stage 10 · Docs & Examples Generator** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1395,8 +1395,149 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 09 · VS Code Extension Generator — next
+## Stage 09 · VS Code Extension Generator — ✅ Complete (2026-12-21)
 
-Not yet started. Will add the VS Code language extension generator (syntax
-highlighting, snippets, language configuration, generated from the IR) per the
-matching docs and stage file, without weakening Stages 00–08.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50853816294>
+- Commits verified: `da91f1a`, `10b7fe1`, `fa57e27`
+- **Web, core & accessibility (Ubuntu)** — success (3m54s): ESLint, typecheck,
+  241 Vitest tests, build, Rust fmt/clippy, six-crate tests (IR, compiler,
+  interpreter, types, codegen, vscode), 25 Playwright flows and fresh stage-09
+  screenshots incl. VS Code panel EN/FA.
+- **Windows desktop app (Tauri 2)** — success (6m12s): workspace clippy/tests
+  incl. `export_vscode_inner` folder + VSIX magic test, Tauri exe + NSIS.
+
+### Implementation plan (written before coding)
+
+- New `crates/syntaxia-vscode`: pure `generate_extension(language)` from IR ->
+  package.json, language-configuration.json, TextMate grammar, keyword-based
+  snippets, dependency-free `extension.js` (diagnostics, formatter, new-file
+  command, debug hook), README/CHANGELOG/LICENSE/.vscodeignore; deterministic
+  stored-ZIP `.vsix` writer (manifest + content types); `export_extension`
+  validates language, writes folder + VSIX; CLI `syntaxia-extension`; golden
+  example `examples/vscode/salam/`.
+- Tauri 13th IPC `export_vscode_extension` (app-data `builds/vscode/`) with
+  Windows test; TS bridge + browser E9000 notice; `VscodePanel` (desktop button,
+  validation diagnostics, paths, VSIX size, file count/list; browser honest
+  notice).
+- Tests: JSON validity, keyword grammar/snippets, golden folder equality,
+  `node --check`, extension.js diagnostics executed in Node with vscode stub,
+  VSIX deterministic ZIP extraction/CRC32, invalid language refusal, all
+  templates; App tests, Playwright EN/FA/axe flow; docs + decisions.
+- Risks: JS generation/escaping, VSIX format validity, cross-platform line
+  endings/paths, duplicate browser notices matching existing E2E text, validation
+  refusal UX, token/account boundary for publishing.
+
+### What was built
+
+- **Generator**: `syntaxia-vscode` crate (workspace member). Slug sanitizer,
+  semver fallback `0.1.0`, package manifest (publisher `syntaxia-studio`,
+  engine `^1.85.0`, `.salam` extension, command, diagnostics setting), comment
+  `//` language config, TextMate grammar with active EN/FA keywords, strings
+  with escapes, ASCII/Persian/Arabic-Indic digits, enabled operator groups,
+  function-call and Unicode identifier scopes. Snippets (let/print/if/if-else/
+  while/function) use the language's own active keywords and indentation vs
+  braces style with bilingual descriptions. `extension.js` does bracket/string
+  diagnostics (setting-controlled), whitespace formatting, `New File` command
+  and `registerDebugHook` debug configuration provider.
+- **VSIX**: deterministic stored-ZIP writer with CRC32, UTF-8 names, fixed
+  timestamp, `extension.vsixmanifest` + `[Content_Types].xml` + all files under
+  `extension/`; tests parse entries, verify manifest identity/assets, byte
+  equality of every file, deterministic output and crc32 known vector.
+- **Export surface**: folder `<slug>-vscode/` + `<slug>-<version>.vsix` (9
+  files), validation errors refuse export with bilingual diagnostics; CLI
+  `syntaxia-extension`; golden `examples/vscode/salam/`; 13th Tauri IPC
+  `export_vscode_extension` writing to app-data `builds/vscode/` with Windows CI
+  command test; browser `E9000` notice and no fake UI button.
+- **UI**: VS Code extension panel with desktop export, validation diagnostics,
+  green success callout (VSIX path/size, folder path, file count, elapsed ms),
+  generated file-list expander, Marketplace publishing note; EN/FA; axe clean.
+- **Tests/docs**: 6 `syntaxia-vscode` tests (incl. Node harness), 2 App tests
+  (241 Vitest), 1 Playwright flow (25 total), stage-09 screenshots,
+  `docs/vscode.md`, README/FA, capability matrix, design system, development
+  guide, CHANGELOG, DECISIONS D-0030/D-0031; CI updated to lint/test the new
+  crate.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: all prior gates green, Ubuntu + Windows CI green before
+  Stage 10; honest limits (diagnostics/formatter basic, debug hook only,
+  publishing needs user token) documented; no fake browser controls.
+- **architecture-guardian**: generator consumes IR only; deterministic pure
+  function separated from filesystem export; fixed publisher/extends engine; no
+  external npm/cargo zip dependencies; additive IPC command.
+- **compiler-guardian**: snippet/keyword escaping, JSON/XML escaping, JS
+  template safety, `node --check` + real Node execution; validation refusal
+  before writing; LF normalization for cross-platform goldens.
+- **codegen-parity**: golden extension files compared byte-for-byte; TS panel
+  consumes Rust result shape; Windows CI exercises real export.
+- **bug-hunter**: caught and fixed an invalid initial Rust type inference error
+  in grammar operator parts, a brittle test assumption on Salam tagline, and an
+  E2E ambiguity where a new Persian notice matched the Stage 06 native notice
+  (scoped selector). Verified ZIP central directory/EOCD, CRC32, VSIX magic and
+  extension host diagnostics via Node stub.
+- **test-engineer**: 241 Vitest tests, 25 Playwright flows, 6 Rust generator
+  tests incl. Node harness/golden/ZIP extraction; all prior tests retained.
+- **cute-ux-guardian**: clear card copy, busy label, green success with paths and
+  size, honest browser explanation, friendly publishing note; no dead buttons.
+- **accessibility-checker**: semantic headings/lists/details, visible
+  diagnostics, axe zero violations on EN/FA panel and full suite.
+- **i18n-rtl-checker**: all new panel strings EN/FA; generated snippets have
+  bilingual descriptions; Persian keyword grammar verified; Persian diagnostics
+  for fa-keyword languages; screenshots EN/FA.
+- **docs-examples-writer**: docs/vscode.md, golden example extension, CLI
+  command, generated README with install/publish steps, README/FA, capability
+  matrix, design system, development, changelog, decisions.
+- **performance-optimizer**: generation is pure in-memory string building;
+  VSIX ~tens of KB; test asserts speed implicitly via 6 tests <0.2s; no
+  performance claims without numbers.
+- **security-auditor**: no tokens/secrets requested or stored; XML/HTML
+  escaping; publisher/engine fixed; output paths derived from sanitized slug
+  inside app-data builds; no network in extension host; validation before write.
+- **release-manager**: Windows CI builds installer + runs export test; VSIX is
+  ready for user-owned Marketplace publishing; signed release walkthrough
+  remains Stage 17.
+- **growth-community**: each language can be exported to the VS Code ecosystem
+  offline; gallery/community sharing in Stage 12.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-09-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-09-welcome-fa.png) |
+| Editor + panels | ![Editor EN](docs/screenshots/stage-09-editor-en.png) | ![Editor FA](docs/screenshots/stage-09-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-09-editor-dark-en.png) | — |
+| VS Code extension panel | ![VS Code EN](docs/screenshots/stage-09-vscode-panel-en.png) | ![VS Code FA](docs/screenshots/stage-09-vscode-panel-fa.png) |
+| Library packs / share / embed | ![Packs](docs/screenshots/stage-09-packs-panel-en.png) | ![Embed FA](docs/screenshots/stage-09-embed-widget-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs real
+  `export_vscode_inner`, checks folder + VSIX magic, builds exe + installer;
+  interactive manual walkthrough remains Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (docs/vscode.md, golden example
+  extension, CLI, generated README/publish steps, README/FA, guides).
+- [x] Persian RTL and accessibility checked (panel EN/FA, Persian grammar,
+  axe clean, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Extension diagnostics are basic (unterminated strings, unmatched brackets)
+  and the formatter is whitespace-only; richer analysis can reuse the compiled
+  WASM module later.
+- Debugger hook registers a configuration provider only; full Debug Adapter
+  Protocol is deferred.
+- Marketplace publishing requires the user's own account/token and an optional
+  `npx @vscode/vsce publish` network step; never automated silently.
+- The generator emits `.vsix` with stored (uncompressed) entries for
+  determinism; slightly larger than deflated packages but valid and fast.
+
+---
+
+## Stage 10 · Docs & Examples Generator — next
+
+Not yet started. Will add generated language documentation and runnable
+examples from the IR per the matching docs/stage, preserving all earlier gates.
