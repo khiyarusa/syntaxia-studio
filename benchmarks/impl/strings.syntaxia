@@ -1,0 +1,7 @@
+let text = ""
+let i = 0
+repeat i < 3000 {
+  text = text + "ab"
+  i = i + 1
+}
+draw(len(text))

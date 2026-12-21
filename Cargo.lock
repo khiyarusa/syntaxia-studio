@@ -2807,6 +2807,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "syntaxia-codegen"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "serde",
+ "serde_json",
+ "syntaxia-compiler",
+ "syntaxia-interpreter",
+ "syntaxia-ir",
+ "syntaxia-types",
+ "tempfile",
+]
+
+[[package]]
 name = "syntaxia-compiler"
 version = "0.1.0"
 dependencies = [
@@ -2845,6 +2859,7 @@ name = "syntaxia-studio"
 version = "0.1.0"
 dependencies = [
  "serde",
+ "syntaxia-codegen",
  "syntaxia-compiler",
  "syntaxia-interpreter",
  "syntaxia-ir",

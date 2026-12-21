@@ -1,0 +1,19 @@
+[package]
+name = "syntaxia-codegen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rust transpiler and native executable builder for Syntaxia Studio languages"
+repository = "https://github.com/khiyarusa/syntaxia-studio"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+syntaxia-ir = { path = "../syntaxia-ir" }
+syntaxia-compiler = { path = "../syntaxia-compiler" }
+syntaxia-types = { path = "../syntaxia-types" }
+
+[dev-dependencies]
+proptest = "1"
+syntaxia-interpreter = { path = "../syntaxia-interpreter" }
+serde_json = "1"
+tempfile = "3"

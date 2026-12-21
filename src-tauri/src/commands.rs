@@ -4,6 +4,10 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use syntaxia_codegen::{
+    build_native as codegen_build_native, generate_rust as codegen_generate_rust, CodegenOutput,
+    NativeBuildResult, OptimizationLevel,
+};
 use syntaxia_compiler::{parse_program as compiler_parse_program, ParseResult};
 use syntaxia_interpreter::{run_program_with_host, RunOptions, RunResult, SandboxHost};
 use syntaxia_ir::templates::{all_templates, find_template};
@@ -19,13 +23,15 @@ pub const CURRENT_PROJECT_ID: &str = "current";
 pub struct AppState {
     store: ProjectStore,
     sandbox_root: PathBuf,
+    builds_root: PathBuf,
 }
 
 impl AppState {
-    pub fn new(store: ProjectStore, sandbox_root: PathBuf) -> Self {
+    pub fn new(store: ProjectStore, sandbox_root: PathBuf, builds_root: PathBuf) -> Self {
         Self {
             store,
             sandbox_root,
+            builds_root,
         }
     }
 }
@@ -92,6 +98,19 @@ pub fn check_program_inner(language: &LanguageDefinition, source: &str) -> TypeC
     compiler_check_program(language, source)
 }
 
+pub fn generate_rust_inner(language: &LanguageDefinition, source: &str) -> CodegenOutput {
+    codegen_generate_rust(language, source)
+}
+
+pub fn build_native_inner(
+    language: &LanguageDefinition,
+    source: &str,
+    builds_root: &Path,
+    optimization: OptimizationLevel,
+) -> NativeBuildResult {
+    codegen_build_native(language, source, builds_root, optimization)
+}
+
 pub fn run_program_inner(
     language: &LanguageDefinition,
     source: &str,
@@ -143,6 +162,26 @@ pub fn parse_program(language: LanguageDefinition, source: String) -> ParseResul
 #[tauri::command]
 pub fn check_program(language: LanguageDefinition, source: String) -> TypeCheckResult {
     check_program_inner(&language, &source)
+}
+
+#[tauri::command]
+pub fn generate_rust(language: LanguageDefinition, source: String) -> CodegenOutput {
+    generate_rust_inner(&language, &source)
+}
+
+#[tauri::command]
+pub fn build_native(
+    state: State<'_, AppState>,
+    language: LanguageDefinition,
+    source: String,
+    optimization: Option<OptimizationLevel>,
+) -> NativeBuildResult {
+    build_native_inner(
+        &language,
+        &source,
+        &state.builds_root,
+        optimization.unwrap_or_default(),
+    )
 }
 
 #[tauri::command]
@@ -289,5 +328,33 @@ mod tests {
         assert!(!invalid.ok);
         assert_eq!(invalid.diagnostics[0].code, "E7008");
         assert!(!invalid.diagnostics[0].message.fa.is_empty());
+    }
+
+    #[test]
+    fn native_build_command_produces_a_runnable_executable() {
+        let dir = TempDir::new().unwrap();
+        let project = create_project_inner("pixel").unwrap();
+        let source = "let xs = [1, 2, 3]\ndraw(len(xs))\n";
+        let generated = generate_rust_inner(&project.language, source);
+        assert!(generated.ok, "{:?}", generated.diagnostics);
+        assert!(generated.code.contains("fn run()"));
+
+        let built = build_native_inner(
+            &project.language,
+            source,
+            dir.path(),
+            OptimizationLevel::Debug,
+        );
+        assert!(
+            built.ok,
+            "{:?} {:?}",
+            built.diagnostics, built.compiler_output
+        );
+        let executable = built.executable_path.expect("executable path");
+        let output = std::process::Command::new(executable)
+            .output()
+            .expect("run generated exe");
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "3\n");
     }
 }

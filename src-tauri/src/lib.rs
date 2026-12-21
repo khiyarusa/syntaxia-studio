@@ -12,7 +12,11 @@ pub fn run() {
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let store = ProjectStore::new(data_dir.join("projects"));
-            app.manage(AppState::new(store, data_dir.join("sandbox")));
+            app.manage(AppState::new(
+                store,
+                data_dir.join("sandbox"),
+                data_dir.join("builds"),
+            ));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -24,6 +28,8 @@ pub fn run() {
             commands::validate_project,
             commands::parse_program,
             commands::run_program,
+            commands::generate_rust,
+            commands::build_native,
             commands::check_program,
         ])
         .run(tauri::generate_context!())

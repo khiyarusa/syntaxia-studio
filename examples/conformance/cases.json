@@ -1,0 +1,59 @@
+[
+  {
+    "name": "Salam loops and functions",
+    "template": "salam",
+    "source": "بگذار جمع = 0\nبگذار شمارنده = 1\nتا شمارنده <= 3\n  جمع = جمع + شمارنده\n  شمارنده = شمارنده + 1\nکار دوبرابر(x)\n  برگرد x * 2\nچاپ(دوبرابر(جمع))\nچاپ(\"تمام\")\n",
+    "expectedOutput": [
+      "12",
+      "تمام"
+    ]
+  },
+  {
+    "name": "Pixel recursion, lists and maps",
+    "template": "pixel",
+    "source": "def fact(n) {\n  if n <= 1 {\n    give 1\n  } else {\n    give n * fact(n - 1)\n  }\n}\nlet xs = [10, 20, 30]\nlet m = { \"name\": \"Pixel\", \"count\": len(xs) }\ndraw(xs[1] + m[\"count\"])\ndraw(fact(5))\ndraw(m[\"name\"])\n",
+    "expectedOutput": [
+      "23",
+      "120",
+      "Pixel"
+    ]
+  },
+  {
+    "name": "Core typed structs, enums and null",
+    "template": "core",
+    "source": "let maybe: number? = null\nif maybe == null {\n  print(\"empty\")\n}\nlet p: Point = Point { x: 3, y: 4 }\nprint(p.x + p.y)\nlet c: Status = Status.Ok\nprint(c)\nprint(null)\n",
+    "expectedOutput": [
+      "empty",
+      "7",
+      "Status.Ok",
+      "null"
+    ]
+  },
+  {
+    "name": "Bolt strings, logic and while",
+    "template": "bolt",
+    "source": "let name = \"Bolt\"\nlet ready = true and not false\nif ready\n  say(\"Hi, \" + name)\notherwise\n  say(\"Nope\")\nlet n = 4\nlet total = 0\nloop n > 0\n  total = total + n\n  n = n - 1\nsay(total)\n",
+    "expectedOutput": [
+      "Hi, Bolt",
+      "10"
+    ]
+  },
+  {
+    "name": "Core generic identity with type annotations",
+    "template": "core",
+    "source": "fn identity<T>(value: T): T {\n  return value\n}\nlet a: number = identity(42)\nlet s: text = identity(\"ok\")\nprint(a)\nprint(s)\n",
+    "expectedOutput": [
+      "42",
+      "ok"
+    ]
+  },
+  {
+    "name": "Unicode strings with escapes and emoji",
+    "template": "pixel",
+    "source": "draw(\"line1\\n\\\"quoted\\\" 😀 سلام\")\ndraw(len(\"سلام\"))\n",
+    "expectedOutput": [
+      "line1\n\"quoted\" 😀 سلام",
+      "4"
+    ]
+  }
+]

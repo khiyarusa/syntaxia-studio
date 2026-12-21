@@ -1,0 +1,8 @@
+def fib(n) {
+  if n < 2 {
+    give n
+  } else {
+    give fib(n - 1) + fib(n - 2)
+  }
+}
+draw(fib(27))

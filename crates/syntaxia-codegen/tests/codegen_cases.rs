@@ -1,0 +1,184 @@
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+
+use serde::Deserialize;
+use syntaxia_codegen::{build_native, generate_rust, NativeBuildResult, OptimizationLevel};
+use syntaxia_interpreter::{run_program, RunOptions};
+use syntaxia_ir::templates::find_template;
+use syntaxia_ir::LanguageDefinition;
+use tempfile::TempDir;
+
+#[derive(Debug, Deserialize)]
+struct ConformanceCase {
+    name: String,
+    template: String,
+    source: String,
+    #[serde(rename = "expectedOutput")]
+    expected_output: Vec<String>,
+}
+
+fn load_cases() -> Vec<ConformanceCase> {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let raw = fs::read_to_string(manifest_dir.join("../../examples/conformance/cases.json"))
+        .expect("read conformance cases");
+    serde_json::from_str(&raw).expect("valid conformance json")
+}
+
+fn template(id: &str) -> LanguageDefinition {
+    find_template(id).unwrap().unwrap()
+}
+
+fn run_native(result: &NativeBuildResult) -> (bool, String, String) {
+    let path = result.executable_path.as_ref().expect("executable path");
+    let output = Command::new(path)
+        .output()
+        .expect("run generated executable");
+    (
+        output.status.success(),
+        String::from_utf8_lossy(&output.stdout).to_string(),
+        String::from_utf8_lossy(&output.stderr).to_string(),
+    )
+}
+
+#[test]
+fn interpreter_and_native_agree_on_conformance_suite() {
+    let cases = load_cases();
+    assert!(cases.len() >= 5);
+    let dir = TempDir::new().unwrap();
+    for (index, case) in cases.iter().enumerate() {
+        let language = template(&case.template);
+        let interpreted = run_program(&language, &case.source, RunOptions::default());
+        assert!(
+            interpreted.ok,
+            "{}: interpreter failed: {:?}",
+            case.name, interpreted.diagnostics
+        );
+        assert_eq!(interpreted.output, case.expected_output, "{}", case.name);
+
+        let generated = generate_rust(&language, &case.source);
+        assert!(
+            generated.ok,
+            "{}: codegen failed: {:?}",
+            case.name, generated.diagnostics
+        );
+        assert!(generated.code.contains("fn run()"));
+        assert!(generated.code.contains("enum Value"));
+
+        let out_dir = dir.path().join(format!("case_{index}"));
+        let built = build_native(&language, &case.source, &out_dir, OptimizationLevel::Debug);
+        assert!(
+            built.ok,
+            "{}: build failed: {:?} {:?}",
+            case.name, built.diagnostics, built.compiler_output
+        );
+        let (success, stdout, stderr) = run_native(&built);
+        assert!(success, "{}: exe failed: {stderr}", case.name);
+        let expected_stdout = if case.expected_output.is_empty() {
+            String::new()
+        } else {
+            format!("{}\n", case.expected_output.join("\n"))
+        };
+        assert_eq!(stdout, expected_stdout, "{}", case.name);
+        assert!(stderr.is_empty(), "{}: stderr: {stderr}", case.name);
+    }
+}
+
+#[test]
+fn golden_generated_rust_source_is_stable() {
+    let language = template("salam");
+    let source = "چاپ(\"سلام\")\n";
+    let generated = generate_rust(&language, source);
+    assert!(generated.ok, "{:?}", generated.diagnostics);
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let golden = fs::read_to_string(manifest_dir.join("../../examples/golden/salam_hello.rs"))
+        .expect("read golden Rust file");
+    assert_eq!(generated.code, golden);
+}
+
+#[test]
+fn codegen_diagnostics_are_friendly_for_unsupported_and_invalid_programs() {
+    let core = template("core");
+    let nested = generate_rust(
+        &core,
+        "fn outer(): number {\n  fn inner(): number {\n    return 1\n  }\n  return inner()\n}\nprint(outer())\n",
+    );
+    assert!(!nested.ok);
+    assert!(nested.diagnostics.iter().any(|item| item.code == "E8004"));
+
+    let mut salam = template("salam");
+    salam.features.files = true;
+    let unsupported = generate_rust(&salam, "چاپ(readFile(\"note.txt\"))\n");
+    assert!(!unsupported.ok);
+    assert!(unsupported
+        .diagnostics
+        .iter()
+        .any(|item| item.code == "E8001"));
+
+    let unknown = generate_rust(&core, "print(unknown(1))\n");
+    assert!(!unknown.ok);
+    assert!(unknown
+        .diagnostics
+        .iter()
+        .any(|item| item.code == "E7005" || item.code == "E8003"));
+
+    let type_error = generate_rust(&core, "let x: number = \"bad\"\n");
+    assert!(!type_error.ok);
+    assert!(type_error
+        .diagnostics
+        .iter()
+        .any(|item| item.code == "E7008"));
+
+    let parse_error = generate_rust(&core, "let x =");
+    assert!(!parse_error.ok);
+    assert!(parse_error.diagnostics[0].code.starts_with("E5"));
+    assert!(!parse_error.diagnostics[0].message.fa.is_empty());
+}
+
+#[test]
+fn dynamic_runtime_errors_exit_cleanly_without_panic() {
+    let pixel = template("pixel");
+    let dir = TempDir::new().unwrap();
+    let source = "draw(1 / 0)\n";
+    let built = build_native(
+        &pixel,
+        source,
+        &dir.path().join("err"),
+        OptimizationLevel::Debug,
+    );
+    assert!(
+        built.ok,
+        "{:?} {:?}",
+        built.diagnostics, built.compiler_output
+    );
+    let (success, _stdout, stderr) = run_native(&built);
+    assert!(!success);
+    assert!(stderr.contains("Runtime error"), "{stderr}");
+    assert!(!stderr.contains("panicked"), "{stderr}");
+}
+
+#[test]
+fn size_optimization_builds_a_small_runnable_executable() {
+    let pixel = template("pixel");
+    let dir = TempDir::new().unwrap();
+    let built = build_native(
+        &pixel,
+        "let items = [1, 2, 3]\ndraw(len(items))\n",
+        &dir.path().join("size"),
+        OptimizationLevel::Size,
+    );
+    assert!(
+        built.ok,
+        "{:?} {:?}",
+        built.diagnostics, built.compiler_output
+    );
+    let (success, stdout, _stderr) = run_native(&built);
+    assert!(success);
+    assert_eq!(stdout, "3\n");
+    let executable = built.executable_path.unwrap();
+    let size = fs::metadata(executable).unwrap().len();
+    assert!(
+        size > 0 && size < 10_000_000,
+        "unexpected binary size {size}"
+    );
+}
