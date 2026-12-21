@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **10 / 20** (Stages 00–09 complete; Milestone 2 reached)
-- Current stage: **Stage 10 · Docs & Examples Generator** (next)
+- Completed stages: **11 / 20** (Stages 00–10 complete; Milestone 2 reached)
+- Current stage: **Stage 11 · Package Manager** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1537,7 +1537,94 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 10 · Docs & Examples Generator — next
+## Stage 10 · Docs & Examples Generator — ✅ Complete (2026-12-21)
 
-Not yet started. Will add generated language documentation and runnable
-examples from the IR per the matching docs/stage, preserving all earlier gates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50863291151>
+- Commits verified: `fe5e6ab`-series on `f3f820e` (docs/UI/crate/CI commits).
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  246 Vitest tests, build, Rust fmt/clippy, seven-crate tests, 26 Playwright
+  flows, fresh stage-10 screenshots.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests incl.
+  `export_docs_inner` folder/site/examples test, Tauri exe + NSIS.
+
+### Implementation plan / what was built
+
+- **Rust `crates/syntaxia-docs`**: `generate_examples` adaptively builds
+  candidates from keywords/syntax style/typing/operators/packs (`hello`,
+  `variables`, `conditions`, `loops`, `functions`, `math-pack`,
+  `strings-pack`), type-checks non-dynamic languages, executes each with the
+  interpreter and records real output (skipping failures). `generate_docs`
+  emits README/README.en/README.fa, getting-started EN/FA, reference EN/FA
+  (facts, keyword table, enabled packs/functions from registry, quick sample),
+  cookbook EN/FA, example `.syntaxia` + `.output.txt`, and a script-free white-
+  gold `index.html` with EN + Persian RTL sections, dark mode, reduced-motion
+  and HTML escaping. `export_docs` validates the language, writes
+  `<slug>-docs/` deterministically and refuses invalid languages with
+  bilingual diagnostics. CLI `syntaxia-docs`; golden `examples/docs/salam/`.
+- **Tauri/bridge**: 14th IPC command `export_docs` into app-data `builds/docs/`
+  with Windows CI test; browser error E9100 notice.
+- **In-app DocsPanel**: tabs Guide/Reference/Cookbook; animated CSS tutorial
+  steps (progress dots, Prev/Next, Run this step) executing through
+  `bridge.runProgram`; reference facts/keyword active highlighting/packs;
+  cookbook with Run example + live output/errors; desktop Export documentation
+  with paths, file/example counts and elapsed time; browser honest notice; all
+  EN/FA, axe clean.
+- **Parity/tests/docs**: `src/docs.ts` mirrors adaptive rules, locked to Salam
+  golden sources/outputs via `src/docs.test.ts`; Rust docs tests cover golden,
+  all templates, escaping/offline site, export/refusal and braces/strict
+  adaptation; 2 App tests and Playwright Stage 10 flow (26 total); docs/
+  docs-generator.md, README/FA, capability matrix, design system, development
+  guide, CHANGELOG, DECISIONS D-0032/D-0033; screenshots.
+
+### Skills / self-review highlights
+
+- stage-runner/architecture-guardian: additive crate + IPC; docs generated
+  from IR/registry; honest limits (template prose, CSS animations only, export
+  desktop-only) recorded.
+- compiler/codegen-parity/bug-hunter: caught and fixed malformed strict
+  function example (extra `)` from parameter string), empty raw-string delimiter
+  issue in HTML template, assertion mismatch on Salam tagline, and scoped
+  duplicate text/heading test queries. Golden files and TS parity lock output.
+- test-engineer/a11y/RTL: 246 Vitest, 26 Playwright, axe on EN/FA/dark docs
+  guide and reference; Persian RTL tutorial tested and screenshotted.
+- security/performance/docs/release/growth: HTML escaping, no scripts/remote
+  assets, validation before write, deterministic output; pure generation fast
+  (<0.1s in tests); golden example + CLI + docs; Windows CI export; shareable
+  docs folder/site for communities.
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Docs guide | ![Guide EN](docs/screenshots/stage-10-docs-guide-en.png) | ![Guide FA](docs/screenshots/stage-10-docs-guide-fa.png) |
+| Editor / packs / VS Code / welcome | ![Editor](docs/screenshots/stage-10-editor-en.png) | ![Editor FA](docs/screenshots/stage-10-editor-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs
+  `export_docs_inner` (Markdown, HTML site, examples) and builds installer;
+  interactive walkthrough tracked for Stage 17.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (`docs/docs-generator.md`, golden
+  `examples/docs/salam/`, CLI, README/FA, guides).
+- [x] Persian RTL and accessibility checked (RTL tutorial/reference, axe EN/FA,
+  screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Prose is template-generated from IR/registry (AI-authored prose can arrive
+  with Stage 14); tutorial animations are CSS transitions, not video.
+- Generated docs examples are verified with the Rust type checker/interpreter;
+  in-app runs use the active bridge interpreter.
+- Offline site is script-free single file; docs search/multi-page indexing not
+  needed yet.
+
+---
+
+## Stage 11 · Package Manager — next
+
+Not yet started. Will add package/extension management per the matching docs
+and stage file, preserving all earlier gates.
