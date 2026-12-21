@@ -363,5 +363,257 @@
       "c": "Status.Ok"
     },
     "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib math helpers",
+    "template": "pixel",
+    "source": "draw(typeOf(42))\ndraw(abs(-7))\ndraw(min(3, 9))\ndraw(max(3, 9))\ndraw(floor(2.9))\ndraw(ceil(2.1))\ndraw(round(2.5))\ndraw(round(-2.5))\ndraw(sqrt(16))\ndraw(pow(2, 10))\ndraw(clamp(15, 0, 10))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "number",
+      "7",
+      "3",
+      "9",
+      "2",
+      "3",
+      "3",
+      "-3",
+      "4",
+      "1024",
+      "10"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib string helpers with Persian and emoji",
+    "template": "pixel",
+    "source": "let clean = trim(\"  سلام دنیا  \")\ndraw(clean)\ndraw(upper(\"abc\"))\ndraw(lower(\"ABC\"))\ndraw(contains(clean, \"دنیا\"))\ndraw(startsWith(clean, \"سلام\"))\ndraw(endsWith(clean, \"دنیا\"))\ndraw(replace(clean, \"دنیا\", \"جهان\"))\nlet parts = split(\"a,b,c\", \",\")\ndraw(parts)\ndraw(len(parts))\ndraw(join(parts, \"-\"))\ndraw(substring(clean, 0, 4))\ndraw(substring(\"😀ab\", 0, 2))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "سلام دنیا",
+      "ABC",
+      "abc",
+      "true",
+      "true",
+      "true",
+      "سلام جهان",
+      "[\"a\", \"b\", \"c\"]",
+      "3",
+      "a-b-c",
+      "سلام",
+      "😀a"
+    ],
+    "expectedVariables": {
+      "clean": "سلام دنیا",
+      "parts": "[\"a\", \"b\", \"c\"]"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib JSON round-trip with sorted keys",
+    "template": "pixel",
+    "source": "let data = { \"name\": \"سلام\", \"nums\": [1, 2, 3], \"ok\": true, \"empty\": null }\nlet text = toJson(data)\ndraw(text)\nlet back = fromJson(text)\ndraw(back[\"name\"])\ndraw(back[\"nums\"][1])\ndraw(back[\"ok\"])\ndraw(back[\"empty\"])\ndraw(len(back))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "{\"empty\":null,\"name\":\"سلام\",\"nums\":[1,2,3],\"ok\":true}",
+      "سلام",
+      "2",
+      "true",
+      "null",
+      "4"
+    ],
+    "expectedVariables": {
+      "back": "{\"empty\": null, \"name\": \"سلام\", \"nums\": [1, 2, 3], \"ok\": true}",
+      "data": "{\"empty\": null, \"name\": \"سلام\", \"nums\": [1, 2, 3], \"ok\": true}",
+      "text": "{\"empty\":null,\"name\":\"سلام\",\"nums\":[1,2,3],\"ok\":true}"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib Jalali dates",
+    "template": "pixel",
+    "source": "draw(toJalali(2024, 3, 20))\ndraw(toGregorian(1403, 1, 1))\ndraw(isJalaliLeap(1403))\ndraw(isJalaliLeap(1404))\ndraw(toJalali(2025, 3, 21))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "1403/01/01",
+      "2024/03/20",
+      "true",
+      "false",
+      "1404/01/01"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib crypto basics",
+    "template": "pixel",
+    "source": "draw(sha256(\"hello\"))\ndraw(base64Encode(\"hi\"))\ndraw(base64Decode(base64Encode(\"سلام 😀\")))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "aGk=",
+      "سلام 😀"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "disabled math pack is a friendly error",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setPack",
+        "pack": "math",
+        "value": false
+      }
+    ],
+    "source": "draw(abs(-1))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "disabled core pack is a friendly error",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setPack",
+        "pack": "core",
+        "value": false
+      }
+    ],
+    "source": "draw(len([1]))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "disabled files pack is a friendly error",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "files",
+        "value": true
+      },
+      {
+        "op": "setPack",
+        "pack": "files",
+        "value": false
+      }
+    ],
+    "source": "چاپ(readFile(\"note.txt\"))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "disabled http pack is a friendly error",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setFeature",
+        "feature": "network",
+        "value": true
+      },
+      {
+        "op": "setPack",
+        "pack": "http",
+        "value": false
+      }
+    ],
+    "source": "چاپ(fetch(\"https://example.com\"))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "invalid JSON is a friendly error",
+    "template": "pixel",
+    "source": "draw(fromJson(\"{bad\"))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6023",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "invalid Base64 is a friendly error",
+    "template": "pixel",
+    "source": "draw(base64Decode(\"not base64!\"))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6024",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "invalid Jalali date is a friendly error",
+    "template": "pixel",
+    "source": "draw(toGregorian(1404, 12, 30))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6025",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "negative sqrt is a friendly error",
+    "template": "pixel",
+    "source": "draw(sqrt(-1))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6022",
+        "line": 1,
+        "column": 1
+      }
+    ]
   }
 ]

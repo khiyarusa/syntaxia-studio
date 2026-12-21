@@ -122,6 +122,16 @@ fn codegen_diagnostics_are_friendly_for_unsupported_and_invalid_programs() {
         .iter()
         .any(|item| item.code == "E7005" || item.code == "E8003"));
 
+    let mut no_math = template("pixel");
+    no_math.packs.math = false;
+    let disabled_pack = generate_rust(&no_math, "draw(abs(-1))\n");
+    assert!(!disabled_pack.ok);
+    assert!(disabled_pack
+        .diagnostics
+        .iter()
+        .any(|item| item.code == "E8015"));
+    assert!(!disabled_pack.diagnostics[0].message.fa.is_empty());
+
     let type_error = generate_rust(&core, "let x: number = \"bad\"\n");
     assert!(!type_error.ok);
     assert!(type_error

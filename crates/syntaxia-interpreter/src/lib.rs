@@ -4,6 +4,7 @@
 
 pub mod host;
 mod interpreter;
+mod stdlib;
 
 pub use host::{DefaultHost, Host, HostError, Permission, Permissions, SandboxHost};
 pub use interpreter::{

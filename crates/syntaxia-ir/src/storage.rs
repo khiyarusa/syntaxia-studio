@@ -431,6 +431,7 @@ mod tests {
             typing: TypingMode::Dynamic,
             features: FeatureFlags::default(),
             types: crate::TypeDefinitions::default(),
+            packs: Default::default(),
         }
     }
 

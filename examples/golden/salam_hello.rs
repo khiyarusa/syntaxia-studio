@@ -326,6 +326,844 @@ fn make_struct(type_name: &str, entries: Vec<(&str, Value)>) -> Value {
     }
 }
 
+// ---- Standard library packs (Stage 08) ----
+
+fn std_type_name(value: &Value) -> &'static str {
+    match value {
+        Value::Number(_) => "number",
+        Value::Text(_) => "text",
+        Value::Boolean(_) => "boolean",
+        Value::List(_) => "list",
+        Value::Map(_) => "map",
+        Value::Struct { .. } => "struct",
+        Value::Enum { .. } => "enum",
+        Value::Null => "nothing",
+    }
+}
+
+fn std_expect_number(value: &Value, name: &str, what: &str) -> Result<f64, String> {
+    match value {
+        Value::Number(number) if number.is_finite() => Ok(*number),
+        other => Err(error_text(
+            &format!(
+                "{name} needs {what} as a finite number, but got {}.",
+                std_type_name(other)
+            ),
+            &format!(
+                "{name} به {what} به‌صورت عدد متناهی نیاز دارد، اما {} دریافت شد.",
+                std_type_name(other)
+            ),
+        )),
+    }
+}
+
+fn std_expect_text<'a>(value: &'a Value, name: &str, what: &str) -> Result<&'a str, String> {
+    match value {
+        Value::Text(text) => Ok(text.as_str()),
+        other => Err(error_text(
+            &format!(
+                "{name} needs {what} as text, but got {}.",
+                std_type_name(other)
+            ),
+            &format!(
+                "{name} به {what} به‌صورت متن نیاز دارد، اما {} دریافت شد.",
+                std_type_name(other)
+            ),
+        )),
+    }
+}
+
+fn std_expect_whole(value: &Value, name: &str, what: &str) -> Result<i64, String> {
+    let number = std_expect_number(value, name, what)?;
+    if number.fract() != 0.0 || number.abs() > 9_000_000_000_000_000.0 {
+        return Err(error_text(
+            &format!("{name} needs {what} as a whole number."),
+            &format!("{name} به {what} به‌صورت عدد صحیح نیاز دارد."),
+        ));
+    }
+    Ok(number as i64)
+}
+
+fn std_round_half_away(value: f64) -> f64 {
+    if value == 0.0 {
+        0.0
+    } else {
+        value.signum() * (value.abs() + 0.5).floor()
+    }
+}
+
+fn std_abs(value: &Value) -> Result<Value, String> {
+    Ok(Value::Number(std_expect_number(value, "abs", "a number")?.abs()))
+}
+
+fn std_min(max: bool, a: &Value, b: &Value) -> Result<Value, String> {
+    let name = if max { "max" } else { "min" };
+    let left = std_expect_number(a, name, "a number")?;
+    let right = std_expect_number(b, name, "a number")?;
+    Ok(Value::Number(if max {
+        left.max(right)
+    } else {
+        left.min(right)
+    }))
+}
+
+fn std_floor(value: &Value) -> Result<Value, String> {
+    Ok(Value::Number(
+        std_expect_number(value, "floor", "a number")?.floor(),
+    ))
+}
+
+fn std_ceil(value: &Value) -> Result<Value, String> {
+    Ok(Value::Number(
+        std_expect_number(value, "ceil", "a number")?.ceil(),
+    ))
+}
+
+fn std_round(value: &Value) -> Result<Value, String> {
+    Ok(Value::Number(std_round_half_away(std_expect_number(
+        value, "round", "a number",
+    )?)))
+}
+
+fn std_sqrt(value: &Value) -> Result<Value, String> {
+    let number = std_expect_number(value, "sqrt", "a number")?;
+    if number < 0.0 {
+        return Err(error_text(
+            "sqrt needs a number that is zero or more.",
+            "sqrt به عددی بزرگ‌تر یا مساوی صفر نیاز دارد.",
+        ));
+    }
+    Ok(Value::Number(number.sqrt()))
+}
+
+fn std_pow(base: &Value, exponent: &Value) -> Result<Value, String> {
+    let base = std_expect_number(base, "pow", "a base number")?;
+    let exponent = std_expect_number(exponent, "pow", "an exponent number")?;
+    let result = base.powf(exponent);
+    if !result.is_finite() {
+        return Err(error_text(
+            "pow produced a number that is too large or not valid.",
+            "pow عددی تولید کرد که خیلی بزرگ یا نامعتبر است.",
+        ));
+    }
+    Ok(Value::Number(result))
+}
+
+fn std_clamp(value: &Value, low: &Value, high: &Value) -> Result<Value, String> {
+    let value = std_expect_number(value, "clamp", "a number")?;
+    let low = std_expect_number(low, "clamp", "the low bound")?;
+    let high = std_expect_number(high, "clamp", "the high bound")?;
+    if low > high {
+        return Err(error_text(
+            "clamp needs the low bound to be smaller than or equal to the high bound.",
+            "clamp به کران پایین کوچک‌تر یا مساوی کران بالا نیاز دارد.",
+        ));
+    }
+    Ok(Value::Number(value.max(low).min(high)))
+}
+
+fn std_upper(value: &Value) -> Result<Value, String> {
+    Ok(Value::Text(
+        std_expect_text(value, "upper", "text")?.to_uppercase(),
+    ))
+}
+
+fn std_lower(value: &Value) -> Result<Value, String> {
+    Ok(Value::Text(
+        std_expect_text(value, "lower", "text")?.to_lowercase(),
+    ))
+}
+
+fn std_trim(value: &Value) -> Result<Value, String> {
+    Ok(Value::Text(
+        std_expect_text(value, "trim", "text")?.trim().to_string(),
+    ))
+}
+
+fn std_contains(name: &str, value: &Value, part: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, name, "text")?;
+    let part = std_expect_text(part, name, "the search text")?;
+    let result = match name {
+        "contains" => text.contains(part),
+        "startsWith" => text.starts_with(part),
+        _ => text.ends_with(part),
+    };
+    Ok(Value::Boolean(result))
+}
+
+fn std_replace(value: &Value, from: &Value, to: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, "replace", "text")?;
+    let from = std_expect_text(from, "replace", "the text to find")?;
+    let to = std_expect_text(to, "replace", "the replacement text")?;
+    Ok(Value::Text(text.replace(from, to)))
+}
+
+fn std_split(value: &Value, separator: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, "split", "text")?;
+    let separator = std_expect_text(separator, "split", "a separator")?;
+    let items: Vec<Value> = if separator.is_empty() {
+        text.chars()
+            .map(|ch| Value::Text(ch.to_string()))
+            .collect()
+    } else {
+        text.split(separator)
+            .map(|part| Value::Text(part.to_string()))
+            .collect()
+    };
+    Ok(make_list(items))
+}
+
+fn std_join(value: &Value, separator: &Value) -> Result<Value, String> {
+    let Value::List(items) = value else {
+        return Err(error_text(
+            &format!(
+                "join needs a list of text as the first value, but got {}.",
+                std_type_name(value)
+            ),
+            &format!(
+                "join به فهرستی از متن به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.",
+                std_type_name(value)
+            ),
+        ));
+    };
+    let separator = std_expect_text(separator, "join", "a separator")?;
+    let mut parts = Vec::with_capacity(items.len());
+    for item in items {
+        parts.push(std_expect_text(item, "join", "a list of text")?.to_string());
+    }
+    Ok(Value::Text(parts.join(separator)))
+}
+
+fn std_substring(value: &Value, start: &Value, end: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, "substring", "text")?;
+    let chars: Vec<char> = text.chars().collect();
+    let start = std_expect_whole(start, "substring", "a starting position")?;
+    let end = std_expect_whole(end, "substring", "an ending position")?;
+    if start < 0 || end < start {
+        return Err(error_text(
+            "substring needs whole positions with 0 ≤ start ≤ end.",
+            "substring به جایگاه‌های صحیح با ۰ ≤ شروع ≤ پایان نیاز دارد.",
+        ));
+    }
+    let start_index = (start as usize).min(chars.len());
+    let end_index = (end as usize).min(chars.len());
+    Ok(Value::Text(chars[start_index..end_index].iter().collect()))
+}
+
+fn std_json_escape_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in text.chars() {
+        let code = ch as u32;
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{0008}' => out.push_str("\\b"),
+            '\u{000c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            _ if code < 0x20 => out.push_str(&format!("\\u{code:04x}")),
+            _ => out.push(ch),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn std_json_stringify(value: &Value, depth: usize) -> Result<String, String> {
+    if depth > 64 {
+        return Err(error_text(
+            "toJson stopped because the value is nested too deeply.",
+            "toJson به دلیل تودرتویی بیش از حد مقدار متوقف شد.",
+        ));
+    }
+    match value {
+        Value::Number(number) => {
+            if !number.is_finite() {
+                return Err(error_text(
+                    "toJson needs finite numbers; this number is not finite.",
+                    "toJson به عددهای متناهی نیاز دارد؛ این عدد متناهی نیست.",
+                ));
+            }
+            Ok(format_number(*number))
+        }
+        Value::Text(text) => Ok(std_json_escape_string(text)),
+        Value::Boolean(flag) => Ok(if *flag { "true" } else { "false" }.to_string()),
+        Value::Null => Ok("null".to_string()),
+        Value::List(items) => {
+            let mut parts = Vec::with_capacity(items.len());
+            for item in items {
+                parts.push(std_json_stringify(item, depth + 1)?);
+            }
+            Ok(format!("[{}]", parts.join(",")))
+        }
+        Value::Map(map) => {
+            let mut parts = Vec::with_capacity(map.len());
+            for (key, item) in map {
+                parts.push(format!(
+                    "{}:{}",
+                    std_json_escape_string(key),
+                    std_json_stringify(item, depth + 1)?
+                ));
+            }
+            Ok(format!("{{{}}}", parts.join(",")))
+        }
+        _ => Err(error_text(
+            "toJson can write numbers, text, true/false, null, lists and maps.",
+            "toJson می‌تواند عدد، متن، true/false، null، فهرست و نگاشت را بنویسد.",
+        )),
+    }
+}
+
+fn std_json_error(en: String, fa: String) -> String {
+    error_text(&en, &fa)
+}
+
+struct StdJsonParser {
+    chars: Vec<char>,
+    index: usize,
+}
+
+impl StdJsonParser {
+    fn fail(&self, position: usize) -> String {
+        std_json_error(
+            format!("fromJson couldn't read this JSON near position {}.", position + 1),
+            format!("fromJson نتوانست این JSON را نزدیک جایگاه {} بخواند.", position + 1),
+        )
+    }
+
+    fn skip_whitespace(&mut self) {
+        while self.index < self.chars.len() && self.chars[self.index].is_whitespace() {
+            self.index += 1;
+        }
+    }
+
+    fn parse_string(&mut self) -> Result<String, String> {
+        if self.chars.get(self.index) != Some(&'"') {
+            return Err(self.fail(self.index));
+        }
+        self.index += 1;
+        let mut out = String::new();
+        while self.index < self.chars.len() {
+            let ch = self.chars[self.index];
+            self.index += 1;
+            if ch == '"' {
+                return Ok(out);
+            }
+            if ch == '\\' {
+                if self.index >= self.chars.len() {
+                    return Err(self.fail(self.index));
+                }
+                let esc = self.chars[self.index];
+                self.index += 1;
+                match esc {
+                    '"' | '\\' | '/' => out.push(esc),
+                    'b' => out.push('\u{0008}'),
+                    'f' => out.push('\u{000c}'),
+                    'n' => out.push('\n'),
+                    'r' => out.push('\r'),
+                    't' => out.push('\t'),
+                    'u' => {
+                        let code = self.parse_hex4()?;
+                        if (0xD800..=0xDBFF).contains(&code) {
+                            if self.chars.get(self.index) != Some(&'\\')
+                                || self.chars.get(self.index + 1) != Some(&'u')
+                            {
+                                return Err(self.fail(self.index));
+                            }
+                            self.index += 2;
+                            let low = self.parse_hex4()?;
+                            if !(0xDC00..=0xDFFF).contains(&low) {
+                                return Err(self.fail(self.index));
+                            }
+                            let combined =
+                                0x10000 + (((code as u32 - 0xD800) << 10) | (low as u32 - 0xDC00));
+                            out.push(char::from_u32(combined).ok_or_else(|| self.fail(self.index))?);
+                        } else if (0xDC00..=0xDFFF).contains(&code) {
+                            return Err(self.fail(self.index));
+                        } else {
+                            out.push(char::from_u32(code as u32).ok_or_else(|| self.fail(self.index))?);
+                        }
+                    }
+                    _ => return Err(self.fail(self.index)),
+                }
+            } else if (ch as u32) < 0x20 {
+                return Err(self.fail(self.index - 1));
+            } else {
+                out.push(ch);
+            }
+        }
+        Err(self.fail(self.index))
+    }
+
+    fn parse_hex4(&mut self) -> Result<u16, String> {
+        if self.index + 4 > self.chars.len() {
+            return Err(self.fail(self.index));
+        }
+        let hex: String = self.chars[self.index..self.index + 4].iter().collect();
+        if !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(self.fail(self.index));
+        }
+        self.index += 4;
+        u16::from_str_radix(&hex, 16).map_err(|_| self.fail(self.index))
+    }
+
+    fn parse_value(&mut self, depth: usize) -> Result<Value, String> {
+        if depth > 64 {
+            return Err(self.fail(self.index));
+        }
+        self.skip_whitespace();
+        let Some(&ch) = self.chars.get(self.index) else {
+            return Err(self.fail(self.index));
+        };
+        match ch {
+            '"' => Ok(Value::Text(self.parse_string()?)),
+            '[' => {
+                self.index += 1;
+                let mut items = Vec::new();
+                self.skip_whitespace();
+                if self.chars.get(self.index) == Some(&']') {
+                    self.index += 1;
+                    return Ok(make_list(items));
+                }
+                loop {
+                    items.push(self.parse_value(depth + 1)?);
+                    self.skip_whitespace();
+                    match self.chars.get(self.index) {
+                        Some(&',') => self.index += 1,
+                        Some(&']') => {
+                            self.index += 1;
+                            return Ok(make_list(items));
+                        }
+                        _ => return Err(self.fail(self.index)),
+                    }
+                }
+            }
+            '{' => {
+                self.index += 1;
+                let mut entries = Vec::new();
+                self.skip_whitespace();
+                if self.chars.get(self.index) == Some(&'}') {
+                    self.index += 1;
+                    return Ok(make_map(entries));
+                }
+                loop {
+                    self.skip_whitespace();
+                    let key = self.parse_string()?;
+                    self.skip_whitespace();
+                    if self.chars.get(self.index) != Some(&':') {
+                        return Err(self.fail(self.index));
+                    }
+                    self.index += 1;
+                    let value = self.parse_value(depth + 1)?;
+                    entries.push((key, value));
+                    self.skip_whitespace();
+                    match self.chars.get(self.index) {
+                        Some(&',') => self.index += 1,
+                        Some(&'}') => {
+                            self.index += 1;
+                            return Ok(make_map(entries));
+                        }
+                        _ => return Err(self.fail(self.index)),
+                    }
+                }
+            }
+            't' if self.starts_with("true") => {
+                self.index += 4;
+                Ok(Value::Boolean(true))
+            }
+            'f' if self.starts_with("false") => {
+                self.index += 5;
+                Ok(Value::Boolean(false))
+            }
+            'n' if self.starts_with("null") => {
+                self.index += 4;
+                Ok(Value::Null)
+            }
+            _ => {
+                let start = self.index;
+                if self.chars.get(self.index) == Some(&'-') {
+                    self.index += 1;
+                }
+                match self.chars.get(self.index) {
+                    Some(&'0') => self.index += 1,
+                    Some(c) if c.is_ascii_digit() => {
+                        while matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                            self.index += 1;
+                        }
+                    }
+                    _ => return Err(self.fail(self.index)),
+                }
+                if self.chars.get(self.index) == Some(&'.') {
+                    self.index += 1;
+                    if !matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        return Err(self.fail(self.index));
+                    }
+                    while matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        self.index += 1;
+                    }
+                }
+                if matches!(self.chars.get(self.index), Some('e' | 'E')) {
+                    self.index += 1;
+                    if matches!(self.chars.get(self.index), Some('+' | '-')) {
+                        self.index += 1;
+                    }
+                    if !matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        return Err(self.fail(self.index));
+                    }
+                    while matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        self.index += 1;
+                    }
+                }
+                let raw: String = self.chars[start..self.index].iter().collect();
+                let number: f64 = raw.parse().map_err(|_| self.fail(start))?;
+                if !number.is_finite() {
+                    return Err(self.fail(start));
+                }
+                Ok(Value::Number(number))
+            }
+        }
+    }
+
+    fn starts_with(&self, word: &str) -> bool {
+        let word_chars: Vec<char> = word.chars().collect();
+        self.chars.len() >= self.index + word_chars.len()
+            && self.chars[self.index..self.index + word_chars.len()] == word_chars[..]
+    }
+}
+
+fn std_from_json(value: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, "fromJson", "JSON text")?;
+    let mut parser = StdJsonParser {
+        chars: text.chars().collect(),
+        index: 0,
+    };
+    let parsed = parser.parse_value(0)?;
+    parser.skip_whitespace();
+    if parser.index != parser.chars.len() {
+        return Err(parser.fail(parser.index));
+    }
+    Ok(parsed)
+}
+
+fn std_to_json(value: &Value) -> Result<Value, String> {
+    Ok(Value::Text(std_json_stringify(value, 0)?))
+}
+
+fn std_base64_encode(value: &Value) -> Result<Value, String> {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let text = std_expect_text(value, "base64Encode", "text")?;
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let combined = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((combined >> 18) & 63) as usize] as char);
+        out.push(TABLE[((combined >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((combined >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(combined & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    Ok(Value::Text(out))
+}
+
+fn std_base64_decode(value: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, "base64Decode", "text")?;
+    let compact: String = text.chars().filter(|ch| !ch.is_whitespace()).collect();
+    let invalid = || {
+        error_text(
+            "base64Decode needs valid Base64 text.",
+            "base64Decode به متن Base64 معتبر نیاز دارد.",
+        )
+    };
+    if compact.len() % 4 != 0 {
+        return Err(invalid());
+    }
+    let bytes = compact.as_bytes();
+    if bytes
+        .iter()
+        .any(|b| !matches!(b, b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'+' | b'/' | b'='))
+    {
+        return Err(invalid());
+    }
+    let value = |b: u8| -> u32 {
+        match b {
+            b'A'..=b'Z' => (b - b'A') as u32,
+            b'a'..=b'z' => (b - b'a' + 26) as u32,
+            b'0'..=b'9' => (b - b'0' + 52) as u32,
+            b'+' => 62,
+            _ => 63,
+        }
+    };
+    let mut out = Vec::new();
+    for chunk in bytes.chunks(4) {
+        if chunk.len() != 4 {
+            return Err(invalid());
+        }
+        let pad = chunk.iter().filter(|b| **b == b'=').count();
+        if pad > 2 || chunk[..4 - pad].contains(&b'=') {
+            return Err(invalid());
+        }
+        let combined = (value(chunk[0]) << 18)
+            | (value(chunk[1]) << 12)
+            | (value(if chunk[2] == b'=' { b'A' } else { chunk[2] }) << 6)
+            | value(if chunk[3] == b'=' { b'A' } else { chunk[3] });
+        out.push(((combined >> 16) & 255) as u8);
+        if chunk[2] != b'=' {
+            out.push(((combined >> 8) & 255) as u8);
+        }
+        if chunk[3] != b'=' {
+            out.push((combined & 255) as u8);
+        }
+    }
+    let decoded = String::from_utf8(out).map_err(|_| {
+        error_text(
+            "base64Decode needs valid UTF-8 Base64 text.",
+            "base64Decode به متن Base64 معتبر با کدگذاری UTF-8 نیاز دارد.",
+        )
+    })?;
+    Ok(Value::Text(decoded))
+}
+
+const STD_SHA256_K: [u32; 64] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+    0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+    0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+    0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+    0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+    0xc67178f2,
+];
+
+fn std_sha256(value: &Value) -> Result<Value, String> {
+    let text = std_expect_text(value, "sha256", "text")?;
+    let bytes = text.as_bytes();
+    let bit_length = (bytes.len() as u64) * 8;
+    let mut data = bytes.to_vec();
+    data.push(0x80);
+    while data.len() % 64 != 56 {
+        data.push(0);
+    }
+    data.extend_from_slice(&bit_length.to_be_bytes());
+    let mut hash: [u32; 8] = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x5be0cd19,
+    ];
+    let mut w = [0u32; 64];
+    for chunk in data.chunks(64) {
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([
+                chunk[i * 4],
+                chunk[i * 4 + 1],
+                chunk[i * 4 + 2],
+                chunk[i * 4 + 3],
+            ]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = hash;
+        for i in 0..64 {
+            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let ch = (e & f) ^ (!e & g);
+            let t1 = h
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(STD_SHA256_K[i])
+                .wrapping_add(w[i]);
+            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let t2 = s0.wrapping_add(maj);
+            h = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(t1);
+            d = c;
+            c = b;
+            b = a;
+            a = t1.wrapping_add(t2);
+        }
+        let additions = [a, b, c, d, e, f, g, h];
+        for (slot, add) in hash.iter_mut().zip(additions) {
+            *slot = slot.wrapping_add(add);
+        }
+    }
+    Ok(Value::Text(
+        hash.iter().map(|word| format!("{word:08x}")).collect(),
+    ))
+}
+
+fn std_is_leap_gregorian(gy: i64) -> bool {
+    (gy % 4 == 0 && gy % 100 != 0) || gy % 400 == 0
+}
+
+fn std_days_in_gregorian_month(gy: i64, gm: i64) -> i64 {
+    match gm {
+        2 => {
+            if std_is_leap_gregorian(gy) {
+                29
+            } else {
+                28
+            }
+        }
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
+fn std_gregorian_to_jalali(gy: i64, gm: i64, gd: i64) -> (i64, i64, i64) {
+    let g_days: [i64; 12] = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let gy2 = if gm > 2 { gy + 1 } else { gy };
+    let mut days = 355666
+        + 365 * gy
+        + (gy2 + 3).div_euclid(4)
+        - (gy2 + 99).div_euclid(100)
+        + (gy2 + 399).div_euclid(400)
+        + gd
+        + g_days[(gm - 1) as usize];
+    let mut jy = -1595 + 33 * days.div_euclid(12053);
+    days = days.rem_euclid(12053);
+    jy += 4 * days.div_euclid(1461);
+    days = days.rem_euclid(1461);
+    if days > 365 {
+        jy += (days - 1).div_euclid(365);
+        days = (days - 1).rem_euclid(365);
+    }
+    if days < 186 {
+        (jy, 1 + days.div_euclid(31), 1 + days.rem_euclid(31))
+    } else {
+        (
+            jy,
+            7 + (days - 186).div_euclid(30),
+            1 + (days - 186).rem_euclid(30),
+        )
+    }
+}
+
+fn std_jalali_to_gregorian(jy: i64, jm: i64, jd: i64) -> (i64, i64, i64) {
+    let jy2 = jy + 1595;
+    let mut days = -355668
+        + 365 * jy2
+        + jy2.div_euclid(33) * 8
+        + (jy2.rem_euclid(33) + 3).div_euclid(4)
+        + jd
+        + if jm < 7 {
+            (jm - 1) * 31
+        } else {
+            (jm - 7) * 30 + 186
+        };
+    let mut gy = 400 * days.div_euclid(146097);
+    days = days.rem_euclid(146097);
+    if days > 36524 {
+        days -= 1;
+        gy += 100 * days.div_euclid(36524);
+        days = days.rem_euclid(36524);
+        if days >= 365 {
+            days += 1;
+        }
+    }
+    gy += 4 * days.div_euclid(1461);
+    days = days.rem_euclid(1461);
+    if days > 365 {
+        gy += (days - 1).div_euclid(365);
+        days = (days - 1).rem_euclid(365);
+    }
+    let mut gd = days + 1;
+    let mut month_lengths = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if std_is_leap_gregorian(gy) {
+        month_lengths[2] = 29;
+    }
+    let mut gm = 1;
+    while gm <= 12 && gd > month_lengths[gm as usize] {
+        gd -= month_lengths[gm as usize];
+        gm += 1;
+    }
+    (gy, gm, gd)
+}
+
+fn std_is_jalali_leap_number(jy: i64) -> bool {
+    if !(1..=9999).contains(&jy) {
+        return false;
+    }
+    let (gy, gm, gd) = std_jalali_to_gregorian(jy, 12, 30);
+    std_gregorian_to_jalali(gy, gm, gd) == (jy, 12, 30)
+}
+
+fn std_to_jalali(value: &Value, month: &Value, day: &Value) -> Result<Value, String> {
+    let gy = std_expect_whole(value, "toJalali", "a year")?;
+    let gm = std_expect_whole(month, "toJalali", "a month")?;
+    let gd = std_expect_whole(day, "toJalali", "a day")?;
+    if !(1..=9999).contains(&gy)
+        || !(1..=12).contains(&gm)
+        || gd < 1
+        || gd > std_days_in_gregorian_month(gy, gm)
+    {
+        return Err(error_text(
+            "toJalali needs a real Gregorian date (year 1–9999, month 1–12, valid day).",
+            "toJalali به یک تاریخ میلادی واقعی نیاز دارد (سال ۱ تا ۹۹۹۹، ماه ۱ تا ۱۲، روز معتبر).",
+        ));
+    }
+    let (jy, jm, jd) = std_gregorian_to_jalali(gy, gm, gd);
+    Ok(Value::Text(format!("{jy}/{jm:02}/{jd:02}")))
+}
+
+fn std_to_gregorian(value: &Value, month: &Value, day: &Value) -> Result<Value, String> {
+    let jy = std_expect_whole(value, "toGregorian", "a year")?;
+    let jm = std_expect_whole(month, "toGregorian", "a month")?;
+    let jd = std_expect_whole(day, "toGregorian", "a day")?;
+    if !(1..=12).contains(&jm) {
+        return Err(error_text(
+            "toGregorian needs a real Jalali date (year 1–9999, month 1–12, valid day).",
+            "toGregorian به یک تاریخ جلالی واقعی نیاز دارد (سال ۱ تا ۹۹۹۹، ماه ۱ تا ۱۲، روز معتبر).",
+        ));
+    }
+    let max_day = if jm <= 6 {
+        31
+    } else if jm <= 11 {
+        30
+    } else if std_is_jalali_leap_number(jy) {
+        30
+    } else {
+        29
+    };
+    if !(1..=9999).contains(&jy) || jd < 1 || jd > max_day {
+        return Err(error_text(
+            "toGregorian needs a real Jalali date (year 1–9999, month 1–12, valid day).",
+            "toGregorian به یک تاریخ جلالی واقعی نیاز دارد (سال ۱ تا ۹۹۹۹، ماه ۱ تا ۱۲، روز معتبر).",
+        ));
+    }
+    let (gy, gm, gd) = std_jalali_to_gregorian(jy, jm, jd);
+    Ok(Value::Text(format!("{gy}/{gm:02}/{gd:02}")))
+}
+
+fn std_is_jalali_leap(value: &Value) -> Result<Value, String> {
+    let jy = std_expect_whole(value, "isJalaliLeap", "a Jalali year")?;
+    if !(1..=9999).contains(&jy) {
+        return Err(error_text(
+            "isJalaliLeap needs a Jalali year between 1 and 9999.",
+            "isJalaliLeap به سال جلالی بین ۱ تا ۹۹۹۹ نیاز دارد.",
+        ));
+    }
+    Ok(Value::Boolean(std_is_jalali_leap_number(jy)))
+}
+
 // ---- Generated program ----
 fn run() -> Result<(), String> {
     println!("{}", display_value(&(Value::Text("سلام".to_string())), false));

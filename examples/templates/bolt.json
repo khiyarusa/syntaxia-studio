@@ -92,5 +92,19 @@
         ]
       }
     ]
+  },
+  "packs": {
+    "core": true,
+    "math": true,
+    "strings": true,
+    "json": true,
+    "dates": true,
+    "files": true,
+    "http": true,
+    "games": false,
+    "ui": false,
+    "automation": false,
+    "sqlite": false,
+    "crypto": true
   }
 }

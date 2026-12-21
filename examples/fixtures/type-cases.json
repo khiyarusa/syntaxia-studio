@@ -352,5 +352,41 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "inferred stdlib builtin types",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let total = abs(-3) + max(2, 5)\nlet pieces = split(\"a,b\", \",\")\ndraw(total)\ndraw(len(pieces))\n",
+    "expectedOk": true,
+    "expectedInferred": {
+      "total": "number",
+      "pieces": "list<text>"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "stdlib builtin argument type errors",
+    "template": "core",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "strict"
+      }
+    ],
+    "source": "let a: number = abs(\"bad\")\nprint(a)\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7007",
+        "line": 1,
+        "column": 1
+      }
+    ]
   }
 ]

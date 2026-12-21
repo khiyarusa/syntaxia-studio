@@ -1,0 +1,4 @@
+draw(toJalali(2024, 3, 20))
+draw(toGregorian(1403, 1, 1))
+draw(isJalaliLeap(1403))
+draw(isJalaliLeap(1404))

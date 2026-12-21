@@ -31,9 +31,11 @@ struct InterpreterCase {
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
+#[allow(clippy::enum_variant_names)]
 enum Patch {
     SetFeature { feature: String, value: bool },
     SetOperator { operator: String, value: bool },
+    SetPack { pack: String, value: bool },
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
@@ -67,6 +69,21 @@ fn apply_patches(language: &mut LanguageDefinition, patches: &[Patch]) {
                 "generics" => language.features.generics = *value,
                 "nullSafety" => language.features.null_safety = *value,
                 other => panic!("unknown feature {other}"),
+            },
+            Patch::SetPack { pack, value } => match pack.as_str() {
+                "core" => language.packs.core = *value,
+                "math" => language.packs.math = *value,
+                "strings" => language.packs.strings = *value,
+                "json" => language.packs.json = *value,
+                "dates" => language.packs.dates = *value,
+                "files" => language.packs.files = *value,
+                "http" => language.packs.http = *value,
+                "games" => language.packs.games = *value,
+                "ui" => language.packs.ui = *value,
+                "automation" => language.packs.automation = *value,
+                "sqlite" => language.packs.sqlite = *value,
+                "crypto" => language.packs.crypto = *value,
+                other => panic!("unknown pack {other}"),
             },
             Patch::SetOperator { operator, value } => match operator.as_str() {
                 "arithmetic" => language.operators.arithmetic = *value,

@@ -1,0 +1,6 @@
+let clean = trim("  سلام دنیا  ")
+draw(upper("abc") + lower("DEF"))
+draw(contains(clean, "دنیا"))
+draw(replace(clean, "دنیا", "جهان"))
+draw(join(split("a,b,c", ","), "-"))
+draw(substring("😀ab", 0, 2))

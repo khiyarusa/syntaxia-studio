@@ -8,6 +8,10 @@ use syntaxia_compiler::{parse_program, Expr, Statement};
 use syntaxia_ir::{LanguageDefinition, LocalizedText};
 
 use crate::host::{DefaultHost, Host, HostError, Permission, Permissions};
+use crate::stdlib::{
+    base64_decode_text, base64_encode_text, is_jalali_leap, round_half_away, sha256_hex,
+    to_gregorian_text, to_jalali_text, StdError,
+};
 
 pub const DEFAULT_MAX_STEPS: usize = 5_000;
 const MAX_CALL_DEPTH: usize = 100;
@@ -239,6 +243,315 @@ fn quote_string(text: &str) -> String {
         .replace('\r', "\\r")
         .replace('\t', "\\t");
     format!("\"{escaped}\"")
+}
+
+fn json_escape_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in text.chars() {
+        let code = ch as u32;
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{0008}' => out.push_str("\\b"),
+            '\u{000c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            _ if code < 0x20 => out.push_str(&format!("\\u{code:04x}")),
+            _ => out.push(ch),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn json_failure(en: String, fa: String) -> StdError {
+    StdError {
+        code: "E6023",
+        en,
+        fa,
+    }
+}
+
+fn json_stringify_value(value: &Value, depth: usize) -> Result<String, StdError> {
+    if depth > 64 {
+        return Err(json_failure(
+            "toJson stopped because the value is nested too deeply.".to_string(),
+            "toJson به دلیل تودرتویی بیش از حد مقدار متوقف شد.".to_string(),
+        ));
+    }
+    match value {
+        Value::Number(number) => {
+            if !number.is_finite() {
+                return Err(json_failure(
+                    "toJson needs finite numbers; this number is not finite.".to_string(),
+                    "toJson به عددهای متناهی نیاز دارد؛ این عدد متناهی نیست.".to_string(),
+                ));
+            }
+            Ok(format_number(*number))
+        }
+        Value::String(text) => Ok(json_escape_string(text)),
+        Value::Boolean(flag) => Ok(if *flag { "true" } else { "false" }.to_string()),
+        Value::Null => Ok("null".to_string()),
+        Value::List(items) => {
+            let mut parts = Vec::with_capacity(items.len());
+            for item in items {
+                parts.push(json_stringify_value(item, depth + 1)?);
+            }
+            Ok(format!("[{}]", parts.join(",")))
+        }
+        Value::Map(map) => {
+            let mut parts = Vec::with_capacity(map.len());
+            for (key, item) in map {
+                parts.push(format!(
+                    "{}:{}",
+                    json_escape_string(key),
+                    json_stringify_value(item, depth + 1)?
+                ));
+            }
+            Ok(format!("{{{}}}", parts.join(",")))
+        }
+        _ => Err(json_failure(
+            "toJson can write numbers, text, true/false, null, lists and maps.".to_string(),
+            "toJson می‌تواند عدد، متن، true/false، null، فهرست و نگاشت را بنویسد.".to_string(),
+        )),
+    }
+}
+
+struct JsonParser {
+    chars: Vec<char>,
+    index: usize,
+}
+
+impl JsonParser {
+    fn fail(&self, position: usize) -> StdError {
+        json_failure(
+            format!(
+                "fromJson couldn't read this JSON near position {}.",
+                position + 1
+            ),
+            format!(
+                "fromJson نتوانست این JSON را نزدیک جایگاه {} بخواند.",
+                position + 1
+            ),
+        )
+    }
+
+    fn skip_whitespace(&mut self) {
+        while self.index < self.chars.len() && self.chars[self.index].is_whitespace() {
+            self.index += 1;
+        }
+    }
+
+    fn parse_string(&mut self) -> Result<String, StdError> {
+        if self.chars.get(self.index) != Some(&'"') {
+            return Err(self.fail(self.index));
+        }
+        self.index += 1;
+        let mut out = String::new();
+        while self.index < self.chars.len() {
+            let ch = self.chars[self.index];
+            self.index += 1;
+            if ch == '"' {
+                return Ok(out);
+            }
+            if ch == '\\' {
+                if self.index >= self.chars.len() {
+                    return Err(self.fail(self.index));
+                }
+                let esc = self.chars[self.index];
+                self.index += 1;
+                match esc {
+                    '"' | '\\' | '/' => out.push(esc),
+                    'b' => out.push('\u{0008}'),
+                    'f' => out.push('\u{000c}'),
+                    'n' => out.push('\n'),
+                    'r' => out.push('\r'),
+                    't' => out.push('\t'),
+                    'u' => {
+                        let code = self.parse_hex4()?;
+                        if (0xD800..=0xDBFF).contains(&code) {
+                            if self.chars.get(self.index) != Some(&'\\')
+                                || self.chars.get(self.index + 1) != Some(&'u')
+                            {
+                                return Err(self.fail(self.index));
+                            }
+                            self.index += 2;
+                            let low = self.parse_hex4()?;
+                            if !(0xDC00..=0xDFFF).contains(&low) {
+                                return Err(self.fail(self.index));
+                            }
+                            let combined =
+                                0x10000 + (((code as u32 - 0xD800) << 10) | (low as u32 - 0xDC00));
+                            out.push(
+                                char::from_u32(combined).ok_or_else(|| self.fail(self.index))?,
+                            );
+                        } else if (0xDC00..=0xDFFF).contains(&code) {
+                            return Err(self.fail(self.index));
+                        } else {
+                            out.push(
+                                char::from_u32(code as u32).ok_or_else(|| self.fail(self.index))?,
+                            );
+                        }
+                    }
+                    _ => return Err(self.fail(self.index)),
+                }
+            } else if (ch as u32) < 0x20 {
+                return Err(self.fail(self.index - 1));
+            } else {
+                out.push(ch);
+            }
+        }
+        Err(self.fail(self.index))
+    }
+
+    fn parse_hex4(&mut self) -> Result<u16, StdError> {
+        if self.index + 4 > self.chars.len() {
+            return Err(self.fail(self.index));
+        }
+        let hex: String = self.chars[self.index..self.index + 4].iter().collect();
+        if !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(self.fail(self.index));
+        }
+        self.index += 4;
+        u16::from_str_radix(&hex, 16).map_err(|_| self.fail(self.index))
+    }
+
+    fn parse_value(&mut self, depth: usize) -> Result<Value, StdError> {
+        if depth > 64 {
+            return Err(self.fail(self.index));
+        }
+        self.skip_whitespace();
+        let Some(&ch) = self.chars.get(self.index) else {
+            return Err(self.fail(self.index));
+        };
+        match ch {
+            '"' => Ok(Value::String(self.parse_string()?)),
+            '[' => {
+                self.index += 1;
+                let mut items = Vec::new();
+                self.skip_whitespace();
+                if self.chars.get(self.index) == Some(&']') {
+                    self.index += 1;
+                    return Ok(Value::List(items));
+                }
+                loop {
+                    items.push(self.parse_value(depth + 1)?);
+                    self.skip_whitespace();
+                    match self.chars.get(self.index) {
+                        Some(&',') => self.index += 1,
+                        Some(&']') => {
+                            self.index += 1;
+                            return Ok(Value::List(items));
+                        }
+                        _ => return Err(self.fail(self.index)),
+                    }
+                }
+            }
+            '{' => {
+                self.index += 1;
+                let mut map = BTreeMap::new();
+                self.skip_whitespace();
+                if self.chars.get(self.index) == Some(&'}') {
+                    self.index += 1;
+                    return Ok(Value::Map(map));
+                }
+                loop {
+                    self.skip_whitespace();
+                    let key = self.parse_string()?;
+                    self.skip_whitespace();
+                    if self.chars.get(self.index) != Some(&':') {
+                        return Err(self.fail(self.index));
+                    }
+                    self.index += 1;
+                    let value = self.parse_value(depth + 1)?;
+                    map.insert(key, value);
+                    self.skip_whitespace();
+                    match self.chars.get(self.index) {
+                        Some(&',') => self.index += 1,
+                        Some(&'}') => {
+                            self.index += 1;
+                            return Ok(Value::Map(map));
+                        }
+                        _ => return Err(self.fail(self.index)),
+                    }
+                }
+            }
+            't' if self.starts_with("true") => {
+                self.index += 4;
+                Ok(Value::Boolean(true))
+            }
+            'f' if self.starts_with("false") => {
+                self.index += 5;
+                Ok(Value::Boolean(false))
+            }
+            'n' if self.starts_with("null") => {
+                self.index += 4;
+                Ok(Value::Null)
+            }
+            _ => {
+                let start = self.index;
+                if self.chars.get(self.index) == Some(&'-') {
+                    self.index += 1;
+                }
+                match self.chars.get(self.index) {
+                    Some(&'0') => self.index += 1,
+                    Some(c) if c.is_ascii_digit() => {
+                        while matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                            self.index += 1;
+                        }
+                    }
+                    _ => return Err(self.fail(self.index)),
+                }
+                if self.chars.get(self.index) == Some(&'.') {
+                    self.index += 1;
+                    if !matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        return Err(self.fail(self.index));
+                    }
+                    while matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        self.index += 1;
+                    }
+                }
+                if matches!(self.chars.get(self.index), Some('e' | 'E')) {
+                    self.index += 1;
+                    if matches!(self.chars.get(self.index), Some('+' | '-')) {
+                        self.index += 1;
+                    }
+                    if !matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        return Err(self.fail(self.index));
+                    }
+                    while matches!(self.chars.get(self.index), Some(c) if c.is_ascii_digit()) {
+                        self.index += 1;
+                    }
+                }
+                let raw: String = self.chars[start..self.index].iter().collect();
+                let number: f64 = raw.parse().map_err(|_| self.fail(start))?;
+                if !number.is_finite() {
+                    return Err(self.fail(start));
+                }
+                Ok(Value::Number(number))
+            }
+        }
+    }
+
+    fn starts_with(&self, word: &str) -> bool {
+        let word_chars: Vec<char> = word.chars().collect();
+        self.chars.len() >= self.index + word_chars.len()
+            && self.chars[self.index..self.index + word_chars.len()] == word_chars[..]
+    }
+}
+
+fn parse_json_text(text: &str) -> Result<Value, StdError> {
+    let mut parser = JsonParser {
+        chars: text.chars().collect(),
+        index: 0,
+    };
+    let value = parser.parse_value(0)?;
+    parser.skip_whitespace();
+    if parser.index != parser.chars.len() {
+        return Err(parser.fail(parser.index));
+    }
+    Ok(value)
 }
 
 fn values_equal(left: &Value, right: &Value) -> bool {
@@ -1093,9 +1406,81 @@ impl<'a> Interpreter<'a> {
         }
     }
 
+    fn require_pack(&self, pack: &str) -> Result<(), RuntimeDiagnostic> {
+        if self.language.packs.is_enabled(pack) {
+            return Ok(());
+        }
+        let (en, fa) = match pack {
+            "core" => ("Core helpers", "کمک‌کننده‌های هسته"),
+            "math" => ("Math", "ریاضی"),
+            "strings" => ("Strings", "رشته‌های متنی"),
+            "json" => ("JSON", "JSON"),
+            "dates" => ("Dates & Jalali", "تاریخ و جلالی"),
+            "files" => ("Files", "فایل‌ها"),
+            "http" => ("HTTP", "HTTP"),
+            "crypto" => ("Crypto basics", "مبانی رمزنگاری"),
+            other => (other, other),
+        };
+        Err(self.error(
+            "E6020",
+            format!("The {en} pack is turned off in this language. Turn it on in Library packs or remove this call."),
+            format!("بستهٔ {fa} در این زبان خاموش است. آن را در بسته‌های کتابخانه روشن کنید یا این فراخوانی را بردارید."),
+            Some((
+                "Design choices → Library packs".to_string(),
+                "انتخاب‌های طراحی → بسته‌های کتابخانه".to_string(),
+            )),
+        ))
+    }
+
+    fn expect_number(
+        &self,
+        value: &Value,
+        function: &str,
+        what: &str,
+    ) -> Result<f64, RuntimeDiagnostic> {
+        match value {
+            Value::Number(number) if number.is_finite() => Ok(*number),
+            other => Err(self.error(
+                "E6002",
+                format!(
+                    "{function} needs {what} as a finite number, but got {}.",
+                    other.type_name()
+                ),
+                format!(
+                    "{function} به {what} به‌صورت عدد متناهی نیاز دارد، اما {} دریافت شد.",
+                    other.type_name()
+                ),
+                None,
+            )),
+        }
+    }
+
+    fn expect_whole(
+        &self,
+        value: &Value,
+        function: &str,
+        what: &str,
+    ) -> Result<i64, RuntimeDiagnostic> {
+        let number = self.expect_number(value, function, what)?;
+        if number.fract() != 0.0 || number.abs() > 9_000_000_000_000_000.0 {
+            return Err(self.error(
+                "E6002",
+                format!("{function} needs {what} as a whole number."),
+                format!("{function} به {what} به‌صورت عدد صحیح نیاز دارد."),
+                None,
+            ));
+        }
+        Ok(number as i64)
+    }
+
+    fn std_failure(&self, error: StdError) -> RuntimeDiagnostic {
+        self.error(error.code, error.en, error.fa, None)
+    }
+
     fn call_builtin(&mut self, name: &str, args: Vec<Value>) -> Result<Value, RuntimeDiagnostic> {
         match name {
             "len" => {
+                self.require_pack("core")?;
                 self.expect_arity(name, &args, 1)?;
                 match &args[0] {
                     Value::String(text) => Ok(Value::Number(text.chars().count() as f64)),
@@ -1109,8 +1494,214 @@ impl<'a> Interpreter<'a> {
                     )),
                 }
             }
+            "typeOf" => {
+                self.require_pack("core")?;
+                self.expect_arity(name, &args, 1)?;
+                Ok(Value::String(args[0].type_name().to_string()))
+            }
+            "abs" => {
+                self.require_pack("math")?;
+                self.expect_arity(name, &args, 1)?;
+                let value = self.expect_number(&args[0], name, "a number")?;
+                Ok(Value::Number(value.abs()))
+            }
+            "min" | "max" => {
+                self.require_pack("math")?;
+                self.expect_arity(name, &args, 2)?;
+                let a = self.expect_number(&args[0], name, "a number")?;
+                let b = self.expect_number(&args[1], name, "a number")?;
+                Ok(Value::Number(if name == "min" {
+                    a.min(b)
+                } else {
+                    a.max(b)
+                }))
+            }
+            "floor" | "ceil" | "sqrt" | "round" => {
+                self.require_pack("math")?;
+                self.expect_arity(name, &args, 1)?;
+                let value = self.expect_number(&args[0], name, "a number")?;
+                if name == "sqrt" && value < 0.0 {
+                    return Err(self.error(
+                        "E6022",
+                        "sqrt needs a number that is zero or more.".to_string(),
+                        "sqrt به عددی بزرگ‌تر یا مساوی صفر نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                let result = match name {
+                    "floor" => value.floor(),
+                    "ceil" => value.ceil(),
+                    "sqrt" => value.sqrt(),
+                    _ => round_half_away(value),
+                };
+                Ok(Value::Number(result))
+            }
+            "pow" => {
+                self.require_pack("math")?;
+                self.expect_arity(name, &args, 2)?;
+                let base = self.expect_number(&args[0], name, "a base number")?;
+                let exponent = self.expect_number(&args[1], name, "an exponent number")?;
+                let result = base.powf(exponent);
+                if !result.is_finite() {
+                    return Err(self.error(
+                        "E6022",
+                        "pow produced a number that is too large or not valid.".to_string(),
+                        "pow عددی تولید کرد که خیلی بزرگ یا نامعتبر است.".to_string(),
+                        None,
+                    ));
+                }
+                Ok(Value::Number(result))
+            }
+            "clamp" => {
+                self.require_pack("math")?;
+                self.expect_arity(name, &args, 3)?;
+                let value = self.expect_number(&args[0], name, "a number")?;
+                let low = self.expect_number(&args[1], name, "the low bound")?;
+                let high = self.expect_number(&args[2], name, "the high bound")?;
+                if low > high {
+                    return Err(self.error(
+                        "E6022",
+                        "clamp needs the low bound to be smaller than or equal to the high bound.".to_string(),
+                        "clamp به کران پایین کوچک‌تر یا مساوی کران بالا نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                Ok(Value::Number(value.max(low).min(high)))
+            }
+            "upper" | "lower" | "trim" => {
+                self.require_pack("strings")?;
+                self.expect_arity(name, &args, 1)?;
+                let text = self.expect_string(&args[0], name, "text")?;
+                Ok(Value::String(match name {
+                    "upper" => text.to_uppercase(),
+                    "lower" => text.to_lowercase(),
+                    _ => text.trim().to_string(),
+                }))
+            }
+            "contains" | "startsWith" | "endsWith" => {
+                self.require_pack("strings")?;
+                self.expect_arity(name, &args, 2)?;
+                let text = self.expect_string(&args[0], name, "text")?;
+                let part = self.expect_string(&args[1], name, "the search text")?;
+                let result = match name {
+                    "contains" => text.contains(&part),
+                    "startsWith" => text.starts_with(&part),
+                    _ => text.ends_with(&part),
+                };
+                Ok(Value::Boolean(result))
+            }
+            "replace" => {
+                self.require_pack("strings")?;
+                self.expect_arity(name, &args, 3)?;
+                let text = self.expect_string(&args[0], name, "text")?;
+                let from = self.expect_string(&args[1], name, "the text to find")?;
+                let to = self.expect_string(&args[2], name, "the replacement text")?;
+                Ok(Value::String(text.replace(&from, &to)))
+            }
+            "split" => {
+                self.require_pack("strings")?;
+                self.expect_arity(name, &args, 2)?;
+                let text = self.expect_string(&args[0], name, "text")?;
+                let separator = self.expect_string(&args[1], name, "a separator")?;
+                let items: Vec<Value> = if separator.is_empty() {
+                    text.chars().map(|ch| Value::String(ch.to_string())).collect()
+                } else {
+                    text.split(separator.as_str()).map(|part| Value::String(part.to_string())).collect()
+                };
+                Ok(Value::List(items))
+            }
+            "join" => {
+                self.require_pack("strings")?;
+                self.expect_arity(name, &args, 2)?;
+                let Value::List(items) = &args[0] else {
+                    return Err(self.error(
+                        "E6002",
+                        format!("join needs a list of text as the first value, but got {}.", args[0].type_name()),
+                        format!("join به فهرستی از متن به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                        None,
+                    ));
+                };
+                let separator = self.expect_string(&args[1], name, "a separator")?;
+                let mut parts = Vec::with_capacity(items.len());
+                for item in items {
+                    parts.push(self.expect_string(item, name, "a list of text")?);
+                }
+                Ok(Value::String(parts.join(&separator)))
+            }
+            "substring" => {
+                self.require_pack("strings")?;
+                self.expect_arity(name, &args, 3)?;
+                let text = self.expect_string(&args[0], name, "text")?;
+                let chars: Vec<char> = text.chars().collect();
+                let start = self.expect_whole(&args[1], name, "a starting position")?;
+                let end = self.expect_whole(&args[2], name, "an ending position")?;
+                if start < 0 || end < start {
+                    return Err(self.error(
+                        "E6022",
+                        "substring needs whole positions with 0 ≤ start ≤ end.".to_string(),
+                        "substring به جایگاه‌های صحیح با ۰ ≤ شروع ≤ پایان نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                let start_index = (start as usize).min(chars.len());
+                let end_index = (end as usize).min(chars.len());
+                Ok(Value::String(chars[start_index..end_index].iter().collect()))
+            }
+            "toJson" => {
+                self.require_pack("json")?;
+                self.expect_arity(name, &args, 1)?;
+                json_stringify_value(&args[0], 0)
+                    .map(Value::String)
+                    .map_err(|error| self.std_failure(error))
+            }
+            "fromJson" => {
+                self.require_pack("json")?;
+                self.expect_arity(name, &args, 1)?;
+                let text = self.expect_string(&args[0], name, "JSON text")?;
+                parse_json_text(&text).map_err(|error| self.std_failure(error))
+            }
+            "toJalali" => {
+                self.require_pack("dates")?;
+                self.expect_arity(name, &args, 3)?;
+                let gy = self.expect_whole(&args[0], name, "a year")?;
+                let gm = self.expect_whole(&args[1], name, "a month")?;
+                let gd = self.expect_whole(&args[2], name, "a day")?;
+                to_jalali_text(gy, gm, gd)
+                    .map(Value::String)
+                    .map_err(|error| self.std_failure(error))
+            }
+            "toGregorian" => {
+                self.require_pack("dates")?;
+                self.expect_arity(name, &args, 3)?;
+                let jy = self.expect_whole(&args[0], name, "a year")?;
+                let jm = self.expect_whole(&args[1], name, "a month")?;
+                let jd = self.expect_whole(&args[2], name, "a day")?;
+                to_gregorian_text(jy, jm, jd)
+                    .map(Value::String)
+                    .map_err(|error| self.std_failure(error))
+            }
+            "isJalaliLeap" => {
+                self.require_pack("dates")?;
+                self.expect_arity(name, &args, 1)?;
+                let jy = self.expect_whole(&args[0], name, "a Jalali year")?;
+                is_jalali_leap(jy)
+                    .map(Value::Boolean)
+                    .map_err(|error| self.std_failure(error))
+            }
+            "sha256" | "base64Encode" | "base64Decode" => {
+                self.require_pack("crypto")?;
+                self.expect_arity(name, &args, 1)?;
+                let text = self.expect_string(&args[0], name, "text")?;
+                let output = match name {
+                    "sha256" => sha256_hex(&text),
+                    "base64Encode" => base64_encode_text(&text),
+                    _ => base64_decode_text(&text).map_err(|error| self.std_failure(error))?,
+                };
+                Ok(Value::String(output))
+            }
             "readFile" => {
                 self.require_feature("files", "Files", "فایل‌ها")?;
+                self.require_pack("files")?;
                 self.expect_arity(name, &args, 1)?;
                 let path = self.expect_string(&args[0], name, "a path")?;
                 match self.host.read_file(&path) {
@@ -1120,6 +1711,7 @@ impl<'a> Interpreter<'a> {
             }
             "writeFile" => {
                 self.require_feature("files", "Files", "فایل‌ها")?;
+                self.require_pack("files")?;
                 self.expect_arity(name, &args, 2)?;
                 let path = self.expect_string(&args[0], name, "a path")?;
                 let content = self.expect_string(&args[1], name, "the text to save")?;
@@ -1130,6 +1722,7 @@ impl<'a> Interpreter<'a> {
             }
             "fetch" => {
                 self.require_feature("network", "Network", "شبکه")?;
+                self.require_pack("http")?;
                 self.expect_arity(name, &args, 1)?;
                 let url = self.expect_string(&args[0], name, "a web address")?;
                 match self.host.fetch(&url) {
@@ -1142,8 +1735,8 @@ impl<'a> Interpreter<'a> {
                 format!("I couldn't find a function called “{other}”. Check the spelling or declare it with a function block."),
                 format!("تابعی به نام «{other}» پیدا نکردم. املا را بررسی کنید یا آن را با بلاک تابع تعریف کنید."),
                 Some((
-                    "Built-in helpers are len, readFile, writeFile and fetch.".to_string(),
-                    "تابع‌های آمادهٔ داخلی عبارت‌اند از len، readFile، writeFile و fetch.".to_string(),
+                    "Built-in helpers include len, typeOf, math, strings, JSON, dates, crypto, readFile, writeFile and fetch. Turn packs on in Library packs.".to_string(),
+                    "تابع‌های آمادهٔ داخلی شامل len، typeOf، ریاضی، رشته‌ها، JSON، تاریخ، رمزنگاری، readFile، writeFile و fetch هستند. بسته‌ها را در بسته‌های کتابخانه روشن کنید.".to_string(),
                 )),
             )),
         }

@@ -55,5 +55,45 @@
       "line1\n\"quoted\" 😀 سلام",
       "4"
     ]
+  },
+  {
+    "name": "Stdlib math, strings and typeOf",
+    "template": "pixel",
+    "source": "draw(typeOf(true))\ndraw(abs(-7) + max(3, 9))\ndraw(round(2.5))\ndraw(clamp(15, 0, 10))\ndraw(trim(\"  hi  \"))\ndraw(upper(\"abc\") + lower(\"DEF\"))\ndraw(replace(\"a-b-c\", \"-\", \":\"))\ndraw(join(split(\"a,b,c\", \",\"), \"-\"))\ndraw(substring(\"😀ab\", 0, 2))\n",
+    "expectedOutput": [
+      "boolean",
+      "16",
+      "3",
+      "10",
+      "hi",
+      "ABCdef",
+      "a:b:c",
+      "a-b-c",
+      "😀a"
+    ]
+  },
+  {
+    "name": "Stdlib JSON, Jalali dates and crypto",
+    "template": "pixel",
+    "source": "let data = { \"name\": \"سلام\", \"nums\": [1, 2, 3], \"ok\": true, \"empty\": null }\nlet text = toJson(data)\ndraw(text)\ndraw(fromJson(text)[\"nums\"][1])\ndraw(toJalali(2024, 3, 20))\ndraw(toGregorian(1403, 1, 1))\ndraw(isJalaliLeap(1403))\ndraw(sha256(\"hello\"))\ndraw(base64Encode(\"hi\"))\ndraw(base64Decode(base64Encode(\"سلام 😀\")))\n",
+    "expectedOutput": [
+      "{\"empty\":null,\"name\":\"سلام\",\"nums\":[1,2,3],\"ok\":true}",
+      "2",
+      "1403/01/01",
+      "2024/03/20",
+      "true",
+      "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "aGk=",
+      "سلام 😀"
+    ]
+  },
+  {
+    "name": "Strict typed stdlib builtins",
+    "template": "core",
+    "source": "let a: number = abs(-3)\nprint(a)\nlet s: text = sha256(\"hi\")\nprint(len(s))\n",
+    "expectedOutput": [
+      "3",
+      "64"
+    ]
   }
 ]

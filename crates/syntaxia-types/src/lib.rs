@@ -1376,6 +1376,44 @@ impl<'a> TypeChecker<'a> {
                 );
                 Type::Number
             }
+            "typeOf" => self.check_builtin_call(callee, args, &["any"], Type::Text),
+            "abs" | "floor" | "ceil" | "round" | "sqrt" => {
+                self.check_builtin_call(callee, args, &["number"], Type::Number)
+            }
+            "min" | "max" | "pow" => {
+                self.check_builtin_call(callee, args, &["number", "number"], Type::Number)
+            }
+            "clamp" => {
+                self.check_builtin_call(callee, args, &["number", "number", "number"], Type::Number)
+            }
+            "upper" | "lower" | "trim" => {
+                self.check_builtin_call(callee, args, &["text"], Type::Text)
+            }
+            "contains" | "startsWith" | "endsWith" => {
+                self.check_builtin_call(callee, args, &["text", "text"], Type::Boolean)
+            }
+            "replace" => {
+                self.check_builtin_call(callee, args, &["text", "text", "text"], Type::Text)
+            }
+            "split" => self.check_builtin_call(
+                callee,
+                args,
+                &["text", "text"],
+                Type::List(Box::new(Type::Text)),
+            ),
+            "join" => self.check_builtin_call(callee, args, &["list", "text"], Type::Text),
+            "substring" => {
+                self.check_builtin_call(callee, args, &["text", "number", "number"], Type::Text)
+            }
+            "toJson" => self.check_builtin_call(callee, args, &["any"], Type::Text),
+            "fromJson" => self.check_builtin_call(callee, args, &["text"], Type::Any),
+            "toJalali" | "toGregorian" => {
+                self.check_builtin_call(callee, args, &["number", "number", "number"], Type::Text)
+            }
+            "isJalaliLeap" => self.check_builtin_call(callee, args, &["number"], Type::Boolean),
+            "sha256" | "base64Encode" | "base64Decode" => {
+                self.check_builtin_call(callee, args, &["text"], Type::Text)
+            }
             "readFile" | "writeFile" | "fetch" => {
                 let expected_count = if callee == "writeFile" { 2 } else { 1 };
                 if args.len() != expected_count {
@@ -1416,12 +1454,79 @@ impl<'a> TypeChecker<'a> {
                     "E7005",
                     format!("I couldn't find a function called “{other}”. Check the spelling or declare it with a function block."),
                     format!("تابعی به نام «{other}» پیدا نکردم. املا را بررسی کنید یا آن را با بلاک تابع تعریف کنید."),
-                    Some(("Built-in helpers are len, readFile, writeFile and fetch.", "تابع‌های داخلی len، readFile، writeFile و fetch هستند.")),
+                    Some(("Built-in helpers include len, typeOf, math, strings, JSON, dates, crypto, readFile, writeFile and fetch. Turn packs on in Library packs.", "تابع‌های داخلی شامل len، typeOf، ریاضی، رشته‌ها، JSON، تاریخ، رمزنگاری، readFile، writeFile و fetch هستند. بسته‌ها را در بسته‌های کتابخانه روشن کنید.")),
                     Some(format!("{} {other}(...)", self.word("function"))),
                 );
                 Type::Any
             }
         }
+    }
+
+    fn check_builtin_call(
+        &mut self,
+        callee: &str,
+        args: &[Type],
+        params: &[&str],
+        ret: Type,
+    ) -> Type {
+        if args.len() != params.len() {
+            self.diag(
+                "E7006",
+                format!(
+                    "{callee} needs {} value(s), but got {}.",
+                    params.len(),
+                    args.len()
+                ),
+                format!(
+                    "{callee} به {} مقدار نیاز دارد، اما {} دریافت شد.",
+                    params.len(),
+                    args.len()
+                ),
+                None,
+                None,
+            );
+            return ret;
+        }
+        for (index, (expected, arg)) in params.iter().zip(args.iter()).enumerate() {
+            if *expected == "any" || matches!(arg, Type::Any) {
+                continue;
+            }
+            let ok = match *expected {
+                "list" => matches!(arg, Type::List(_)),
+                "number" => matches!(arg, Type::Number),
+                "text" => matches!(arg, Type::Text),
+                _ => true,
+            };
+            if !ok {
+                let actual_text = self.format_type(arg);
+                let expected_en = if *expected == "list" {
+                    "a list"
+                } else {
+                    expected
+                };
+                let expected_fa = if *expected == "list" {
+                    "فهرست"
+                } else if *expected == "number" {
+                    "عدد"
+                } else {
+                    "متن"
+                };
+                self.diag(
+                    "E7007",
+                    format!(
+                        "{callee} needs {expected_en} for argument {}, but got “{actual_text}”.",
+                        index + 1
+                    ),
+                    format!(
+                        "{callee} برای آرگومان {} به {expected_fa} نیاز دارد، اما «{actual_text}» دریافت شد.",
+                        index + 1
+                    ),
+                    None,
+                    None,
+                );
+            }
+        }
+        ret
     }
 
     fn bind_generic(&mut self, param: &Type, arg: &Type, map: &mut HashMap<String, Type>) -> bool {

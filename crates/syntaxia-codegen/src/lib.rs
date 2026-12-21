@@ -781,6 +781,29 @@ impl<'a> Generator<'a> {
         }
     }
 
+    fn check_codegen_arity(
+        &mut self,
+        name: &str,
+        count: usize,
+        expected: usize,
+        line: usize,
+        column: usize,
+    ) -> bool {
+        if count == expected {
+            return true;
+        }
+        self.diag(
+            "E8002",
+            line,
+            column,
+            format!("{name} needs {expected} value(s), but got {count}."),
+            format!("{name} به {expected} مقدار نیاز دارد، اما {count} دریافت شد."),
+            None,
+            None,
+        );
+        false
+    }
+
     fn translate_call(
         &mut self,
         callee: &str,
@@ -788,6 +811,44 @@ impl<'a> Generator<'a> {
         line: usize,
         column: usize,
     ) -> String {
+        let builtin_pack = match callee {
+            "len" | "typeOf" => Some("core"),
+            "abs" | "min" | "max" | "floor" | "ceil" | "round" | "sqrt" | "pow" | "clamp" => {
+                Some("math")
+            }
+            "upper" | "lower" | "trim" | "contains" | "startsWith" | "endsWith" | "replace"
+            | "split" | "join" | "substring" => Some("strings"),
+            "toJson" | "fromJson" => Some("json"),
+            "toJalali" | "toGregorian" | "isJalaliLeap" => Some("dates"),
+            "readFile" | "writeFile" => Some("files"),
+            "fetch" => Some("http"),
+            "sha256" | "base64Encode" | "base64Decode" => Some("crypto"),
+            _ => None,
+        };
+        if let Some(pack) = builtin_pack {
+            if !self.language.packs.is_enabled(pack) {
+                let (en, fa) = match pack {
+                    "core" => ("Core helpers", "کمک‌کننده‌های هسته"),
+                    "math" => ("Math", "ریاضی"),
+                    "strings" => ("Strings", "رشته‌های متنی"),
+                    "json" => ("JSON", "JSON"),
+                    "dates" => ("Dates & Jalali", "تاریخ و جلالی"),
+                    "files" => ("Files", "فایل‌ها"),
+                    "http" => ("HTTP", "HTTP"),
+                    _ => ("Crypto basics", "مبانی رمزنگاری"),
+                };
+                self.diag(
+                    "E8015",
+                    line,
+                    column,
+                    format!("The {en} pack is turned off in this language. Turn it on in Library packs or remove this call."),
+                    format!("بستهٔ {fa} در این زبان خاموش است. آن را در بسته‌های کتابخانه روشن کنید یا این فراخوانی را بردارید."),
+                    Some(("Design choices → Library packs", "انتخاب‌های طراحی → بسته‌های کتابخانه")),
+                    None,
+                );
+                return "Value::Null".to_string();
+            }
+        }
         if matches!(callee, "readFile" | "writeFile" | "fetch") {
             let arg_codes: Vec<String> = args
                 .iter()
@@ -798,8 +859,8 @@ impl<'a> Generator<'a> {
                 "E8001",
                 line,
                 column,
-                format!("The “{callee}” helper isn't available in native builds yet. File and network packs arrive with the stdlib stages."),
-                format!("تابع «{callee}» هنوز در ساخت بومی در دسترس نیست. بسته‌های فایل و شبکه در مرحله‌های کتابخانهٔ استاندارد می‌آیند."),
+                format!("The “{callee}” helper isn't available in native or web builds yet. Run it in the sandboxed playground instead."),
+                format!("تابع «{callee}» هنوز در ساخت بومی یا وب در دسترس نیست. آن را در زمین بازی جعبهٔ شنی اجرا کنید."),
                 Some(("Remove the call or run the program in the sandboxed playground for now.", "فعلاً فراخوانی را بردارید یا برنامه را در زمین بازی جعبهٔ شنی اجرا کنید.")),
                 None,
             );
@@ -826,6 +887,74 @@ impl<'a> Generator<'a> {
                 return "Value::Null".to_string();
             }
             return format!("value_len(&({}))?", arg_codes[0]);
+        }
+        let builtin_expected: Option<usize> = match callee {
+            "typeOf" | "abs" | "floor" | "ceil" | "round" | "sqrt" | "upper" | "lower" | "trim"
+            | "toJson" | "fromJson" | "isJalaliLeap" | "sha256" | "base64Encode"
+            | "base64Decode" => Some(1),
+            "min" | "max" | "pow" | "contains" | "startsWith" | "endsWith" | "split" | "join" => {
+                Some(2)
+            }
+            "clamp" | "replace" | "substring" | "toJalali" | "toGregorian" => Some(3),
+            _ => None,
+        };
+        if let Some(expected) = builtin_expected {
+            if !self.check_codegen_arity(callee, arg_codes.len(), expected, line, column) {
+                return "Value::Null".to_string();
+            }
+            let code = match callee {
+                "typeOf" => format!(
+                    "Value::Text(std_type_name(&({})).to_string())",
+                    arg_codes[0]
+                ),
+                "abs" => format!("std_abs(&({}))?", arg_codes[0]),
+                "min" => format!("std_min(false, &({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "max" => format!("std_min(true, &({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "floor" => format!("std_floor(&({}))?", arg_codes[0]),
+                "ceil" => format!("std_ceil(&({}))?", arg_codes[0]),
+                "round" => format!("std_round(&({}))?", arg_codes[0]),
+                "sqrt" => format!("std_sqrt(&({}))?", arg_codes[0]),
+                "pow" => format!("std_pow(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "clamp" => format!(
+                    "std_clamp(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "upper" => format!("std_upper(&({}))?", arg_codes[0]),
+                "lower" => format!("std_lower(&({}))?", arg_codes[0]),
+                "trim" => format!("std_trim(&({}))?", arg_codes[0]),
+                "contains" | "startsWith" | "endsWith" => format!(
+                    "std_contains({}, &({}), &({}))?",
+                    Self::rust_string(callee),
+                    arg_codes[0],
+                    arg_codes[1]
+                ),
+                "replace" => format!(
+                    "std_replace(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "split" => format!("std_split(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "join" => format!("std_join(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "substring" => format!(
+                    "std_substring(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "toJson" => format!("std_to_json(&({}))?", arg_codes[0]),
+                "fromJson" => format!("std_from_json(&({}))?", arg_codes[0]),
+                "toJalali" => format!(
+                    "std_to_jalali(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "toGregorian" => format!(
+                    "std_to_gregorian(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "isJalaliLeap" => format!("std_is_jalali_leap(&({}))?", arg_codes[0]),
+                "sha256" => format!("std_sha256(&({}))?", arg_codes[0]),
+                "base64Encode" => format!("std_base64_encode(&({}))?", arg_codes[0]),
+                "base64Decode" => format!("std_base64_decode(&({}))?", arg_codes[0]),
+                _ => "Value::Null".to_string(),
+            };
+            return code;
         }
         if let Some(info) = self.functions.get(callee).cloned() {
             if arg_codes.len() != info.params.len() {
@@ -862,7 +991,7 @@ impl<'a> Generator<'a> {
             column,
             format!("I couldn't find a function called “{callee}”. Check the spelling or declare it at the top level."),
             format!("تابعی به نام «{callee}» پیدا نکردم. املا را بررسی کنید یا آن را در سطح بالا تعریف کنید."),
-            Some(("Native builds support top-level functions and the len helper.", "ساخت بومی از تابع‌های سطح بالا و تابع کمکی len پشتیبانی می‌کند.")),
+            Some(("Native and web builds support top-level functions and the built-in library packs.", "ساخت بومی و وب از تابع‌های سطح بالا و بسته‌های کتابخانهٔ داخلی پشتیبانی می‌کنند.")),
             None,
         );
         "Value::Null".to_string()

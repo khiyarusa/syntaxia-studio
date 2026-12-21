@@ -1,0 +1,6 @@
+let data = { "name": "سلام", "nums": [1, 2, 3], "ok": true, "empty": null }
+let text = toJson(data)
+draw(text)
+let back = fromJson(text)
+draw(back["name"])
+draw(back["nums"][1])

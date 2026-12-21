@@ -1,0 +1,134 @@
+[
+  {
+    "id": "core",
+    "name": { "en": "Core helpers", "fa": "کمک‌کننده‌های هسته" },
+    "description": {
+      "en": "Everyday helpers that every language starts with: len and typeOf.",
+      "fa": "کمک‌کننده‌های روزمره که هر زبان با آن‌ها شروع می‌شود: len و typeOf."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["len", "typeOf"]
+  },
+  {
+    "id": "math",
+    "name": { "en": "Math", "fa": "ریاضی" },
+    "description": {
+      "en": "abs, min, max, floor, ceil, round, sqrt, pow and clamp for numbers.",
+      "fa": "abs، min، max، floor، ceil، round، sqrt، pow و clamp برای عددها."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["abs", "min", "max", "floor", "ceil", "round", "sqrt", "pow", "clamp"]
+  },
+  {
+    "id": "strings",
+    "name": { "en": "Strings", "fa": "رشته‌های متنی" },
+    "description": {
+      "en": "upper, lower, trim, contains, startsWith, endsWith, replace, split, join and substring.",
+      "fa": "upper، lower، trim، contains، startsWith، endsWith، replace، split، join و substring."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["upper", "lower", "trim", "contains", "startsWith", "endsWith", "replace", "split", "join", "substring"]
+  },
+  {
+    "id": "json",
+    "name": { "en": "JSON", "fa": "JSON" },
+    "description": {
+      "en": "toJson and fromJson to save and load structured data as text.",
+      "fa": "toJson و fromJson برای ذخیره و خواندن دادهٔ ساختاریافته به‌صورت متن."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["toJson", "fromJson"]
+  },
+  {
+    "id": "dates",
+    "name": { "en": "Dates & Jalali", "fa": "تاریخ و جلالی" },
+    "description": {
+      "en": "toJalali, toGregorian and isJalaliLeap for Persian and Gregorian calendars.",
+      "fa": "toJalali، toGregorian و isJalaliLeap برای تقویم‌های فارسی و میلادی."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["toJalali", "toGregorian", "isJalaliLeap"]
+  },
+  {
+    "id": "files",
+    "name": { "en": "Files", "fa": "فایل‌ها" },
+    "description": {
+      "en": "readFile and writeFile inside the sandboxed playground folder with permission prompts.",
+      "fa": "readFile و writeFile در پوشهٔ جعبهٔ شنی زمین بازی با درخواست اجازه."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["readFile", "writeFile"]
+  },
+  {
+    "id": "http",
+    "name": { "en": "HTTP", "fa": "HTTP" },
+    "description": {
+      "en": "fetch a web address with an explicit permission prompt; unavailable in the offline preview.",
+      "fa": "fetch برای نشانی وب با درخواست اجازهٔ صریح؛ در پیش‌نمایش آفلاین در دسترس نیست."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["fetch"]
+  },
+  {
+    "id": "crypto",
+    "name": { "en": "Crypto basics", "fa": "مبانی رمزنگاری" },
+    "description": {
+      "en": "sha256, base64Encode and base64Decode for hashing and encoding text.",
+      "fa": "sha256، base64Encode و base64Decode برای درهم‌سازی و کدگذاری متن."
+    },
+    "status": "stable",
+    "stage": "08",
+    "functions": ["sha256", "base64Encode", "base64Decode"]
+  },
+  {
+    "id": "games",
+    "name": { "en": "Games 2D", "fa": "بازی‌های دوبعدی" },
+    "description": {
+      "en": "Canvas sprites, input and a game loop. Arrives with the Games & UI stage.",
+      "fa": "اسپرایت‌های بوم، ورودی و حلقهٔ بازی. با مرحلهٔ بازی و رابط کاربری می‌آید."
+    },
+    "status": "planned",
+    "stage": "13",
+    "functions": []
+  },
+  {
+    "id": "ui",
+    "name": { "en": "UI windows", "fa": "پنجره‌های رابط کاربری" },
+    "description": {
+      "en": "Buttons, panels and windows for small desktop tools. Arrives with the Games & UI stage.",
+      "fa": "دکمه‌ها، پنل‌ها و پنجره‌ها برای ابزارهای کوچک دسکتاپ. با مرحلهٔ بازی و رابط کاربری می‌آید."
+    },
+    "status": "planned",
+    "stage": "13",
+    "functions": []
+  },
+  {
+    "id": "automation",
+    "name": { "en": "Automation", "fa": "خودکارسازی" },
+    "description": {
+      "en": "Scripts that open and control other apps, behind explicit permissions in the security stage.",
+      "fa": "اسکریپت‌هایی که برنامه‌های دیگر را باز و کنترل می‌کنند، با اجازهٔ صریح در مرحلهٔ امنیت."
+    },
+    "status": "planned",
+    "stage": "16",
+    "functions": []
+  },
+  {
+    "id": "sqlite",
+    "name": { "en": "SQLite database", "fa": "پایگاه‌دادهٔ SQLite" },
+    "description": {
+      "en": "Local SQLite tables and queries. Arrives after the package manager with a bundled driver.",
+      "fa": "جدول‌ها و پرس‌وجوهای محلی SQLite. پس از مدیر بسته‌ها با درایور همراه می‌آید."
+    },
+    "status": "planned",
+    "stage": "16",
+    "functions": []
+  }
+]

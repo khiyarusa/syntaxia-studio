@@ -131,6 +131,65 @@ pub struct TypeDefinitions {
     pub unions: Vec<UnionDefinition>,
 }
 
+/// Standard-library packs a language can turn on or off. Core helper packs
+/// default to on for backward compatibility with older projects; packs that are
+/// not implemented yet default to off and are listed in the pack registry.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct PackFlags {
+    pub core: bool,
+    pub math: bool,
+    pub strings: bool,
+    pub json: bool,
+    pub dates: bool,
+    pub files: bool,
+    pub http: bool,
+    pub games: bool,
+    pub ui: bool,
+    pub automation: bool,
+    pub sqlite: bool,
+    pub crypto: bool,
+}
+
+impl Default for PackFlags {
+    fn default() -> Self {
+        Self {
+            core: true,
+            math: true,
+            strings: true,
+            json: true,
+            dates: true,
+            files: true,
+            http: true,
+            games: false,
+            ui: false,
+            automation: false,
+            sqlite: false,
+            crypto: true,
+        }
+    }
+}
+
+impl PackFlags {
+    pub fn is_enabled(&self, pack: &str) -> bool {
+        match pack {
+            "core" => self.core,
+            "math" => self.math,
+            "strings" => self.strings,
+            "json" => self.json,
+            "dates" => self.dates,
+            "files" => self.files,
+            "http" => self.http,
+            "games" => self.games,
+            "ui" => self.ui,
+            "automation" => self.automation,
+            "sqlite" => self.sqlite,
+            "crypto" => self.crypto,
+            _ => false,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LanguageDefinition {
@@ -152,6 +211,8 @@ pub struct LanguageDefinition {
     pub features: FeatureFlags,
     #[serde(default)]
     pub types: TypeDefinitions,
+    #[serde(default)]
+    pub packs: PackFlags,
 }
 
 /// Workspace state travels with the project so crash recovery restores the
@@ -1556,6 +1617,7 @@ mod tests {
             typing: TypingMode::Dynamic,
             features: FeatureFlags::default(),
             types: TypeDefinitions::default(),
+            packs: PackFlags::default(),
         }
     }
 
