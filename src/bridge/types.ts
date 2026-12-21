@@ -195,21 +195,37 @@ export type AstExpr =
   | { kind: 'unary'; op: string; operand: AstExpr }
   | { kind: 'binary'; op: string; left: AstExpr; right: AstExpr }
   | { kind: 'call'; callee: string; args: AstExpr[] }
+  | { kind: 'index'; target: AstExpr; index: AstExpr }
   | { kind: 'error' };
 
 export type AstStatement =
-  | { kind: 'let'; name: string; value: AstExpr }
-  | { kind: 'assign'; name: string; value: AstExpr }
-  | { kind: 'print'; value: AstExpr }
+  | { kind: 'let'; name: string; value: AstExpr; line: number; column: number }
+  | { kind: 'assign'; name: string; value: AstExpr; line: number; column: number }
+  | { kind: 'print'; value: AstExpr; line: number; column: number }
   | {
       kind: 'if';
       condition: AstExpr;
       thenBranch: AstStatement[];
       elseBranch: AstStatement[];
+      line: number;
+      column: number;
     }
-  | { kind: 'while'; condition: AstExpr; body: AstStatement[] }
-  | { kind: 'function'; name: string; params: string[]; body: AstStatement[] }
-  | { kind: 'return'; value: AstExpr | null }
+  | {
+      kind: 'while';
+      condition: AstExpr;
+      body: AstStatement[];
+      line: number;
+      column: number;
+    }
+  | {
+      kind: 'function';
+      name: string;
+      params: string[];
+      body: AstStatement[];
+      line: number;
+      column: number;
+    }
+  | { kind: 'return'; value: AstExpr | null; line: number; column: number }
   | { kind: 'error' };
 
 export interface AstProgram {
@@ -223,6 +239,43 @@ export interface ParseResult {
   tokens: TokenView[];
 }
 
+export interface RunPermissions {
+  fileRead?: boolean;
+  fileWrite?: boolean;
+  network?: boolean;
+}
+
+export interface RunOptions {
+  permissions?: RunPermissions;
+  maxSteps?: number;
+}
+
+export interface RuntimeDiagnostic {
+  code: string;
+  line: number;
+  column: number;
+  message: LocalizedText;
+  hint?: LocalizedText;
+  permission?: string;
+}
+
+export interface TraceStep {
+  step: number;
+  kind: string;
+  line: number;
+  column: number;
+  variables: Record<string, string>;
+  outputCount: number;
+}
+
+export interface RunResult {
+  ok: boolean;
+  output: string[];
+  variables: Record<string, string>;
+  steps: TraceStep[];
+  diagnostics: RuntimeDiagnostic[];
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -231,6 +284,11 @@ export interface ProjectBridge {
   loadProject(): Promise<LoadOutcome | null>;
   saveProject(project: ProjectFile): Promise<SaveOutcome>;
   parseProgram(language: LanguageDefinition, source: string): Promise<ParseResult>;
+  runProgram(
+    language: LanguageDefinition,
+    source: string,
+    options?: RunOptions,
+  ): Promise<RunResult>;
 }
 
 export const IR_VERSION = 1;

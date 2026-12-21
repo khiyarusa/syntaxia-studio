@@ -444,6 +444,87 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
   });
 });
 
+describe('Syntaxia Studio Stage 04 interpreter playground', () => {
+  it('runs a loop, inspects variables and travels through time along the trace', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+
+    expect(screen.getByRole('heading', { name: 'Playground' })).toBeInTheDocument();
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('بگذار x = 1\nتا x < 3\n  چاپ(x)\n  x = x + 1\n');
+
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    const output = await screen.findByLabelText('Program output');
+    await waitFor(() => expect(output.textContent).toBe('1\n2'));
+    expect(await screen.findByText('Step 8 of 8')).toBeInTheDocument();
+
+    const slider = screen.getByLabelText('Choose a step to travel to');
+    expect(slider).toHaveValue('7');
+    fireEvent.change(slider, { target: { value: '2' } });
+    expect(await screen.findByText('Step 3 of 8')).toBeInTheDocument();
+    expect(screen.getByLabelText('Program output').textContent).toBe('1');
+    expect(screen.getByText('Print a line')).toBeInTheDocument();
+    const variableRow = document.querySelector('.variable-row');
+    expect(variableRow?.textContent).toContain('x');
+    expect(variableRow?.textContent).toContain('1');
+    expect(variableRow?.textContent).not.toContain('3');
+
+    await user.click(screen.getByRole('button', { name: 'Latest' }));
+    expect(await screen.findByText('Step 8 of 8')).toBeInTheDocument();
+    expect(screen.getByLabelText('Program output').textContent).toBe('1\n2');
+  });
+
+  it('asks for sandbox permission and reports browser preview limitations honestly', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('checkbox', { name: /^files/i }));
+
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('چاپ(readFile("note.txt"))');
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+
+    expect(
+      await screen.findByRole('heading', {
+        name: /Allow this program to read a file/i,
+      }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('E6010')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Deny' }));
+    expect(
+      screen.queryByRole('heading', { name: /Allow this program/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('E6010')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    await screen.findByRole('heading', { name: /Allow this program to read a file/i });
+    await user.click(screen.getByRole('button', { name: 'Allow once' }));
+    expect(await screen.findByText('E6011')).toBeInTheDocument();
+    expect(
+      screen.getByText(/File access is only available in the Windows app/i),
+    ).toBeInTheDocument();
+  });
+
+  it('shows Persian playground headings and executes from the shared source', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('button', { name: /Insert sample program/i }));
+    await user.click(screen.getByRole('button', { name: 'فارسی' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'زمین بازی' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /اجرای برنامه/ }));
+    const output = await screen.findByLabelText('خروجی برنامه');
+    await waitFor(() => expect(output.textContent).toBe('Hello, world!'));
+  });
+});
+
 describe('Syntaxia Studio Stage 03 grammar & parser', () => {
   it('parses the inserted sample, shows AST/tokens and reports friendly errors with undo', async () => {
     const { user, storage, unmount } = renderApp();

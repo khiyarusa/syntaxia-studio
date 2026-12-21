@@ -6,6 +6,8 @@ import type {
   LoadSource,
   ParseResult,
   ProjectBridge,
+  RunOptions,
+  RunResult,
   ProjectFile,
   SaveOutcome,
   UserError,
@@ -15,6 +17,7 @@ import { parseProjectJson, serializeProject } from '../projectFile';
 import { IR_VERSION } from './types';
 import { cloneTemplate, findTemplate, TEMPLATES } from '../templates';
 import { parseProgramLocal } from '../parser';
+import { runProgramLocal } from '../interpreter';
 
 const KEY_PREFIX = 'syntaxia.studio.v1';
 const PROJECT_KEY = `${KEY_PREFIX}.project`;
@@ -251,6 +254,14 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
       source: string,
     ): Promise<ParseResult> {
       return parseProgramLocal(language, source);
+    },
+
+    async runProgram(
+      language: LanguageDefinition,
+      source: string,
+      options?: RunOptions,
+    ): Promise<RunResult> {
+      return runProgramLocal(language, source, options);
     },
   };
 }

@@ -767,7 +767,7 @@ class Parser {
   }
 
   private parseLet(): AstStatement | null {
-    this.advance();
+    const start = this.advance();
     const name = this.expectName();
     if (name === null) {
       if (!this.isExpressionStopper(this.peek())) this.advance();
@@ -791,34 +791,58 @@ class Parser {
       );
       if (this.isExpressionStopper(token)) {
         this.finishSimpleStatement();
-        return { kind: 'let', name, value: { kind: 'error' } };
+        return {
+          kind: 'let',
+          name,
+          value: { kind: 'error' },
+          line: start.line,
+          column: start.column,
+        };
       }
     }
     const value = this.parseExpression();
     this.finishSimpleStatement();
-    return { kind: 'let', name, value };
+    return {
+      kind: 'let',
+      name,
+      value,
+      line: start.line,
+      column: start.column,
+    };
   }
 
   private parsePrint(): AstStatement {
-    this.advance();
+    const start = this.advance();
     const value = this.parseExpression();
     this.finishSimpleStatement();
-    return { kind: 'print', value };
+    return {
+      kind: 'print',
+      value,
+      line: start.line,
+      column: start.column,
+    };
   }
 
   private parseAssign(): AstStatement {
-    const name = this.advance().text;
+    const start = this.advance();
+    const name = start.text;
     const equals = this.advance();
     if (!this.language.operators.assignment) {
       this.operatorError('assignment', equals);
     }
     const value = this.parseExpression();
     this.finishSimpleStatement();
-    return { kind: 'assign', name, value };
+    return {
+      kind: 'assign',
+      name,
+      value,
+      line: start.line,
+      column: start.column,
+    };
   }
 
   private parseIf(): AstStatement {
-    this.advance();
+    const start = this.advance();
     const condition = this.parseExpression();
     const thenBranch = this.parseBlock();
     let elseBranch: AstStatement[] = [];
@@ -830,14 +854,27 @@ class Parser {
         elseBranch = this.parseBlock();
       }
     }
-    return { kind: 'if', condition, thenBranch, elseBranch };
+    return {
+      kind: 'if',
+      condition,
+      thenBranch,
+      elseBranch,
+      line: start.line,
+      column: start.column,
+    };
   }
 
   private parseWhile(): AstStatement {
-    this.advance();
+    const start = this.advance();
     const condition = this.parseExpression();
     const body = this.parseBlock();
-    return { kind: 'while', condition, body };
+    return {
+      kind: 'while',
+      condition,
+      body,
+      line: start.line,
+      column: start.column,
+    };
   }
 
   private parseReturn(): AstStatement {
@@ -863,7 +900,12 @@ class Parser {
       ? null
       : this.parseExpression();
     this.finishSimpleStatement();
-    return { kind: 'return', value };
+    return {
+      kind: 'return',
+      value,
+      line: token.line,
+      column: token.column,
+    };
   }
 
   private parseFunction(): AstStatement {
@@ -913,7 +955,14 @@ class Parser {
     this.functionDepth += 1;
     const body = this.parseBlock();
     this.functionDepth = Math.max(0, this.functionDepth - 1);
-    return { kind: 'function', name, params, body };
+    return {
+      kind: 'function',
+      name,
+      params,
+      body,
+      line: startToken.line,
+      column: startToken.column,
+    };
   }
 
   private parseBlock(): AstStatement[] {
@@ -1172,6 +1221,27 @@ class Parser {
   }
 
   private parsePrimary(): AstExpr {
+    let expr = this.parseAtom();
+    while (this.peek().kind === 'lbracket') {
+      this.advance();
+      const index = this.parseExpression();
+      if (this.peek().kind === 'rbracket') {
+        this.advance();
+      } else {
+        const close = this.peek();
+        this.error(
+          'E5005',
+          close,
+          'Add “]” to close the index.',
+          'برای بستن اندیس «]» را اضافه کنید.',
+        );
+      }
+      expr = { kind: 'index', target: expr, index };
+    }
+    return expr;
+  }
+
+  private parseAtom(): AstExpr {
     const token = this.peek();
     switch (token.kind) {
       case 'number':

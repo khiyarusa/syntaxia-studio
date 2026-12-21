@@ -13,6 +13,7 @@ export function ShortcutsDialog({ onClose }: ShortcutsDialogProps) {
     { label: t('shortcutUndo'), keys: [['Ctrl', '⌘'], ['Z']] },
     { label: t('shortcutRedo'), keys: [['Ctrl', '⌘'], ['Shift'], ['Z']] },
     { label: t('shortcutSave'), keys: [['Ctrl', '⌘'], ['S']] },
+    { label: t('shortcutRun'), keys: [['Ctrl', '⌘'], ['Enter']] },
     { label: t('shortcutHelp'), keys: [['?']] },
     { label: t('shortcutClose'), keys: [['Esc']] },
   ];

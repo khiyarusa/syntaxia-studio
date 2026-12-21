@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-03-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-04-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-03-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-04-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-03-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-04-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-03-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-04-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-03-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-04-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -512,5 +512,79 @@ test.describe('Stage 03 grammar & parser', () => {
     await expect(page.getByText('Grammar looks good!')).toBeVisible();
     await expect(page.getByLabel('Program source')).toHaveValue(/function/);
     await expect(page.getByLabel('Program source')).toHaveValue(/\{/);
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('Hello, world!');
+  });
+});
+
+test.describe('Stage 04 interpreter playground', () => {
+  test('runs programs, inspects variables and travels through the trace', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    const editor = page.getByLabel('Program source');
+    await editor.fill('بگذار x = 1\nتا x < 3\n  چاپ(x)\n  x = x + 1\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+
+    const output = page.getByLabel('Program output');
+    await expect(output).toHaveText('1\n2');
+    await expect(page.getByText('Step 8 of 8')).toBeVisible();
+    await expect(page.locator('.variable-row').filter({ hasText: 'x' })).toContainText('3');
+    await expectNoAxeViolations(page);
+
+    const slider = page.getByLabel('Choose a step to travel to');
+    await slider.fill('2');
+    await expect(page.getByText('Step 3 of 8')).toBeVisible();
+    await expect(output).toHaveText('1');
+    await expect(page.getByText('Print a line')).toBeVisible();
+    await expect(page.locator('.variable-row').filter({ hasText: 'x' })).not.toContainText('3');
+
+    await page.getByRole('button', { name: 'Latest' }).click();
+    await expect(page.getByText('Step 8 of 8')).toBeVisible();
+    await expect(output).toHaveText('1\n2');
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'زمین بازی' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /اجرای برنامه/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'خروجی' })).toBeVisible();
+    await expect(page.getByText(/گام ۸ از ۸/)).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
+  test('permission prompt guards sandboxed file access', async ({ page }) => {
+    await startWithSalam(page);
+    await page.getByRole('checkbox', { name: /^files/i }).check();
+    const editor = page.getByLabel('Program source');
+    await editor.fill('چاپ(readFile("note.txt"))');
+    await page.getByRole('button', { name: /Run program/ }).click();
+
+    await expect(page.getByText('E6010')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Allow this program to read a file/i }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: 'Deny' }).click();
+    await expect(
+      page.getByRole('heading', { name: /Allow this program/i }),
+    ).toHaveCount(0);
+    await expect(page.getByText('E6010')).toBeVisible();
+
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await page.getByRole('heading', { name: /Allow this program to read a file/i }).waitFor();
+    await page.getByRole('button', { name: 'Allow once' }).click();
+    await expect(page.getByText('E6011')).toBeVisible();
+    await expect(
+      page.getByText(/File access is only available in the Windows app/),
+    ).toBeVisible();
+  });
+
+  test('step limit and runtime errors are shown with locations', async ({ page }) => {
+    await startWithSalam(page);
+    const editor = page.getByLabel('Program source');
+    await editor.fill('بگذار x = "a" + 1');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByText('E6002')).toBeVisible();
+    await expect(page.getByText(/Line 1, column 1/)).toBeVisible();
   });
 });

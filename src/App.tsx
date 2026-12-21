@@ -33,6 +33,7 @@ import { TemplatePicker } from './components/TemplatePicker';
 import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
 import { ParserPanel } from './components/ParserPanel';
+import { PlaygroundPanel } from './components/PlaygroundPanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -500,6 +501,11 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onRtlCodeChange={(value) =>
                     dispatch({ type: 'setRtlCode', value })
                   }
+                />
+                <PlaygroundPanel
+                  bridge={bridge}
+                  language={project.language}
+                  source={project.workspace.playgroundCode}
                 />
               </div>
 

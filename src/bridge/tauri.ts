@@ -7,6 +7,8 @@ import type {
   ParseResult,
   ProjectBridge,
   ProjectFile,
+  RunOptions,
+  RunResult,
   SaveOutcome,
 } from './types';
 import { normalizeUserError } from './types';
@@ -32,6 +34,11 @@ export function createTauriBridge(): ProjectBridge {
       call<SaveOutcome>('save_project', { project }),
     parseProgram: (language: LanguageDefinition, source: string) =>
       call<ParseResult>('parse_program', { language, source }),
+    runProgram: (
+      language: LanguageDefinition,
+      source: string,
+      options?: RunOptions,
+    ) => call<RunResult>('run_program', { language, source, options }),
   };
 }
 
