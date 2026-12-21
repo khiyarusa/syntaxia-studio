@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **7 / 20** (Stages 00–06 complete; Milestone 1 reached)
-- Current stage: **Stage 07 · WASM & Web Export** (next)
+- Completed stages: **8 / 20** (Stages 00–07 complete; Milestone 1 reached)
+- Current stage: **Stage 08 · Standard Library & Packages** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1065,9 +1065,182 @@ Stage 00/01 screenshots remain archived.
 
 ---
 
-## Stage 07 · WASM & Web Export — next
+## Stage 07 · WASM & Web Export — ✅ Complete (2026-12-21)
 
-Not started yet. Will export languages as WebAssembly for the browser,
-embeddable playground widget and shareable language links per docs/08, with a
-third conformance backend next to interpreter and native Rust, without weakening
-Stages 00–06.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50827570181>
+- Commits verified: `b8655c6`, `f275224`, `1bf23d2`
+- **Web, core & accessibility (Ubuntu)** — success (3m25s): ESLint, typecheck,
+  221 Vitest tests, build (both `index.html` and `embed.html`), Rust fmt, clippy
+  for five core crates, Rust tests (IR 30, compiler 10, interpreter 14, types 3,
+  codegen 12 incl. 5 WASM tests), examples, 22 Playwright flows incl. Stage 07
+  share round-trip, embed execution, Persian RTL dialog, axe scans and stage-07
+  screenshots (run also installed `wasm32-unknown-unknown`).
+- **Windows desktop app (Tauri 2)** — success (4m53s): wasm target installed,
+  workspace clippy/tests including WASM conformance through Node, widget
+  `node --check`, `export_web` command test compiling real wasm + widget,
+  `tauri build` exe + NSIS installer.
+
+### Implementation plan (written before coding)
+
+- **WASM backend**: extend `syntaxia-codegen` with `Target::Wasm` reusing the
+  same parser/type gate/transpiler; export `syntaxia_run` +
+  result pointer/length + memory via cdylib; compile with fixed size flags
+  (opt-level=z, panic=abort, codegen-units=1, strip=symbols, lto=fat), no
+  wasm-bindgen; friendly E8008 diagnostics when target is missing.
+- **Single-file widget**: `export_web` writes `program.wasm`, `program.rs` and
+  a self-contained offline `widget.html` with base64-embedded wasm + vanilla JS
+  Run button (EN/FA); add `export_web` Tauri IPC (12th) and `--target wasm` CLI.
+- **Share & embed**: stateless `#share=` base64url project payload in
+  `src/share.ts` with size/damage validation (E8011–E8014); Share dialog with
+  copyable link + iframe snippet; App boot handling + banners; Vite multi-page
+  `embed.html` React widget running the browser interpreter with Persian RTL.
+- **Web export UI**: browser honest notice (E8010) and desktop export panel
+  mirroring Stage 06's pattern.
+- **Risks**: wasm size, cross-platform path/line-ending/toolchain differences,
+  memory/result decoding, widget escaping and inline-script escaping,
+  share-link payload size, clipboard failures, autosave overwriting shared
+  project, RTL in embed.
+- **Test strategy**: Node `WebAssembly` runner executing all 6 conformance
+  cases through interpreter ↔ native ↔ WASM, clean runtime-error case, wasm size
+  bound, base64 magic decode, `node --check` inline script, share unit tests,
+  App boot/dialog/export tests, Playwright share round-trip/embed run/invalid
+  embed/Persian axe, live file:// widget smoke check.
+
+### What was built
+
+- **WASM codegen/build**: `generate_wasm_rust` (prints push into `__out`,
+  functions take `&mut Vec<String>`, `run()` returns `Result<Vec<String>,
+  String>`), `build_wasm` (`rustc --crate-type=cdylib --target
+  wasm32-unknown-unknown`, fixed size flags) and `WASM_EXPORT_WRAPPER`
+  (`syntaxia_run`, `syntaxia_result_ptr`, `syntaxia_result_len`, `memory`).
+  Salam “سلام” builds to **37,043 B wasm** and **52,560 B single-file widget**
+  on the local Linux rustc toolchain (sizes vary by toolchain; tests assert
+  < 400 KB and > 0). Runtime errors return status 1 with bilingual text and no
+  panic. Missing target returns friendly E8008 with the exact rustup command.
+- **Single-file offline widget**: `export_web` writes `program.wasm`,
+  `program.rs` and `widget.html` (escaped language name/source, white-gold
+  inline CSS, base64 wasm, Run / اجرا button, output/error regions, all offline).
+  A live `file://` Playwright smoke check caught an accidental raw-string
+  newline in the JS error string; fixed and now locked by `node --check` in
+  Rust tests. CLI `syntaxia-build --target wasm` prints the widget path; runnable
+  example `examples/salam_hello.syntaxia` added.
+- **Tauri IPC**: `export_web` (12th command) compiles into app-data
+  `builds/web/`, returns widget/wasm/source paths, bytes, compile ms,
+  diagnostics and truncated compiler output; Rust command test writes real wasm
+  and widget on Windows CI too. Browser bridge returns E8010 diagnostics.
+- **Share links**: `src/share.ts` encodes compact `ProjectFile` (derived output
+  and selection dropped) as UTF-8 JSON → base64url `#share=` with 12,000-char
+  limit; friendly bilingual E8011–E8014 errors for empty/oversized/damaged/
+  invalid payloads. App boot opens valid shared projects, shows a share notice,
+  clears the hash so autosave continues, and shows a dismissible alert for bad
+  links without touching saved data. Share dialog offers copyable link + iframe
+  snippet with Copied!/failure states, too-long alert, keyboard-modal behavior.
+- **Embeddable playground**: `embed.html` + `EmbedWidget` decode `#share=`,
+  edit source, Run with the browser interpreter, show bilingual output/errors,
+  follow language keyword language for labels/direction (Persian RTL), and show
+  friendly invalid/no-share screens. Vite builds both `index.html` and
+  `embed.html`.
+- **Web export panel**: browser honest notice (no fake Export button); desktop
+  Export web widget with busy/success paths, widget/wasm size, diagnostics,
+  compiler-output details and localized compile time.
+- **Tests/docs**: 8 new Vitest tests (4 share + 4 App; 221 total), 5 Rust WASM
+  tests (12 codegen total), 2 new Playwright flows (22 total) incl. share
+  round-trip, copy, embed run, invalid embed and Persian axe; Stage 07
+  screenshots incl. share dialog and Persian embed; README/FA, capability
+  matrix, design system, development guide, CHANGELOG, DECISIONS D-0025/0026/
+  0027, runnable example.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stages 00–06 gates retained; Ubuntu + Windows CI green
+  before Stage 08; WASM host built-ins/nested functions documented as E8001/
+  E8004; wasm target prerequisite documented and installed in CI.
+- **architecture-guardian**: one AST/IR/type pipeline feeds native and WASM;
+  no wasm-bindgen/npm runtime; single-file widget has zero network; embed
+  widget reuses the locked browser interpreter; additive IPC command.
+- **compiler-guardian**: shared semantics preserved for WASM (print buffers,
+  recursion reborrow, error status/bytes, Unicode/escapes, line endings
+  normalized); generated widget HTML escapes language name/source and inline JS
+  syntax-checked; runtime errors never panic.
+- **codegen-parity**: three-way conformance interpreter ↔ native exe ↔ WASM on
+  all 6 shared cases byte-identical, plus runtime-error parity; wasm size bound.
+- **bug-hunter**: found and fixed widget JS raw-string newline bug via live
+  offline `file://` Playwright run (now caught by `node --check` test); fixed
+  Rust borrow issues in WASM print/recursion; fixed stale-stage Persian E2E
+  heading ambiguity; verified clipboard copy, invalid/oversized share links,
+  hash cleanup and broken embed link.
+- **test-engineer**: 221 Vitest tests, 22 Playwright flows, Node WebAssembly
+  runner, Rust command/widget tests on both OSes, `node --check` and base64
+  magic assertions; all prior fixtures retained.
+- **cute-ux-guardian**: friendly share privacy copy, Copied! feedback, clear
+  share-opened notice, friendly damaged-link and too-long alerts, widget ready/
+  running/error states, no dead browser buttons.
+- **accessibility-checker**: labelled modal dialog + read-only fields, focus
+  trap/Escape, buttons and status/alert regions; axe zero violations on EN/FA
+  share dialog, shared editor, embed widget and browser export notice.
+- **i18n-rtl-checker**: EN/FA translations for all new strings; Persian share
+  dialog tested; embed labels/direction follow Persian keyword languages (RTL
+  verified in Playwright + screenshot); generated widget bilingual Run button.
+- **docs-examples-writer**: runnable `examples/salam_hello.syntaxia`, CLI
+  `--target wasm` example, README/FA, development guide, design system,
+  capability matrix, changelog, decisions, screenshots, PROGRESS report.
+- **performance-optimizer**: measured real wasm/widget sizes (37 KB / 52 KB
+  for Salam hello) with size flags; tests enforce size bound; no unverified
+  speed claims; WSAM compile time surfaced in UI (`compileMs`).
+- **security-auditor**: rustc invoked without shell using fixed paths/flags;
+  no network in widget or embed; base64 decode only in browser; share payload
+  validated before load and never uploads data; widget escapes HTML; no secrets.
+- **release-manager**: Windows CI installs wasm target, runs conformance and
+  command test, builds exe + NSIS; wasm target prerequisite documented; release
+  signing/toolchain provisioning still tracked for Stage 17.
+- **growth-community**: stateless share links + embeddable playground give
+  shareable languages without accounts or servers; gallery remains Stage 12.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-07-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-07-welcome-fa.png) |
+| Editor + share + web export | ![Editor EN](docs/screenshots/stage-07-editor-en.png) | ![Editor FA](docs/screenshots/stage-07-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-07-editor-dark-en.png) | — |
+| Share dialog | ![Share dialog](docs/screenshots/stage-07-share-dialog-en.png) | — |
+| Embeddable widget | — | ![Embed FA](docs/screenshots/stage-07-embed-widget-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI builds wasm and
+  widget via `export_web`, runs three-way conformance, and builds the Tauri
+  app/installer; offline widget verified live via file:// Playwright smoke check
+  during development.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (`examples/salam_hello.syntaxia`, CLI
+  wasm target, README/FA, development, design system, capability matrix,
+  changelog, decisions).
+- [x] Persian RTL and accessibility checked (share dialog, embed widget, axe
+  zero violations, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- WASM/native file and network built-ins still produce friendly E8001; nested
+  functions E8004; host file/network packs arrive with Stage 08/16.
+- WASM build requires `rustc` + installed `wasm32-unknown-unknown` target;
+  missing target gives friendly E8008. Browser preview cannot compile wasm
+  (honest E8010 notice); share links and the embed widget work in-browser.
+- Share links cap at 12,000 base64url chars; larger projects must shorten or
+  export the project file. Hash payloads are self-contained and visible to
+  whoever has the link by design.
+- Embedded widget runs the TS interpreter (locked by fixtures), not wasm;
+  single-file `widget.html` runs wasm and is read-only.
+- Windows wasm/widget byte sizes may differ from the local Linux measurement
+  and will be captured with release artifacts in Stage 17.
+
+---
+
+## Stage 08 · Standard Library & Packages — next
+
+Not yet started. Will add the standard library packs (math, text, lists, maps,
+time, file and network helpers with permissions) and package handling per the
+roadmap, preserving interpreter/native/WASM parity and all earlier gates.
