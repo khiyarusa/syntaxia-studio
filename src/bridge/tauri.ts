@@ -14,6 +14,7 @@ import type {
   RunResult,
   SaveOutcome,
   TypeCheckResult,
+  VscodeExportResult,
   WebExportResult,
 } from './types';
 import { normalizeUserError } from './types';
@@ -55,6 +56,8 @@ export function createTauriBridge(): ProjectBridge {
     ) => call<NativeBuildResult>('build_native', { language, source, optimization }),
     exportWeb: (language: LanguageDefinition, source: string) =>
       call<WebExportResult>('export_web', { language, source }),
+    exportVscode: (language: LanguageDefinition) =>
+      call<VscodeExportResult>('export_vscode_extension', { language }),
   };
 }
 

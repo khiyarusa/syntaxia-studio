@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -697,7 +697,7 @@ test.describe('Stage 06 native Rust output', () => {
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'ساخت برنامهٔ بومی' })).toBeVisible();
     await expect(
-      page.getByText(/در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
+      page.locator('.native-card').getByText(/در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
     ).toBeVisible();
     await expectNoAxeViolations(page);
   });
@@ -734,7 +734,7 @@ test.describe('Stage 07 WASM and web export', () => {
     expect(snippet).toContain('embed.html#share=');
     await expectNoAxeViolations(page);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-share-dialog-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-share-dialog-en.png'),
     });
 
     await dialog.getByRole('button', { name: 'Copy' }).first().click();
@@ -764,7 +764,7 @@ test.describe('Stage 07 WASM and web export', () => {
     await expect(embedPage.locator('.embed-output pre')).toHaveText('سلام دنیا');
     await expectNoAxeViolations(embedPage);
     await embedPage.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-embed-widget-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-embed-widget-fa.png'),
     });
 
     const brokenEmbed = await context.newPage();
@@ -821,7 +821,7 @@ test.describe('Stage 08 standard library packs', () => {
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-packs-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-packs-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -834,7 +834,7 @@ test.describe('Stage 08 standard library packs', () => {
     await expect(page.getByText(/در مرحلهٔ ۱۳/).first()).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-08-packs-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-09-packs-panel-fa.png'),
       animations: 'disabled',
     });
 
@@ -857,5 +857,36 @@ test.describe('Stage 08 standard library packs', () => {
     const automation = page.locator('.pack-card').filter({ hasText: 'Automation' });
     await expect(automation.getByText('Coming in Stage 16')).toBeVisible();
     await expect(automation.getByRole('checkbox')).toHaveCount(0);
+  });
+});
+
+test.describe('Stage 09 VS Code extension generator', () => {
+  test('browser preview shows the honest notice and no fake export button in EN and FA', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    await expect(page.getByRole('heading', { name: 'VS Code extension' })).toBeVisible();
+    await expect(
+      page.getByText(/VS Code extension generation runs in the Windows desktop app/i),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Export VS Code extension/i })).toHaveCount(0);
+    await expect(page.getByText(/Publishing to the VS Code Marketplace needs your own/i)).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.locator('.vscode-card').screenshot({
+      path: resolve(SHOTS_DIR, 'stage-09-vscode-panel-en.png'),
+      animations: 'disabled',
+    });
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'افزونهٔ VS Code' })).toBeVisible();
+    await expect(
+      page.getByText(/تولید افزونهٔ VS Code در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /خروجی افزونهٔ VS Code/ })).toHaveCount(0);
+    await expectNoAxeViolations(page);
+    await page.locator('.vscode-card').screenshot({
+      path: resolve(SHOTS_DIR, 'stage-09-vscode-panel-fa.png'),
+      animations: 'disabled',
+    });
   });
 });

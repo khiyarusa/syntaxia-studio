@@ -985,3 +985,57 @@ describe('Syntaxia Studio Stage 08 standard library packs', () => {
     expect(screen.getAllByText(/هنوز در دسترس نیست/).length).toBeGreaterThanOrEqual(4);
   });
 });
+
+describe('Syntaxia Studio Stage 09 VS Code extension generator', () => {
+  it('browser preview shows an honest capability notice with no fake export button', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(screen.getByRole('heading', { name: 'VS Code extension' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/VS Code extension generation runs in the Windows desktop app/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Export VS Code extension/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Publishing to the VS Code Marketplace needs your own/i)).toBeInTheDocument();
+  });
+
+  it('desktop bridge exports the extension folder and VSIX package', async () => {
+    const storage = new MemoryStorage();
+    const base = createBrowserBridge(storage);
+    let exportedLanguage = '';
+    const desktopBridge: ProjectBridge = {
+      ...base,
+      mode: 'desktop',
+      exportVscode: async (language) => {
+        exportedLanguage = language.id;
+        return {
+          ok: true,
+          folderPath: 'C:\\builds\\vscode\\salam-vscode',
+          vsixPath: 'C:\\builds\\vscode\\salam-0.1.0.vsix',
+          vsixBytes: 12 * 1024,
+          files: [
+            'package.json',
+            'language-configuration.json',
+            'syntaxes/salam.tmLanguage.json',
+            'snippets/salam.json',
+            'extension.js',
+          ],
+          diagnostics: [],
+          elapsedMs: 21,
+        };
+      },
+    };
+    const { user } = renderApp({ storage, bridge: desktopBridge });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('button', { name: /Export VS Code extension/i }));
+    expect(await screen.findByText('VS Code extension ready!')).toBeInTheDocument();
+    expect(exportedLanguage).toBe('salam');
+    expect(screen.getByText(/salam-0\.1\.0\.vsix/)).toBeInTheDocument();
+    expect(screen.getByText(/salam-vscode/)).toBeInTheDocument();
+    expect(screen.getByText(/5 files/)).toBeInTheDocument();
+    expect(screen.getByText('syntaxes/salam.tmLanguage.json')).toBeInTheDocument();
+  });
+});

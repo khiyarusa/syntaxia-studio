@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'Standard library · Stage 08',
+  stageBadge: 'VS Code extensions · Stage 09',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -324,6 +324,20 @@ const en = {
     'File and network helpers aren’t available in native builds yet. They arrive with the stdlib packs.',
   nativeCompilerOutput: 'Compiler output',
   nativeCodeAria: 'Generated Rust source code',
+  vscodeTitle: 'VS Code extension',
+  vscodeIntro:
+    'Generate a ready-to-install VS Code extension for this language: syntax highlighting, snippets, diagnostics, formatter and a debugger hook.',
+  vscodeBrowserNotice:
+    'VS Code extension generation runs in the Windows desktop app. Open this project there to export the extension folder and VSIX package.',
+  exportVscodeButton: 'Export VS Code extension',
+  exportingVscode: 'Exporting…',
+  vscodeSuccessTitle: 'VS Code extension ready!',
+  vscodeVsixLabel: 'Installable package (VSIX)',
+  vscodeFolderLabel: 'Extension folder',
+  vscodeFileCount: '{count} files',
+  vscodeFilesLabel: 'Generated files',
+  vscodePublishNote:
+    'Publishing to the VS Code Marketplace needs your own publisher account and token. The generated VSIX is ready to install with “code --install-extension”.',
   packsTitle: 'Library packs',
   packsIntro:
     'Turn standard-library packs on for this language. When a pack is off, calling it shows a friendly message instead of doing nothing.',
@@ -376,7 +390,7 @@ const en = {
   embedReady: 'Press Run to start',
   embedInvalidTitle: 'This embed link can’t be opened',
   embedNoShare: 'There is no shared project in this link. Ask for a fresh embed link.',
-  footerNote: 'Stage 08 · Standard library packs · White & gold workshop',
+  footerNote: 'Stage 09 · VS Code extension generator · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -398,7 +412,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'کتابخانهٔ استاندارد · مرحلهٔ ۰۸',
+  stageBadge: 'افزونه‌های VS Code · مرحلهٔ ۰۹',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -707,6 +721,20 @@ export const fa: Record<MessageKey, string> = {
     'توابع فایل و شبکه هنوز در ساخت بومی در دسترس نیستند. این قابلیت‌ها با بسته‌های کتابخانهٔ استاندارد می‌آیند.',
   nativeCompilerOutput: 'خروجی کامپایلر',
   nativeCodeAria: 'کد منبع Rust تولیدشده',
+  vscodeTitle: 'افزونهٔ VS Code',
+  vscodeIntro:
+    'یک افزونهٔ آمادهٔ نصب برای VS Code برای این زبان بساز: رنگ‌آمیزی نحو، قطعه‌کدها، تشخیص خطا، قالب‌بند و قلاب اشکال‌زدایی.',
+  vscodeBrowserNotice:
+    'تولید افزونهٔ VS Code در برنامهٔ دسکتاپ ویندوز انجام می‌شود. پروژه را همانجا باز کنید تا پوشهٔ افزونه و بستهٔ VSIX خروجی گرفته شود.',
+  exportVscodeButton: 'خروجی افزونهٔ VS Code',
+  exportingVscode: 'در حال خروجی…',
+  vscodeSuccessTitle: 'افزونهٔ VS Code آماده شد!',
+  vscodeVsixLabel: 'بستهٔ قابل نصب (VSIX)',
+  vscodeFolderLabel: 'پوشهٔ افزونه',
+  vscodeFileCount: '{count} فایل',
+  vscodeFilesLabel: 'فایل‌های تولیدشده',
+  vscodePublishNote:
+    'انتشار در بازار VS Code به حساب و توکن ناشر خودت نیاز دارد. فایل VSIX تولیدشده با «code --install-extension» آمادهٔ نصب است.',
   packsTitle: 'بسته‌های کتابخانه',
   packsIntro:
     'بسته‌های کتابخانهٔ استاندارد را برای این زبان روشن یا خاموش کن. وقتی بسته‌ای خاموش باشد، فراخوانی آن پیام دوستانه نشان می‌دهد و بی‌صدا کاری نمی‌کند.',
@@ -759,7 +787,7 @@ export const fa: Record<MessageKey, string> = {
   embedReady: 'برای شروع اجرا را بزن',
   embedInvalidTitle: 'این پیوند جاسازی باز نمی‌شود',
   embedNoShare: 'پروژهٔ اشتراکی در این پیوند نیست. پیوند جاسازی تازه‌ای بگیر.',
-  footerNote: 'مرحلهٔ ۰۸ · بسته‌های کتابخانهٔ استاندارد · کارگاه سفید و طلایی',
+  footerNote: 'مرحلهٔ ۰۹ · سازندهٔ افزونهٔ VS Code · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

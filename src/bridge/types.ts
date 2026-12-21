@@ -431,6 +431,16 @@ export interface WebExportResult {
   compileMs: number;
 }
 
+export interface VscodeExportResult {
+  ok: boolean;
+  folderPath: string | null;
+  vsixPath: string | null;
+  vsixBytes: number;
+  files: string[];
+  diagnostics: Diagnostic[];
+  elapsedMs: number;
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -452,6 +462,7 @@ export interface ProjectBridge {
     optimization?: OptimizationLevel,
   ): Promise<NativeBuildResult>;
   exportWeb(language: LanguageDefinition, source: string): Promise<WebExportResult>;
+  exportVscode(language: LanguageDefinition): Promise<VscodeExportResult>;
 }
 
 export const IR_VERSION = 1;

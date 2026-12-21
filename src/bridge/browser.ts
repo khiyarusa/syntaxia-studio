@@ -16,6 +16,7 @@ import type {
   SaveOutcome,
   TypeCheckResult,
   UserError,
+  VscodeExportResult,
   WebExportResult,
 } from './types';
 import { PROJECT_FORMAT_VERSION } from './types';
@@ -32,6 +33,16 @@ const JOURNAL_KEY = `${KEY_PREFIX}.journal`;
 const BACKUP_KEY = `${KEY_PREFIX}.backup`;
 const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
 const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
+
+const VSCODE_BROWSER_ERROR: Diagnostic = {
+  code: 'E9000',
+  severity: 'error',
+  path: 'language',
+  message: {
+    en: 'VS Code extension generation runs in the Windows desktop app. Open this project there to generate the extension folder and VSIX package.',
+    fa: 'تولید افزونهٔ VS Code در برنامهٔ دسکتاپ ویندوز انجام می‌شود. پروژه را همانجا باز کنید تا پوشهٔ افزونه و بستهٔ VSIX ساخته شود.',
+  },
+};
 
 const WEB_BROWSER_ERROR: CodegenDiagnostic = {
   code: 'E8010',
@@ -329,6 +340,18 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
         diagnostics: [WEB_BROWSER_ERROR],
         compilerOutput: null,
         compileMs: 0,
+      };
+    },
+
+    async exportVscode(_language: LanguageDefinition): Promise<VscodeExportResult> {
+      return {
+        ok: false,
+        folderPath: null,
+        vsixPath: null,
+        vsixBytes: 0,
+        files: [],
+        diagnostics: [VSCODE_BROWSER_ERROR],
+        elapsedMs: 0,
       };
     },
   };
