@@ -120,6 +120,8 @@ pub struct WorkspaceState {
     pub selected_block_id: Option<String>,
     pub playground_code: String,
     pub playground_output: Vec<String>,
+    #[serde(default)]
+    pub rtl_code: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -567,6 +569,44 @@ pub fn validate_language(language: &LanguageDefinition) -> Vec<Diagnostic> {
                         ),
                     }),
                 ));
+            }
+        }
+    }
+
+    if language.operators.logical {
+        for (role, keyword) in &language.keywords {
+            for lang in [KeywordLanguage::En, KeywordLanguage::Fa] {
+                let value = get_spelling(keyword, lang);
+                if matches!(value, "and" | "or" | "not") {
+                    let taken = taken_keywords(language, lang, role);
+                    let base =
+                        sanitize_keyword(&format!("{value}_{role}"), &default_keyword(role, lang));
+                    let suggestion = unique_keyword(&base, &taken);
+                    diagnostics.push(Diagnostic {
+                        code: "W1007".to_string(),
+                        severity: Severity::Warning,
+                        path: format!("keywords.{role}.{}", lang.as_str()),
+                        message: LocalizedText::new(
+                            format!(
+                                "“{value}” is a built-in logic word when Logic operators are on. Choose another word or turn Logic off."
+                            ),
+                            format!(
+                                "«{value}» وقتی عملگرهای منطقی روشن‌اند یک واژهٔ منطقی درون‌ساخت است. واژهٔ دیگری انتخاب کنید یا منطق را خاموش کنید."
+                            ),
+                        ),
+                        fix: Some(FixSuggestion {
+                            action: FixAction::SetKeyword {
+                                role: role.clone(),
+                                lang,
+                                value: suggestion.clone(),
+                            },
+                            label: LocalizedText::new(
+                                format!("Use “{suggestion}” instead"),
+                                format!("استفاده از «{suggestion}» به‌جای آن"),
+                            ),
+                        }),
+                    });
+                }
             }
         }
     }

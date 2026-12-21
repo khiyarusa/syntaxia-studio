@@ -335,5 +335,20 @@
       }
     ],
     "expectedCodes": []
+  },
+  {
+    "name": "keyword colliding with logic word offers a guided fix",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setKeyword",
+        "role": "print",
+        "lang": "en",
+        "value": "and"
+      }
+    ],
+    "expectedCodes": [
+      "W1007"
+    ]
   }
 ]

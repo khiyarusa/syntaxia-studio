@@ -52,13 +52,16 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Rust clippy (core)
-        run: cargo clippy -p syntaxia-ir --all-targets -- -D warnings
+        run: cargo clippy -p syntaxia-ir -p syntaxia-compiler --all-targets -- -D warnings
 
       - name: Rust core tests (unit, integration, property)
-        run: cargo test -p syntaxia-ir
+        run: cargo test -p syntaxia-ir -p syntaxia-compiler
 
       - name: Validate runnable template example
         run: cargo run -p syntaxia-ir --example validate_templates
+
+      - name: Run compiler parser example
+        run: cargo run -p syntaxia-compiler --example parse_demo
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

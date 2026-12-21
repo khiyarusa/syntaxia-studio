@@ -1,0 +1,52 @@
+use proptest::prelude::*;
+use syntaxia_compiler::parse_program;
+use syntaxia_ir::templates::{all_templates, find_template};
+
+proptest! {
+    #[test]
+    fn arbitrary_text_never_panics_the_parser(input in ".*") {
+        for template in all_templates().unwrap() {
+            let result = parse_program(&template, &input);
+            for diagnostic in &result.diagnostics {
+                prop_assert!(!diagnostic.message.en.trim().is_empty());
+                prop_assert!(!diagnostic.message.fa.trim().is_empty());
+                prop_assert!(diagnostic.line >= 1);
+                prop_assert!(diagnostic.column >= 1);
+            }
+        }
+    }
+
+    #[test]
+    fn unicode_persian_and_braces_never_panic(input in "[\\p{L}\\p{N}\\s{}\\[\\]()\"'=+\\-*/<>!,:#.؛،؟]*") {
+        let salam = find_template("salam").unwrap().unwrap();
+        let pixel = find_template("pixel").unwrap().unwrap();
+        let _ = parse_program(&salam, &input);
+        let _ = parse_program(&pixel, &input);
+    }
+}
+
+#[test]
+fn every_prefix_of_a_complex_program_recovers_without_panicking() {
+    let language = find_template("pixel").unwrap().unwrap();
+    let source = "def greet(name) {\n  let score = 1 + 2 * 3\n  if score >= 7 {\n    draw(\"hi \" + name)\n  } else {\n    give [1, 2, 3]\n  }\n}\n";
+    let chars: Vec<char> = source.chars().collect();
+    for end in 0..=chars.len() {
+        let prefix: String = chars[..end].iter().collect();
+        let result = parse_program(&language, &prefix);
+        for diagnostic in &result.diagnostics {
+            assert!(diagnostic.line >= 1 && diagnostic.column >= 1);
+            assert!(!diagnostic.message.en.is_empty());
+        }
+    }
+}
+
+#[test]
+fn very_long_line_and_deep_inputs_do_not_crash() {
+    let salam = find_template("salam").unwrap().unwrap();
+    let long_identifier = format!("بگذار {} = 1\n", "a".repeat(20_000));
+    let result = parse_program(&salam, &long_identifier);
+    assert!(result.ok, "{:?}", result.diagnostics);
+    let deep = format!("let x = {}1{}\n", "(".repeat(200), ")".repeat(200));
+    let result = parse_program(&find_template("core").unwrap().unwrap(), &deep);
+    assert!(result.ok, "{:?}", result.diagnostics);
+}

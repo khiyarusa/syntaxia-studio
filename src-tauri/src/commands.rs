@@ -2,6 +2,7 @@
 //! job exercises the same logic the UI calls.
 
 use serde::Serialize;
+use syntaxia_compiler::{parse_program as compiler_parse_program, ParseResult};
 use syntaxia_ir::templates::{all_templates, find_template};
 use syntaxia_ir::{
     validate_language, Diagnostic, LanguageDefinition, LoadOutcome, ProjectFile, ProjectStore,
@@ -75,6 +76,10 @@ pub fn validate_project_inner(project: &ProjectFile) -> Vec<Diagnostic> {
     validate_language(&project.language)
 }
 
+pub fn parse_program_inner(language: &LanguageDefinition, source: &str) -> ParseResult {
+    compiler_parse_program(language, source)
+}
+
 #[tauri::command]
 pub fn app_info() -> AppInfo {
     app_info_inner()
@@ -106,6 +111,11 @@ pub fn save_project(
 #[tauri::command]
 pub fn validate_project(project: ProjectFile) -> Vec<Diagnostic> {
     validate_project_inner(&project)
+}
+
+#[tauri::command]
+pub fn parse_program(language: LanguageDefinition, source: String) -> ParseResult {
+    parse_program_inner(&language, &source)
 }
 
 #[cfg(test)]
@@ -148,5 +158,20 @@ mod tests {
         let outcome = load_project_inner(&store).unwrap().unwrap();
         assert_eq!(outcome.source, LoadSource::Project);
         assert_eq!(outcome.project.language.name, "Salam Plus");
+    }
+
+    #[test]
+    fn parse_program_command_handles_valid_and_invalid_persian_source() {
+        let project = create_project_inner("salam").unwrap();
+        let valid = parse_program_inner(&project.language, "بگذار پیام = \"سلام\"\nچاپ(پیام)\n");
+        assert!(valid.ok, "{:?}", valid.diagnostics);
+        assert_eq!(valid.statement_kinds(), vec!["let", "print"]);
+
+        let invalid = parse_program_inner(&project.language, "بگذار = 1");
+        assert!(!invalid.ok);
+        assert!(invalid
+            .diagnostics
+            .iter()
+            .all(|diagnostic| !diagnostic.message.fa.is_empty()));
     }
 }
