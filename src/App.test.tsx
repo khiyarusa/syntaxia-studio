@@ -969,9 +969,13 @@ describe('Syntaxia Studio Stage 08 standard library packs', () => {
     const gamesCard = screen
       .getByRole('heading', { name: 'Games 2D' })
       .closest('article') as HTMLElement;
-    expect(within(gamesCard).getByText('Coming in Stage 13')).toBeInTheDocument();
-    expect(within(gamesCard).queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(within(gamesCard).getByText(/nothing is silently missing/i)).toBeInTheDocument();
+    expect(within(gamesCard).getByRole('checkbox', { name: 'Turn Games 2D pack on or off' })).toBeChecked();
+    const automationCard = screen
+      .getByRole('heading', { name: 'Automation' })
+      .closest('article') as HTMLElement;
+    expect(within(automationCard).getByText('Coming in Stage 16')).toBeInTheDocument();
+    expect(within(automationCard).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(automationCard).getByText(/nothing is silently missing/i)).toBeInTheDocument();
   });
 
   it('shows Persian pack names, descriptions and planned-stage labels', async () => {
@@ -982,8 +986,11 @@ describe('Syntaxia Studio Stage 08 standard library packs', () => {
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByRole('heading', { name: 'بسته‌های کتابخانه' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' })).toBeChecked();
-    expect(screen.getAllByText(/در مرحلهٔ ۱۳/).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText(/هنوز در دسترس نیست/).length).toBeGreaterThanOrEqual(4);
+    expect(
+      screen.getByRole('checkbox', { name: 'بستهٔ بازی‌های دوبعدی را روشن یا خاموش کن' }),
+    ).toBeChecked();
+    expect(screen.getAllByText(/در مرحلهٔ ۱۶/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/هنوز در دسترس نیست/).length).toBeGreaterThanOrEqual(2);
   });
 });
 

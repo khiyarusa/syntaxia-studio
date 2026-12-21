@@ -212,6 +212,8 @@ const PACK_LABELS: Record<string, [string, string]> = {
   dates: ['Dates & Jalali', 'تاریخ و جلالی'],
   files: ['Files', 'فایل‌ها'],
   http: ['HTTP', 'HTTP'],
+  games: ['Games 2D', 'بازی‌های دوبعدی'],
+  ui: ['UI windows', 'پنجره‌های رابط کاربری'],
   crypto: ['Crypto basics', 'مبانی رمزنگاری'],
 };
 
@@ -1325,6 +1327,158 @@ class Interpreter {
       if (name === 'sha256') return { kind: 'string', value: sha256Hex(text) };
       if (name === 'base64Encode') return { kind: 'string', value: base64EncodeText(text) };
       return { kind: 'string', value: this.callStd(() => base64DecodeText(text)) };
+    }
+    if (
+      ['distance', 'lerp', 'sign', 'rectOverlap', 'circleOverlap', 'sprite'].includes(name)
+    ) {
+      this.requirePack('games');
+      const nums = (count: number): number[] => {
+        this.expectArity(name, args, count);
+        return Array.from({ length: count }, (_, index) =>
+          this.expectNumber(args[index] as Value, name, 'a number'),
+        );
+      };
+      if (name === 'distance') {
+        const [x1, y1, x2, y2] = nums(4) as [number, number, number, number];
+        return { kind: 'number', value: Math.hypot(x2 - x1, y2 - y1) };
+      }
+      if (name === 'lerp') {
+        const [a, b, t] = nums(3) as [number, number, number];
+        return { kind: 'number', value: a + (b - a) * t };
+      }
+      if (name === 'sign') {
+        const [value] = nums(1) as [number];
+        return { kind: 'number', value: value > 0 ? 1 : value < 0 ? -1 : 0 };
+      }
+      if (name === 'rectOverlap') {
+        const [ax, ay, aw, ah, bx, by, bw, bh] = nums(8) as [
+          number, number, number, number, number, number, number, number,
+        ];
+        const overlap = ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+        return { kind: 'boolean', value: overlap };
+      }
+      if (name === 'circleOverlap') {
+        const [x1, y1, r1, x2, y2, r2] = nums(6) as [
+          number, number, number, number, number, number,
+        ];
+        if (r1 < 0 || r2 < 0) {
+          this.fail(
+            'E6022',
+            'circleOverlap needs radii that are zero or more.',
+            'circleOverlap به شعاع‌هایی بزرگ‌تر یا مساوی صفر نیاز دارد.',
+          );
+        }
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const reach = r1 + r2;
+        return { kind: 'boolean', value: dx * dx + dy * dy <= reach * reach };
+      }
+      this.expectArity(name, args, 5);
+      const x = this.expectNumber(args[0] as Value, name, 'an x position');
+      const y = this.expectNumber(args[1] as Value, name, 'a y position');
+      const size = this.expectNumber(args[2] as Value, name, 'a size');
+      if (size <= 0) {
+        this.fail(
+          'E6022',
+          'sprite needs a size greater than zero.',
+          'sprite به اندازه‌ای بزرگ‌تر از صفر نیاز دارد.',
+        );
+      }
+      const color = this.expectString(args[3] as Value, name, 'a color');
+      const label = this.expectString(args[4] as Value, name, 'a label');
+      return {
+        kind: 'map',
+        entries: new Map<string, Value>([
+          ['color', { kind: 'string', value: color }],
+          ['kind', { kind: 'string', value: 'sprite' }],
+          ['label', { kind: 'string', value: label }],
+          ['size', { kind: 'number', value: size }],
+          ['x', { kind: 'number', value: x }],
+          ['y', { kind: 'number', value: y }],
+        ]),
+      };
+    }
+    if (['panel', 'button', 'textInput', 'checkbox'].includes(name)) {
+      this.requirePack('ui');
+      if (name === 'panel') {
+        this.expectArity(name, args, 3);
+        const title = this.expectString(args[0] as Value, name, 'a title');
+        const width = this.expectNumber(args[1] as Value, name, 'a width');
+        const height = this.expectNumber(args[2] as Value, name, 'a height');
+        if (width <= 0 || height <= 0) {
+          this.fail(
+            'E6022',
+            'panel needs a width and height greater than zero.',
+            'panel به عرض و ارتفاعی بزرگ‌تر از صفر نیاز دارد.',
+          );
+        }
+        return {
+          kind: 'map',
+          entries: new Map<string, Value>([
+            ['height', { kind: 'number', value: height }],
+            ['kind', { kind: 'string', value: 'panel' }],
+            ['title', { kind: 'string', value: title }],
+            ['width', { kind: 'number', value: width }],
+          ]),
+        };
+      }
+      if (name === 'button') {
+        this.expectArity(name, args, 5);
+        const label = this.expectString(args[0] as Value, name, 'a label');
+        const x = this.expectNumber(args[1] as Value, name, 'an x position');
+        const y = this.expectNumber(args[2] as Value, name, 'a y position');
+        const width = this.expectNumber(args[3] as Value, name, 'a width');
+        const height = this.expectNumber(args[4] as Value, name, 'a height');
+        if (width <= 0 || height <= 0) {
+          this.fail(
+            'E6022',
+            'button needs a width and height greater than zero.',
+            'button به عرض و ارتفاعی بزرگ‌تر از صفر نیاز دارد.',
+          );
+        }
+        return {
+          kind: 'map',
+          entries: new Map<string, Value>([
+            ['height', { kind: 'number', value: height }],
+            ['kind', { kind: 'string', value: 'button' }],
+            ['label', { kind: 'string', value: label }],
+            ['width', { kind: 'number', value: width }],
+            ['x', { kind: 'number', value: x }],
+            ['y', { kind: 'number', value: y }],
+          ]),
+        };
+      }
+      if (name === 'textInput') {
+        this.expectArity(name, args, 2);
+        const label = this.expectString(args[0] as Value, name, 'a label');
+        const value = this.expectString(args[1] as Value, name, 'a value');
+        return {
+          kind: 'map',
+          entries: new Map<string, Value>([
+            ['kind', { kind: 'string', value: 'input' }],
+            ['label', { kind: 'string', value: label }],
+            ['value', { kind: 'string', value: value }],
+          ]),
+        };
+      }
+      this.expectArity(name, args, 2);
+      const label = this.expectString(args[0] as Value, name, 'a label');
+      const checked = args[1] as Value;
+      if (checked.kind !== 'boolean') {
+        this.fail(
+          'E6002',
+          `checkbox needs true or false as its second value, but got ${typeName(checked)}.`,
+          `checkbox به true یا false به‌عنوان مقدار دوم نیاز دارد، اما ${typeName(checked)} دریافت شد.`,
+        );
+      }
+      return {
+        kind: 'map',
+        entries: new Map<string, Value>([
+          ['checked', { kind: 'boolean', value: checked.value }],
+          ['kind', { kind: 'string', value: 'checkbox' }],
+          ['label', { kind: 'string', value: label }],
+        ]),
+      };
     }
     if (name === 'readFile') {
       this.requirePack('files');

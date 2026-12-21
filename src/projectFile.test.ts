@@ -100,7 +100,9 @@ describe('project file parsing and normalization', () => {
     if (parsed.ok) {
       expect(parsed.project.language.packs.math).toBe(true);
       expect(parsed.project.language.packs.core).toBe(true);
-      expect(parsed.project.language.packs.games).toBe(false);
+      expect(parsed.project.language.packs.games).toBe(true);
+      expect(parsed.project.language.packs.ui).toBe(true);
+      expect(parsed.project.language.packs.automation).toBe(false);
     }
     const bad = {
       ...legacyProject,

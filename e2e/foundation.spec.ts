@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -734,7 +734,7 @@ test.describe('Stage 07 WASM and web export', () => {
     expect(snippet).toContain('embed.html#share=');
     await expectNoAxeViolations(page);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-share-dialog-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-share-dialog-en.png'),
     });
 
     await dialog.getByRole('button', { name: 'Copy' }).first().click();
@@ -764,7 +764,7 @@ test.describe('Stage 07 WASM and web export', () => {
     await expect(embedPage.locator('.embed-output pre')).toHaveText('سلام دنیا');
     await expectNoAxeViolations(embedPage);
     await embedPage.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-embed-widget-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-embed-widget-fa.png'),
     });
 
     const brokenEmbed = await context.newPage();
@@ -821,7 +821,7 @@ test.describe('Stage 08 standard library packs', () => {
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-packs-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-packs-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -831,10 +831,13 @@ test.describe('Stage 08 standard library packs', () => {
       page.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' }),
     ).not.toBeChecked();
     await expect(page.getByText(/بستهٔ ریاضی در این زبان خاموش است/)).toBeVisible();
-    await expect(page.getByText(/در مرحلهٔ ۱۳/).first()).toBeVisible();
+    await expect(page.getByText(/در مرحلهٔ ۱۶/).first()).toBeVisible();
+    await expect(
+      page.getByRole('checkbox', { name: 'بستهٔ بازی‌های دوبعدی را روشن یا خاموش کن' }),
+    ).toBeChecked();
     await expectNoAxeViolations(page);
     await page.locator('.packs-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-packs-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-packs-panel-fa.png'),
       animations: 'disabled',
     });
 
@@ -852,8 +855,10 @@ test.describe('Stage 08 standard library packs', () => {
     await startWithSalam(page);
     const games = page.locator('.pack-card').filter({ hasText: 'Games 2D' });
     await expect(games).toBeVisible();
-    await expect(games.getByText('Coming in Stage 13')).toBeVisible();
-    await expect(games.getByRole('checkbox')).toHaveCount(0);
+    await expect(games.getByText('Ready', { exact: true })).toBeVisible();
+    await expect(
+      games.getByRole('checkbox', { name: 'Turn Games 2D pack on or off' }),
+    ).toBeChecked();
     const automation = page.locator('.pack-card').filter({ hasText: 'Automation' });
     await expect(automation.getByText('Coming in Stage 16')).toBeVisible();
     await expect(automation.getByRole('checkbox')).toHaveCount(0);
@@ -873,7 +878,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     await expect(page.getByText(/Publishing to the VS Code Marketplace needs your own/i)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.vscode-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-vscode-panel-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-vscode-panel-en.png'),
       animations: 'disabled',
     });
 
@@ -885,7 +890,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     await expect(page.getByRole('button', { name: /خروجی افزونهٔ VS Code/ })).toHaveCount(0);
     await expectNoAxeViolations(page);
     await page.locator('.vscode-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-vscode-panel-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-vscode-panel-fa.png'),
       animations: 'disabled',
     });
   });
@@ -908,7 +913,7 @@ test.describe('Stage 10 docs and examples generator', () => {
     await expect(docs.locator('.docs-output pre')).toHaveText('Hello, Salam!');
     await expectNoAxeViolations(page);
     await docs.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-docs-guide-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-docs-guide-en.png'),
       animations: 'disabled',
     });
 
@@ -941,7 +946,7 @@ test.describe('Stage 10 docs and examples generator', () => {
     await docs.getByRole('button', { name: 'اجرای این گام' }).click();
     await expect(docs.locator('.docs-output pre')).toHaveText('2');
     await docs.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-docs-guide-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-docs-guide-fa.png'),
       animations: 'disabled',
     });
   });
@@ -969,7 +974,7 @@ test.describe('Stage 11 package manager', () => {
     await expect(greetings.locator('.docs-output pre')).toHaveText('سلام دنیا');
     await expectNoAxeViolations(page);
     await packages.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-packages-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-packages-en.png'),
       animations: 'disabled',
     });
 
@@ -996,7 +1001,7 @@ test.describe('Stage 11 package manager', () => {
     ).toBeVisible();
     await expectNoAxeViolations(page);
     await page.locator('.packages-card').screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-packages-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-packages-fa.png'),
       animations: 'disabled',
     });
   });
@@ -1032,7 +1037,7 @@ test.describe('Stage 12 community gallery', () => {
     await expect(dialog.getByRole('heading', { name: 'Nava', exact: true })).toBeVisible();
     await expectNoAxeViolations(page);
     await dialog.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-gallery-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-gallery-en.png'),
       animations: 'disabled',
     });
 
@@ -1079,7 +1084,51 @@ test.describe('Stage 12 community gallery', () => {
     await expect(minaCard.getByRole('button', { name: /امتیاز ۵ ستاره/ })).toBeVisible();
     await expectNoAxeViolations(page);
     await faDialog.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-12-gallery-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-13-gallery-fa.png'),
+      animations: 'disabled',
+    });
+  });
+});
+
+test.describe('Stage 13 games and UI packs', () => {
+  test('games and UI helpers run in the playground and respect pack toggles', async ({ page }) => {
+    await startWithSalam(page);
+    const games = page.getByRole('checkbox', { name: 'Turn Games 2D pack on or off' });
+    const ui = page.getByRole('checkbox', { name: 'Turn UI windows pack on or off' });
+    await expect(games).toBeChecked();
+    await expect(ui).toBeChecked();
+
+    const source = [
+      'چاپ(distance(0, 0, 3, 4))',
+      'چاپ(lerp(10, 20, 0.25))',
+      'چاپ(toJson(sprite(10, 20, 4, "#F2C94C", "بازیکن")))',
+      'چاپ(toJson(button("شروع", 20, 30, 120, 36)))',
+      '',
+    ].join('\n');
+    await page.getByLabel('Program source').fill(source);
+    await page.getByRole('button', { name: /Run program/ }).click();
+    const output = page.getByLabel('Program output');
+    await expect(output).toContainText('5');
+    await expect(output).toContainText('12.5');
+    await expect(output).toContainText('"kind":"sprite"');
+    await expect(output).toContainText('"kind":"button"');
+    await expectNoAxeViolations(page);
+
+    await games.uncheck();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByText('E6020')).toBeVisible();
+    await expect(page.getByText(/The Games 2D pack is turned off in this language/i)).toBeVisible();
+    await expect(page.locator('.save-status')).toContainText(/Saved/);
+    await games.check();
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(
+      page.getByRole('checkbox', { name: 'بستهٔ پنجره‌های رابط کاربری را روشن یا خاموش کن' }),
+    ).toBeChecked();
+    await expect(page.getByText('بازی‌های دوبعدی').first()).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.locator('.packs-card').screenshot({
+      path: resolve(SHOTS_DIR, 'stage-13-packs-panel-fa.png'),
       animations: 'disabled',
     });
   });
