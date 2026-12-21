@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use serde::Deserialize;
 use syntaxia_ir::templates::find_template;
 use syntaxia_ir::{
-    apply_fix, has_errors, validate_language, KeywordLanguage, SyntaxStyle, TypingMode,
+    apply_fix, has_errors, validate_language, KeywordLanguage, SyntaxStyle, TypeDefinitions,
+    TypingMode,
 };
 
 #[derive(Debug, Deserialize)]
@@ -63,6 +64,9 @@ enum Patch {
         operator: String,
         value: bool,
     },
+    SetTypes {
+        value: TypeDefinitions,
+    },
 }
 
 fn load_cases() -> Vec<Case> {
@@ -115,6 +119,7 @@ fn apply_patches(language: &mut syntaxia_ir::LanguageDefinition, patches: &[Patc
             },
             Patch::SetTyping { value } => language.typing = *value,
             Patch::SetSyntaxStyle { value } => language.syntax_style = *value,
+            Patch::SetTypes { value } => language.types = value.clone(),
             Patch::SetOperator { operator, value } => match operator.as_str() {
                 "arithmetic" => language.operators.arithmetic = *value,
                 "comparison" => language.operators.comparison = *value,

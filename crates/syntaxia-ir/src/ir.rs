@@ -93,6 +93,46 @@ pub struct FeatureFlags {
 /// The single source of truth for a user's language. Never generated code.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct StructField {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub type_name: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct StructDefinition {
+    pub name: String,
+    #[serde(default)]
+    pub fields: Vec<StructField>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnumDefinition {
+    pub name: String,
+    #[serde(default)]
+    pub variants: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct UnionDefinition {
+    pub name: String,
+    #[serde(default)]
+    pub types: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct TypeDefinitions {
+    pub structs: Vec<StructDefinition>,
+    pub enums: Vec<EnumDefinition>,
+    pub unions: Vec<UnionDefinition>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LanguageDefinition {
     pub ir_version: u32,
     pub id: String,
@@ -110,6 +150,8 @@ pub struct LanguageDefinition {
     pub typing: TypingMode,
     #[serde(default)]
     pub features: FeatureFlags,
+    #[serde(default)]
+    pub types: TypeDefinitions,
 }
 
 /// Workspace state travels with the project so crash recovery restores the
@@ -303,6 +345,633 @@ fn get_spelling(keyword: &Keyword, lang: KeywordLanguage) -> &str {
         KeywordLanguage::En => &keyword.en,
         KeywordLanguage::Fa => &keyword.fa,
     }
+}
+
+const BUILTIN_TYPE_NAMES: [&str; 7] = ["number", "text", "boolean", "list", "map", "any", "null"];
+
+fn is_valid_type_ident(value: &str) -> bool {
+    let mut chars = value.chars();
+    match chars.next() {
+        Some(first) if first.is_alphabetic() || first == '_' => {
+            value.chars().all(|c| c.is_alphanumeric() || c == '_')
+        }
+        _ => false,
+    }
+}
+
+fn sanitize_type_name(raw: &str, fallback: &str, taken: &BTreeSet<String>) -> String {
+    let mut out = String::new();
+    for (index, c) in raw.trim().chars().enumerate() {
+        if c.is_alphabetic() || c == '_' || (index > 0 && c.is_alphanumeric()) {
+            out.push(c);
+        }
+    }
+    if out.is_empty() {
+        out = fallback.to_string();
+    }
+    let first = out.chars().next().unwrap_or('T');
+    if !(first.is_alphabetic() || first == '_') {
+        out.insert(0, 'T');
+    }
+    if BUILTIN_TYPE_NAMES.contains(&out.as_str()) {
+        out.push_str("Type");
+    }
+    if !taken.contains(&out) {
+        return out;
+    }
+    for n in 2..10_000 {
+        let candidate = format!("{out}{n}");
+        if !taken.contains(&candidate) {
+            return candidate;
+        }
+    }
+    format!("{out}X")
+}
+
+fn unique_ident(base: &str, fallback: &str, taken: &BTreeSet<String>) -> String {
+    let out = sanitize_type_name(base, fallback, &BTreeSet::new());
+    // Field/variant names may reuse built-in type words; only check the taken set.
+    if BUILTIN_TYPE_NAMES.contains(&out.as_str()) {
+        // Keep it readable; builtin words are valid field/variant names.
+    }
+    if !taken.contains(&out) {
+        return out;
+    }
+    for n in 2..10_000 {
+        let candidate = format!("{out}{n}");
+        if !taken.contains(&candidate) {
+            return candidate;
+        }
+    }
+    format!("{out}X")
+}
+
+fn split_top_level_type(expr: &str, separator: char) -> Result<Vec<String>, ()> {
+    let mut parts = Vec::new();
+    let mut current = String::new();
+    let mut depth = 0i32;
+    for c in expr.chars() {
+        match c {
+            '<' => {
+                depth += 1;
+                current.push(c);
+            }
+            '>' => {
+                depth -= 1;
+                if depth < 0 {
+                    return Err(());
+                }
+                current.push(c);
+            }
+            c if c == separator && depth == 0 => {
+                parts.push(current.trim().to_string());
+                current.clear();
+            }
+            _ => current.push(c),
+        }
+    }
+    if depth != 0 {
+        return Err(());
+    }
+    parts.push(current.trim().to_string());
+    Ok(parts)
+}
+
+fn validate_type_expr_string(
+    expr: &str,
+    custom: &BTreeSet<String>,
+    refs: &mut BTreeSet<String>,
+) -> Result<(), ()> {
+    let trimmed = expr.trim();
+    if trimmed.is_empty() {
+        return Err(());
+    }
+    let body = if let Some(stripped) = trimmed.strip_suffix('?') {
+        stripped.trim()
+    } else {
+        trimmed
+    };
+    if body.is_empty() || body.ends_with('?') {
+        return Err(());
+    }
+    let parts = split_top_level_type(body, '|')?;
+    for part in parts {
+        validate_type_atom(part.trim(), custom, refs)?;
+    }
+    Ok(())
+}
+
+fn validate_type_atom(
+    part: &str,
+    custom: &BTreeSet<String>,
+    refs: &mut BTreeSet<String>,
+) -> Result<(), ()> {
+    let mut base = part.trim();
+    if let Some(stripped) = base.strip_suffix('?') {
+        base = stripped.trim();
+    }
+    if base.is_empty() || base.ends_with('?') {
+        return Err(());
+    }
+    if let Some(open) = base.find('<') {
+        if !base.ends_with('>') {
+            return Err(());
+        }
+        let name = base[..open].trim();
+        let inner = &base[open + 1..base.len() - 1];
+        if !(name == "list" || name == "map") || inner.trim().is_empty() {
+            return Err(());
+        }
+        let args = split_top_level_type(inner, ',')?;
+        if args.len() != 1 || args[0].trim().is_empty() {
+            return Err(());
+        }
+        return validate_type_expr_string(&args[0], custom, refs);
+    }
+    if !is_valid_type_ident(base) {
+        return Err(());
+    }
+    if BUILTIN_TYPE_NAMES.contains(&base) {
+        return Ok(());
+    }
+    if custom.contains(base) {
+        refs.insert(base.to_string());
+        return Ok(());
+    }
+    Err(())
+}
+
+fn find_type_path(
+    graph: &BTreeMap<String, BTreeSet<String>>,
+    start: &str,
+    goal: &str,
+    visited: &mut BTreeSet<String>,
+) -> Option<Vec<String>> {
+    if start == goal {
+        return Some(vec![goal.to_string()]);
+    }
+    if !visited.insert(start.to_string()) {
+        return None;
+    }
+    if let Some(neighbors) = graph.get(start) {
+        for next in neighbors {
+            if let Some(mut path) = find_type_path(graph, next, goal, visited) {
+                path.insert(0, start.to_string());
+                return Some(path);
+            }
+        }
+    }
+    None
+}
+
+fn type_fix(types: &TypeDefinitions, label: LocalizedText) -> FixSuggestion {
+    FixSuggestion {
+        action: FixAction::SetTypes {
+            types: types.clone(),
+        },
+        label,
+    }
+}
+
+fn validate_type_definitions(language: &LanguageDefinition) -> Vec<Diagnostic> {
+    let mut diagnostics = Vec::new();
+    let types = &language.types;
+    let mut all_names: BTreeSet<String> = BTreeSet::new();
+    for item in types
+        .structs
+        .iter()
+        .map(|item| &item.name)
+        .chain(types.enums.iter().map(|item| &item.name))
+        .chain(types.unions.iter().map(|item| &item.name))
+    {
+        if !item.is_empty() {
+            all_names.insert(item.clone());
+        }
+    }
+    let custom_names: BTreeSet<String> = all_names
+        .iter()
+        .filter(|name| is_valid_type_ident(name) && !BUILTIN_TYPE_NAMES.contains(&name.as_str()))
+        .cloned()
+        .collect();
+
+    let mut used_names: BTreeSet<String> = BTreeSet::new();
+
+    // 1. Names (structs, then enums, then unions)
+    for (index, item) in types.structs.iter().enumerate() {
+        let path = format!("types.structs.{index}.name");
+        let invalid = item.name.is_empty()
+            || !is_valid_type_ident(&item.name)
+            || BUILTIN_TYPE_NAMES.contains(&item.name.as_str());
+        let duplicate = !invalid && used_names.contains(&item.name);
+        if invalid || duplicate {
+            let taken: BTreeSet<String> = all_names.union(&used_names).cloned().collect();
+            let suggestion = sanitize_type_name(&item.name, "Type", &taken);
+            let mut fixed = types.clone();
+            fixed.structs[index].name = suggestion.clone();
+            let (en, fa) = if duplicate {
+                (
+                    format!(
+                        "The type name “{}” is already used. Every type needs its own unique name.",
+                        item.name
+                    ),
+                    format!(
+                        "نام نوع «{}» قبلاً استفاده شده است. هر نوع به نام یکتای خودش نیاز دارد.",
+                        item.name
+                    ),
+                )
+            } else {
+                (
+                    format!("The type name “{}” can't be used. Use letters, numbers or underscores, start with a letter, and avoid built-in names.", item.name),
+                    format!("نام نوع «{}» قابل استفاده نیست. فقط از حروف، اعداد یا زیرخط استفاده کنید، با حرف شروع کنید و نام‌های درون‌ساخت را بردارید.", item.name),
+                )
+            };
+            diagnostics.push(Diagnostic::error(
+                "E1010",
+                path,
+                LocalizedText::new(en, fa),
+                Some(type_fix(
+                    &fixed,
+                    LocalizedText::new(
+                        format!("Rename to “{suggestion}”"),
+                        format!("تغییر نام به «{suggestion}»"),
+                    ),
+                )),
+            ));
+        }
+        if !item.name.is_empty() {
+            used_names.insert(item.name.clone());
+        }
+    }
+    for (index, item) in types.enums.iter().enumerate() {
+        let path = format!("types.enums.{index}.name");
+        let invalid = item.name.is_empty()
+            || !is_valid_type_ident(&item.name)
+            || BUILTIN_TYPE_NAMES.contains(&item.name.as_str());
+        let duplicate = !invalid && used_names.contains(&item.name);
+        if invalid || duplicate {
+            let taken: BTreeSet<String> = all_names.union(&used_names).cloned().collect();
+            let suggestion = sanitize_type_name(&item.name, "Type", &taken);
+            let mut fixed = types.clone();
+            fixed.enums[index].name = suggestion.clone();
+            let (en, fa) = if duplicate {
+                (
+                    format!(
+                        "The type name “{}” is already used. Every type needs its own unique name.",
+                        item.name
+                    ),
+                    format!(
+                        "نام نوع «{}» قبلاً استفاده شده است. هر نوع به نام یکتای خودش نیاز دارد.",
+                        item.name
+                    ),
+                )
+            } else {
+                (
+                    format!("The type name “{}” can't be used. Use letters, numbers or underscores, start with a letter, and avoid built-in names.", item.name),
+                    format!("نام نوع «{}» قابل استفاده نیست. فقط از حروف، اعداد یا زیرخط استفاده کنید، با حرف شروع کنید و نام‌های درون‌ساخت را بردارید.", item.name),
+                )
+            };
+            diagnostics.push(Diagnostic::error(
+                "E1010",
+                path,
+                LocalizedText::new(en, fa),
+                Some(type_fix(
+                    &fixed,
+                    LocalizedText::new(
+                        format!("Rename to “{suggestion}”"),
+                        format!("تغییر نام به «{suggestion}»"),
+                    ),
+                )),
+            ));
+        }
+        if !item.name.is_empty() {
+            used_names.insert(item.name.clone());
+        }
+    }
+    for (index, item) in types.unions.iter().enumerate() {
+        let path = format!("types.unions.{index}.name");
+        let invalid = item.name.is_empty()
+            || !is_valid_type_ident(&item.name)
+            || BUILTIN_TYPE_NAMES.contains(&item.name.as_str());
+        let duplicate = !invalid && used_names.contains(&item.name);
+        if invalid || duplicate {
+            let taken: BTreeSet<String> = all_names.union(&used_names).cloned().collect();
+            let suggestion = sanitize_type_name(&item.name, "Type", &taken);
+            let mut fixed = types.clone();
+            fixed.unions[index].name = suggestion.clone();
+            let (en, fa) = if duplicate {
+                (
+                    format!(
+                        "The type name “{}” is already used. Every type needs its own unique name.",
+                        item.name
+                    ),
+                    format!(
+                        "نام نوع «{}» قبلاً استفاده شده است. هر نوع به نام یکتای خودش نیاز دارد.",
+                        item.name
+                    ),
+                )
+            } else {
+                (
+                    format!("The type name “{}” can't be used. Use letters, numbers or underscores, start with a letter, and avoid built-in names.", item.name),
+                    format!("نام نوع «{}» قابل استفاده نیست. فقط از حروف، اعداد یا زیرخط استفاده کنید، با حرف شروع کنید و نام‌های درون‌ساخت را بردارید.", item.name),
+                )
+            };
+            diagnostics.push(Diagnostic::error(
+                "E1010",
+                path,
+                LocalizedText::new(en, fa),
+                Some(type_fix(
+                    &fixed,
+                    LocalizedText::new(
+                        format!("Rename to “{suggestion}”"),
+                        format!("تغییر نام به «{suggestion}»"),
+                    ),
+                )),
+            ));
+        }
+        if !item.name.is_empty() {
+            used_names.insert(item.name.clone());
+        }
+    }
+
+    let mut graph: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut struct_refs: Vec<Vec<(usize, BTreeSet<String>)>> = Vec::new();
+    struct_refs.resize(types.structs.len(), Vec::new());
+    let mut union_refs: Vec<Vec<(usize, BTreeSet<String>)>> = Vec::new();
+    union_refs.resize(types.unions.len(), Vec::new());
+
+    // 2. Struct fields, enum variants, union members
+    for (si, item) in types.structs.iter().enumerate() {
+        let mut seen_fields: BTreeSet<String> = BTreeSet::new();
+        for (fi, field) in item.fields.iter().enumerate() {
+            let path = format!("types.structs.{si}.fields.{fi}.name");
+            let invalid = field.name.is_empty() || !is_valid_type_ident(&field.name);
+            let duplicate = !invalid && seen_fields.contains(&field.name);
+            if invalid || duplicate {
+                let taken: BTreeSet<String> = item
+                    .fields
+                    .iter()
+                    .map(|f| f.name.clone())
+                    .chain(seen_fields.iter().cloned())
+                    .collect();
+                let suggestion = unique_ident(&field.name, "field", &taken);
+                let mut fixed = types.clone();
+                fixed.structs[si].fields[fi].name = suggestion.clone();
+                let (en, fa) = if duplicate {
+                    (
+                        format!("The struct “{}” already has a field called “{}”. Field names must be unique.", item.name, field.name),
+                        format!("ساختار «{}» از قبل فیلدی به نام «{}» دارد. نام فیلدها باید یکتا باشند.", item.name, field.name),
+                    )
+                } else {
+                    (
+                        format!("The field name “{}” can't be used. Use letters, numbers or underscores, starting with a letter.", field.name),
+                        format!("نام فیلد «{}» قابل استفاده نیست. از حروف، اعداد یا زیرخط استفاده کنید و با حرف شروع کنید.", field.name),
+                    )
+                };
+                diagnostics.push(Diagnostic::error(
+                    "E1011",
+                    path,
+                    LocalizedText::new(en, fa),
+                    Some(type_fix(
+                        &fixed,
+                        LocalizedText::new(
+                            format!("Rename to “{suggestion}”"),
+                            format!("تغییر نام به «{suggestion}»"),
+                        ),
+                    )),
+                ));
+            }
+            if !field.name.is_empty() {
+                seen_fields.insert(field.name.clone());
+            }
+            let type_path = format!("types.structs.{si}.fields.{fi}.type");
+            let mut refs = BTreeSet::new();
+            match validate_type_expr_string(&field.type_name, &custom_names, &mut refs) {
+                Ok(()) => {
+                    if !refs.is_empty() {
+                        struct_refs[si].push((fi, refs.clone()));
+                        let entry = graph.entry(item.name.clone()).or_default();
+                        for r in refs {
+                            entry.insert(r);
+                        }
+                    }
+                }
+                Err(()) => {
+                    let mut fixed = types.clone();
+                    fixed.structs[si].fields[fi].type_name = "any".to_string();
+                    diagnostics.push(Diagnostic::error(
+                        "E1011",
+                        type_path,
+                        LocalizedText::new(
+                            format!(
+                                "The field “{}” uses “{}”, which isn't a valid type here. Use number, text, boolean, list<...>, map<...>, any, or one of your custom types.",
+                                field.name, field.type_name
+                            ),
+                            format!(
+                                "فیلد «{}» از «{}» استفاده می‌کند که اینجا نوع معتبری نیست. از number، text، boolean، list<...>، map<...>، any یا نوع‌های سفارشی خودت استفاده کن.",
+                                field.name, field.type_name
+                            ),
+                        ),
+                        Some(type_fix(
+                            &fixed,
+                            LocalizedText::new("Use “any” instead", "استفاده از «any» به‌جای آن"),
+                        )),
+                    ));
+                }
+            }
+        }
+    }
+
+    for (ei, item) in types.enums.iter().enumerate() {
+        if item.variants.is_empty() {
+            let mut fixed = types.clone();
+            fixed.enums[ei].variants = vec!["Variant1".to_string()];
+            diagnostics.push(Diagnostic::error(
+                "E1011",
+                format!("types.enums.{ei}.variants"),
+                LocalizedText::new(
+                    format!("The enum “{}” needs at least one variant.", item.name),
+                    format!("شمارشی «{}» به حداقل یک حالت نیاز دارد.", item.name),
+                ),
+                Some(type_fix(
+                    &fixed,
+                    LocalizedText::new("Add variant “Variant1”", "افزودن حالت «Variant1»"),
+                )),
+            ));
+        }
+        let mut seen_variants: BTreeSet<String> = BTreeSet::new();
+        for (vi, variant) in item.variants.iter().enumerate() {
+            let invalid = variant.is_empty() || !is_valid_type_ident(variant);
+            let duplicate = !invalid && seen_variants.contains(variant);
+            if invalid || duplicate {
+                let taken: BTreeSet<String> = item
+                    .variants
+                    .iter()
+                    .cloned()
+                    .chain(seen_variants.iter().cloned())
+                    .collect();
+                let suggestion = unique_ident(variant, "Variant", &taken);
+                let mut fixed = types.clone();
+                fixed.enums[ei].variants[vi] = suggestion.clone();
+                let (en, fa) = if duplicate {
+                    (
+                        format!("The enum “{}” already has a variant called “{}”. Variants must be unique.", item.name, variant),
+                        format!("شمارشی «{}» از قبل حالتی به نام «{}» دارد. حالت‌ها باید یکتا باشند.", item.name, variant),
+                    )
+                } else {
+                    (
+                        format!("The variant name “{}” can't be used. Use letters, numbers or underscores, starting with a letter.", variant),
+                        format!("نام حالت «{}» قابل استفاده نیست. از حروف، اعداد یا زیرخط استفاده کنید و با حرف شروع کنید.", variant),
+                    )
+                };
+                diagnostics.push(Diagnostic::error(
+                    "E1011",
+                    format!("types.enums.{ei}.variants.{vi}"),
+                    LocalizedText::new(en, fa),
+                    Some(type_fix(
+                        &fixed,
+                        LocalizedText::new(
+                            format!("Use “{suggestion}” instead"),
+                            format!("استفاده از «{suggestion}» به‌جای آن"),
+                        ),
+                    )),
+                ));
+            }
+            if !variant.is_empty() {
+                seen_variants.insert(variant.clone());
+            }
+        }
+    }
+
+    for (ui, item) in types.unions.iter().enumerate() {
+        if item.types.is_empty() {
+            let mut fixed = types.clone();
+            fixed.unions[ui].types = vec!["any".to_string()];
+            diagnostics.push(Diagnostic::error(
+                "E1011",
+                format!("types.unions.{ui}.types"),
+                LocalizedText::new(
+                    format!("The union “{}” needs at least one member type.", item.name),
+                    format!("اتحاد «{}» به حداقل یک نوع عضو نیاز دارد.", item.name),
+                ),
+                Some(type_fix(
+                    &fixed,
+                    LocalizedText::new("Add “any” to the union", "افزودن «any» به اتحاد"),
+                )),
+            ));
+        }
+        for (ti, member) in item.types.iter().enumerate() {
+            let mut refs = BTreeSet::new();
+            match validate_type_expr_string(member, &custom_names, &mut refs) {
+                Ok(()) => {
+                    if !refs.is_empty() {
+                        union_refs[ui].push((ti, refs.clone()));
+                        let entry = graph.entry(item.name.clone()).or_default();
+                        for r in refs {
+                            entry.insert(r);
+                        }
+                    }
+                }
+                Err(()) => {
+                    let mut fixed = types.clone();
+                    fixed.unions[ui].types[ti] = "any".to_string();
+                    diagnostics.push(Diagnostic::error(
+                        "E1011",
+                        format!("types.unions.{ui}.types.{ti}"),
+                        LocalizedText::new(
+                            format!(
+                                "The union “{}” lists “{}”, which isn't a valid type here. Use number, text, boolean, list<...>, map<...>, any, or one of your custom types.",
+                                item.name, member
+                            ),
+                            format!(
+                                "اتحاد «{}» نوع «{}» را فهرست کرده که اینجا نوع معتبری نیست. از number، text، boolean، list<...>، map<...>، any یا نوع‌های سفارشی خودت استفاده کن.",
+                                item.name, member
+                            ),
+                        ),
+                        Some(type_fix(
+                            &fixed,
+                            LocalizedText::new("Use “any” instead", "استفاده از «any» به‌جای آن"),
+                        )),
+                    ));
+                }
+            }
+        }
+    }
+
+    // 3. Cyclic definitions with guided repair
+    for (si, item) in types.structs.iter().enumerate() {
+        for (fi, refs) in &struct_refs[si] {
+            for ref_name in refs {
+                let mut visited = BTreeSet::new();
+                if let Some(path) = find_type_path(&graph, ref_name, &item.name, &mut visited) {
+                    let mut chain = vec![item.name.clone()];
+                    chain.extend(path);
+                    let chain_text = chain.join(" → ");
+                    let mut fixed = types.clone();
+                    fixed.structs[si].fields[*fi].type_name = "any".to_string();
+                    diagnostics.push(Diagnostic::error(
+                        "E1012",
+                        format!("types.structs.{si}.fields.{fi}.type"),
+                        LocalizedText::new(
+                            format!(
+                                "The type “{}” refers to itself through “{}”: {chain_text}. Break the cycle so values have a finite shape.",
+                                item.name, item.fields[*fi].name
+                            ),
+                            format!(
+                                "نوع «{}» از طریق «{}» به خودش برمی‌گردد: {chain_text}. چرخه را بشکن تا مقدارها شکل محدود داشته باشند.",
+                                item.name, item.fields[*fi].name
+                            ),
+                        ),
+                        Some(type_fix(
+                            &fixed,
+                            LocalizedText::new(
+                                "Use “any” to break the cycle",
+                                "استفاده از «any» برای شکستن چرخه",
+                            ),
+                        )),
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+    for (ui, item) in types.unions.iter().enumerate() {
+        for (ti, refs) in &union_refs[ui] {
+            for ref_name in refs {
+                let mut visited = BTreeSet::new();
+                if let Some(path) = find_type_path(&graph, ref_name, &item.name, &mut visited) {
+                    let mut chain = vec![item.name.clone()];
+                    chain.extend(path);
+                    let chain_text = chain.join(" → ");
+                    let mut fixed = types.clone();
+                    fixed.unions[ui].types[*ti] = "any".to_string();
+                    diagnostics.push(Diagnostic::error(
+                        "E1012",
+                        format!("types.unions.{ui}.types.{ti}"),
+                        LocalizedText::new(
+                            format!(
+                                "The union “{}” refers to itself through “{}”: {chain_text}. Break the cycle so values have a finite shape.",
+                                item.name, item.types[*ti]
+                            ),
+                            format!(
+                                "اتحاد «{}» از طریق «{}» به خودش برمی‌گردد: {chain_text}. چرخه را بشکن تا مقدارها شکل محدود داشته باشند.",
+                                item.name, item.types[*ti]
+                            ),
+                        ),
+                        Some(type_fix(
+                            &fixed,
+                            LocalizedText::new(
+                                "Use “any” to break the cycle",
+                                "استفاده از «any» برای شکستن چرخه",
+                            ),
+                        )),
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+
+    diagnostics
 }
 
 /// Validate a language definition. Order is deterministic so shared golden
@@ -611,6 +1280,8 @@ pub fn validate_language(language: &LanguageDefinition) -> Vec<Diagnostic> {
         }
     }
 
+    diagnostics.extend(validate_type_definitions(language));
+
     if !(language.operators.arithmetic
         || language.operators.comparison
         || language.operators.logical
@@ -744,6 +1415,10 @@ pub fn apply_fix(language: &mut LanguageDefinition, fix: &FixSuggestion) -> bool
         }
         FixAction::SetTyping { value } => {
             language.typing = *value;
+            true
+        }
+        FixAction::SetTypes { types } => {
+            language.types = types.clone();
             true
         }
     }
@@ -880,6 +1555,7 @@ mod tests {
             operators: OperatorFlags::default(),
             typing: TypingMode::Dynamic,
             features: FeatureFlags::default(),
+            types: TypeDefinitions::default(),
         }
     }
 

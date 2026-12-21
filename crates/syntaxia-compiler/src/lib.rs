@@ -11,6 +11,7 @@ mod parser;
 
 pub use ast::{
     statement_kind, Expr, MapEntry, ParseDiagnostic, ParseResult, Program, Statement, TokenView,
+    TypeExpr,
 };
 pub use grammar::generate_grammar;
 pub use parser::parse_program;

@@ -2848,9 +2848,21 @@ dependencies = [
  "syntaxia-compiler",
  "syntaxia-interpreter",
  "syntaxia-ir",
+ "syntaxia-types",
  "tauri",
  "tauri-build",
  "tempfile",
+]
+
+[[package]]
+name = "syntaxia-types"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "serde",
+ "serde_json",
+ "syntaxia-compiler",
+ "syntaxia-ir",
 ]
 
 [[package]]

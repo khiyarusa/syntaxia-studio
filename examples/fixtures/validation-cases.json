@@ -350,5 +350,276 @@
     "expectedCodes": [
       "W1007"
     ]
+  },
+  {
+    "name": "duplicate type name",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [
+            {
+              "name": "Player",
+              "fields": [
+                {
+                  "name": "x",
+                  "type": "number"
+                }
+              ]
+            }
+          ],
+          "enums": [
+            {
+              "name": "Player",
+              "variants": [
+                "A"
+              ]
+            }
+          ],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1010"
+    ]
+  },
+  {
+    "name": "reserved type name",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [
+            {
+              "name": "number",
+              "fields": []
+            }
+          ],
+          "enums": [],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1010"
+    ]
+  },
+  {
+    "name": "unknown field type is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [
+            {
+              "name": "Box",
+              "fields": [
+                {
+                  "name": "value",
+                  "type": "Ghost"
+                }
+              ]
+            }
+          ],
+          "enums": [],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1011"
+    ]
+  },
+  {
+    "name": "duplicate struct field is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [
+            {
+              "name": "Pair",
+              "fields": [
+                {
+                  "name": "x",
+                  "type": "number"
+                },
+                {
+                  "name": "x",
+                  "type": "text"
+                }
+              ]
+            }
+          ],
+          "enums": [],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1011"
+    ]
+  },
+  {
+    "name": "invalid enum variant is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [],
+          "enums": [
+            {
+              "name": "Mood",
+              "variants": [
+                "Happy",
+                "1bad"
+              ]
+            }
+          ],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1011"
+    ]
+  },
+  {
+    "name": "empty enum is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [],
+          "enums": [
+            {
+              "name": "Mood",
+              "variants": []
+            }
+          ],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1011"
+    ]
+  },
+  {
+    "name": "empty union is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [],
+          "enums": [],
+          "unions": [
+            {
+              "name": "Id",
+              "types": []
+            }
+          ]
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1011"
+    ]
+  },
+  {
+    "name": "cyclic struct is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [
+            {
+              "name": "Node",
+              "fields": [
+                {
+                  "name": "next",
+                  "type": "Node"
+                }
+              ]
+            }
+          ],
+          "enums": [],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1012"
+    ]
+  },
+  {
+    "name": "mutual struct cycle is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [
+            {
+              "name": "A",
+              "fields": [
+                {
+                  "name": "b",
+                  "type": "B"
+                }
+              ]
+            },
+            {
+              "name": "B",
+              "fields": [
+                {
+                  "name": "a",
+                  "type": "A"
+                }
+              ]
+            }
+          ],
+          "enums": [],
+          "unions": []
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1012",
+      "E1012"
+    ]
+  },
+  {
+    "name": "cyclic union is guided",
+    "base": "salam",
+    "patches": [
+      {
+        "op": "setTypes",
+        "value": {
+          "structs": [],
+          "enums": [],
+          "unions": [
+            {
+              "name": "Loop",
+              "types": [
+                "list<Loop>"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "expectedCodes": [
+      "E1012"
+    ]
   }
 ]

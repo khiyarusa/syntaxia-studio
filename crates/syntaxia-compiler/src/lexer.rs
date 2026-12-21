@@ -11,6 +11,7 @@ use crate::ast::{ParseDiagnostic, TokenView};
 pub(crate) enum TokenKind {
     Keyword(String),
     Identifier,
+    Null,
     Number(f64),
     String,
     LogicalAnd,
@@ -37,6 +38,9 @@ pub(crate) enum TokenKind {
     Comma,
     Colon,
     Semicolon,
+    Question,
+    Pipe,
+    Dot,
     Newline,
     Indent,
     Dedent,
@@ -54,7 +58,7 @@ pub(crate) struct Token {
 impl Token {
     pub(crate) fn view(&self) -> Option<TokenView> {
         let kind = match &self.kind {
-            TokenKind::Keyword(_) => "keyword",
+            TokenKind::Keyword(_) | TokenKind::Null => "keyword",
             TokenKind::Identifier => "identifier",
             TokenKind::Number(_) => "number",
             TokenKind::String => "string",
@@ -72,7 +76,9 @@ impl Token {
             | TokenKind::LtEq
             | TokenKind::Gt
             | TokenKind::GtEq
-            | TokenKind::Equals => "operator",
+            | TokenKind::Equals
+            | TokenKind::Question
+            | TokenKind::Pipe => "operator",
             TokenKind::LParen
             | TokenKind::RParen
             | TokenKind::LBracket
@@ -80,7 +86,8 @@ impl Token {
             | TokenKind::LBrace
             | TokenKind::RBrace
             | TokenKind::Comma
-            | TokenKind::Colon => "punctuation",
+            | TokenKind::Colon
+            | TokenKind::Dot => "punctuation",
             TokenKind::Semicolon
             | TokenKind::Newline
             | TokenKind::Indent
@@ -412,6 +419,7 @@ pub(crate) fn lex(
                     "and" => TokenKind::LogicalAnd,
                     "or" => TokenKind::LogicalOr,
                     "not" => TokenKind::LogicalNot,
+                    "null" => TokenKind::Null,
                     _ => TokenKind::Identifier,
                 }
             };
@@ -466,6 +474,9 @@ pub(crate) fn lex(
             ',' => Some((TokenKind::Comma, ",")),
             ':' => Some((TokenKind::Colon, ":")),
             ';' => Some((TokenKind::Semicolon, ";")),
+            '?' => Some((TokenKind::Question, "?")),
+            '|' => Some((TokenKind::Pipe, "|")),
+            '.' => Some((TokenKind::Dot, ".")),
             _ => None,
         };
         if let Some((kind, text)) = single {

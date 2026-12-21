@@ -39,7 +39,7 @@ pub fn generate_grammar(language: &LanguageDefinition) -> String {
     );
     let _ = writeln!(
         out,
-        "let = {} identifier \"=\" expression ;",
+        "let = {} identifier [ \":\" type ] \"=\" expression ;",
         quoted(&word(language, "let"))
     );
     let _ = writeln!(out, "assign = identifier \"=\" expression ;");
@@ -61,7 +61,7 @@ pub fn generate_grammar(language: &LanguageDefinition) -> String {
     );
     let _ = writeln!(
         out,
-        "function = {} identifier \"(\" [ identifier {{ \",\" identifier }} ] \")\" block ;",
+        "function = {} identifier [ \"<\" identifier {{ \",\" identifier }} \">\" ] \"(\" [ identifier [ \":\" type ] {{ \",\" identifier [ \":\" type ] }} ] \")\" [ \":\" type ] block ;",
         quoted(&word(language, "function"))
     );
     let _ = writeln!(
@@ -98,9 +98,16 @@ pub fn generate_grammar(language: &LanguageDefinition) -> String {
     );
     let _ = writeln!(
         out,
-        "expressions = boolean | number | string | identifier | call | index | list | map | unary | binary | \"(\" expression \")\" ;"
+        "expressions = boolean | number | string | null | identifier | call | index | member | struct | list | map | unary | binary | \"(\" expression \")\" ;"
     );
     let _ = writeln!(out, "index = expression \"[\" expression \"]\" ;");
+    let _ = writeln!(out, "member = expression \".\" identifier ;");
+    let _ = writeln!(out, "struct = TypeName \"{{\" [ identifier \":\" expression {{ \",\" identifier \":\" expression }} ] \"}}\" ;");
+    let _ = writeln!(out, "type = type_atom {{ \"|\" type_atom }} ;");
+    let _ = writeln!(
+        out,
+        "type_atom = identifier [ \"<\" type {{ \",\" type }} \">\" ] [ \"?\" ] ;"
+    );
     let _ = writeln!(out, "(* identifiers: full Unicode, including Persian *)");
     let _ = writeln!(out, "(* comments: // line comment or # line comment *)");
 

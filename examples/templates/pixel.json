@@ -65,5 +65,38 @@
     "async": false,
     "generics": false,
     "nullSafety": false
+  },
+  "types": {
+    "structs": [
+      {
+        "name": "Sprite",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text"
+          },
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "enums": [
+      {
+        "name": "Direction",
+        "variants": [
+          "Up",
+          "Down",
+          "Left",
+          "Right"
+        ]
+      }
+    ],
+    "unions": []
   }
 }

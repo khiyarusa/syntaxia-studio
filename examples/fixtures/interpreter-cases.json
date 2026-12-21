@@ -346,5 +346,22 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "struct, enum and null runtime values",
+    "template": "core",
+    "source": "let p = Point { x: 1, y: 2 }\nlet c = Status.Ok\nprint(p)\nprint(p.x)\nprint(c)\nprint(null)\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "Point { x: 1, y: 2 }",
+      "1",
+      "Status.Ok",
+      "null"
+    ],
+    "expectedVariables": {
+      "p": "Point { x: 1, y: 2 }",
+      "c": "Status.Ok"
+    },
+    "expectedDiagnostics": []
   }
 ]

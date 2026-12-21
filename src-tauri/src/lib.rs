@@ -24,6 +24,7 @@ pub fn run() {
             commands::validate_project,
             commands::parse_program,
             commands::run_program,
+            commands::check_program,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Syntaxia Studio desktop shell");

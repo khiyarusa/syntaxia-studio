@@ -65,5 +65,32 @@
     "async": true,
     "generics": false,
     "nullSafety": false
+  },
+  "types": {
+    "structs": [
+      {
+        "name": "Task",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "done",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "enums": [],
+    "unions": [
+      {
+        "name": "Id",
+        "types": [
+          "number",
+          "text"
+        ]
+      }
+    ]
   }
 }

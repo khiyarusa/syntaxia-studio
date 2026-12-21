@@ -15,6 +15,12 @@ pub enum Statement {
     Let {
         name: String,
         value: Expr,
+        #[serde(
+            default,
+            rename = "typeAnnotation",
+            skip_serializing_if = "Option::is_none"
+        )]
+        type_annotation: Option<TypeExpr>,
         line: usize,
         column: usize,
     },
@@ -47,6 +53,16 @@ pub enum Statement {
     Function {
         name: String,
         params: Vec<String>,
+        #[serde(default, rename = "typeParams", skip_serializing_if = "Vec::is_empty")]
+        type_params: Vec<String>,
+        #[serde(default, rename = "paramTypes", skip_serializing_if = "Vec::is_empty")]
+        param_types: Vec<Option<TypeExpr>>,
+        #[serde(
+            default,
+            rename = "returnType",
+            skip_serializing_if = "Option::is_none"
+        )]
+        return_type: Option<TypeExpr>,
         body: Vec<Statement>,
         line: usize,
         column: usize,
@@ -97,7 +113,33 @@ pub enum Expr {
         target: Box<Expr>,
         index: Box<Expr>,
     },
+    Member {
+        target: Box<Expr>,
+        property: String,
+    },
+    Struct {
+        #[serde(rename = "typeName")]
+        type_name: String,
+        fields: Vec<MapEntry>,
+    },
+    Null,
     Error,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum TypeExpr {
+    Named {
+        name: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        args: Vec<TypeExpr>,
+    },
+    Nullable {
+        inner: Box<TypeExpr>,
+    },
+    Union {
+        options: Vec<TypeExpr>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

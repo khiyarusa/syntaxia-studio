@@ -3,7 +3,7 @@
 
 use syntaxia_ir::{default_keyword, KeywordLanguage, LanguageDefinition, SyntaxStyle};
 
-use crate::ast::{Expr, MapEntry, ParseDiagnostic, ParseResult, Program, Statement};
+use crate::ast::{Expr, MapEntry, ParseDiagnostic, ParseResult, Program, Statement, TypeExpr};
 use crate::lexer::{diagnostic, lex, Token, TokenKind};
 
 pub fn parse_program(language: &LanguageDefinition, source: &str) -> ParseResult {
@@ -378,6 +378,11 @@ impl<'a> Parser<'a> {
                 return None;
             }
         };
+        let mut type_annotation = None;
+        if matches!(self.peek().kind, TokenKind::Colon) {
+            self.advance();
+            type_annotation = Some(self.parse_type());
+        }
         if matches!(self.peek().kind, TokenKind::Equals) {
             self.advance();
         } else {
@@ -401,6 +406,7 @@ impl<'a> Parser<'a> {
                 return Some(Statement::Let {
                     name,
                     value: Expr::Error,
+                    type_annotation,
                     line: start.line,
                     column: start.column,
                 });
@@ -411,6 +417,7 @@ impl<'a> Parser<'a> {
         Some(Statement::Let {
             name,
             value,
+            type_annotation,
             line: start.line,
             column: start.column,
         })
@@ -520,7 +527,39 @@ impl<'a> Parser<'a> {
             self.feature_error("functions", &start_token);
         }
         let name = self.expect_name().unwrap_or_default();
+        let mut type_params = Vec::new();
+        if matches!(self.peek().kind, TokenKind::Lt) {
+            self.advance();
+            loop {
+                if matches!(self.peek().kind, TokenKind::Gt | TokenKind::Eof) {
+                    break;
+                }
+                if let Some(param) = self.expect_name() {
+                    type_params.push(param);
+                } else {
+                    break;
+                }
+                if matches!(self.peek().kind, TokenKind::Comma) {
+                    self.advance();
+                } else {
+                    break;
+                }
+            }
+            if matches!(self.peek().kind, TokenKind::Gt) {
+                self.advance();
+            } else {
+                let token = self.peek().clone();
+                self.error(
+                    "E5005",
+                    &token,
+                    "Add “>” to close the function's type parameters.".to_string(),
+                    "برای بستن پارامترهای نوع تابع «>» را اضافه کنید.".to_string(),
+                    None,
+                );
+            }
+        }
         let mut params = Vec::new();
+        let mut param_types = Vec::new();
         if matches!(self.peek().kind, TokenKind::LParen) {
             self.advance();
             if matches!(self.peek().kind, TokenKind::RParen) {
@@ -532,6 +571,12 @@ impl<'a> Parser<'a> {
                     }
                     if let Some(param) = self.expect_name() {
                         params.push(param);
+                        if matches!(self.peek().kind, TokenKind::Colon) {
+                            self.advance();
+                            param_types.push(Some(self.parse_type()));
+                        } else {
+                            param_types.push(None);
+                        }
                     } else {
                         break;
                     }
@@ -567,12 +612,23 @@ impl<'a> Parser<'a> {
                 )),
             );
         }
+        if param_types.iter().all(|item| item.is_none()) {
+            param_types.clear();
+        }
+        let mut return_type = None;
+        if matches!(self.peek().kind, TokenKind::Colon) {
+            self.advance();
+            return_type = Some(self.parse_type());
+        }
         self.function_depth += 1;
         let body = self.parse_block();
         self.function_depth = self.function_depth.saturating_sub(1);
         Statement::Function {
             name,
             params,
+            type_params,
+            param_types,
+            return_type,
             body,
             line: start_token.line,
             column: start_token.column,
@@ -694,6 +750,89 @@ impl<'a> Parser<'a> {
             }
         }
         statements
+    }
+
+    fn parse_type(&mut self) -> TypeExpr {
+        let mut options = vec![self.parse_postfix_type()];
+        while matches!(self.peek().kind, TokenKind::Pipe) {
+            self.advance();
+            options.push(self.parse_postfix_type());
+        }
+        if options.len() == 1 {
+            options.pop().unwrap_or(TypeExpr::Named {
+                name: "any".to_string(),
+                args: Vec::new(),
+            })
+        } else {
+            TypeExpr::Union { options }
+        }
+    }
+
+    fn parse_postfix_type(&mut self) -> TypeExpr {
+        let base = self.parse_primary_type();
+        if matches!(self.peek().kind, TokenKind::Question) {
+            self.advance();
+            TypeExpr::Nullable {
+                inner: Box::new(base),
+            }
+        } else {
+            base
+        }
+    }
+
+    fn parse_primary_type(&mut self) -> TypeExpr {
+        let token = self.peek().clone();
+        let name = match &token.kind {
+            TokenKind::Identifier | TokenKind::Keyword(_) | TokenKind::Null => {
+                self.advance();
+                token.text.clone()
+            }
+            _ => {
+                self.error(
+                    "E5005",
+                    &token,
+                    "Add a type name here, like number or text.".to_string(),
+                    "اینجا یک نام نوع اضافه کنید، مثل number یا text.".to_string(),
+                    Some((
+                        "Types look like number, text, boolean, list<number> or your own type names."
+                            .to_string(),
+                        "نوع‌ها شبیه number، text، boolean، list<number> یا نام نوع‌های خودت هستند."
+                            .to_string(),
+                    )),
+                );
+                "any".to_string()
+            }
+        };
+        let mut args = Vec::new();
+        if matches!(self.peek().kind, TokenKind::Lt) {
+            self.advance();
+            if !matches!(self.peek().kind, TokenKind::Gt | TokenKind::Eof) {
+                loop {
+                    if matches!(self.peek().kind, TokenKind::Gt | TokenKind::Eof) {
+                        break;
+                    }
+                    args.push(self.parse_type());
+                    if matches!(self.peek().kind, TokenKind::Comma) {
+                        self.advance();
+                    } else {
+                        break;
+                    }
+                }
+            }
+            if matches!(self.peek().kind, TokenKind::Gt) {
+                self.advance();
+            } else {
+                let close = self.peek().clone();
+                self.error(
+                    "E5005",
+                    &close,
+                    "Add “>” to close the type's type list.".to_string(),
+                    "برای بستن فهرست نوع‌ها «>» را اضافه کنید.".to_string(),
+                    None,
+                );
+            }
+        }
+        TypeExpr::Named { name, args }
     }
 
     fn parse_expression(&mut self) -> Expr {
@@ -907,6 +1046,29 @@ impl<'a> Parser<'a> {
                     target: Box::new(expr),
                     index: Box::new(index),
                 };
+            } else if matches!(self.peek().kind, TokenKind::Dot) {
+                self.advance();
+                let property_token = self.peek().clone();
+                let property = match &property_token.kind {
+                    TokenKind::Identifier | TokenKind::Keyword(_) => {
+                        self.advance();
+                        property_token.text.clone()
+                    }
+                    _ => {
+                        self.error(
+                            "E5005",
+                            &property_token,
+                            "Add a member name after “.”. ".trim().to_string(),
+                            "بعد از «.» نام عضو را اضافه کنید.".to_string(),
+                            None,
+                        );
+                        "?".to_string()
+                    }
+                };
+                expr = Expr::Member {
+                    target: Box::new(expr),
+                    property,
+                };
             } else {
                 break;
             }
@@ -935,8 +1097,18 @@ impl<'a> Parser<'a> {
                 self.advance();
                 Expr::Boolean { value: false }
             }
+            TokenKind::Null => {
+                self.advance();
+                Expr::Null
+            }
             TokenKind::Identifier => {
                 self.advance();
+                let is_struct = self
+                    .language
+                    .types
+                    .structs
+                    .iter()
+                    .any(|item| item.name == token.text);
                 if matches!(self.peek().kind, TokenKind::LParen) {
                     self.advance();
                     let args = self.parse_arguments();
@@ -946,6 +1118,70 @@ impl<'a> Parser<'a> {
                     Expr::Call {
                         callee: token.text.clone(),
                         args,
+                    }
+                } else if is_struct && matches!(self.peek().kind, TokenKind::LBrace) {
+                    self.advance();
+                    let mut fields = Vec::new();
+                    while !matches!(self.peek().kind, TokenKind::RBrace | TokenKind::Eof) {
+                        let key_token = self.peek().clone();
+                        let key = match &key_token.kind {
+                            TokenKind::Identifier | TokenKind::Keyword(_) => {
+                                self.advance();
+                                key_token.text.clone()
+                            }
+                            _ => {
+                                let bad = self.advance();
+                                self.error(
+                                    "E5004",
+                                    &bad,
+                                    format!(
+                                        "I expected a field name here, but found {}.",
+                                        Self::display_en(&bad)
+                                    ),
+                                    format!(
+                                        "اینجا انتظار نام فیلد داشتم، اما {} پیدا شد.",
+                                        Self::display_fa(&bad)
+                                    ),
+                                    None,
+                                );
+                                break;
+                            }
+                        };
+                        if matches!(self.peek().kind, TokenKind::Colon) {
+                            self.advance();
+                        } else {
+                            let colon = self.peek().clone();
+                            self.error(
+                                "E5005",
+                                &colon,
+                                "Add “:” after the field name.".to_string(),
+                                "بعد از نام فیلد «:» را اضافه کنید.".to_string(),
+                                None,
+                            );
+                        }
+                        let value = self.parse_expression();
+                        fields.push(MapEntry { key, value });
+                        if matches!(self.peek().kind, TokenKind::Comma) {
+                            self.advance();
+                        } else {
+                            break;
+                        }
+                    }
+                    if matches!(self.peek().kind, TokenKind::RBrace) {
+                        self.advance();
+                    } else {
+                        let close = self.peek().clone();
+                        self.error(
+                            "E5005",
+                            &close,
+                            "Add “}” to close the struct value.".to_string(),
+                            "برای بستن مقدار ساختار «}» را اضافه کنید.".to_string(),
+                            None,
+                        );
+                    }
+                    Expr::Struct {
+                        type_name: token.text.clone(),
+                        fields,
                     }
                 } else {
                     Expr::Identifier {

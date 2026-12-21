@@ -14,7 +14,8 @@ pub use diagnostics::{
 };
 pub use ir::{
     apply_fix, default_keyword, has_errors, parse_project_json, to_pretty_json, validate_language,
-    FeatureFlags, Keyword, LanguageDefinition, OperatorFlags, ProjectFile, SyntaxStyle,
-    TemplateKind, TypingMode, WorkspaceState, IR_VERSION, KEYWORD_ROLES, PROJECT_FORMAT_VERSION,
+    EnumDefinition, FeatureFlags, Keyword, LanguageDefinition, OperatorFlags, ProjectFile,
+    StructDefinition, StructField, SyntaxStyle, TemplateKind, TypeDefinitions, TypingMode,
+    UnionDefinition, WorkspaceState, IR_VERSION, KEYWORD_ROLES, PROJECT_FORMAT_VERSION,
 };
 pub use storage::{LoadOutcome, LoadSource, ProjectStore, SaveOutcome};

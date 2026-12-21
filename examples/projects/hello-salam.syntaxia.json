@@ -68,6 +68,34 @@
       "async": false,
       "generics": false,
       "nullSafety": false
+    },
+    "types": {
+      "structs": [
+        {
+          "name": "Player",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "score",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "enums": [
+        {
+          "name": "Color",
+          "variants": [
+            "Red",
+            "Green",
+            "Blue"
+          ]
+        }
+      ],
+      "unions": []
     }
   },
   "workspace": {

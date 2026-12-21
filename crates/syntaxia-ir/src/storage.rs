@@ -430,6 +430,7 @@ mod tests {
             operators: OperatorFlags::default(),
             typing: TypingMode::Dynamic,
             features: FeatureFlags::default(),
+            types: crate::TypeDefinitions::default(),
         }
     }
 

@@ -1,0 +1,16 @@
+[package]
+name = "syntaxia-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Gradual type checker (dynamic, inferred, strict) for Syntaxia Studio languages"
+repository = "https://github.com/khiyarusa/syntaxia-studio"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+syntaxia-ir = { path = "../syntaxia-ir" }
+syntaxia-compiler = { path = "../syntaxia-compiler" }
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"

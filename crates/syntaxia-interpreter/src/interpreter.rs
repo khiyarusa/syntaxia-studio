@@ -143,6 +143,14 @@ enum Value {
     List(Vec<Value>),
     Map(BTreeMap<String, Value>),
     Function(FunctionValue),
+    Struct {
+        type_name: String,
+        fields: BTreeMap<String, Value>,
+    },
+    Enum {
+        type_name: String,
+        variant: String,
+    },
     Null,
 }
 
@@ -176,6 +184,14 @@ impl Value {
                 format!("{{{}}}", parts.join(", "))
             }
             Value::Function(function) => format!("<function {}>", function.name),
+            Value::Struct { type_name, fields } => {
+                let parts: Vec<String> = fields
+                    .iter()
+                    .map(|(key, value)| format!("{key}: {}", value.display(true)))
+                    .collect();
+                format!("{type_name} {{ {} }}", parts.join(", "))
+            }
+            Value::Enum { type_name, variant } => format!("{type_name}.{variant}"),
             Value::Null => "null".to_string(),
         }
     }
@@ -187,7 +203,7 @@ impl Value {
             Value::Boolean(value) => *value,
             Value::List(items) => !items.is_empty(),
             Value::Map(map) => !map.is_empty(),
-            Value::Function(_) => true,
+            Value::Function(_) | Value::Struct { .. } | Value::Enum { .. } => true,
             Value::Null => false,
         }
     }
@@ -200,6 +216,8 @@ impl Value {
             Value::List(_) => "list",
             Value::Map(_) => "map",
             Value::Function(_) => "function",
+            Value::Struct { .. } => "struct",
+            Value::Enum { .. } => "enum",
             Value::Null => "nothing",
         }
     }
@@ -238,6 +256,34 @@ fn values_equal(left: &Value, right: &Value) -> bool {
                     .all(|(key, value)| b.get(key).is_some_and(|other| values_equal(value, other)))
         }
         (Value::Function(a), Value::Function(b)) => a.name == b.name && a.params == b.params,
+        (
+            Value::Struct {
+                type_name: a_type,
+                fields: a_fields,
+            },
+            Value::Struct {
+                type_name: b_type,
+                fields: b_fields,
+            },
+        ) => {
+            a_type == b_type
+                && a_fields.len() == b_fields.len()
+                && a_fields.iter().all(|(key, value)| {
+                    b_fields
+                        .get(key)
+                        .is_some_and(|other| values_equal(value, other))
+                })
+        }
+        (
+            Value::Enum {
+                type_name: a_type,
+                variant: a_variant,
+            },
+            Value::Enum {
+                type_name: b_type,
+                variant: b_variant,
+            },
+        ) => a_type == b_type && a_variant == b_variant,
         _ => false,
     }
 }
@@ -392,6 +438,7 @@ impl<'a> Interpreter<'a> {
                 value,
                 line,
                 column,
+                ..
             } => {
                 self.current_line = *line;
                 self.current_column = *column;
@@ -481,6 +528,7 @@ impl<'a> Interpreter<'a> {
                 body,
                 line,
                 column,
+                ..
             } => {
                 self.current_line = *line;
                 self.current_column = *column;
@@ -597,6 +645,103 @@ impl<'a> Interpreter<'a> {
                 let target_value = self.eval_expr(target)?;
                 let index_value = self.eval_expr(index)?;
                 self.eval_index(target_value, index_value)
+            }
+            Expr::Null => Ok(Value::Null),
+            Expr::Struct { type_name, fields } => {
+                let definition = self
+                    .language
+                    .types
+                    .structs
+                    .iter()
+                    .find(|item| item.name == *type_name)
+                    .cloned()
+                    .ok_or_else(|| {
+                        self.error(
+                            "E6017",
+                            format!("I couldn't find a struct called “{type_name}”."),
+                            format!("ساختاری به نام «{type_name}» پیدا نکردم."),
+                            None,
+                        )
+                    })?;
+                let mut values = BTreeMap::new();
+                for entry in fields {
+                    if !definition.fields.iter().any(|field| field.name == entry.key) {
+                        return Err(self.error(
+                            "E6017",
+                            format!("The struct “{type_name}” has no field called “{}”.", entry.key),
+                            format!("ساختار «{type_name}» فیلدی به نام «{}» ندارد.", entry.key),
+                            None,
+                        ));
+                    }
+                    if values.contains_key(&entry.key) {
+                        return Err(self.error(
+                            "E6017",
+                            format!("The field “{}” was given more than once.", entry.key),
+                            format!("فیلد «{}» بیش از یک بار مقدار گرفت.", entry.key),
+                            None,
+                        ));
+                    }
+                    let value = self.eval_expr(&entry.value)?;
+                    values.insert(entry.key.clone(), value);
+                }
+                for field in &definition.fields {
+                    if !values.contains_key(&field.name) {
+                        return Err(self.error(
+                            "E6017",
+                            format!("The struct “{type_name}” needs a value for “{}”.", field.name),
+                            format!("ساختار «{type_name}» به مقداری برای «{}» نیاز دارد.", field.name),
+                            None,
+                        ));
+                    }
+                }
+                Ok(Value::Struct {
+                    type_name: type_name.clone(),
+                    fields: values,
+                })
+            }
+            Expr::Member { target, property } => {
+                if let Expr::Identifier { name } = target.as_ref() {
+                    if let Some(enum_def) = self
+                        .language
+                        .types
+                        .enums
+                        .iter()
+                        .find(|item| item.name == *name)
+                    {
+                        if enum_def.variants.iter().any(|variant| variant == property) {
+                            return Ok(Value::Enum {
+                                type_name: name.clone(),
+                                variant: property.clone(),
+                            });
+                        }
+                        return Err(self.error(
+                            "E6018",
+                            format!("The enum “{name}” has no variant called “{property}”."),
+                            format!("شمارشی «{name}» حالتی به نام «{property}» ندارد."),
+                            None,
+                        ));
+                    }
+                }
+                let target_value = self.eval_expr(target)?;
+                match target_value {
+                    Value::Struct { fields, .. } => fields.get(property).cloned().ok_or_else(|| {
+                        self.error(
+                            "E6018",
+                            format!("This struct has no field called “{property}”."),
+                            format!("این ساختار فیلدی به نام «{property}» ندارد."),
+                            None,
+                        )
+                    }),
+                    other => Err(self.error(
+                        "E6018",
+                        format!(
+                            "I can't read “{property}” from {}.",
+                            other.type_name()
+                        ),
+                        format!("نمی‌توانم «{property}» را از {} بخوانم.", other.type_name()),
+                        None,
+                    )),
+                }
             }
             Expr::Error => Ok(Value::Null),
         }

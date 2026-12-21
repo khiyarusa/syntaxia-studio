@@ -1,0 +1,356 @@
+[
+  {
+    "name": "dynamic mode skips static checks",
+    "template": "salam",
+    "source": "بگذار x = \"a\" + 1",
+    "expectedOk": true,
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "inferred catches operator type error",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "بگذار x = \"a\" + 1",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7009",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "inferred mode infers variable types",
+    "template": "core",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let x = 2 + 3\nlet name = \"Core\"\nprint(x)\nprint(name)\n",
+    "expectedOk": true,
+    "expectedInferred": {
+      "name": "text",
+      "x": "number"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "inferred undefined variable is friendly",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "چاپ(ناموجود)",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7004",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "inferred assignment type mismatch",
+    "template": "core",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let x = 1\nx = \"a\"\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7008",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "inferred function argument mismatch",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "def double(n: number): number {\n  give n * 2\n}\ndraw(double(\"x\"))\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7007",
+        "line": 4,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "generic function accepts several types",
+    "template": "core",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "fn identity<T>(value: T): T {\n  return value\n}\nprint(identity(5))\nprint(identity(\"x\"))\n",
+    "expectedOk": true,
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "strict requires variable annotations",
+    "template": "core",
+    "source": "let x = 1\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7001",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "strict requires parameter annotations",
+    "template": "core",
+    "source": "fn greet(name) {\n  return name\n}\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7002",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "strict valid program with nullability, struct, enum and union",
+    "template": "core",
+    "source": "let score: number = 1\nlet maybe: number? = null\nif maybe == null {\n  print(\"empty\")\n}\nlet p: Point = Point { x: 1, y: 2 }\nprint(p.x)\nlet c: Status = Status.Ok\nlet id: Value = \"abc\"\nprint(c)\nprint(id)\n",
+    "expectedOk": true,
+    "expectedInferred": {
+      "c": "Status",
+      "id": "boolean | number | text",
+      "maybe": "number?",
+      "p": "Point",
+      "score": "number"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "strict null safety rejects null in non-nullable",
+    "template": "core",
+    "source": "let x: number = null\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7010",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "nullable marker requires null safety",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "strict"
+      }
+    ],
+    "source": "let x: number? = null\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7011",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "unknown annotation type is friendly",
+    "template": "core",
+    "source": "let x: Widget = 1\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7003",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "struct field type mismatch",
+    "template": "core",
+    "source": "let p: Point = Point { x: \"one\", y: 2 }\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7012",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "struct missing field",
+    "template": "core",
+    "source": "let p: Point = Point { x: 1 }\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7012",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "struct unknown field",
+    "template": "core",
+    "source": "let p: Point = Point { x: 1, y: 2, z: 3 }\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7012",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "unknown struct field access",
+    "template": "core",
+    "source": "let p: Point = Point { x: 1, y: 2 }\nprint(p.z)\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7013",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "unknown enum variant",
+    "template": "core",
+    "source": "let c: Status = Status.Missing\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7013",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "union rejects non-member type",
+    "template": "core",
+    "source": "let id: Value = [1, 2]\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7008",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "list generic arity check",
+    "template": "core",
+    "source": "let xs: list<number, text> = [1]\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7016",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "return type mismatch",
+    "template": "core",
+    "source": "fn bad(x: number): text {\n  return x\n}\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7014",
+        "line": 2,
+        "column": 3
+      }
+    ]
+  },
+  {
+    "name": "function arity mismatch",
+    "template": "core",
+    "source": "fn add(a: number, b: number): number {\n  return a + b\n}\nprint(add(1))\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7006",
+        "line": 4,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "undefined function is friendly",
+    "template": "core",
+    "source": "print(nope(1))\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7005",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "index type mismatch",
+    "template": "core",
+    "source": "let xs: list<number> = [1, 2]\nprint(xs[\"a\"])\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7020",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "len type mismatch",
+    "template": "core",
+    "source": "print(len(5))\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7007",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  }
+]

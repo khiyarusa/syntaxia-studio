@@ -298,5 +298,40 @@
         "column": 10
       }
     ]
+  },
+  {
+    "name": "valid type annotations, generics and null",
+    "template": "core",
+    "source": "fn identity<T>(value: T): T {\n  return value\n}\nlet score: number = 1\nlet maybe: number? = null\nprint(identity(score))\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "function",
+      "let",
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "valid struct literal and field access",
+    "template": "core",
+    "source": "let p: Point = Point { x: 1, y: 2 }\nprint(p.x)\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "valid enum variant access",
+    "template": "core",
+    "source": "let c: Status = Status.Ok\nprint(c)\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
   }
 ]

@@ -65,5 +65,41 @@
     "async": true,
     "generics": true,
     "nullSafety": true
+  },
+  "types": {
+    "structs": [
+      {
+        "name": "Point",
+        "fields": [
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "enums": [
+      {
+        "name": "Status",
+        "variants": [
+          "Ok",
+          "Failed"
+        ]
+      }
+    ],
+    "unions": [
+      {
+        "name": "Value",
+        "types": [
+          "number",
+          "text",
+          "boolean"
+        ]
+      }
+    ]
   }
 }

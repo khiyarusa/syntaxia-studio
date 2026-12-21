@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ir::TypingMode;
+use crate::ir::{TypeDefinitions, TypingMode};
 
 /// A keyword spelling can be shown in English or Persian.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -77,6 +77,9 @@ pub enum FixAction {
     },
     SetTyping {
         value: TypingMode,
+    },
+    SetTypes {
+        types: TypeDefinitions,
     },
 }
 

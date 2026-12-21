@@ -20,6 +20,7 @@ serde = { version = "1", features = ["derive"] }
 syntaxia-ir = { path = "../crates/syntaxia-ir" }
 syntaxia-compiler = { path = "../crates/syntaxia-compiler" }
 syntaxia-interpreter = { path = "../crates/syntaxia-interpreter" }
+syntaxia-types = { path = "../crates/syntaxia-types" }
 
 [dev-dependencies]
 tempfile = "3"

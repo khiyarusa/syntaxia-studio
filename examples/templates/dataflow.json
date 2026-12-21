@@ -65,5 +65,24 @@
     "async": false,
     "generics": false,
     "nullSafety": false
+  },
+  "types": {
+    "structs": [
+      {
+        "name": "Row",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text"
+          },
+          {
+            "name": "count",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "enums": [],
+    "unions": []
   }
 }

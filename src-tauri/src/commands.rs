@@ -11,6 +11,7 @@ use syntaxia_ir::{
     validate_language, Diagnostic, LanguageDefinition, LoadOutcome, ProjectFile, ProjectStore,
     SaveOutcome, UserError, IR_VERSION, PROJECT_FORMAT_VERSION,
 };
+use syntaxia_types::{check_program as compiler_check_program, TypeCheckResult};
 use tauri::State;
 
 pub const CURRENT_PROJECT_ID: &str = "current";
@@ -87,6 +88,10 @@ pub fn parse_program_inner(language: &LanguageDefinition, source: &str) -> Parse
     compiler_parse_program(language, source)
 }
 
+pub fn check_program_inner(language: &LanguageDefinition, source: &str) -> TypeCheckResult {
+    compiler_check_program(language, source)
+}
+
 pub fn run_program_inner(
     language: &LanguageDefinition,
     source: &str,
@@ -133,6 +138,11 @@ pub fn validate_project(project: ProjectFile) -> Vec<Diagnostic> {
 #[tauri::command]
 pub fn parse_program(language: LanguageDefinition, source: String) -> ParseResult {
     parse_program_inner(&language, &source)
+}
+
+#[tauri::command]
+pub fn check_program(language: LanguageDefinition, source: String) -> TypeCheckResult {
+    check_program_inner(&language, &source)
 }
 
 #[tauri::command]
@@ -262,5 +272,22 @@ mod tests {
         assert!(!escape.ok);
         assert_eq!(escape.diagnostics[0].code, "E6015");
         assert!(!dir.path().join("escape.txt").exists());
+    }
+
+    #[test]
+    fn check_program_command_reports_type_errors_and_inferred_types() {
+        let mut project = create_project_inner("core").unwrap();
+        project.language.typing = syntaxia_ir::TypingMode::Inferred;
+        let valid = check_program_inner(&project.language, "let total = 1 + 2\nprint(total)\n");
+        assert!(valid.ok, "{:?}", valid.diagnostics);
+        assert_eq!(
+            valid.inferred.get("total").map(String::as_str),
+            Some("number")
+        );
+
+        let invalid = check_program_inner(&project.language, "let total: number = \"many\"\n");
+        assert!(!invalid.ok);
+        assert_eq!(invalid.diagnostics[0].code, "E7008");
+        assert!(!invalid.diagnostics[0].message.fa.is_empty());
     }
 }
