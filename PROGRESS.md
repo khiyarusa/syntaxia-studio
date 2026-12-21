@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **8 / 20** (Stages 00–07 complete; Milestone 1 reached)
-- Current stage: **Stage 08 · Standard Library & Packages** (next)
+- Completed stages: **9 / 20** (Stages 00–08 complete; Milestone 1 reached)
+- Current stage: **Stage 09 · VS Code Extension Generator** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1239,8 +1239,164 @@ Stage 00/01 screenshots remain archived.
 
 ---
 
-## Stage 08 · Standard Library & Packages — next
+## Stage 08 · Standard Library Packs Core — ✅ Complete (2026-12-21)
 
-Not yet started. Will add the standard library packs (math, text, lists, maps,
-time, file and network helpers with permissions) and package handling per the
-roadmap, preserving interpreter/native/WASM parity and all earlier gates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50846062436>
+- Commits verified: `af8ec10`, `7e5ad58`, `64b2e28`
+- **Web, core & accessibility (Ubuntu)** — success (3m37s): ESLint, typecheck,
+  239 Vitest tests, production build (index + embed), Rust fmt/clippy, five-crate
+  tests incl. stdlib examples, 34 interpreter fixtures, 27 type fixtures,
+  9-case three-way conformance incl. stdlib, 24 Playwright flows (Stage 08 pack
+  toggle/error/Persian/axe/planned packs) and fresh stage-08 screenshots.
+- **Windows desktop app (Tauri 2)** — success (5m29s): workspace clippy/tests
+  including native+WASM stdlib conformance and `export_web` build, Tauri exe +
+  NSIS installer.
+
+### Implementation plan (written before coding)
+
+- **IR**: additive `language.packs` (`PackFlags`, 12 flags) with ready packs on
+  and planned packs off by default; canonical registry
+  `examples/fixtures/pack-registry.json`; normalization/validation in TS
+  project files and template JSON defaults.
+- **Runtime**: implement deterministic ready packs (`core`, `math`, `strings`,
+  `json`, `dates`/Jalali, `crypto`) plus `files`/`http` pack gating in Rust
+  interpreter, TS browser mirror + type checker, Rust type checker, native/WASM
+  runtime template and codegen `translate_call`; friendly E6020/E8015 disabled
+  pack errors, E6022–E6025 argument/JSON/Base64/date errors.
+- **UI**: Library packs card with switches (stable packs), function-list
+  expanders, honest planned badges (games/UI Stage 13, automation/SQLite Stage
+  16), undo/autosave, EN/FA, axe, dark mode.
+- **Tests/examples/docs**: shared interpreter/type/conformance fixtures,
+  runnable `examples/stdlib/*.syntaxia`, golden regeneration, docs/stdlib.md,
+  README/FA, capability matrix, decisions D-0028/0029.
+- **Risks**: cross-backend parity (rounding halves, Unicode character counts,
+  JSON key order/escapes, calendar validation, UTF-8 Base64), golden snapshot
+  churn from runtime template, WASM size growth, breaking legacy fixtures with
+  pack defaults, duplicate accessible labels, dark-mode contrast.
+
+### What was built
+
+- **Packs IR/registry**: `PackFlags` with camelCase serde defaults; legacy
+  projects get ready packs on/planned off; TypeScript `PackFlags`/
+  `defaultPackFlags`/project-file validation (E2005) and template JSON updated;
+  reducer `setPack` undoable/autosaved. Registry JSON drives `PacksPanel` and
+  is tested.
+- **Ready pack functions (29 total)**: core `len`/`typeOf`; math `abs`, `min`,
+  `max`, `floor`, `ceil`, `round` (halves away from zero), `sqrt`, `pow`,
+  `clamp`; strings `upper`, `lower`, `trim`, `contains`, `startsWith`,
+  `endsWith`, `replace`, `split`, `join`, `substring` (character/emoji-aware);
+  JSON `toJson`/`fromJson` (compact sorted keys, strict parser, surrogate
+  pairs, depth 64); dates `toJalali`/`toGregorian`/`isJalaliLeap` (arithmetic
+  calendar validated); crypto `sha256`/`base64Encode`/`base64Decode` (UTF-8
+  validated). Files/HTTP pack toggles gate existing sandbox built-ins;
+  native/WASM file/fetch stay friendly E8001.
+- **Parity and errors**: pure implementations in Rust `stdlib.rs`, TS
+  `stdlib.ts`, and generated Rust `runtime_template.txt`; type-checker
+  signatures in Rust and TS (`list<text>` for `split`, `any` for `fromJson`,
+  etc.). Error codes E6020 disabled pack, E6022 numeric/range, E6023 JSON,
+  E6024 Base64, E6025 dates, E8015 codegen disabled pack; bilingual messages
+  with hints. Browser and Rust interpreter match on 13 new runtime fixtures
+  (34 total) and 2 new type fixtures (27 total); native exe and WASM agree with
+  interpreter on 3 new stdlib conformance programs (9 total).
+- **Golden/CLI**: regenerated `examples/golden/salam_hello.rs` for the extended
+  runtime template; WASM size bound test still passes.
+- **UI**: new Library packs card (responsive grid, gold accents, switch with
+  localized On/Off and accessible label “Turn {name} pack on or off”,
+  function chips in details expander, green Ready / gold Coming in Stage N
+  badges, dashed planned cards with honest note, no fake switches). Fixed a
+  real dark-mode axe contrast issue found in full E2E by switching badges to
+  semantic success/tint tokens. Added 3 Vitest tests (pack toggle/undo/
+  autosave/planned honesty, Persian labels, project-file pack normalization)
+  and 2 Playwright flows (EN/FA/axe/persist + planned badges), 24 flows total;
+  screenshots for packs panel EN/FA plus refreshed stage-08 screens.
+- **Docs/examples**: new `docs/stdlib.md` (how packs work, registry table,
+  full function reference, examples, errors, limits, planned packs); 6 runnable
+  `examples/stdlib/*.syntaxia` exercised by `stdlib_examples.rs`; README/FA,
+  capability matrix (including honest deferred localized aliases), design
+  system, development guide, CHANGELOG, DECISIONS D-0028/D-0029.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stages 00–07 gates retained; Ubuntu + Windows CI green
+  before Stage 09; planned packs visible with honest notes; file/http limits
+  documented (E8001).
+- **architecture-guardian**: packs live in versioned IR (single source of
+  truth), registry JSON drives UI, shared fixtures lock all environments; no
+  new dependencies or network calls; additive changes only.
+- **compiler-guardian**: codegen arity checked before indexing arg codes (fixed
+  potential panic), disabled pack E8015 diagnostics, runtime errors propagate
+  safely without panics; golden updated intentionally.
+- **codegen-parity**: interpreter ↔ native ↔ WASM parity extended to stdlib
+  JSON/dates/crypto/strings/math; three-way conformance fails on any drift.
+- **bug-hunter**: caught and fixed disabled-pack fixture mismatch (feature
+  gate ordering), invalid leap-year test date (1403 is leap, 1404 is not),
+  codegen argument indexing order, duplicate accessible names colliding with
+  feature checkboxes, and dark-mode axe badge contrast in full E2E.
+- **test-engineer**: 239 Vitest tests, 24 Playwright flows, 13 interpreter
+  fixtures, 2 type fixtures, 3 conformance programs, examples test, codegen
+  diagnostic test; all prior fixtures retained.
+- **cute-ux-guardian**: friendly clamped/validated errors with plain-language
+  text, honest “Coming in Stage N — shown here so nothing is silently
+  missing”, function lists behind expanders, switches update On/Off.
+- **accessibility-checker**: labelled switches, keyboard focus ring, details
+  expanders, axe zero violations on EN/FA/dark screens including packs panel.
+- **i18n-rtl-checker**: all pack names, descriptions, badges, notices and
+  diagnostics EN/FA; Persian RTL card tested and screenshotted; Persian/emoji
+  strings tested in string/JSON/crypto functions.
+- **docs-examples-writer**: console instructions
+docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
+  capability matrix, changelog, decisions, stage-08 screenshots.
+- **performance-optimizer**: deterministic pure functions; no unverified speed
+  claims; template growth bounded by WASM size test (< 400 KB); GPU/UI
+  virtualization unchanged at 60fps expectations.
+- **security-auditor**: no file/network access added to native/WASM; JSON and
+  Base64 parsers validate depth/padding/UTF-8 and never panic; date/range
+  validation prevents pathological inputs; no secrets.
+- **release-manager**: Windows CI runs full workspace tests incl. WASM stdlib
+  and builds NSIS/exe; release walkthrough still tracked for Stage 17.
+- **growth-community**: runnable stdlib examples and reference make languages
+  immediately useful; gallery/community packs remain Stage 11/12.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-08-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-08-welcome-fa.png) |
+| Editor + library packs | ![Editor EN](docs/screenshots/stage-08-editor-en.png) | ![Editor FA](docs/screenshots/stage-08-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-08-editor-dark-en.png) | — |
+| Library packs card | ![Packs EN](docs/screenshots/stage-08-packs-panel-en.png) | ![Packs FA](docs/screenshots/stage-08-packs-panel-fa.png) |
+| Share dialog / embed widget | ![Share](docs/screenshots/stage-08-share-dialog-en.png) | ![Embed FA](docs/screenshots/stage-08-embed-widget-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs stdlib
+  fixtures/types and native+WASM stdlib conformance, builds exe + installer;
+  interactive manual walkthrough remains Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (`docs/stdlib.md`, 6 examples, README/FA,
+  development, design system, capability matrix, changelog, decisions).
+- [x] Persian RTL and accessibility checked (pack panel, Persian/emoji stdlib
+  fixtures, axe EN/FA/dark, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Native/WASM `readFile`/`writeFile`/`fetch` remain friendly E8001 (no
+  permission sandbox in generated builds); real HTTP pack and network hardening
+  remain later stages.
+- Planned packs games (Stage 13), UI (Stage 13), automation (Stage 16), SQLite
+  (Stage 16) are listed honestly without switches.
+- Builtin function names are English identifiers; localized Persian aliases are
+  deferred and tracked in the capability matrix.
+- Localized date text/display is ASCII `YYYY/MM/DD` by design for parity; UI
+  formatting is separate.
+
+---
+
+## Stage 09 · VS Code Extension Generator — next
+
+Not yet started. Will add the VS Code language extension generator (syntax
+highlighting, snippets, language configuration, generated from the IR) per the
+matching docs and stage file, without weakening Stages 00–08.
