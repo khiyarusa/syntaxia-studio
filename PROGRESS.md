@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **6 / 20** (Stages 00–05 complete; Milestone 1 reached)
-- Current stage: **Stage 06 · Rust Codegen Native** (next)
+- Completed stages: **7 / 20** (Stages 00–06 complete; Milestone 1 reached)
+- Current stage: **Stage 07 · WASM & Web Export** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -922,8 +922,152 @@ Stage 00/01 screenshots remain archived.
 
 ---
 
-## Stage 06 · Rust Codegen Native — next
+## Stage 06 · Rust Codegen Native — ✅ Complete (2026-12-21)
 
-Not started yet. Will transpile typed AST to Rust, compile native Windows
-executables with friendly diagnostics and honest benchmarks per docs/07,
-without weakening Stages 00–05.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50796896138>
+- Commit verified: `93cda8f` (`fix(codegen): normalize generated Rust line endings across platforms`)
+- **Web, core & accessibility (Ubuntu)** — success (2m46s): ESLint, typecheck,
+  213 Vitest tests, build, Rust fmt, clippy for five core crates, Rust tests
+  (IR 30, compiler 10, interpreter 14, types 3, codegen 7), examples, 20
+  Playwright flows incl. Stage 06 native-panel notice + axe scans.
+- **Windows desktop app (Tauri 2)** — success (5m46s): workspace clippy/tests
+  including generated-exe conformance, runtime-error, Size-build, golden
+  (CRLF-normalized) and `build_native` command tests; `tauri build` exe + NSIS.
+- First Windows run caught a real cross-platform golden failure (CRLF runtime
+  template vs LF generated code); fixed by normalizing generated Rust to LF and
+  adding `.gitattributes` text eol=lf.
+
+### Implementation plan
+
+- **Rust**: new `crates/syntaxia-codegen` (transpiler, runtime template, rustc
+  builder, CLI `syntaxia-build`, serializable diagnostics/results); 10th/11th
+  Tauri commands `generate_rust` and `build_native` with app-data `builds/`.
+- **Tests/data**: golden generated Rust (`examples/golden/salam_hello.rs`),
+  6 conformance programs (`examples/conformance/cases.json`) run on interpreter
+  and compiled native exes, optimistic Size build smoke, diagnostics tests,
+  property tests; benchmark harness + implementations in `benchmarks/`.
+- **UI**: `NativePanel` (browser honest capability notice; desktop optimization
+  radios, Generate Rust, Build executable, diagnostics, compiler output,
+  executable/source paths, compile time, generated source details).
+- **Risks**: interpreter/native divergence; panics on dynamic errors; Rust
+  string/identifier injection/escaping; arbitrary rustc flags/paths; Windows
+  path/CRLF differences; nested functions/unsupported host builtins; honest
+  benchmark reporting including losses.
+- **Test strategy**: conformance interpreter vs exe byte-identical stdout,
+  golden source snapshot, diagnostic codes, dynamic runtime error exit without
+  panic, Size optimization runnable/size bound, 30+ property cases, UI tests
+  browser notice + fake desktop flow, benchmarks verify identical output across
+  native/Python/Node and publish raw median numbers.
+
+### What was built
+
+- **Codegen**: generates a standalone `std`-only Rust program with compact
+  dynamic runtime matching interpreter display/truthiness/equality/operators/
+  indexing/member semantics; top-level functions map to Rust functions;
+  identifiers sanitized to safe ASCII (`v_`/`fn_` + unicode escapes); strings
+  emitted via Rust Debug escaping; dynamic errors return bilingual `Runtime
+  error:` and exit 1 without panic. Compile-time diagnostics E8001 (native file/
+  network helpers), E8002 arity, E8003 unknown function, E8004 nested function,
+  E8005 struct literal, E8006 enum variant, E8007 undefined variable, E8009
+  duplicate function; E7xxx type errors refused before codegen.
+- **Native build**: safe fixed `rustc` flags for Debug/Release/Size (strip,
+  panic=abort, codegen-units=1, thin LTO for Size, `+crt-static` on Windows),
+  fixed `program`/`program.exe` names inside app-data `builds/`, friendly E8008
+  errors + truncated compiler output. Tauri commands `generate_rust` and
+  `build_native` (11 IPC total).
+- **UI**: Native build panel localized EN/FA, axe clean, optimized radios,
+  busy states, green success callout with paths + compile time, collapsible
+  generated source, diagnostics with hints/examples; browser shows honest notice
+  and no fake controls.
+- **Conformance/benchmarks/docs**: `examples/conformance/cases.json`,
+  `examples/golden/salam_hello.rs`, `benchmarks/run.py` + 9 implementation
+  files, published `BENCHMARKS.md` (native beats Python on all 3; beats Node on
+  recursion/strings; **loses loops to Node 2.39×** — documented with plan),
+  README/FA, development, design system, capability matrix, changelog,
+  decisions D-0022/0023/0024, Stage 06 screenshots.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stages 00–05 gates retained; Ubuntu + Windows CI green
+  before Stage 07; unsupported native I/O/nested functions documented, not
+  silently dropped.
+- **architecture-guardian**: codegen consumes shared AST+IR+types; no studio
+  runtime dependency in generated programs; IR remains source of truth; thin
+  Tauri IPC boundary; additive commands.
+- **compiler-guardian**: escaping/injection safety (Rust Debug string literals,
+  ASCII-safe identifiers), runtime errors never panic, invalid programs produce
+  diagnostic codes; golden + conformance locks output.
+- **codegen-parity**: interpreter ↔ native conformance 6 cases byte-identical
+  including Unicode/escapes/structs/enums/null/generics; documented unboxed
+  fast-path plan; WASM third backend next stage.
+- **bug-hunter**: fixed Windows CRLF mismatch in generated golden (normalize
+  output + .gitattributes); nested-function detection moved to translation
+  path; verified runtime error exit cleanly no “panicked”; struct/enum/index
+  errors covered; benchmark harness refuses mismatched outputs.
+- **test-engineer**: 213 Vitest tests, 20 Playwright flows, 7 codegen integration/
+  property tests compiling/running real exes, Tauri command build test on
+  Windows; prior 32+23+21+25 fixtures unchanged.
+- **cute-ux-guardian**: native panel keeps friendly tone, honest browser
+  notice, clear progress/error/success states, no fake controls.
+- **accessibility-checker**: labelled optimization radios, native buttons,
+  keyboard-focusable generated-code pre, live/status regions; axe zero
+  violations on EN/FA native panel and all previous screens.
+- **i18n-rtl-checker**: all native strings in EN/FA; Persian notice + headings
+  tested; generated Rust identifiers/strings safe for Persian/emoji; RTL
+  screenshots/axe green.
+- **docs-examples-writer**: conformance programs, golden snapshot, renderable
+  CLI, benchmark harness, BENCHMARKS.md, README/FA, development, design system,
+  capability matrix, changelog, decisions.
+- **performance-optimizer**: honest benchmarks published (median of 3, raw
+  outputs matched, environment + methodology, losses included); no unverified
+  claims; Size build measured (377 KB stripped Linux release; Windows sizes to
+  be published with release); loop loss explained with Stage 15/19 plan.
+- **security-auditor**: rustc invoked without shell, fixed flags/paths/fixed
+  filenames inside app-data builds; source strings escaped, identifiers
+  sanitized; no new network/filesystem access from generated programs; compile
+  output truncated; runtime errors clean exit; no secrets.
+- **release-manager**: Windows CI compiles/runs generated exes and builds
+  installer; static CRT flag on Windows; toolchain provisioning/signing tracked
+  for Stage 17.
+- **growth-community**: benchmark/conformance artifacts and generated Rust
+  shareable teaching output; no community surface yet.
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-06-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-06-welcome-fa.png) |
+| Editor + playground + native panel | ![Editor EN](docs/screenshots/stage-06-editor-en.png) | ![Editor FA](docs/screenshots/stage-06-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-06-editor-dark-en.png) | — |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI tests
+  `generate_rust`/`build_native`, compiles and runs generated exes, and builds
+  the Tauri app; interactive manual Windows walkthrough remains tracked for
+  Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (conformance suite, golden Rust,
+  benchmark harness + published methodology/numbers, CLI, docs).
+- [x] Persian RTL and accessibility checked.
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Native file/network built-ins produce friendly E8001; nested functions E8004;
+  rustc must be in PATH on the build machine (Stage 17 packaging).
+- Generated Rust uses boxed `Value` runtime (correctness-first); loop benchmark
+  loses to Node, fast-path optimization planned Stage 15/19.
+- Windows benchmark numbers/binary sizes and clean-VM installer tests remain
+  Stage 17 release evidence.
+
+---
+
+## Stage 07 · WASM & Web Export — next
+
+Not started yet. Will export languages as WebAssembly for the browser,
+embeddable playground widget and shareable language links per docs/08, with a
+third conformance backend next to interpreter and native Rust, without weakening
+Stages 00–06.
