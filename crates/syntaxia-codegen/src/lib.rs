@@ -489,6 +489,31 @@ impl<'a> Generator<'a> {
                 let ident = self.var_ident(name);
                 format!("{pad}{ident} = {expr};\n")
             }
+            Statement::IndexAssign {
+                name,
+                index,
+                value,
+                line,
+                column,
+            } => {
+                let index_code = self.translate_expr(index, *line, *column);
+                let value_code = self.translate_expr(value, *line, *column);
+                if !self.is_declared(name) {
+                    self.diag(
+                        "E8007",
+                        *line,
+                        *column,
+                        format!(
+                            "I couldn't find the variable “{name}”. Declare it first with let."
+                        ),
+                        format!("متغیر «{name}» را پیدا نکردم. اول آن را با let تعریف کنید."),
+                        None,
+                        None,
+                    );
+                }
+                let ident = self.var_ident(name);
+                format!("{pad}value_index_set(&mut {ident}, &({index_code}), {value_code})?;\n")
+            }
             Statement::Print {
                 value,
                 line,

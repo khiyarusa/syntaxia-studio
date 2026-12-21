@@ -36,3 +36,20 @@ fn every_stdlib_example_runs_and_prints_output() {
         );
     }
 }
+
+#[test]
+fn advanced_feature_example_runs() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let path = manifest_dir.join("../../examples/features/list-map-mutation.syntaxia");
+    let source = fs::read_to_string(path).expect("read advanced feature example");
+    let language = find_template("pixel").unwrap().unwrap();
+    let result = run_program(&language, &source, RunOptions::default());
+    assert!(result.ok, "{:?}", result.diagnostics);
+    assert_eq!(
+        result.output,
+        vec![
+            "{\"name\": \"Mina\", \"score\": 15}".to_string(),
+            "[15, 20, 30]".to_string()
+        ]
+    );
+}

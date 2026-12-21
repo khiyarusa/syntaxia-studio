@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Stage 18 — Advanced Language Features
+- Added index assignment statements (`xs[0] = 5`, `m["k"] = value`) across
+  Rust/TS parsers & AST, Rust/TS interpreters (in-place list/map mutation with
+  E6012/E6002/E6001 friendly diagnostics), Rust/TS type checkers
+  (E7004/E7008/E7020/E7021), native/WASM runtime helper `value_index_set` and
+  codegen translation with numeric fast-path fallback; golden Rust regenerated.
+- Added parser/interpreter/type fixtures, a three-way conformance program, and
+  runnable `examples/features/list-map-mutation.syntaxia` (286 Vitest total).
+- Updated README/FA, capability matrix (list/map mutation supported, explicit
+  deferred advanced scope), development guide, CHANGELOG, docs/advanced-
+  features.md, decisions D-0048/D-0049.
+
 ### Stage 17 — Windows Release
 - Hardened Windows CI release output: versioned portable exe + NSIS installer
   names, `workflow_dispatch` trigger, bilingual release notes

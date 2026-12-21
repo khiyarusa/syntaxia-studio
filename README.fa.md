@@ -7,10 +7,24 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۱۷ · انتشار ویندوز ✅
+## وضعیت — مرحلهٔ ۱۸ · قابلیت‌های پیشرفتهٔ زبان ✅
 
-مرحله‌های ۰۰ تا ۱۷ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۱۸ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **قابلیت‌های پیشرفتهٔ زبان (مرحلهٔ ۱۸)**: فهرست‌ها و نگاشت‌ها حالا با انتساب
+  اندیس تغییرپذیرند (`xs[0] = 5`، `m["key"] = value`) با هم‌خوانی کامل در مفسر
+  مرورگر، مفسر Rust، بررسی‌کننده‌های نوع Rust/TS (E7004/E7008/E7020/E7021)،
+  تولید کد بومی Rust (کمک‌کنندهٔ `value_index_set`؛ مسیر سریع عددی با
+  fallback امن) و WebAssembly، به‌علاوهٔ خطاهای دوستانهٔ تجزیه‌گر (E5005) برای
+  نبود `]`/`=`. معناشناسی: نوشتن فهرست با اندیس صحیح و در بازه (E6012/E6002)،
+  درج/بازنویسی نگاشت با کلید متنی (E6002)، رد هدف متنی/عدد (E6002)، و
+  دست‌نخورده ماندن داده پس از خطا. آزمون‌های مشترک تجزیه‌گر، مفسر و نوع، یک
+  برنامهٔ هم‌خوانی سه‌طرفهٔ جدید، نمونهٔ اجرایی
+  `examples/features/list-map-mutation.syntaxia`، مستند
+  `docs/advanced-features.md` و یادداشت صادقانهٔ تعویق کلاس/ناهمگام، نوع‌های
+  سفارشی جنریک، narrowing جریان، کلوژرها و نام‌های مستعار فارسی افزوده شد.
+  (۲۸۶ آزمون Vitest.)
 
 - **خط لولهٔ انتشار ویندوز (مرحلهٔ ۱۷)**: CI ویندوز حالا خروجی‌های نسخه‌دار
   (`syntaxia-studio_<version>_x64.exe` پرتابل و
@@ -327,6 +341,7 @@
 مرجع دستیار: [`docs/copilot.md`](docs/copilot.md).
 مرجع امنیت: [`docs/security.md`](docs/security.md).
 چک‌لیست انتشار: [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md).
+قابلیت‌های پیشرفته: [`docs/advanced-features.md`](docs/advanced-features.md).
 
 ## شروع سریع
 
@@ -337,7 +352,7 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۷۵ آزمون Vitest
+npm test                                  # ۲۸۶ آزمون Vitest
 npm run test:e2e                          # ۳۲ جریان Playwright
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages

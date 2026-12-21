@@ -301,6 +301,14 @@ export type AstStatement =
       column: number;
     }
   | { kind: 'assign'; name: string; value: AstExpr; line: number; column: number }
+  | {
+      kind: 'indexAssign';
+      name: string;
+      index: AstExpr;
+      value: AstExpr;
+      line: number;
+      column: number;
+    }
   | { kind: 'print'; value: AstExpr; line: number; column: number }
   | {
       kind: 'if';

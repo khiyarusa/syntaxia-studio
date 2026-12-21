@@ -8,10 +8,23 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 17 · Windows Release ✅
+## Status — Stage 18 · Advanced Language Features ✅
 
-Stages 00–17 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–18 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Advanced language features (Stage 18)**: lists and maps are now mutable via
+  index assignment (`xs[0] = 5`, `m["key"] = value`) with full parity across
+  browser interpreter, Rust interpreter, Rust/TS type checkers (E7004/E7008/
+  E7020/E7021), native Rust codegen (`value_index_set` runtime helper; numeric
+  fast path safely falls back) and WebAssembly, plus friendly parser errors
+  (E5005) for missing `]`/`=`. Semantics: whole-number in-range list writes
+  (E6012/E6002), map insert/overwrite with text keys (E6002), text/scalar
+  targets rejected, failed writes leave data unchanged. Added shared parser,
+  interpreter and type fixtures, a new three-way conformance program, runnable
+  `examples/features/list-map-mutation.syntaxia`, docs/advanced-features.md, and
+  honest deferral notes for classes/async runtime objects, generic custom types,
+  flow narrowing, closures and Persian builtin aliases. (286 Vitest tests.)
 
 - **Windows release pipeline (Stage 17)**: Windows CI now collects versioned
   artifacts (`syntaxia-studio_<version>_x64.exe` portable exe and
@@ -338,6 +351,7 @@ Gallery reference: [`docs/gallery.md`](docs/gallery.md).
 Copilot reference: [`docs/copilot.md`](docs/copilot.md).
 Security reference: [`docs/security.md`](docs/security.md).
 Release checklist: [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md).
+Advanced features: [`docs/advanced-features.md`](docs/advanced-features.md).
 
 ## Quick start
 
@@ -348,7 +362,7 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (275)
+npm test                                  # Vitest unit/component tests (286)
 npm run test:e2e                          # Playwright UI/RTL/a11y (32 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
@@ -395,6 +409,7 @@ docs/copilot.md           Offline copilot actions, intents & limits
 docs/security.md          Security model, sandbox, scanning & CSP checks
 docs/RELEASE-CHECKLIST.md Windows release verification, signing & manual walkthrough
 docs/releases/            Bilingual release notes (0.1.0 en/fa)
+docs/advanced-features.md Index assignment semantics, parity & deferred scope
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations

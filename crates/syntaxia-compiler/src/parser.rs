@@ -254,6 +254,9 @@ impl<'a> Parser<'a> {
             TokenKind::Identifier if matches!(self.peek_n(1).kind, TokenKind::Equals) => {
                 self.parse_assign()
             }
+            TokenKind::Identifier if matches!(self.peek_n(1).kind, TokenKind::LBracket) => {
+                self.parse_index_assign()
+            }
             _ => {
                 let token = self.advance();
                 let words = [
@@ -445,6 +448,58 @@ impl<'a> Parser<'a> {
         self.finish_simple_statement();
         Some(Statement::Assign {
             name,
+            value,
+            line: start.line,
+            column: start.column,
+        })
+    }
+
+    fn parse_index_assign(&mut self) -> Option<Statement> {
+        let start = self.advance();
+        let name = start.text.clone();
+        self.advance(); // [
+        let index = self.parse_expression();
+        if matches!(self.peek().kind, TokenKind::RBracket) {
+            self.advance();
+        } else {
+            let token = self.peek().clone();
+            self.error(
+                "E5005",
+                &token,
+                "Add “]” to close the index before “=”.".to_string(),
+                "قبل از «=» علامت «]» را برای بستن اندیس اضافه کن.".to_string(),
+                Some((
+                    "Update an item like “items[0] = 5”.".to_string(),
+                    "یک آیتم را این‌طور به‌روز کن: «items[0] = 5».".to_string(),
+                )),
+            );
+            self.recover_statement();
+            return Some(Statement::Error);
+        }
+        if !matches!(self.peek().kind, TokenKind::Equals) {
+            let token = self.peek().clone();
+            self.error(
+                "E5005",
+                &token,
+                "Add “=” after the index to store a new value.".to_string(),
+                "بعد از اندیس «=» را برای ذخیرهٔ مقدار جدید اضافه کن.".to_string(),
+                Some((
+                    "Update an item like “items[0] = 5”.".to_string(),
+                    "یک آیتم را این‌طور به‌روز کن: «items[0] = 5».".to_string(),
+                )),
+            );
+            self.finish_simple_statement();
+            return Some(Statement::Error);
+        }
+        let equals = self.advance();
+        if !self.language.operators.assignment {
+            self.operator_error("assignment", &equals);
+        }
+        let value = self.parse_expression();
+        self.finish_simple_statement();
+        Some(Statement::IndexAssign {
+            name,
+            index,
             value,
             line: start.line,
             column: start.column,

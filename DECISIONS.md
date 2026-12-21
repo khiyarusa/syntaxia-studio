@@ -1126,3 +1126,67 @@ consequences, and how to revisit it.
   enable updater, publish release; add signed artifact verification to release
   CI if desired.
 
+## D-0048 — Mutable list/map index assignment with three-backend parity (Stage 18)
+
+- **Context:** Capability matrix previously listed “lists/maps read-only indexing”
+  as a missing execution feature; docs require advanced language features with
+  tests/docs and no weakening of earlier stages or backend parity.
+- **Options:** (a) add collection mutation builtins (push/set) only in the
+  interpreter; (b) add `name[index] = value` statements to grammar/AST with
+  in-place mutation semantics across Rust/TS parsers, interpreters, type
+  checkers, native codegen runtime and WASM; (c) implement a full class/closure
+  runtime in one stage.
+- **Decision:** (b). New `Statement::IndexAssign { name, index, value }` (TS
+  `indexAssign`). Parsers recognize identifier followed by `[`, parse index,
+  require `]`/`=` with friendly E5005 diagnostics and respect the assignment
+  operator flag. Semantics: lists require finite whole indices `0 <= i < len`
+  (E6012 same friendly message/hint as out-of-range reads, E6002 bad index type)
+  and replace in place without resizing; maps require text keys (E6002) and
+  insert/overwrite; scalar/text targets produce E6002 “Only lists and maps can
+  be updated by index.”; unknown variables E6001 (runtime/codegen) or E7004
+  (type checker). Type checkers enforce list/map element types (E7008,
+  E7020 index/key type, E7021 non-collection target). Native/WASM runtime adds
+  `value_index_set(&mut Value, &Value, Value)`; generated code calls it after
+  checking declaration (E8007); the numeric fast path refuses IndexAssign and
+  falls back to dynamic runtime. Evaluation order is index then value; errors
+  leave existing data unchanged. Parser/interpreter/type fixtures and a
+  three-way conformance program lock Rust, TS mirror, native exe and WASM.
+- **Consequences:** Real in-place collections are usable everywhere (maps can
+  grow with new keys) while preserving deterministic sorted BTreeMap display,
+  existing error codes/messages and backend byte-identical outputs; golden
+  runtime template regenerated. No closures/classes were introduced in this
+  change.
+- **Revisit:** Stage 19 can optimize collection updates/typed hot loops; classes,
+  closures, generic custom types and flow narrowing remain separately tracked.
+
+## D-0049 — Advanced scope boundary: ship index assignment, keep unimplemented features honest (Stage 18)
+
+- **Context:** Stage 18 must deliver “Advanced Language Features” without
+  weakening earlier gates; adding full classes/async runtime objects, closures,
+  generic custom types, flow narrowing and localized builtin aliases in one
+  stage would be a large, risky rewrite across four backends and the designer.
+- **Options:** (a) claim partial features or leave `classes`/`async` toggles
+  silently doing nothing; (b) implement one complete cross-backend advanced
+  feature (mutable collections) with tests/docs and explicitly document the
+  remaining scope as deferred, keeping validation/copilot honesty; (c) rush
+  incomplete class/closure runtime.
+- **Decision:** (b). Index assignment is complete and parity-tested; the
+  capability matrix, README/FA, docs/advanced-features.md and copilot design
+  review continue to state honestly that class/async runtime objects, generic
+  custom types, first-class closures/anonymous functions, flow-sensitive
+  narrowing and Persian builtin aliases are not implemented. Existing copilot
+  `reviewDesign` already warns when `classes`/`async` toggles are on, and
+  capability matrix rows were updated to show list/map mutation as supported
+  while keeping the remaining gaps explicit. No fake controls or silent drops
+  were added; no new IPC/UI strings were required (parser diagnostics are
+  bilingual from Rust/TS parsers).
+- **Consequences:** Users get a safe, useful advanced feature today across all
+  backends, with clear expectations about the rest; no half-working runtime
+  objects. Tests grew to 286 Vitest (fixture loops) plus new Rust parser/
+  interpreter/type/codegen conformance coverage; E2E/axe suite unchanged and
+  green.
+- **Revisit:** Future stages can implement classes/closures with dedicated
+  design, or trim unimplemented feature toggles from the designer if they stay
+  deferred; Stage 19 extreme performance will revisit typed/unboxed function
+  results and larger benchmarks.
+

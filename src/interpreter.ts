@@ -589,6 +589,75 @@ class Interpreter {
         this.recordStep('assign', statement.line, statement.column);
         return null;
       }
+      case 'indexAssign': {
+        this.currentLine = statement.line;
+        this.currentColumn = statement.column;
+        const index = this.evalExpr(statement.index);
+        const newValue = this.evalExpr(statement.value);
+        let updated = false;
+        for (let i = this.scopes.length - 1; i >= 0; i -= 1) {
+          const scope = this.scopes[i] as Map<string, Value>;
+          const target = scope.get(statement.name);
+          if (!target) continue;
+          if (target.kind === 'list') {
+            if (
+              index.kind !== 'number' ||
+              !Number.isFinite(index.value) ||
+              !Number.isInteger(index.value)
+            ) {
+              this.fail(
+                'E6002',
+                'List and text indexes must be whole numbers.',
+                'اندیس فهرست و متن باید عدد صحیح باشد.',
+              );
+            }
+            if (index.value < 0 || index.value >= target.items.length) {
+              this.fail(
+                'E6012',
+                `Index ${index.value} is outside the list (length ${target.items.length}).`,
+                `اندیس ${index.value} بیرون از فهرست (طول ${target.items.length}) است.`,
+                [
+                  'List positions start at 0 and stop at length - 1.',
+                  'جایگاه‌های فهرست از ۰ شروع می‌شوند و تا طول منهای ۱ ادامه دارند.',
+                ],
+              );
+            }
+            target.items[index.value] = newValue;
+            updated = true;
+            break;
+          }
+          if (target.kind === 'map') {
+            if (index.kind !== 'string') {
+              this.fail(
+                'E6002',
+                'Map keys must be text.',
+                'کلید نگاشت باید متن باشد.',
+              );
+            }
+            target.entries.set(index.value, newValue);
+            updated = true;
+            break;
+          }
+          this.fail(
+            'E6002',
+            'Only lists and maps can be updated by index.',
+            'فقط فهرست و نگاشت را می‌توان با اندیس به‌روز کرد.',
+          );
+        }
+        if (!updated) {
+          this.fail(
+            'E6001',
+            `I couldn't find the variable “${statement.name}”. Declare it first with let.`,
+            `متغیر «${statement.name}» را پیدا نکردم. اول آن را با let تعریف کنید.`,
+            [
+              'Use let before assigning to a new name.',
+              'قبل از مقداردهی به نام جدید از let استفاده کنید.',
+            ],
+          );
+        }
+        this.recordStep('assign', statement.line, statement.column);
+        return null;
+      }
       case 'print': {
         this.currentLine = statement.line;
         this.currentColumn = statement.column;

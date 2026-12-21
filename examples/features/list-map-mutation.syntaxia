@@ -1,0 +1,6 @@
+let scores = [10, 20, 30]
+scores[0] = scores[0] + 5
+let player = { "name": "Mina", "score": 0 }
+player["score"] = scores[0]
+draw(player)
+draw(scores)

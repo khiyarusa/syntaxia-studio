@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 17 (Windows Release)
+# Capability Matrix — Stage 18 (Advanced Language Features)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -90,7 +90,10 @@ UI so no capability is silently different. Future stages expand this table.
 | 5,000-block language smoothness | ✅ validation < 250 ms; reducer update < 50 ms; Custom Types list windowed (40 DOM blocks + Show more) | ✅ same | Actual 60 fps Windows profiling not automated yet |
 | Cold start < 1.5 s | ⚠️ Windows Tauri executable timing remains Stage 17 release evidence | ✅ Playwright browser preview interactive welcome < 1.5 s | Measured in CI E2E |
 | Full suites (HTTP server, file IO, sorting, hash maps) + Windows native timings | ❌ future Stage 16/17/19 | n/a | Requires stdlib file/network/collections caps; documented |
-| Type system not yet supported | classes/async runtime objects, generic custom types, first-class closures, flow-sensitive narrowing | same | Documented; Stage 18/08 extend language features |
+| Mutable lists & maps by index assignment (`xs[0] = 5`, `m["k"] = value`) | ✅ parser, type checker (E7004/E7008/E7020/E7021), interpreter, native codegen runtime helper, WASM | ✅ TS parser/interpreter/type checker fixtures | List whole/in-range E6012/E6002; map insert/overwrite text keys; failed writes leave data untouched; three-way conformance program |
+| Parser diagnostics for index assignment | ✅ friendly bilingual E5005 for missing `]`/`=`; assignment operator flag gated | ✅ mirror | Examples suggest `items[0] = 5` |
+| Type system not yet supported | classes/async runtime objects, generic custom types, first-class closures, flow-sensitive narrowing | same | Explicitly deferred and documented in docs/advanced-features.md + D-0049 |
+| Execution features not yet supported | no closures/first-class functions, no class objects, bare `return` yields null; lists/maps now mutable by index/key | same | Explicitly deferred and documented |
 | Execution features not yet supported | lists/maps read-only indexing, no closures/first-class functions, no class objects, bare `return` yields null | same | Documented clearly; later stages extend |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |
 | Share link + embed snippet | ✅ Share dialog | ✅ | Stateless URL hash, copy buttons |

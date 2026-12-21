@@ -151,6 +151,7 @@ impl FastProgram {
                         return None;
                     }
                 }
+                Statement::IndexAssign { .. } => return None,
                 Statement::Print { value, .. } => {
                     if self.check_expr(value, vars)? != ExprKind::Number {
                         return None;
@@ -471,9 +472,10 @@ pub(crate) fn generate(
                 }
                 program.check_block(body, &vars, false)?;
             }
-            Statement::Function { .. } | Statement::Return { .. } | Statement::Error => {
-                return None
-            }
+            Statement::Function { .. }
+            | Statement::IndexAssign { .. }
+            | Statement::Return { .. }
+            | Statement::Error => return None,
         }
     }
 

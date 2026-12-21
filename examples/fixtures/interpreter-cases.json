@@ -707,5 +707,87 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "list and map index assignment mutates values",
+    "template": "pixel",
+    "source": "let xs = [1, 2]\nxs[0] = 5\nlet m = { \"a\": 1 }\nm[\"b\"] = 2\ndraw(xs[0] + m[\"b\"])\ndraw(xs)\ndraw(m)\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "7",
+      "[5, 2]",
+      "{\"a\": 1, \"b\": 2}"
+    ],
+    "expectedVariables": {
+      "m": "{\"a\": 1, \"b\": 2}",
+      "xs": "[5, 2]"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "list index assignment out of range is friendly",
+    "template": "pixel",
+    "source": "let xs = [1, 2]\nxs[5] = 9\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {
+      "xs": "[1, 2]"
+    },
+    "expectedDiagnostics": [
+      {
+        "code": "E6012",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "map key wrong type on assignment is friendly",
+    "template": "pixel",
+    "source": "let m = { \"a\": 1 }\nm[1] = 2\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {
+      "m": "{\"a\": 1}"
+    },
+    "expectedDiagnostics": [
+      {
+        "code": "E6002",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "text index assignment is rejected",
+    "template": "pixel",
+    "source": "let s = \"abc\"\ns[0] = \"x\"\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {
+      "s": "abc"
+    },
+    "expectedDiagnostics": [
+      {
+        "code": "E6002",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "unknown variable index assignment is friendly",
+    "template": "pixel",
+    "source": "missing[0] = 1\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6001",
+        "line": 1,
+        "column": 1
+      }
+    ]
   }
 ]

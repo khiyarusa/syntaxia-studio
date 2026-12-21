@@ -554,6 +554,62 @@ fn parse_json_text(text: &str) -> Result<Value, StdError> {
     Ok(value)
 }
 
+fn assign_index_value(
+    target: &mut Value,
+    index: &Value,
+    value: Value,
+) -> Result<(), (&'static str, String, String)> {
+    let wrong_index = || {
+        (
+            "E6002",
+            "List and text indexes must be whole numbers.".to_string(),
+            "اندیس فهرست و متن باید عدد صحیح باشد.".to_string(),
+        )
+    };
+    match target {
+        Value::List(items) => {
+            let Value::Number(position) = index else {
+                return Err(wrong_index());
+            };
+            if !position.is_finite() || position.fract() != 0.0 {
+                return Err(wrong_index());
+            }
+            let index_value = *position as i64;
+            if index_value < 0 || index_value as usize >= items.len() {
+                return Err((
+                    "E6012",
+                    format!(
+                        "Index {index_value} is outside the list (length {}).",
+                        items.len()
+                    ),
+                    format!(
+                        "اندیس {index_value} بیرون از فهرست (طول {}) است.",
+                        items.len()
+                    ),
+                ));
+            }
+            items[index_value as usize] = value;
+            Ok(())
+        }
+        Value::Map(map) => {
+            let Value::String(key) = index else {
+                return Err((
+                    "E6002",
+                    "Map keys must be text.".to_string(),
+                    "کلید نگاشت باید متن باشد.".to_string(),
+                ));
+            };
+            map.insert(key.clone(), value);
+            Ok(())
+        }
+        _ => Err((
+            "E6002",
+            "Only lists and maps can be updated by index.".to_string(),
+            "فقط فهرست و نگاشت را می‌توان با اندیس به‌روز کرد.".to_string(),
+        )),
+    }
+}
+
 fn values_equal(left: &Value, right: &Value) -> bool {
     match (left, right) {
         (Value::Number(a), Value::Number(b)) => a == b,
@@ -770,6 +826,47 @@ impl<'a> Interpreter<'a> {
                 self.current_column = *column;
                 let evaluated = self.eval_expr(value)?;
                 if !self.assign_existing(name, evaluated) {
+                    return Err(self.error(
+                        "E6001",
+                        format!(
+                            "I couldn't find the variable “{name}”. Declare it first with let."
+                        ),
+                        format!("متغیر «{name}» را پیدا نکردم. اول آن را با let تعریف کنید."),
+                        Some((
+                            "Use let before assigning to a new name.".to_string(),
+                            "قبل از مقداردهی به نام جدید از let استفاده کنید.".to_string(),
+                        )),
+                    ));
+                }
+                self.record_step("assign", *line, *column)?;
+                Ok(Flow::Normal)
+            }
+            Statement::IndexAssign {
+                name,
+                index,
+                value,
+                line,
+                column,
+            } => {
+                self.current_line = *line;
+                self.current_column = *column;
+                let evaluated_index = self.eval_expr(index)?;
+                let evaluated_value = self.eval_expr(value)?;
+                let mut failure: Option<(&'static str, String, String)> = None;
+                let mut updated = false;
+                for scope in self.scopes.iter_mut().rev() {
+                    if let Some(slot) = scope.get_mut(name) {
+                        match assign_index_value(slot, &evaluated_index, evaluated_value) {
+                            Ok(()) => updated = true,
+                            Err(error) => failure = Some(error),
+                        }
+                        break;
+                    }
+                }
+                if !updated {
+                    if let Some((code, en, fa)) = failure {
+                        return Err(self.error(code, en, fa, None));
+                    }
                     return Err(self.error(
                         "E6001",
                         format!(

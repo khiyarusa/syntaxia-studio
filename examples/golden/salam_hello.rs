@@ -1337,6 +1337,54 @@ fn std_checkbox(label: &Value, checked: &Value) -> Result<Value, String> {
     ]))
 }
 
+fn value_index_set(target: &mut Value, index: &Value, value: Value) -> Result<(), String> {
+    match target {
+        Value::List(items) => {
+            let Value::Number(position) = index else {
+                return Err(error_text(
+                    "List and text indexes must be whole numbers.",
+                    "اندیس فهرست و متن باید عدد صحیح باشد.",
+                ));
+            };
+            if !position.is_finite() || position.fract() != 0.0 {
+                return Err(error_text(
+                    "List and text indexes must be whole numbers.",
+                    "اندیس فهرست و متن باید عدد صحیح باشد.",
+                ));
+            }
+            let index_value = *position as i64;
+            if index_value < 0 || index_value as usize >= items.len() {
+                return Err(error_text(
+                    &format!(
+                        "Index {index_value} is outside the list (length {}).",
+                        items.len()
+                    ),
+                    &format!(
+                        "اندیس {index_value} بیرون از فهرست (طول {}) است.",
+                        items.len()
+                    ),
+                ));
+            }
+            items[index_value as usize] = value;
+            Ok(())
+        }
+        Value::Map(map) => {
+            let Value::Text(key) = index else {
+                return Err(error_text(
+                    "Map keys must be text.",
+                    "کلید نگاشت باید متن باشد.",
+                ));
+            };
+            map.insert(key.clone(), value);
+            Ok(())
+        }
+        _ => Err(error_text(
+            "Only lists and maps can be updated by index.",
+            "فقط فهرست و نگاشت را می‌توان با اندیس به‌روز کرد.",
+        )),
+    }
+}
+
 // ---- Generated program ----
 fn run() -> Result<(), String> {
     println!("{}", display_value(&(Value::Text("سلام".to_string())), false));

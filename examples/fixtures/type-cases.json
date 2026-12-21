@@ -401,5 +401,94 @@
     "source": "let d = distance(0, 0, 3, 4)\nlet screen = panel(\"Hi\", 100, 50)\ndraw(d)\ndraw(screen)\n",
     "expectedOk": true,
     "expectedDiagnostics": []
+  },
+  {
+    "name": "inferred list and map index assignment types",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let xs = [1, 2]\nxs[0] = 5\nlet m = { \"a\": 1 }\nm[\"b\"] = 2\ndraw(xs[0] + m[\"a\"])\n",
+    "expectedOk": true,
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "list index assignment type mismatch",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let xs = [1, 2]\nxs[0] = \"bad\"\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7008",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "map key wrong type on assignment",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let m = { \"a\": 1 }\nm[1] = 2\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7020",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "index assignment to non collection",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let x = 1\nx[0] = 2\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7021",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "index assignment to unknown variable",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "missing[0] = 1\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7004",
+        "line": 1,
+        "column": 1
+      }
+    ]
   }
 ]

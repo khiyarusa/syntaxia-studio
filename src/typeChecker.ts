@@ -580,6 +580,54 @@ class TypeChecker {
         }
         return;
       }
+      case 'indexAssign': {
+        this.currentLine = statement.line;
+        this.currentColumn = statement.column;
+        const indexTy = this.inferExpr(statement.index);
+        const valueTy = this.inferExpr(statement.value);
+        const expected = this.lookup(statement.name);
+        if (!expected) {
+          this.diag(
+            'E7004',
+            `I couldn't find the variable “${statement.name}”. Declare it first with let.`,
+            `متغیر «${statement.name}» را پیدا نکردم. اول آن را با let تعریف کنید.`,
+            ['Use let before assigning to a new name.', 'قبل از مقداردهی به نام جدید از let استفاده کنید.'],
+            this.letExample(statement.name, 'number', '1'),
+          );
+        } else if (expected.kind === 'list') {
+          if (!this.assignable(NUMBER, indexTy)) {
+            this.indexError('A list index must be a number', indexTy);
+          }
+          this.checkAssignable(
+            expected.inner,
+            valueTy,
+            'E7008',
+            'this list item',
+            'این آیتم فهرست',
+            this.letExample('item', this.formatType(expected.inner), this.exampleForType(expected.inner)),
+          );
+        } else if (expected.kind === 'map') {
+          if (!this.assignable(TEXT, indexTy)) {
+            this.indexError('A map key must be text', indexTy);
+          }
+          this.checkAssignable(
+            expected.inner,
+            valueTy,
+            'E7008',
+            'this map value',
+            'این مقدار نگاشت',
+            this.letExample('item', this.formatType(expected.inner), this.exampleForType(expected.inner)),
+          );
+        } else {
+          const text = this.formatType(expected);
+          this.diag(
+            'E7021',
+            `Only lists and maps can be updated by index, not “${text}”.`,
+            `فقط فهرست و نگاشت را می‌توان با اندیس به‌روز کرد، نه «${text}» را.`,
+          );
+        }
+        return;
+      }
       case 'print': {
         this.currentLine = statement.line;
         this.currentColumn = statement.column;

@@ -755,6 +755,84 @@ impl<'a> TypeChecker<'a> {
                     }
                 }
             }
+            Statement::IndexAssign {
+                name,
+                index,
+                value,
+                line,
+                column,
+            } => {
+                self.current_line = *line;
+                self.current_column = *column;
+                let index_ty = self.infer_expr(index);
+                let value_ty = self.infer_expr(value);
+                match self.lookup(name) {
+                    Some(Type::List(inner)) => {
+                        if !self.assignable(&Type::Number, &index_ty) {
+                            self.index_error("A list index must be a number", &index_ty);
+                        }
+                        let item_type = *inner;
+                        let example = self.example_let(
+                            "item",
+                            &self.format_type(&item_type),
+                            &self.example_for_type(&item_type),
+                        );
+                        self.check_assignable(
+                            &item_type,
+                            &value_ty,
+                            "E7008",
+                            "this list item",
+                            "این آیتم فهرست",
+                            Some(example),
+                        );
+                    }
+                    Some(Type::Map(inner)) => {
+                        if !self.assignable(&Type::Text, &index_ty) {
+                            self.index_error("A map key must be text", &index_ty);
+                        }
+                        let item_type = *inner;
+                        let example = self.example_let(
+                            "item",
+                            &self.format_type(&item_type),
+                            &self.example_for_type(&item_type),
+                        );
+                        self.check_assignable(
+                            &item_type,
+                            &value_ty,
+                            "E7008",
+                            "this map value",
+                            "این مقدار نگاشت",
+                            Some(example),
+                        );
+                    }
+                    Some(other) => {
+                        let text = self.format_type(&other);
+                        self.diag(
+                            "E7021",
+                            format!("Only lists and maps can be updated by index, not “{text}”."),
+                            format!(
+                                "فقط فهرست و نگاشت را می‌توان با اندیس به‌روز کرد، نه «{text}» را."
+                            ),
+                            None,
+                            None,
+                        );
+                    }
+                    None => {
+                        self.diag(
+                            "E7004",
+                            format!(
+                                "I couldn't find the variable “{name}”. Declare it first with let."
+                            ),
+                            format!("متغیر «{name}» را پیدا نکردم. اول آن را با let تعریف کنید."),
+                            Some((
+                                "Use let before assigning to a new name.",
+                                "قبل از مقداردهی به نام جدید از let استفاده کنید.",
+                            )),
+                            Some(self.example_let(name, "number", "1")),
+                        );
+                    }
+                }
+            }
             Statement::Print {
                 value,
                 line,

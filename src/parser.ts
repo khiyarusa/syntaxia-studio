@@ -708,6 +708,9 @@ class Parser {
     if (token.kind === 'identifier' && this.peekN(1).kind === 'equals') {
       return this.parseAssign();
     }
+    if (token.kind === 'identifier' && this.peekN(1).kind === 'lbracket') {
+      return this.parseIndexAssign();
+    }
     const bad = this.advance();
     const words = [
       this.word('let'),
@@ -855,6 +858,53 @@ class Parser {
     return {
       kind: 'assign',
       name,
+      value,
+      line: start.line,
+      column: start.column,
+    };
+  }
+
+  private parseIndexAssign(): AstStatement {
+    const start = this.advance();
+    const name = start.text;
+    this.advance(); // [
+    const index = this.parseExpression();
+    if (this.peek().kind === 'rbracket') {
+      this.advance();
+    } else {
+      const token = this.peek();
+      this.error(
+        'E5005',
+        token,
+        'Add “]” to close the index before “=”.',
+        'قبل از «=» علامت «]» را برای بستن اندیس اضافه کن.',
+        ['Update an item like “items[0] = 5”.', 'یک آیتم را این‌طور به‌روز کن: «items[0] = 5».'],
+      );
+      this.recoverStatement();
+      return { kind: 'error' };
+    }
+    if (this.peek().kind !== 'equals') {
+      const token = this.peek();
+      this.error(
+        'E5005',
+        token,
+        'Add “=” after the index to store a new value.',
+        'بعد از اندیس «=» را برای ذخیرهٔ مقدار جدید اضافه کن.',
+        ['Update an item like “items[0] = 5”.', 'یک آیتم را این‌طور به‌روز کن: «items[0] = 5».'],
+      );
+      this.finishSimpleStatement();
+      return { kind: 'error' };
+    }
+    const equals = this.advance();
+    if (!this.language.operators.assignment) {
+      this.operatorError('assignment', equals);
+    }
+    const value = this.parseExpression();
+    this.finishSimpleStatement();
+    return {
+      kind: 'indexAssign',
+      name,
+      index,
       value,
       line: start.line,
       column: start.column,

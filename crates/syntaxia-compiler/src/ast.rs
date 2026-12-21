@@ -30,6 +30,13 @@ pub enum Statement {
         line: usize,
         column: usize,
     },
+    IndexAssign {
+        name: String,
+        index: Expr,
+        value: Expr,
+        line: usize,
+        column: usize,
+    },
     Print {
         value: Expr,
         line: usize,
@@ -194,6 +201,7 @@ pub fn statement_kind(statement: &Statement) -> &'static str {
     match statement {
         Statement::Let { .. } => "let",
         Statement::Assign { .. } => "assign",
+        Statement::IndexAssign { .. } => "indexAssign",
         Statement::Print { .. } => "print",
         Statement::If { .. } => "if",
         Statement::While { .. } => "while",

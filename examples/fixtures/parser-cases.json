@@ -333,5 +333,19 @@
       "print"
     ],
     "expectedDiagnostics": []
+  },
+  {
+    "name": "list and map index assignment",
+    "template": "pixel",
+    "source": "let xs = [1, 2]\nxs[0] = 5\nlet m = { \"a\": 1 }\nm[\"b\"] = 2\ndraw(xs[0] + m[\"b\"])\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "indexAssign",
+      "let",
+      "indexAssign",
+      "print"
+    ],
+    "expectedDiagnostics": []
   }
 ]

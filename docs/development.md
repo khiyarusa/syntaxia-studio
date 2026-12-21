@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (32 flows) writes fresh Stage 16 screenshots to
+The Playwright suite (32 flows) writes fresh Stage 18 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages, gallery and copilot screens. Vitest runs 273 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages, gallery and copilot screens. Vitest runs 286 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -378,6 +378,28 @@ an 18-step Windows 10/11 clean-VM walkthrough; `docs/20-deployment-release.md`
 records honest current status (unsigned artifacts, auto-update off pending owner
 keys/hardware, manual walkthrough pending). No secrets or release tokens exist
 in the repo.
+
+### Advanced language features (Stage 18)
+
+`Statement::IndexAssign { name, index, value, line, column }` (AST Rust + TS
+`indexAssign`) supports `xs[0] = 5` / `m["k"] = v`. Parsers (Rust
+`parse_index_assign` + TS mirror) dispatch on `Identifier` followed by `[`,
+give friendly E5005 diagnostics for missing `]`/`=` and respect the
+`assignment` operator flag. Rust interpreter helper `assign_index_value` and TS
+`case 'indexAssign'` mutate lists/maps in place with E6012 out-of-range list,
+E6002 wrong index/key/scalar target, E6001 unknown variable; failed writes do
+not change data. Type checkers (Rust + TS) add E7004/E7008/E7020/E7021 checks
+for variable existence, collection kind, index/key types and element/value
+types. Native/WASM codegen adds `value_index_set` to `runtime_template.txt` and
+`translate_statement` emits `value_index_set(&mut ident, &idx, value)?;`;
+`fast_numeric` rejects IndexAssign and falls back to the dynamic generator.
+Golden `examples/golden/salam_hello.rs` was regenerated for the template change.
+Fixtures: parser case (`indexAssign` statement kinds), 5 interpreter cases, 5
+type cases, one three-way conformance program; runnable
+`examples/features/list-map-mutation.syntaxia` tested in `stdlib_examples.rs`.
+Docs/advanced-features.md documents semantics, errors, parity and honest
+deferred features (classes/async runtime, generic custom types, closures, flow
+narrowing, Persian builtin aliases) tracked in capability matrix/D-0049.
 
 ### Type system semantics (Stage 05)
 
