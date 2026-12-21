@@ -60,6 +60,9 @@ jobs:
       - name: Rust core tests (unit, integration, property)
         run: cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 
+      - name: Performance budgets (native vs Python/Node)
+        run: python3 benchmarks/check_budgets.py
+
       - name: Validate runnable template example
         run: cargo run -p syntaxia-ir --example validate_templates
 

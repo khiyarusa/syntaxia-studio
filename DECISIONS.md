@@ -934,3 +934,69 @@ consequences, and how to revisit it.
   modules/imports; a future docs/UI pass could surface inline hints in editor
   fields.
 
+## D-0042 — Native unboxed numeric fast path with exact dynamic fallback (Stage 15)
+
+- **Context:** docs/14 sets a budget of native loops 50–100× Python; Stage 06
+  benchmarks showed native loops at 141 ms (0.42× Node, 3.2× Python) because
+  every value was boxed in `Value` and checked with `Result`. Stage 15 must
+  harden performance with honest measurements and no semantic drift.
+- **Options:** (a) micro-optimize boxed runtime helpers only; (b) add a separate
+  unboxed numeric codegen path for a strict pure-numeric subset and fall back to
+  the dynamic generator for anything else; (c) fully typed codegen across all
+  values now (deferred to Stage 19).
+- **Decision:** (b). `crates/syntaxia-codegen/src/fast_numeric.rs` statically
+  recognises programs using only f64 numbers, `+ - *`, numeric comparisons
+  `== != < <= > >=`, boolean `and/or/not`, top-level `let` (no nested lets),
+  assignments to declared numeric vars, numeric `print`, `if`, `while` with
+  boolean conditions, and top-level numeric functions (all paths return via
+  final return or returning if/else) with numeric arguments. These emit direct
+  `f64` Rust with no `Value`/`Result`, prefixed with an explicit “Fast numeric
+  path” comment; division/modulo, strings, lists, maps, builtins, truthy-number
+  conditions, nested lets, nested functions, unknown names/arity and any failed
+  check fall back to the existing dynamic generator so errors (E8001–E8015,
+  runtime errors, diagnostics) are untouched. WASM keeps the dynamic generator
+  (its conformance suite still proves parity). Rust tests compare fast-path
+  loop/fib outputs with the interpreter, verify fallbacks, and keep the golden
+  Salam string snapshot on the dynamic path.
+- **Consequences:** Loops benchmark improves from 141.42 ms to 4.18 ms (107×
+  Python, 15× Node; exceeds the 50–100× budget), recursion 41.05→3.21 ms (26×
+  Python), no loss to Node on any published workload; binary sizes slightly
+  smaller (~362 KB). Semantic safety is preserved because unsupported constructs
+  never enter the fast path. Boxed dynamic/allocation-heavy workloads remain
+  slower; full typed-function codegen is Stage 19.
+- **Revisit:** Stage 19 typed/unboxed functions, strings/collections fast paths
+  and larger benchmarks; Stage 16/17 HTTP/file suites and Windows timings.
+
+## D-0043 — Performance budgets enforced in CI plus windowed large-project UI (Stage 15)
+
+- **Context:** docs/14 requires budgets (cold start <1.5s, designer smooth with
+  5,000 blocks, playground <100ms, native loops 50–100× Python) and says
+  regressions block the stage; CI cannot measure Windows desktop start on
+  Linux, and rendering 5,000 type blocks would freeze the DOM.
+- **Options:** (a) publish numbers only; (b) add explicit gates where reliably
+  measurable (Linux native benchmarks, Rust/TS interpreter timings, browser
+  cold-start, large-project validation/reducer/windowed DOM) and document
+  unmeasured gaps honestly; (c) fake/claim Windows numbers.
+- **Decision:** (b). `benchmarks/check_budgets.py` runs the honest harness
+  (outputs already verified identical) and gates loops ≥50× Python, recursion
+  ≥10×, strings ≥2×, json_parse ≥2×, each binary ≤2 MB; Ubuntu CI runs it on
+  every push. Rust tests gate small-program median <100 ms and validation of a
+  5,000-struct language <250 ms; `src/performance.test.tsx` gates browser
+  interpreter <100 ms, validation <250 ms, reducer update <50 ms and verifies
+  `TypesEditor` windows 5,000 structs to 40 DOM blocks then 80 after “Show
+  more”. Playwright gates browser-preview interactive welcome <1.5 s. New
+  `json_parse` benchmark added (native 2.80 ms vs Python 37.21/Node 53.36).
+  `TypesEditor` adds localized “Showing X of Y” hint and Show more buttons per
+  kind (40-block step). BENCHMARKS.md publishes the new baseline and explicitly
+  lists gaps: Windows native timings, Tauri exe cold start, HTTP server/file
+  IO/sorting/hash-map suites, and automated 60 fps profiling.
+- **Consequences:** Regressions in loops/recursion/strings/JSON and the
+  timings/DOM size fail CI instead of drifting silently; honest losses/gaps are
+  documented rather than hidden. Budget thresholds are conservative relative to
+  current Linux measurements to tolerate CI variance; cold-start test retries
+  once on CI. Windowed list keeps large custom-type languages responsive while
+  showing everything on demand.
+- **Revisit:** Stage 16/17 release and Stage 19 extreme performance will add
+  Windows measurements, larger suites and possibly full virtualization if
+  profiling shows a need.
+

@@ -4993,3 +4993,16 @@ body.embed-page {
   flex: 1 1 260px;
   margin: 0;
 }
+
+.types-window-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.types-window-controls .field-hint {
+  margin: 0;
+}

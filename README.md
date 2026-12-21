@@ -8,10 +8,27 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 14 · AI Copilot ✅
+## Status — Stage 15 · Performance Hardening ✅
 
-Stages 00–14 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–15 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Performance hardening (Stage 15)**: native codegen gained an **unboxed
+  numeric fast path** for pure numeric programs (numbers, `+ - *`, numeric
+  comparisons, boolean logic, `let`/assignment, numeric `print`, `if`, `while`
+  and top-level numeric functions whose paths return); everything else falls
+  back to the dynamic runtime so errors/semantics stay exact. Published
+  benchmarks (`BENCHMARKS.md`) now show **loops 4.18 ms vs Python 449.5 ms
+  (107×) and Node 61.9 ms (15×)** — turning the Stage 06 loss into a win —
+  recursion 3.21 ms (26× Python), strings 3.90 ms (7.6×), and a new JSON parse
+  suite 2.80 ms (13.3×). **CI performance budgets** (`benchmarks/check_budgets.py`)
+  gate loops ≥50× Python, recursion ≥10×, strings/json ≥2× and ≤2 MB binaries;
+  Rust tests enforce <100 ms small-program runs and <250 ms validation of 5,000
+  blocks; Vitest checks browser interpreter <100 ms, large-project
+  validation/reducer budgets and a windowed custom-types list (40-of-5,000 DOM
+  nodes with Show more); Playwright gates <1.5 s cold start to interactive
+  welcome. Windows native timings and larger HTTP/file/sort/map suites remain
+  Stage 17/19 evidence and are documented honestly.
 
 - **Offline Copilot (Stage 14)**: optional top-bar **Copilot** modal (FA:
   دستیار) that runs entirely on-device with no network/keys/telemetry, keeping
@@ -262,19 +279,19 @@ build/installer):
 
 | Editor — English (Stage 14 copilot) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-14-editor-en.png) | ![Persian editor](docs/screenshots/stage-14-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-15-editor-en.png) | ![Persian editor](docs/screenshots/stage-15-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-14-welcome-en.png) | ![Dark editor](docs/screenshots/stage-14-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-15-welcome-en.png) | ![Dark editor](docs/screenshots/stage-15-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-14-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-14-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-15-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-15-embed-widget-fa.png) |
 | **Community gallery** | **Community gallery (Persian RTL)** |
-| ![Gallery EN](docs/screenshots/stage-14-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-14-gallery-fa.png) |
+| ![Gallery EN](docs/screenshots/stage-15-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-15-gallery-fa.png) |
 | **Library packages** | **Library packages (Persian RTL)** |
-| ![Packages EN](docs/screenshots/stage-14-packages-en.png) | ![Packages FA](docs/screenshots/stage-14-packages-fa.png) |
+| ![Packages EN](docs/screenshots/stage-15-packages-en.png) | ![Packages FA](docs/screenshots/stage-15-packages-fa.png) |
 | **Docs guide** | **Docs guide (Persian RTL)** |
-| ![Docs guide](docs/screenshots/stage-14-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-14-docs-guide-fa.png) |
+| ![Docs guide](docs/screenshots/stage-15-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-15-docs-guide-fa.png) |
 | **Library packs** | **VS Code extension panel** |
-| ![Packs panel](docs/screenshots/stage-14-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-14-vscode-panel-en.png) |
+| ![Packs panel](docs/screenshots/stage-15-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-15-vscode-panel-en.png) |
 
 Older stage screenshots (`stage-00-*` … `stage-13-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
@@ -295,14 +312,15 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (270)
-npm run test:e2e                          # Playwright UI/RTL/a11y (31 flows)
+npm test                                  # Vitest unit/component tests (273)
+npm run test:e2e                          # Playwright UI/RTL/a11y (32 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
 cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
+python3 benchmarks/check_budgets.py      # performance budgets (loops/recursion/strings/json)
 cargo run -p syntaxia-vscode --bin syntaxia-extension -- --template salam --out /tmp/salam-vscode
 cargo run -p syntaxia-docs --bin syntaxia-docs -- --template salam --out /tmp/salam-docs
 npm run tauri build                       # Windows exe + NSIS installer

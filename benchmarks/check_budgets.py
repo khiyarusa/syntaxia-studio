@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Performance budget gate. Runs the honest benchmark harness and fails CI when
+a published budget regresses. Budgets (from docs/14-performance.md):
+- native loops >= 50x faster than Python (budget target 50-100x)
+- native recursion >= 10x faster than Python
+- native strings >= 2x faster than Python (process-startup sensitive)
+- release native binary <= 2 MB
+Outputs are already verified identical by benchmarks/run.py.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main() -> int:
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "benchmarks" / "run.py")],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        print(proc.stdout)
+        print(proc.stderr, file=sys.stderr)
+        return 1
+    data = json.loads(proc.stdout)
+    results = {item["name"]: item for item in data["results"]}
+    checks = [
+        ("loops vs Python >= 50x", results["loops"]["native_vs_python"], 50.0),
+        ("recursion vs Python >= 10x", results["recursion"]["native_vs_python"], 10.0),
+        ("strings vs Python >= 2x", results["strings"]["native_vs_python"], 2.0),
+        ("json_parse vs Python >= 2x", results["json_parse"]["native_vs_python"], 2.0),
+    ]
+    failures = []
+    print("Performance budgets:")
+    for label, value, minimum in checks:
+        ok = value is not None and value >= minimum
+        print(f"  {'PASS' if ok else 'FAIL'} {label}: {value:.2f}x (min {minimum}x)")
+        if not ok:
+            failures.append(label)
+    for name, item in results.items():
+        size = item["binary_bytes"]
+        ok = size <= 2_000_000
+        print(f"  {'PASS' if ok else 'FAIL'} {name} binary <= 2 MB: {size} bytes")
+        if not ok:
+            failures.append(f"{name} binary size")
+    if failures:
+        print("Budget failures:", ", ".join(failures), file=sys.stderr)
+        return 1
+    print("All performance budgets passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

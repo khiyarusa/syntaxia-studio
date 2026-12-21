@@ -272,6 +272,9 @@ const en = {
   playgroundDiagnosticsAria: 'Runtime feedback',
   shortcutRun: 'Run program',
   typesSectionTitle: 'Custom types',
+  typesShowMore: 'Show more ({shown} of {total})',
+  typesWindowNote:
+    'Showing {shown} of {total} to keep the designer fast. Load more as needed.',
   typesSectionHint:
     'Define structs, enums and unions for your language. They become types you can use in programs.',
   addStruct: 'Add struct',
@@ -796,6 +799,9 @@ export const fa: Record<MessageKey, string> = {
   playgroundDiagnosticsAria: 'بازخورد اجرا',
   shortcutRun: 'اجرای برنامه',
   typesSectionTitle: 'نوع‌های سفارشی',
+  typesShowMore: 'نمایش بیشتر ({shown} از {total})',
+  typesWindowNote:
+    'برای سریع ماندن طراح، {shown} مورد از {total} نمایش داده می‌شود. هرچه لازم داشتی بارگذاری کن.',
   typesSectionHint:
     'ساختارها، شمارشی‌ها و اتحادها را برای زبانت تعریف کن تا در برنامه‌ها به‌عنوان نوع استفاده شوند.',
   addStruct: 'افزودن ساختار',

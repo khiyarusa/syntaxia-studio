@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 14 (AI Copilot)
+# Capability Matrix — Stage 15 (Performance Hardening)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -72,7 +72,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Web export panel | ✅ **Export web widget** with busy/success/diagnostics/wasm size/paths/compiler output | ❌ honest capability notice (share/embed still work) | Desktop-only compilation; browser never shows dead buttons |
 | Native/WASM file/network built-ins | ❌ friendly E8001 compile diagnostic | ❌ | Wasm shares the same E8001 gate; arrives with stdlib/security stages (08/16) |
 | Nested function declarations in native builds | ❌ friendly E8004 diagnostic | ❌ | Top-level functions supported; hoisting planned later |
-| Benchmarks vs Python/JS published honestly (loops/recursion/strings) | ✅ Linux baseline in BENCHMARKS.md incl. loop loss to Node | n/a | Full Windows suite/regression gates Stage 15/19 |
+| Native unboxed numeric fast path (pure numeric programs; exact fallback otherwise) | ✅ f64 Rust for numbers/+ - */comparisons/bool/let/if/while/numeric functions; 107× Python loops | n/a | Semantics/errors preserved by falling back for strings/lists/maps/builtins/division/truthy-number |
+| Benchmarks vs Python/JS published honestly (loops/recursion/strings/JSON) | ✅ Stage 15 Linux baseline in BENCHMARKS.md; all four win vs Python and Node | n/a | CI budgets gate loops ≥50×, recursion ≥10×, strings/json ≥2×, binaries ≤2 MB |
+| Small playground program < 100 ms | ✅ Rust test median < 100 ms | ✅ Vitest browser interpreter median < 100 ms | Typical loop program |
+| 5,000-block language smoothness | ✅ validation < 250 ms; reducer update < 50 ms; Custom Types list windowed (40 DOM blocks + Show more) | ✅ same | Actual 60 fps Windows profiling not automated yet |
+| Cold start < 1.5 s | ⚠️ Windows Tauri executable timing remains Stage 17 release evidence | ✅ Playwright browser preview interactive welcome < 1.5 s | Measured in CI E2E |
+| Full suites (HTTP server, file IO, sorting, hash maps) + Windows native timings | ❌ future Stage 16/17/19 | n/a | Requires stdlib file/network/collections caps; documented |
 | Type system not yet supported | classes/async runtime objects, generic custom types, first-class closures, flow-sensitive narrowing | same | Documented; Stage 18/08 extend language features |
 | Execution features not yet supported | lists/maps read-only indexing, no closures/first-class functions, no class objects, bare `return` yields null | same | Documented clearly; later stages extend |
 | Canvas zoom, minimap, snap guides | ❌ deferred (documented, no fake controls) | ❌ deferred | Visual block canvas work; tracked here until its dedicated increment |

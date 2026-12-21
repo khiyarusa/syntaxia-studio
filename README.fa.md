@@ -7,10 +7,27 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۱۴ · دستیار آفلاین ✅
+## وضعیت — مرحلهٔ ۱۵ · سخت‌سازی کارایی ✅
 
-مرحله‌های ۰۰ تا ۱۴ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۱۵ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **سخت‌سازی کارایی (مرحلهٔ ۱۵)**: تولید کد بومی حالا **مسیر سریع عددی بدون
+  جعبه‌بندی** دارد برای برنامه‌های صرفاً عددی (عدد، `+ - *`، مقایسه‌های عددی،
+  منطق بولی، `let`/انتساب، `print` عددی، `if`، `while` و تابع‌های عددی سطح بالا
+  با بازگشت در همهٔ مسیرها)؛ بقیهٔ برنامه‌ها به ران‌تایم پویا برمی‌گردند تا
+  خطاها و معناشناسی دقیق بماند. بنچمارک‌های منتشرشده (`BENCHMARKS.md`) حالا
+  **حلقه ۴٫۱۸ میلی‌ثانیه در برابر Python 449.5 (۱۰۷ برابر) و Node 61.9
+  (۱۵ برابر)** — تبدیل باخت مرحلهٔ ۰۶ به برد — بازگشت ۳٫۲۱ (۲۶ برابر Python)،
+  رشته ۳٫۹۰ (۷٫۶ برابر) و بنچمارک جدید تجزیهٔ JSON ۲٫۸۰ (۱۳٫۳ برابر) را نشان
+  می‌دهند. **بودجه‌های کارایی CI** (`benchmarks/check_budgets.py`) حلقه ≥۵۰ برابر
+  Python، بازگشت ≥۱۰ برابر، رشته/JSON ≥۲ برابر و باینری ≤۲ مگابایت را دروازه‌بندی
+  می‌کند؛ آزمون‌های Rust اجرای برنامهٔ کوچک <۱۰۰ms و اعتبارسنجی ۵۰۰۰ بلاک
+  <۲۵۰ms را تضمین می‌کنند؛ Vitest مفسر مرورگر <۱۰۰ms، بودجه‌های اعتبارسنجی/
+  reducer پروژهٔ بزرگ و فهرست پنجره‌ای نوع‌های سفارشی (۴۰ از ۵۰۰۰ گره DOM با
+  «نمایش بیشتر») را بررسی می‌کند؛ Playwright شروع سرد <۱٫۵ ثانیه تا خوش‌آمد
+  تعاملی را دروازه‌بندی می‌کند. زمان‌های بومی ویندوز و مجموعه‌های بزرگ‌تر
+  HTTP/فایل/مرتب‌سازی/نگاشت صادقانه به شواهد مرحلهٔ ۱۷/۱۹ موکول شده‌اند.
 
 - **دستیار آفلاین (مرحلهٔ ۱۴)**: پنجرهٔ اختیاری **دستیار** در نوار بالا (انگلیسی:
   Copilot) که کاملاً روی دستگاه اجرا می‌شود؛ بدون شبکه، کلید یا آمارگیری و با
@@ -250,19 +267,19 @@
 
 | ویرایشگر انگلیسی (دستیار مرحلهٔ ۱۴) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-14-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-14-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-15-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-15-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-14-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-14-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-15-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-15-editor-dark-en.png) |
 | **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
-| ![پنجرهٔ اشتراک](docs/screenshots/stage-14-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-14-embed-widget-fa.png) |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-15-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-15-embed-widget-fa.png) |
 | **گالری اجتماع** | **گالری اجتماع (فارسی، راست‌به‌چپ)** |
-| ![گالری](docs/screenshots/stage-14-gallery-en.png) | ![گالری فارسی](docs/screenshots/stage-14-gallery-fa.png) |
+| ![گالری](docs/screenshots/stage-15-gallery-en.png) | ![گالری فارسی](docs/screenshots/stage-15-gallery-fa.png) |
 | **کتابخانه‌های کد** | **کتابخانه‌های کد (فارسی، راست‌به‌چپ)** |
-| ![بسته‌ها](docs/screenshots/stage-14-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-14-packages-fa.png) |
+| ![بسته‌ها](docs/screenshots/stage-15-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-15-packages-fa.png) |
 | **راهنمای مستندات** | **راهنمای مستندات (فارسی، راست‌به‌چپ)** |
-| ![راهنمای مستندات](docs/screenshots/stage-14-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-14-docs-guide-fa.png) |
+| ![راهنمای مستندات](docs/screenshots/stage-15-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-15-docs-guide-fa.png) |
 | **بسته‌های کتابخانه** | **پنل افزونهٔ VS Code** |
-| ![پنل بسته‌ها](docs/screenshots/stage-14-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-14-vscode-panel-en.png) |
+| ![پنل بسته‌ها](docs/screenshots/stage-15-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-15-vscode-panel-en.png) |
 
 تصاویر مراحل قبلی (`stage-00-*` تا `stage-13-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
@@ -283,14 +300,15 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۷۰ آزمون Vitest
-npm run test:e2e                          # ۳۱ جریان Playwright
+npm test                                  # ۲۷۳ آزمون Vitest
+npm run test:e2e                          # ۳۲ جریان Playwright
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
 cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
+python3 benchmarks/check_budgets.py      # بودجه‌های کارایی
 cargo run -p syntaxia-vscode --bin syntaxia-extension -- --template salam --out /tmp/salam-vscode
 cargo run -p syntaxia-docs --bin syntaxia-docs -- --template salam --out /tmp/salam-docs
 npm run tauri build                       # خروجی اجرایی و نصب‌کنندهٔ NSIS

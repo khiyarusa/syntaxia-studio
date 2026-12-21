@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Stage 15 — Performance Hardening
+- Added native unboxed numeric fast path (`fast_numeric.rs`): pure numeric
+  programs (numbers, `+ - *`, comparisons, boolean logic, let/assignment,
+  numeric print, if/while, numeric functions) compile to direct `f64` Rust;
+  everything else falls back to the exact dynamic runtime. Loops benchmark went
+  from 141 ms (loss to Node) to 4.18 ms (107× Python, 15× Node); recursion 3.21
+  ms (26× Python); strings 3.90 ms; new JSON parse suite 2.80 ms (13× Python).
+- Added CI performance budgets `benchmarks/check_budgets.py` (loops ≥50×,
+  recursion ≥10×, strings/json ≥2×, binaries ≤2 MB) wired into Ubuntu CI;
+  Rust/Rust-IR performance tests (<100 ms small program, <250 ms 5,000-block
+  validation); `src/performance.test.tsx` (browser interpreter <100 ms,
+  validation/reducer budgets, windowed custom types); Playwright cold-start
+  budget (<1.5 s).
+- Added windowed rendering to `TypesEditor` (40 blocks per kind with localized
+  hint + Show more), refreshed BENCHMARKS.md Stage 15 baseline with honest gaps,
+  README/FA, capability matrix, design system, development guide, decisions
+  D-0042/D-0043, stage-15 screenshots/test counts (273 Vitest, 32 Playwright).
+
 ### Stage 14 — AI Copilot
 - Added optional **Offline copilot** (`src/copilot.ts` + `CopilotDialog`,
   top-bar Copilot button in editor): deterministic, no network/keys/telemetry,

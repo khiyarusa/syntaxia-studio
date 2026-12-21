@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { TypeDefinitions } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 
@@ -19,8 +20,34 @@ function uniqueName(base: string, taken: Set<string>): string {
   return `${base}X`;
 }
 
+const VISIBLE_STEP = 40;
+
 export function TypesEditor({ types, onChange }: TypesEditorProps) {
-  const { t } = useI18n();
+  const { t, formatNumber } = useI18n();
+  const [limits, setLimits] = useState({ structs: VISIBLE_STEP, enums: VISIBLE_STEP, unions: VISIBLE_STEP });
+  const showMore = (kind: 'structs' | 'enums' | 'unions') => {
+    setLimits((current) => ({ ...current, [kind]: current[kind] + VISIBLE_STEP }));
+  };
+  const moreButton = (kind: 'structs' | 'enums' | 'unions', total: number) => {
+    if (total <= limits[kind]) return null;
+    const shown = Math.min(limits[kind], total);
+    return (
+      <div className="types-window-controls">
+        <p className="field-hint">
+          {t('typesWindowNote', {
+            shown: formatNumber(shown),
+            total: formatNumber(total),
+          })}
+        </p>
+        <button type="button" className="btn btn-secondary btn-small" onClick={() => showMore(kind)}>
+          {t('typesShowMore', {
+            shown: formatNumber(shown),
+            total: formatNumber(total),
+          })}
+        </button>
+      </div>
+    );
+  };
   const takenNames = new Set(
     [...types.structs, ...types.enums, ...types.unions].map((item) => item.name),
   );
@@ -63,7 +90,7 @@ export function TypesEditor({ types, onChange }: TypesEditorProps) {
 
       {isEmpty && <p className="types-empty">{t('noCustomTypes')}</p>}
 
-      {types.structs.map((item, si) => (
+      {types.structs.slice(0, limits.structs).map((item, si) => (
         <div className="type-block" key={`struct-${si}`}>
           <div className="type-block__head">
             <span className="type-kind-chip">{t('structLabel')}</span>
@@ -187,7 +214,9 @@ export function TypesEditor({ types, onChange }: TypesEditorProps) {
         </div>
       ))}
 
-      {types.enums.map((item, ei) => (
+      {moreButton('structs', types.structs.length)}
+
+      {types.enums.slice(0, limits.enums).map((item, ei) => (
         <div className="type-block" key={`enum-${ei}`}>
           <div className="type-block__head">
             <span className="type-kind-chip">{t('enumLabel')}</span>
@@ -240,7 +269,9 @@ export function TypesEditor({ types, onChange }: TypesEditorProps) {
         </div>
       ))}
 
-      {types.unions.map((item, ui) => (
+      {moreButton('enums', types.enums.length)}
+
+      {types.unions.slice(0, limits.unions).map((item, ui) => (
         <div className="type-block" key={`union-${ui}`}>
           <div className="type-block__head">
             <span className="type-kind-chip">{t('unionLabel')}</span>
@@ -304,6 +335,7 @@ export function TypesEditor({ types, onChange }: TypesEditorProps) {
           + {t('addUnion')}
         </button>
       </div>
+      {moreButton('unions', types.unions.length)}
     </div>
   );
 }

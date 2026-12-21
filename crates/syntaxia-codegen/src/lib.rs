@@ -16,6 +16,8 @@ use syntaxia_compiler::{parse_program, Expr, MapEntry, Statement};
 use syntaxia_ir::{LanguageDefinition, LocalizedText};
 use syntaxia_types::{check_program, TypeDiagnostic};
 
+mod fast_numeric;
+
 const RUNTIME_TEMPLATE: &str = include_str!("runtime_template.txt");
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -103,6 +105,15 @@ pub fn generate_rust(language: &LanguageDefinition, source: &str) -> CodegenOutp
                 .into_iter()
                 .map(from_type_diagnostic)
                 .collect(),
+        };
+    }
+    if let Some(fast) =
+        fast_numeric::generate(language, &parsed.program.statements, RUNTIME_TEMPLATE)
+    {
+        return CodegenOutput {
+            ok: true,
+            code: fast,
+            diagnostics: Vec::new(),
         };
     }
     let mut generator = Generator::new(language, Target::Native);

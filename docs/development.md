@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (31 flows) writes fresh Stage 14 screenshots to
+The Playwright suite (32 flows) writes fresh Stage 15 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages, gallery and copilot screens. Vitest runs 270 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages, gallery and copilot screens. Vitest runs 273 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -305,6 +305,34 @@ keyword/review/intent/answer behavior), 2 App tests (keyword apply, example
 insert, live binding demo, chat review, parse error explanation, E1005 one-click
 fix) and Playwright Stage 14 flow (EN + FA, axe, screenshots). Cloud providers
 are intentionally not wired (documented in capability matrix).
+
+### Performance hardening (Stage 15)
+
+Native codegen (`crates/syntaxia-codegen/src/fast_numeric.rs`) detects pure
+numeric programs before the general dynamic generator: numbers, `+ - *`, numeric
+comparisons `== != < <= > >=`, boolean `and/or/not`, top-level `let` (no nested
+lets), assignment to declared numeric variables, numeric `print`, `if`, `while`
+with boolean conditions, and top-level numeric functions (all parameters
+numeric, all paths return via final `return` or returning if/else) with numeric
+calls. Qualifying programs emit direct `f64` Rust (`// Fast numeric path`) with
+no `Value` boxing or `Result` checks; anything else (strings incl. `+` text,
+lists, maps, builtins, `/` `%`, truthy-number conditions, nested lets, unknown
+names/arity, nested functions) falls back to the dynamic generator so
+diagnostics and runtime errors are unchanged. Tests cover fast-path loops/fib
+matching interpreter outputs, fallback for division/strings/truthiness/unknown
+functions, and golden `salam_hello.rs` stays on the dynamic path. Benchmarks:
+`benchmarks/run.py` now includes `json_parse` and writes `BENCHMARKS.md`;
+`benchmarks/check_budgets.py` gates loops ≥50× Python, recursion ≥10×,
+strings/json ≥2× and ≤2 MB binaries; `.github/workflows/ci.yml` runs it on
+Ubuntu. Performance tests: `crates/syntaxia-interpreter/tests/performance.rs`
+(small program median <100 ms), `crates/syntaxia-ir/tests/performance.rs`
+(validate 5,000-block language <250 ms), `src/performance.test.tsx` (browser
+interpreter <100 ms, validation <250 ms, reducer update <50 ms, windowed
+TypesEditor renders 40 then 80 blocks for 5,000 structs) and Playwright cold
+start <1.5 s. `TypesEditor` windows each kind to 40 visible blocks with a
+“Show more (X of Y)” button and a localized hint. Honest gaps (Windows native
+timings, HTTP/file/sort/map suites, Tauri exe start timing, 60 fps profiling)
+are documented in BENCHMARKS.md and the capability matrix.
 
 ### Type system semantics (Stage 05)
 

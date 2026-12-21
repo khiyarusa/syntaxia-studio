@@ -192,3 +192,70 @@ fn size_optimization_builds_a_small_runnable_executable() {
         "unexpected binary size {size}"
     );
 }
+
+#[test]
+fn numeric_fast_path_matches_interpreter_and_is_used_for_loops() {
+    let pixel = template("pixel");
+    let source = "let i = 0\nlet total = 0\nrepeat i < 2000 {\n  total = total + i\n  i = i + 1\n}\ndraw(total)\n";
+    let generated = generate_rust(&pixel, source);
+    assert!(generated.ok, "{:?}", generated.diagnostics);
+    assert!(
+        generated.code.contains("Fast numeric path"),
+        "fast path should engage"
+    );
+    let interpreted = syntaxia_interpreter::run_program(
+        &pixel,
+        source,
+        syntaxia_interpreter::RunOptions {
+            max_steps: 100_000,
+            ..Default::default()
+        },
+    );
+    assert!(interpreted.ok);
+    let dir = TempDir::new().unwrap();
+    let built = build_native(&pixel, source, dir.path(), OptimizationLevel::Release);
+    assert!(
+        built.ok,
+        "{:?} {:?}",
+        built.diagnostics, built.compiler_output
+    );
+    let (success, stdout, stderr) = run_native(&built);
+    assert!(success, "{stderr}");
+    assert_eq!(stdout, format!("{}\n", interpreted.output.join("\n")));
+
+    let fib = "def fib(n) {\n  if n < 2 {\n    give n\n  } else {\n    give fib(n - 1) + fib(n - 2)\n  }\n}\ndraw(fib(12))\n";
+    let fib_generated = generate_rust(&pixel, fib);
+    assert!(fib_generated.ok, "{:?}", fib_generated.diagnostics);
+    assert!(fib_generated.code.contains("Fast numeric path"));
+    let fib_built = build_native(
+        &pixel,
+        fib,
+        &dir.path().join("fib"),
+        OptimizationLevel::Release,
+    );
+    assert!(
+        fib_built.ok,
+        "{:?} {:?}",
+        fib_built.diagnostics, fib_built.compiler_output
+    );
+    let (success, stdout, _stderr) = run_native(&fib_built);
+    assert!(success);
+    assert_eq!(stdout, "144\n");
+}
+
+#[test]
+fn numeric_fast_path_falls_back_for_division_and_non_numeric_features() {
+    let pixel = template("pixel");
+    let division = generate_rust(&pixel, "draw(10 / 2)\n");
+    assert!(division.ok, "{:?}", division.diagnostics);
+    assert!(!division.code.contains("Fast numeric path"));
+    let strings = generate_rust(&pixel, "draw(\"hello\")\n");
+    assert!(strings.ok);
+    assert!(!strings.code.contains("Fast numeric path"));
+    let truthy_number = generate_rust(&pixel, "let x = 1\nif x {\n  draw(7)\n}\n");
+    assert!(truthy_number.ok, "{:?}", truthy_number.diagnostics);
+    assert!(!truthy_number.code.contains("Fast numeric path"));
+    let unknown = generate_rust(&pixel, "draw(missing(1))\n");
+    assert!(!unknown.ok);
+    assert!(unknown.diagnostics.iter().any(|d| d.code == "E8003"));
+}
