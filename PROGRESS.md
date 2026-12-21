@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **16 / 20** (Stages 00–15 complete; Milestone 3 reached)
-- Current stage: **Stage 16 · Security Hardening** (next)
+- Completed stages: **17 / 20** (Stages 00–16 complete; Milestone 3 reached)
+- Current stage: **Stage 17 · Windows Release** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -2055,7 +2055,93 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 16 · Security Hardening — next
+## Stage 16 · Security Hardening — ✅ Complete (2026-12-21)
 
-Not yet started. Will harden sandboxing, permissions, CSP, dependency/package
-security, input validation and red-team tests per matching docs/stage.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50907991129>
+- Commits verified: `8b536fe` series.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  273 Vitest tests, build, **Security policy checks** step passing, Rust
+  fmt/clippy, eight-crate tests, performance budgets, 32 Playwright flows,
+  fresh stage-16 screenshots.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests incl.
+  sandbox security tests, Tauri exe + NSIS installer.
+
+### What was built
+
+- **Sandbox hardening** (`crates/syntaxia-interpreter/src/host.rs`):
+  `resolve_relative` rejects NUL, colon (ADS/drive), leading `/` or `\\`,
+  non-Normal components and Windows reserved device names (CON/PRN/AUX/NUL/
+  COM1–9/LPT1–9, case-insensitive, extensions ignored) while allowing Unicode/
+  Persian names; canonical-root checks block symlink file/dir escapes for reads
+  and writes; 1 MB limits enforced. New `tests/security.rs` covers traversal,
+  absolute/UNC/drive/ADS/NUL/reserved names, outside files untouched, symlink
+  file/dir escapes, permission denial, size boundaries, network unavailable and
+  Persian file names.
+- **Supply-chain scanning**: Rust + TS `containsBidiControls` and package warning
+  `W1103` for hidden bidirectional control characters across source/example/
+  names/descriptions/author/function metadata (Persian ZWNJ/ZWJ allowed);
+  W1101 and W1103 both require explicit consent to install; shared fixtures add
+  `edge-bidi` blocked/allowed cases; PackagesPanel shows a distinct hidden-text-
+  controls consent label; gallery bundle import rejects any entry JSON with
+  bidi controls before parse/validation with bilingual errors (tested).
+- **CSP/capabilities/CI policy**: Tauri production CSP adds `object-src 'none'`,
+  `base-uri 'none'`, `frame-src 'none'`, `worker-src 'none'`, `media-src
+  'none'`, `form-action 'self'` while keeping self-only scripts, no
+  unsafe-eval, IPC-only connect; capabilities remain `core:default`. New
+  `scripts/security_checks.py` runs in Ubuntu CI after build: validates CSP
+  directives/remote origins/unsafe-eval, capability allowlist, built HTML
+  remote assets/inline scripts/frames, tracked secret patterns (private keys,
+  GitHub/AWS/OpenAI tokens) and absence of tracked `.env`.
+- **Docs/tests**: `SECURITY.md` rewritten + new `docs/security.md` threat table,
+  guarantees, limits and reproduction; README/FA, capability matrix, design
+  system, development guide, CHANGELOG, D-0044/D-0045; refreshed stage-16
+  screenshots; no new dependencies/secrets.
+
+### Self-review highlights
+
+- **bug-hunter**: fixed a clippy `needless_borrows`/`unnecessary_to_owned`
+  error in the new symlink test; verified fixture parity for bidi block/allow
+  and gallery rejection; checked no false positive for Persian ZWNJ.
+- **security-auditor**: hostile path tests confirm outside files untouched;
+  static scans are consent-gated review aids, runtime permissions remain;
+  honest gaps (no package signatures/AV, style-src unsafe-inline for React,
+  signed updates/clean-VM audit Stage 17) recorded.
+- **CI**: policy checks green locally and in Ubuntu CI; secret scan covers 324+
+  tracked text files with zero findings.
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Packages (security consent) | ![Packages EN](docs/screenshots/stage-16-packages-en.png) | ![Packages FA](docs/screenshots/stage-16-packages-fa.png) |
+| Gallery / copilot | ![Gallery EN](docs/screenshots/stage-16-gallery-en.png) | ![Copilot FA](docs/screenshots/stage-16-copilot-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs sandbox
+  security tests, builds exe + installer; manual clean-VM audit remains Stage 17
+  release evidence.
+- [x] Automated tests pass and CI is green (run above), including Security
+  policy checks step.
+- [x] Docs and runnable examples updated (security.md, SECURITY.md, README/FA,
+  capability matrix, guides, decisions, fixtures).
+- [x] Persian RTL and accessibility checked (Persian ZWNJ allowed, packages/
+  gallery tests and axe flows green, refreshed screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Package/uploads signing/AV services and signed auto-updates require owner
+  keys/infrastructure (Stage 17 release evidence; never store secrets in repo).
+- style-src keeps 'unsafe-inline' for React style props; scripts remain
+  self-only/no unsafe-eval.
+- Real HTTP networking remains intentionally unavailable offline.
+
+---
+
+## Stage 17 · Windows Release — next
+
+Not yet started. Will prepare release artifacts, versioning/changelog/checksum
+manifests, installer/release docs and release quality gates per matching docs.
