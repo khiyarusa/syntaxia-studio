@@ -7,12 +7,27 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۱۰ · سازندهٔ مستندات و نمونه‌ها ✅
+## وضعیت — مرحلهٔ ۱۱ · مدیر بسته ✅
 
-مرحله‌های ۰۰ تا ۱۰ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۱۱ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
 
-- **سازندهٔ مستندات و نمونه‌ها**: کریت جدید `syntaxia-docs` مستندات دوزبانه
+- **مدیر بستهٔ آفلاین**: کریت جدید `syntaxia-packages` و آینهٔ TS
+  (`src/packages.ts`، قفل‌شده با ۱۴ آزمون مشترک) کتابخانه‌های کمکی نوشته‌شده با
+  زبان کاربر را مدیریت می‌کنند: فهرست `PackageManifest` در
+  `examples/packages/registry.json` (بسته‌های سلام/پیکسل/هسته)، شرط‌های نسخه
+  (`*`، دقیق، `^`، `~`، `>=`، `<=`، `>`، `<`)، حل وابستگی به ترتیب وابسته‌ها با
+  تشخیص چرخه/گم‌شده/تضاد (E1101–E1106)، نصب تکرارپذیر، فایل قفل اتمیک
+  (`packages/lock.json` در دسکتاپ، localStorage در مرورگر)، محافظت از حذف
+  وابستگی‌های موردنیاز و بازبینی امنیتی ایستا (`W1101` کمک‌کننده‌های فایل/شبکه
+  نیازمند تأیید صریح کاربر، `W1102` هشدار منبع بزرگ). فرمان‌های ۱۵ تا ۱۷ تauri:
+  `list_packages`، `install_package`، `uninstall_package`. کارت جدید
+  **کتابخانه‌های کد** با نصب/حذف، توضیح و تابع‌های دوزبانه، چک‌باکس تأیید
+  امنیتی، **امتحان نمونه** با خروجی زنده و **درج کمک‌کننده‌ها** در زمین بازی
+  (واگردپذیر/ذخیرهٔ خودکار)، حالت خالی دوستانه، انگلیسی/فارسی و سازگار با axe.
+- **مستندات مرتبط**: [`docs/packages.md`](docs/packages.md).
+
+- **سازندهٔ مستندات و نمونه‌ها (مرحلهٔ ۱۰)**: کریت جدید `syntaxia-docs` مستندات دوزبانه
   (انگلیسی + فارسی) را از IR و یک **دفترچهٔ اجرایی** می‌سازد که نمونه‌هایش هنگام
   ساخت با تجزیه‌گر، بررسی نوع (در حالت‌های غیرپویا) و مفسر آزمایش می‌شوند تا
   مستندات هرگز کهنه نشوند. خروجی در `<slug>-docs/` شامل README، شروع کار،
@@ -184,24 +199,27 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (کارت مستندات مرحلهٔ ۱۰) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (بسته‌های کتابخانه مرحلهٔ ۱۱) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-10-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-10-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-11-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-11-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-10-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-10-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-11-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-11-editor-dark-en.png) |
 | **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
-| ![پنجرهٔ اشتراک](docs/screenshots/stage-10-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-10-embed-widget-fa.png) |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-11-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-11-embed-widget-fa.png) |
+| **کتابخانه‌های کد** | **کتابخانه‌های کد (فارسی، راست‌به‌چپ)** |
+| ![بسته‌ها](docs/screenshots/stage-11-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-11-packages-fa.png) |
 | **راهنمای مستندات** | **راهنمای مستندات (فارسی، راست‌به‌چپ)** |
-| ![راهنمای مستندات](docs/screenshots/stage-10-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-10-docs-guide-fa.png) |
+| ![راهنمای مستندات](docs/screenshots/stage-11-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-11-docs-guide-fa.png) |
 | **بسته‌های کتابخانه** | **پنل افزونهٔ VS Code** |
-| ![پنل بسته‌ها](docs/screenshots/stage-10-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-10-vscode-panel-en.png) |
+| ![پنل بسته‌ها](docs/screenshots/stage-11-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-11-vscode-panel-en.png) |
 
-تصاویر مراحل قبلی (`stage-00-*` تا `stage-09-*`) در `docs/screenshots/` باقی
+تصاویر مراحل قبلی (`stage-00-*` تا `stage-10-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
 تفاوت قابلیت‌ها در [`docs/capability-matrix.md`](docs/capability-matrix.md).
 مرجع کتابخانهٔ استاندارد: [`docs/stdlib.md`](docs/stdlib.md).
 مرجع سازندهٔ VS Code: [`docs/vscode.md`](docs/vscode.md).
 مرجع سازندهٔ مستندات: [`docs/docs-generator.md`](docs/docs-generator.md).
+مرجع مدیر بسته: [`docs/packages.md`](docs/packages.md).
 
 ## شروع سریع
 
@@ -212,10 +230,10 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۴۶ آزمون Vitest
-npm run test:e2e                          # ۲۶ جریان Playwright
+npm test                                  # ۲۵۲ آزمون Vitest
+npm run test:e2e                          # ۲۸ جریان Playwright
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo

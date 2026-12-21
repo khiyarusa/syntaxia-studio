@@ -697,3 +697,63 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 13/14 could add richer interactive tutorials or generated
   screenshots; HTML site could gain a search index if docs grow beyond one page.
 
+## D-0034 — Offline bundled package catalog with Rust/TS resolver parity (Stage 11)
+
+- **Context:** docs/12 requires a package manager for libraries written in user
+  languages with versioning and security scanning, plus docs/examples/tests,
+  while the product must work offline on Windows without accounts or secrets.
+- **Options:** (a) remote registry HTTP downloads with auth; (b) directories of
+  code with no manifest/version/security; (c) add `crates/syntaxia-packages`
+  with a bundled catalog (`examples/packages/registry.json`), semver resolver,
+  lockfile and static security scan, mirrored in TS for browser preview and
+  locked by shared fixtures.
+- **Decision:** (c). Packages are bilingual manifest JSON with `id`, semver
+  `version`, `languageId`, dependencies (`constraint`), `functions`, `source`
+  (top-level function declarations in the target language) and `example`.
+  `resolve_install` resolves dependency-first, detects cycles/missing/version
+  conflicts (E1101–E1106), is idempotent and preserves existing installed
+  entries; lockfile `{formatVersion:1, packages:[{id,version}]}` sorted by id is
+  written atomically to app-data `packages/lock.json` (desktop) or localStorage
+  key `syntaxia.studio.v1.packages` (browser). Security scan flags `fetch(`,
+  `readFile(`, `writeFile(` sources as `W1101` and blocks install unless the user
+  explicitly opts in after review; sources >20 KB get `W1102`. Tauri commands
+  15–17 (`list_packages`, `install_package`, `uninstall_package`) wrap tested
+  inner functions; browser returns same result structures. Shared fixtures
+  `package-cases.json` (14 cases) run in Rust and TS; package examples are
+  executed with combined installed sources by both interpreters' tests.
+- **Consequences:** Fully offline, deterministic and safe-by-default; no remote
+  downloads/accounts. Catalog is bundled; custom user languages without bundled
+  packages show a friendly empty state. Static pattern scanning is a review aid,
+  not a sandbox; runtime permission prompts still guard file/network helpers.
+- **Revisit:** Stage 12 gallery adds offline-first community sharing/import of
+  packages/languages; Stage 16 can extend scanning and signing.
+
+## D-0035 — Package UI: Try example and Insert helpers instead of implicit injection (Stage 11)
+
+- **Context:** Packages contain top-level function declarations for the target
+  language; automatically prepending hidden code on every run would surprise
+  users and break the rule that visible workspace state is the source of truth.
+- **Options:** (a) silently inject all installed packages into every playground
+  run; (b) require manual file imports (no module system yet); (c) provide
+  explicit **Try example** (combined installed sources + package source +
+  example run through the active bridge with live output) and **Insert helpers**
+  (prepend installed sources into the playground editor as an undoable,
+  autosaved edit).
+- **Decision:** (c). The **Library packages** card (FA کتابخانه‌های کد) lists
+  packages for the current language with install/uninstall, dependency and
+  function details, a gold-tinted security panel and explicit consent checkbox
+  for W1101 packages, **Try example** via `combined_example_source`, and
+  **Insert helpers** dispatching `setPlaygroundCode` with undo/autosave.
+  Uninstall protection surfaces E1105 with dependent names; successful removes
+  update installed state and drop stale example output. Storage failures E1109
+  leave state unchanged. Browser and desktop share the same UX through bridge
+  methods; Playwright covers install/live output/reload persistence/E1105/Persian
+  RTL/sensitive opt-in with axe scans.
+- **Consequences:** No hidden code execution in user programs; beginners get
+  one-click runnable examples and can insert helpers with a visible, undoable
+  edit; experts can inspect source/functions and dependency constraints.
+  Packages target starter language ids; there is no import syntax yet.
+- **Revisit:** Stage 18 advanced language features could add module/import
+  syntax and then enable opt-in automatic imports; Stage 12 gallery can share
+  package catalogs.
+

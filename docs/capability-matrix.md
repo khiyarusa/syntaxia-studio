@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 10 (Docs & Examples Generator)
+# Capability Matrix — Stage 11 (Package Manager)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -46,6 +46,11 @@ UI so no capability is silently different. Future stages expand this table.
 | Offline HTML docs site | ✅ Single-file white-gold `index.html` with EN + Persian RTL, dark mode, escaped text, no remote assets/scripts | n/a | Subtle CSS animation with prefers-reduced-motion; no JS required |
 | Docs folder export | ✅ via IPC `export_docs`; validation refusal; paths/counts/elapsed shown | ❌ honest notice (E9100 if called); in-app tabs still work | Browser never shows fake export button |
 | Free-form/prose docs or video tutorials | ❌ template-generated prose from IR/registry | same | Honest limit; AI prose can come in Stage 14 |
+| Offline package catalog + install/uninstall (libraries written in user languages) | ✅ via IPC `list_packages`, `install_package`, `uninstall_package`; atomic lockfile in app-data `packages/` | ✅ TS mirror + localStorage lock; same 14 shared fixtures | Bundled catalog `examples/packages/registry.json` (Salam/Pixel/Core); packages target starter language ids |
+| Semver constraints + dependency resolution | ✅ `*`, exact, `^`, `~`, `>=`, `<=`, `>`, `<`; dependency-first; cycle/missing/conflict diagnostics E1101–E1106 | ✅ locked by fixtures | Idempotent installs; uninstall blocked for dependents E1105 |
+| Security scanning + explicit opt-in | ✅ W1101 file/network helpers block install until reviewed checkbox; W1102 large source warning; E1109 storage error | ✅ same | Static pattern scan; runtime permission prompts still apply |
+| Package UI: Try example + Insert helpers | ✅ installed sources + example run through active bridge with live output; insert prepends source to playground (undoable/autosaved) | ✅ | Friendly empty state for languages with no packages |
+| Remote package registry / publishing | ❌ offline bundled catalog only | ❌ | Stage 12 gallery covers community discovery offline-first; no accounts/network required |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |

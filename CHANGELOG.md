@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Stage 11 — Package Manager
+- Added `crates/syntaxia-packages`: package manifest catalog
+  (`examples/packages/registry.json`), semver constraint matching, dependency-
+  first resolver with cycle/missing/conflict diagnostics (E1101–E1106), static
+  security scanning (`W1101` file/network helper opt-in, `W1102` large source),
+  uninstall protection for dependents (`E1105`), sorted lockfile atomic
+  read/write and combined example sources.
+- Added TS mirror `src/packages.ts` (localStorage lock, browser bridge methods)
+  locked by 14 shared fixtures in `examples/fixtures/package-cases.json` plus
+  edge registry; Rust/TS tests run every catalog example with combined sources
+  through the interpreter.
+- Added 15th–17th Tauri IPC commands `list_packages`, `install_package`,
+  `uninstall_package` (app-data `packages/lock.json`, `E1109` storage errors)
+  with Windows CI command test.
+- Added **Library packages** card (EN/FA, axe) with install/uninstall,
+  bilingual functions/descriptions, security consent checkbox, Try example live
+  output, Insert helpers into playground (undoable/autosaved), friendly empty
+  states; 2 App tests, 2 Playwright flows (28 total), stage-11 screenshots;
+  docs/packages.md, README/FA, capability matrix, design system, development
+  guide, decisions D-0034/D-0035; CI now lints/tests `syntaxia-packages`.
+
 ### Stage 10 — Docs & Examples Generator
 - Added `crates/syntaxia-docs`: adaptive runnable examples generated from the
   IR (keywords, braces/indentation, strict annotations, operators, packs) and

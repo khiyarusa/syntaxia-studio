@@ -245,6 +245,22 @@ code-word language, nine words) and **Design choices**:
   each with **Run example** and live output/error region. All EN/FA and
   axe-scanned including RTL layout.
 
+## Library packages card (Stage 11)
+
+- **Library packages** card (FA: کتابخانه‌های کد) below Library packs: responsive
+  grid of package cards on warm surfaces; installed cards get a gold border and
+  soft shadow plus a green **Installed** pill; version badge is monospace.
+- Each card: bilingual name/description, author/license meta, dependency text,
+  functions details expander with monospace signatures and bilingual summaries,
+  gold-tinted security panel for warnings with an explicit consent checkbox
+  (“I reviewed the source — allow file and network helpers”), and action row
+  (**Install** primary / **Try example** primary + **Insert helpers** +
+  **Uninstall** secondary, busy labels, disabled states).
+- Diagnostics reuse rose diagnostic cards with code chips (`E1105`, `W1101`,
+  etc.) and bilingual messages; Try example output uses the docs output card
+  with live region; empty state uses the playground empty hint. All EN/FA,
+  axe-scanned, with list/tabular text not relying on color alone.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

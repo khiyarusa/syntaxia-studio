@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (26 flows) writes fresh Stage 10 screenshots to
+The Playwright suite (28 flows) writes fresh Stage 11 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel and docs screens. Vitest runs 246 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs and packages screens. Vitest runs 252 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -205,6 +205,32 @@ highlighted), operators/features and enabled packs from `PACKS`. Tests
 `src/docs.test.ts` compare Salam sources/outputs to the Rust golden files and
 run every template's examples through `runProgramLocal`/`checkTypesLocal`.
 
+### Package manager (Stage 11)
+
+`crates/syntaxia-packages` defines `PackageManifest`, `LockEntry`,
+`PackageDiagnostic` (error/warning bilingual), `PackageActionResult`,
+`PackageCatalogResult`, semver `satisfies`, `scan_package`,
+`resolve_install`/`resolve_uninstall`, lockfile parse/serialize/load/save and
+`combined_example_source`. Error codes: E1101 invalid manifest, E1102 missing
+dependency, E1103 dependency cycle, E1104 version conflict, E1105 uninstall
+blocked by dependent, E1106 unknown/not-installed package; warnings W1101
+sensitive file/network helper (blocks unless `allow_sensitive`), W1102 large
+source; E1109 storage write failure in Tauri/browser adapters. Installs are
+dependency-first, idempotent and keep existing installed packages; locks are
+sorted by id and saved atomically to app-data `packages/lock.json`. The 15th–17th
+Tauri commands `list_packages`, `install_package`, `uninstall_package` wrap
+`*_inner` functions with Windows CI tests. `src/packages.ts` mirrors the same
+logic for browser preview with a localStorage lock under
+`syntaxia.studio.v1.packages`; shared fixtures
+`examples/fixtures/package-cases.json` run in both `package_cases.rs` and
+`src/packages.test.ts` (with edge registry
+`examples/fixtures/package-edge-registry.json`). `PackagesPanel` lists packages
+for the current language, renders warnings/consent, installs/uninstalls, runs
+`combined_example_source` through the bridge for **Try example**, and prepends
+sources via **Insert helpers** (dispatch `setPlaygroundCode`, undoable). Tests
+cover example execution through the interpreter, sensitive opt-in in UI/E2E,
+lock persistence across reload and E1105 uninstall protection.
+
 ### Type system semantics (Stage 05)
 
 Modes: `dynamic` skips static checking; `inferred` checks expressions,
@@ -289,12 +315,14 @@ crates/syntaxia-codegen/   Rust transpiler (native + WASM targets), runtime
 crates/syntaxia-vscode/    VS Code extension generator (grammar, snippets,
                            extension host script) + deterministic VSIX writer
 crates/syntaxia-docs/      Bilingual docs, runnable cookbook + offline HTML
-src-tauri/                 Tauri 2 shell + 14 IPC commands (app_info,
+crates/syntaxia-packages/  Offline package manager (semver, lockfile, scan)
+src-tauri/                 Tauri 2 shell + 17 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
                            run_program, check_program, generate_rust,
                            build_native, export_web, export_vscode_extension,
-                           export_docs)
+                           export_docs, list_packages, install_package,
+                           uninstall_package)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
@@ -305,6 +333,7 @@ src/                       React + TypeScript UI
   ├─ design/               tokens + WCAG contrast helpers + theme helpers
   ├─ share.ts              stateless #share= base64url payload + embed snippet
   ├─ docs.ts               adaptive cookbook examples + tutorial steps
+  ├─ packages.ts           package resolver/security mirror + lock helpers
   ├─ stdlib.ts             browser stdlib helpers (sha256, base64, Jalali)
   ├─ packs.ts              pack registry import for the Library packs UI
   ├─ components/           mascot, palette, live sample, designer panel
@@ -370,7 +399,7 @@ browser interpreter so it works in any page without a build step.
 
 ### IPC capability surface
 
-Fourteen allowlisted commands are exposed (no shell, filesystem or network
+Seventeen allowlisted commands are exposed (no shell, filesystem or network
 plugin
 in `src-tauri/capabilities/default.json`. The CSP blocks remote scripts, styles
 and fonts; all fonts are bundled locally via `@fontsource`.
