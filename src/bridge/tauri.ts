@@ -13,6 +13,7 @@ import type {
   RunOptions,
   RunResult,
   SaveOutcome,
+  DocsExportResult,
   TypeCheckResult,
   VscodeExportResult,
   WebExportResult,
@@ -58,6 +59,8 @@ export function createTauriBridge(): ProjectBridge {
       call<WebExportResult>('export_web', { language, source }),
     exportVscode: (language: LanguageDefinition) =>
       call<VscodeExportResult>('export_vscode_extension', { language }),
+    exportDocs: (language: LanguageDefinition) =>
+      call<DocsExportResult>('export_docs', { language }),
   };
 }
 

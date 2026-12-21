@@ -1039,3 +1039,84 @@ describe('Syntaxia Studio Stage 09 VS Code extension generator', () => {
     expect(screen.getByText('syntaxes/salam.tmLanguage.json')).toBeInTheDocument();
   });
 });
+
+describe('Syntaxia Studio Stage 10 docs and examples', () => {
+  it('walks the animated tutorial, runs examples, browses the reference and shows honest export notice', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(screen.getByRole('heading', { name: 'Docs & examples' })).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
+    expect(
+      screen.getByText(/docs folder export .* runs in the Windows desktop app/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Export documentation/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Run this step' }));
+    expect(await screen.findByText('Hello, Salam!')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Run this step' }));
+    await waitFor(() => {
+      const outputs = Array.from(document.querySelectorAll('.docs-output pre')).map(
+        (node) => node.textContent,
+      );
+      expect(outputs).toContain('2');
+    });
+
+    await user.click(screen.getByRole('tab', { name: 'Cookbook' }));
+    expect(screen.getByRole('heading', { name: 'Hello world' })).toBeInTheDocument();
+    const mathExample = screen
+      .getByRole('heading', { name: 'Math pack' })
+      .closest('article') as HTMLElement;
+    await user.click(within(mathExample).getByRole('button', { name: 'Run example' }));
+    expect(await within(mathExample).findByText('5')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Reference' }));
+    const docsCard = screen
+      .getByRole('heading', { name: 'Docs & examples' })
+      .closest('section') as HTMLElement;
+    expect(within(docsCard).getByRole('heading', { name: 'Keywords' })).toBeInTheDocument();
+    expect(within(docsCard).getByText('چاپ')).toBeInTheDocument();
+    expect(within(docsCard).getByText('Math')).toBeInTheDocument();
+  });
+
+  it('desktop bridge exports Markdown, HTML site and runnable examples', async () => {
+    const storage = new MemoryStorage();
+    const base = createBrowserBridge(storage);
+    const desktopBridge: ProjectBridge = {
+      ...base,
+      mode: 'desktop',
+      exportDocs: async () => ({
+        ok: true,
+        folderPath: 'C:\\builds\\docs\\salam-docs',
+        files: [
+          'README.md',
+          'README.en.md',
+          'README.fa.md',
+          'getting-started.en.md',
+          'getting-started.fa.md',
+          'reference.en.md',
+          'reference.fa.md',
+          'cookbook.en.md',
+          'cookbook.fa.md',
+          'index.html',
+          'examples/hello.syntaxia',
+        ],
+        exampleCount: 6,
+        diagnostics: [],
+        elapsedMs: 32,
+      }),
+    };
+    const { user } = renderApp({ storage, bridge: desktopBridge });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('button', { name: 'Export documentation' }));
+    expect(await screen.findByText('Documentation ready!')).toBeInTheDocument();
+    expect(screen.getByText(/salam-docs/)).toBeInTheDocument();
+    expect(screen.getByText(/11 files · 6 runnable examples/)).toBeInTheDocument();
+  });
+});

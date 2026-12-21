@@ -15,6 +15,7 @@ import type {
   ProjectFile,
   SaveOutcome,
   TypeCheckResult,
+  DocsExportResult,
   UserError,
   VscodeExportResult,
   WebExportResult,
@@ -33,6 +34,16 @@ const JOURNAL_KEY = `${KEY_PREFIX}.journal`;
 const BACKUP_KEY = `${KEY_PREFIX}.backup`;
 const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
 const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
+
+const DOCS_BROWSER_ERROR: Diagnostic = {
+  code: 'E9100',
+  severity: 'error',
+  path: 'language',
+  message: {
+    en: 'Exporting the documentation folder runs in the Windows desktop app. The in-app guide, reference and runnable cookbook work right here in the browser preview.',
+    fa: 'خروجی گرفتن پوشهٔ مستندات در برنامهٔ دسکتاپ ویندوز انجام می‌شود. راهنما، مرجع و دفترچهٔ اجرایی همین‌جا در پیش‌نمایش مرورگر کار می‌کنند.',
+  },
+};
 
 const VSCODE_BROWSER_ERROR: Diagnostic = {
   code: 'E9000',
@@ -351,6 +362,17 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
         vsixBytes: 0,
         files: [],
         diagnostics: [VSCODE_BROWSER_ERROR],
+        elapsedMs: 0,
+      };
+    },
+
+    async exportDocs(_language: LanguageDefinition): Promise<DocsExportResult> {
+      return {
+        ok: false,
+        folderPath: null,
+        files: [],
+        exampleCount: 0,
+        diagnostics: [DOCS_BROWSER_ERROR],
         elapsedMs: 0,
       };
     },

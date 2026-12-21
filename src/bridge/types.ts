@@ -441,6 +441,15 @@ export interface VscodeExportResult {
   elapsedMs: number;
 }
 
+export interface DocsExportResult {
+  ok: boolean;
+  folderPath: string | null;
+  files: string[];
+  exampleCount: number;
+  diagnostics: Diagnostic[];
+  elapsedMs: number;
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -463,6 +472,7 @@ export interface ProjectBridge {
   ): Promise<NativeBuildResult>;
   exportWeb(language: LanguageDefinition, source: string): Promise<WebExportResult>;
   exportVscode(language: LanguageDefinition): Promise<VscodeExportResult>;
+  exportDocs(language: LanguageDefinition): Promise<DocsExportResult>;
 }
 
 export const IR_VERSION = 1;

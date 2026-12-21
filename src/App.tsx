@@ -39,6 +39,7 @@ import { WebExportPanel } from './components/WebExportPanel';
 import { ShareDialog } from './components/ShareDialog';
 import { PacksPanel } from './components/PacksPanel';
 import { VscodePanel } from './components/VscodePanel';
+import { DocsPanel } from './components/DocsPanel';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -611,6 +612,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   source={project.workspace.playgroundCode}
                 />
                 <VscodePanel bridge={bridge} language={project.language} />
+                <DocsPanel bridge={bridge} language={project.language} />
               </div>
 
               <div className="editor-side">
