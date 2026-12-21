@@ -10,6 +10,7 @@ import type {
   RunOptions,
   RunResult,
   SaveOutcome,
+  TypeCheckResult,
 } from './types';
 import { normalizeUserError } from './types';
 
@@ -39,6 +40,8 @@ export function createTauriBridge(): ProjectBridge {
       source: string,
       options?: RunOptions,
     ) => call<RunResult>('run_program', { language, source, options }),
+    checkTypes: (language: LanguageDefinition, source: string) =>
+      call<TypeCheckResult>('check_program', { language, source }),
   };
 }
 

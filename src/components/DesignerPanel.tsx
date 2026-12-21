@@ -4,6 +4,7 @@ import type {
   LanguageDefinition,
   OperatorKey,
   SyntaxStyle,
+  TypeDefinitions,
   TypingMode,
 } from '../bridge/types';
 import {
@@ -14,6 +15,7 @@ import {
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
 import { CheckIcon } from './Icons';
+import { TypesEditor } from './TypesEditor';
 
 interface DesignerPanelProps {
   language: LanguageDefinition;
@@ -22,6 +24,7 @@ interface DesignerPanelProps {
   onSyntaxStyleChange: (value: SyntaxStyle) => void;
   onOperatorChange: (operator: OperatorKey, value: boolean) => void;
   onFeatureChange: (feature: FeatureKey, value: boolean) => void;
+  onTypesChange: (types: TypeDefinitions) => void;
 }
 
 const OPERATOR_SAMPLES: Record<OperatorKey, string> = {
@@ -38,6 +41,7 @@ export function DesignerPanel({
   onSyntaxStyleChange,
   onOperatorChange,
   onFeatureChange,
+  onTypesChange,
 }: DesignerPanelProps) {
   const { t } = useI18n();
   const typingIndex = Math.max(0, TYPING_MODES.indexOf(language.typing));
@@ -162,6 +166,8 @@ export function DesignerPanel({
           ))}
         </div>
       </div>
+
+      <TypesEditor types={language.types} onChange={onTypesChange} />
     </section>
   );
 }

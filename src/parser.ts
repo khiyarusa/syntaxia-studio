@@ -14,6 +14,7 @@ import type {
   ParseDiagnostic,
   ParseResult,
   TokenView,
+  TypeExpr,
 } from './bridge/types';
 import { KEYWORD_ROLES } from './bridge/types';
 
@@ -22,6 +23,7 @@ const ID_CONTINUE = /^[\p{ID_Continue}_]$/u;
 
 type TokenKind =
   | 'keyword'
+  | 'null'
   | 'identifier'
   | 'number'
   | 'string'
@@ -49,6 +51,9 @@ type TokenKind =
   | 'comma'
   | 'colon'
   | 'semicolon'
+  | 'question'
+  | 'pipe'
+  | 'dot'
   | 'newline'
   | 'indent'
   | 'dedent'
@@ -128,7 +133,7 @@ function normalizeNumber(raw: string): string {
 
 function tokenView(token: Token): TokenView | null {
   let kind: TokenView['kind'] | null = null;
-  if (token.kind === 'keyword') kind = 'keyword';
+  if (token.kind === 'keyword' || token.kind === 'null') kind = 'keyword';
   else if (token.kind === 'identifier') kind = 'identifier';
   else if (token.kind === 'number') kind = 'number';
   else if (token.kind === 'string') kind = 'string';
@@ -149,6 +154,8 @@ function tokenView(token: Token): TokenView | null {
       'gt',
       'gtEq',
       'equals',
+      'question',
+      'pipe',
     ].includes(token.kind)
   ) {
     kind = 'operator';
@@ -162,6 +169,7 @@ function tokenView(token: Token): TokenView | null {
       'rbrace',
       'comma',
       'colon',
+      'dot',
     ].includes(token.kind)
   ) {
     kind = 'punctuation';
@@ -410,6 +418,8 @@ function lex(language: LanguageDefinition, source: string): LexResult {
         pushToken('logicalOr', word, tokenLine, tokenColumn);
       } else if (word === 'not') {
         pushToken('logicalNot', word, tokenLine, tokenColumn);
+      } else if (word === 'null') {
+        pushToken('null', word, tokenLine, tokenColumn);
       } else {
         pushToken('identifier', word, tokenLine, tokenColumn);
       }
@@ -450,6 +460,9 @@ function lex(language: LanguageDefinition, source: string): LexResult {
       ',': 'comma',
       ':': 'colon',
       ';': 'semicolon',
+      '?': 'question',
+      '|': 'pipe',
+      '.': 'dot',
     };
     const singleKind = single[ch];
     if (singleKind) {
@@ -774,6 +787,11 @@ class Parser {
       this.finishSimpleStatement();
       return null;
     }
+    let typeAnnotation: TypeExpr | undefined;
+    if (this.peek().kind === 'colon') {
+      this.advance();
+      typeAnnotation = this.parseType();
+    }
     if (this.peek().kind === 'equals') {
       this.advance();
     } else {
@@ -795,6 +813,7 @@ class Parser {
           kind: 'let',
           name,
           value: { kind: 'error' },
+          ...(typeAnnotation ? { typeAnnotation } : {}),
           line: start.line,
           column: start.column,
         };
@@ -806,6 +825,7 @@ class Parser {
       kind: 'let',
       name,
       value,
+      ...(typeAnnotation ? { typeAnnotation } : {}),
       line: start.line,
       column: start.column,
     };
@@ -914,7 +934,31 @@ class Parser {
       this.featureError('functions', startToken);
     }
     const name = this.expectName() ?? '';
+    const typeParams: string[] = [];
+    if (this.peek().kind === 'lt') {
+      this.advance();
+      for (;;) {
+        if (this.peek().kind === 'gt' || this.peek().kind === 'eof') break;
+        const typeParam = this.expectName();
+        if (typeParam === null) break;
+        typeParams.push(typeParam);
+        if (this.peek().kind === 'comma') this.advance();
+        else break;
+      }
+      if (this.peek().kind === 'gt') {
+        this.advance();
+      } else {
+        const token = this.peek();
+        this.error(
+          'E5005',
+          token,
+          "Add “>” to close the function's type parameters.",
+          'برای بستن پارامترهای نوع تابع «>» را اضافه کنید.',
+        );
+      }
+    }
     const params: string[] = [];
+    const paramTypes: Array<TypeExpr | null> = [];
     if (this.peek().kind === 'lparen') {
       this.advance();
       if (this.peek().kind === 'rparen') {
@@ -927,6 +971,12 @@ class Parser {
           const param = this.expectName();
           if (param === null) break;
           params.push(param);
+          if (this.peek().kind === 'colon') {
+            this.advance();
+            paramTypes.push(this.parseType());
+          } else {
+            paramTypes.push(null);
+          }
           if (this.peek().kind === 'comma') this.advance();
           else break;
         }
@@ -952,6 +1002,12 @@ class Parser {
         ['For example: function greet(name)', 'برای نمونه: function greet(name)'],
       );
     }
+    if (paramTypes.every((item) => item === null)) paramTypes.length = 0;
+    let returnType: TypeExpr | undefined;
+    if (this.peek().kind === 'colon') {
+      this.advance();
+      returnType = this.parseType();
+    }
     this.functionDepth += 1;
     const body = this.parseBlock();
     this.functionDepth = Math.max(0, this.functionDepth - 1);
@@ -959,6 +1015,9 @@ class Parser {
       kind: 'function',
       name,
       params,
+      ...(typeParams.length > 0 ? { typeParams } : {}),
+      ...(paramTypes.length > 0 ? { paramTypes } : {}),
+      ...(returnType ? { returnType } : {}),
       body,
       line: startToken.line,
       column: startToken.column,
@@ -1068,6 +1127,76 @@ class Parser {
       if (this.pos === start) this.advance();
     }
     return statements;
+  }
+
+  private parseType(): TypeExpr {
+    const options = [this.parsePostfixType()];
+    while (this.peek().kind === 'pipe') {
+      this.advance();
+      options.push(this.parsePostfixType());
+    }
+    if (options.length === 1) return options[0] as TypeExpr;
+    return { kind: 'union', options };
+  }
+
+  private parsePostfixType(): TypeExpr {
+    const base = this.parsePrimaryType();
+    if (this.peek().kind === 'question') {
+      this.advance();
+      return { kind: 'nullable', inner: base };
+    }
+    return base;
+  }
+
+  private parsePrimaryType(): TypeExpr {
+    const token = this.peek();
+    let name: string;
+    if (
+      token.kind === 'identifier' ||
+      token.kind === 'keyword' ||
+      token.kind === 'null'
+    ) {
+      this.advance();
+      name = token.text;
+    } else {
+      this.error(
+        'E5005',
+        token,
+        'Add a type name here, like number or text.',
+        'اینجا یک نام نوع اضافه کنید، مثل number یا text.',
+        [
+          'Types look like number, text, boolean, list<number> or your own type names.',
+          'نوع‌ها شبیه number، text، boolean، list<number> یا نام نوع‌های خودت هستند.',
+        ],
+      );
+      name = 'any';
+    }
+    const args: TypeExpr[] = [];
+    if (this.peek().kind === 'lt') {
+      this.advance();
+      if (this.peek().kind !== 'gt' && this.peek().kind !== 'eof') {
+        for (;;) {
+          if (this.peek().kind === 'gt' || this.peek().kind === 'eof') break;
+          args.push(this.parseType());
+          if (this.peek().kind === 'comma') this.advance();
+          else break;
+        }
+      }
+      if (this.peek().kind === 'gt') {
+        this.advance();
+      } else {
+        const close = this.peek();
+        this.error(
+          'E5005',
+          close,
+          "Add “>” to close the type's type list.",
+          'برای بستن فهرست نوع‌ها «>» را اضافه کنید.',
+        );
+      }
+    }
+    return args.length > 0
+      ? { kind: 'named', name, args }
+      : { kind: 'named', name };
   }
 
   private parseExpression(): AstExpr {
@@ -1238,6 +1367,24 @@ class Parser {
       }
       expr = { kind: 'index', target: expr, index };
     }
+    while (this.peek().kind === 'dot') {
+      this.advance();
+      const propertyToken = this.peek();
+      let property: string;
+      if (propertyToken.kind === 'identifier' || propertyToken.kind === 'keyword') {
+        this.advance();
+        property = propertyToken.text;
+      } else {
+        this.error(
+          'E5005',
+          propertyToken,
+          'Add a member name after “.”.',
+          'بعد از «.» نام عضو را اضافه کنید.',
+        );
+        property = '?';
+      }
+      expr = { kind: 'member', target: expr, property };
+    }
     return expr;
   }
 
@@ -1250,6 +1397,9 @@ class Parser {
       case 'string':
         this.advance();
         return { kind: 'string', value: token.text };
+      case 'null':
+        this.advance();
+        return { kind: 'null' };
       case 'keyword':
         if (token.role === 'true') {
           this.advance();
@@ -1262,6 +1412,9 @@ class Parser {
         break;
       case 'identifier': {
         this.advance();
+        const isStruct = this.language.types.structs.some(
+          (item) => item.name === token.text,
+        );
         if (this.peek().kind === 'lparen') {
           this.advance();
           const args = this.parseArguments();
@@ -1269,6 +1422,53 @@ class Parser {
             this.featureError('functions', token);
           }
           return { kind: 'call', callee: token.text, args };
+        }
+        if (isStruct && this.peek().kind === 'lbrace') {
+          this.advance();
+          const fields: AstMapEntry[] = [];
+          while (this.peek().kind !== 'rbrace' && this.peek().kind !== 'eof') {
+            const keyToken = this.peek();
+            let key: string;
+            if (keyToken.kind === 'identifier' || keyToken.kind === 'keyword') {
+              this.advance();
+              key = keyToken.text;
+            } else {
+              const bad = this.advance();
+              this.error(
+                'E5004',
+                bad,
+                `I expected a field name here, but found ${this.displayEn(bad)}.`,
+                `اینجا انتظار نام فیلد داشتم، اما ${this.displayFa(bad)} پیدا شد.`,
+              );
+              break;
+            }
+            if (this.peek().kind === 'colon') {
+              this.advance();
+            } else {
+              const colon = this.peek();
+              this.error(
+                'E5005',
+                colon,
+                'Add “:” after the field name.',
+                'بعد از نام فیلد «:» را اضافه کنید.',
+              );
+            }
+            fields.push({ key, value: this.parseExpression() });
+            if (this.peek().kind === 'comma') this.advance();
+            else break;
+          }
+          if (this.peek().kind === 'rbrace') {
+            this.advance();
+          } else {
+            const close = this.peek();
+            this.error(
+              'E5005',
+              close,
+              'Add “}” to close the struct value.',
+              'برای بستن مقدار ساختار «}» را اضافه کنید.',
+            );
+          }
+          return { kind: 'struct', typeName: token.text, fields };
         }
         return { kind: 'identifier', name: token.text };
       }

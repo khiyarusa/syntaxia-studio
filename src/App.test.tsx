@@ -444,6 +444,102 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
   });
 });
 
+describe('Syntaxia Studio Stage 05 type system', () => {
+  it('adds custom types in the designer and fixes a cyclic definition with one click', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    expect(screen.getByRole('heading', { name: 'Custom types' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add struct/i }));
+
+    const nameInput = screen.getByDisplayValue('NewStruct');
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Node');
+    const fieldTypeInput = screen.getByDisplayValue('any');
+    await user.clear(fieldTypeInput);
+    await user.type(fieldTypeInput, 'Node');
+
+    expect(await screen.findByText('E1012')).toBeInTheDocument();
+    expect(screen.getByText(/refers to itself through/i)).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: /Fix: Use “any” to break the cycle/i }),
+    );
+    await waitFor(() => expect(screen.queryByText('E1012')).not.toBeInTheDocument());
+    expect(screen.getByLabelText(/Field type — Node #1/)).toHaveValue('any');
+    await waitForSaved();
+  });
+
+  it('strict mode checks typed Core programs, shows inferred types and runs them', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Core');
+
+    await user.click(screen.getByRole('button', { name: /Insert sample program/i }));
+    const editor = screen.getByLabelText('Program source');
+    expect((editor as HTMLTextAreaElement).value).toContain(': text');
+    expect((editor as HTMLTextAreaElement).value).toContain(': number');
+    expect(await screen.findByText(/Types look good!/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    const output = await screen.findByLabelText('Program output');
+    await waitFor(() => expect(output.textContent).toBe('Hello, world!'));
+
+    await user.clear(editor);
+    await user.paste(
+      'let p: Point = Point { x: 1, y: 2 }\nprint(p.x)\nlet c: Status = Status.Ok\nprint(c)\n',
+    );
+    expect(await screen.findByText(/Types look good!/)).toBeInTheDocument();
+    expect(screen.getByText('p: Point')).toBeInTheDocument();
+    expect(screen.getByText('c: Status')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Program output').textContent).toBe('1\nStatus.Ok'),
+    );
+  });
+
+  it('blocks running on type errors and shows plain-language examples', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Core');
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('let x: number = null');
+
+    expect(await screen.findByText('E7010')).toBeInTheDocument();
+    expect(screen.getByText(/Make the type nullable/)).toBeInTheDocument();
+    expect(screen.getByText(/Example:/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    expect(screen.queryByLabelText('Program output')).not.toBeInTheDocument();
+
+    await user.clear(editor);
+    await user.paste('let total = 1 + 2');
+    expect(await screen.findByText('E7001')).toBeInTheDocument();
+    expect(screen.getByText(/Strict mode needs a type/)).toBeInTheDocument();
+
+    await user.clear(editor);
+    await user.paste('let total: number = 1 + 2\nprint(total)');
+    expect(await screen.findByText(/Types look good!/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    const output = await screen.findByLabelText('Program output');
+    await waitFor(() => expect(output.textContent).toBe('3'));
+  });
+
+  it('inferred mode shows inferred variable types for unannotated programs', async () => {
+    const { user } = renderApp();
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Core');
+    const slider = screen.getByLabelText(/How strictly should the language check types/i);
+    fireEvent.change(slider, { target: { value: '1' } });
+    const editor = screen.getByLabelText('Program source');
+    await user.click(editor);
+    await user.paste('let total = 1 + 2\nprint(total)');
+    expect(await screen.findByText(/Types look good!/)).toBeInTheDocument();
+    expect(screen.getByText('total: number')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    const output = await screen.findByLabelText('Program output');
+    await waitFor(() => expect(output.textContent).toBe('3'));
+  });
+});
+
 describe('Syntaxia Studio Stage 04 interpreter playground', () => {
   it('runs a loop, inspects variables and travels through time along the trace', async () => {
     const { user } = renderApp();

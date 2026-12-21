@@ -3,12 +3,13 @@ import { useI18n } from '../i18n/I18nProvider';
 
 interface Token {
   text: string;
-  kind: 'keyword' | 'plain' | 'string';
+  kind: 'keyword' | 'plain' | 'string' | 'type';
 }
 
 const keyword = (text: string): Token => ({ text, kind: 'keyword' });
 const plain = (text: string): Token => ({ text, kind: 'plain' });
 const string = (text: string): Token => ({ text, kind: 'string' });
+const type = (text: string): Token => ({ text, kind: 'type' });
 
 /** Build a tiny sample program from the user's own design choices (IR-driven). */
 export function buildSampleLines(
@@ -23,15 +24,34 @@ export function buildSampleLines(
   const greeting = sampleLang === 'fa' ? '"سلام دنیا!"' : '"Hello, world!"';
   const retry = sampleLang === 'fa' ? '"دوباره تلاش کن!"' : '"Try again!"';
   const braces = language.syntaxStyle === 'braces';
+  const strict = language.typing === 'strict';
   const lines: Token[][] = [];
 
-  lines.push([kw('let', 'let'), plain(' greeting = '), string(greeting)]);
+  if (strict) {
+    lines.push([
+      kw('let', 'let'),
+      plain(' greeting'),
+      type(': text'),
+      plain(' = '),
+      string(greeting),
+    ]);
+  } else {
+    lines.push([kw('let', 'let'), plain(' greeting = '), string(greeting)]);
+  }
 
   if (language.features.lists) {
-    lines.push([kw('let', 'let'), plain(' items = [1, 2, 3]')]);
+    lines.push(
+      strict
+        ? [kw('let', 'let'), plain(' items'), type(': list<number>'), plain(' = [1, 2, 3]')]
+        : [kw('let', 'let'), plain(' items = [1, 2, 3]')],
+    );
   }
   if (language.operators.arithmetic) {
-    lines.push([kw('let', 'let'), plain(' total = 2 + 3')]);
+    lines.push(
+      strict
+        ? [kw('let', 'let'), plain(' total'), type(': number'), plain(' = 2 + 3')]
+        : [kw('let', 'let'), plain(' total = 2 + 3')],
+    );
   }
 
   const condition: Token[] = language.operators.comparison
@@ -63,7 +83,9 @@ export function buildSampleLines(
   if (language.features.functions) {
     lines.push([
       kw('function', 'function'),
-      plain(braces ? ' greet() {' : ' greet()'),
+      plain(' greet()'),
+      ...(strict ? [type(': text')] : []),
+      ...(braces ? [plain(' {')] : []),
     ]);
     lines.push([
       plain('  '),

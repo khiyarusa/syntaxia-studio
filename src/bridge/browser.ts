@@ -10,6 +10,7 @@ import type {
   RunResult,
   ProjectFile,
   SaveOutcome,
+  TypeCheckResult,
   UserError,
 } from './types';
 import { PROJECT_FORMAT_VERSION } from './types';
@@ -18,6 +19,7 @@ import { IR_VERSION } from './types';
 import { cloneTemplate, findTemplate, TEMPLATES } from '../templates';
 import { parseProgramLocal } from '../parser';
 import { runProgramLocal } from '../interpreter';
+import { checkTypesLocal } from '../typeChecker';
 
 const KEY_PREFIX = 'syntaxia.studio.v1';
 const PROJECT_KEY = `${KEY_PREFIX}.project`;
@@ -262,6 +264,13 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
       options?: RunOptions,
     ): Promise<RunResult> {
       return runProgramLocal(language, source, options);
+    },
+
+    async checkTypes(
+      language: LanguageDefinition,
+      source: string,
+    ): Promise<TypeCheckResult> {
+      return checkTypesLocal(language, source);
     },
   };
 }

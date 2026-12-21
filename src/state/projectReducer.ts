@@ -6,6 +6,7 @@ import type {
   OperatorKey,
   ProjectFile,
   SyntaxStyle,
+  TypeDefinitions,
   TypingMode,
 } from '../bridge/types';
 import { applyFixAction } from '../validation';
@@ -27,6 +28,7 @@ export type ProjectAction =
   | { type: 'setSyntaxStyle'; value: SyntaxStyle }
   | { type: 'setOperator'; operator: OperatorKey; value: boolean }
   | { type: 'setFeature'; feature: FeatureKey; value: boolean }
+  | { type: 'setTypeDefinitions'; types: TypeDefinitions }
   | { type: 'setPlaygroundCode'; value: string }
   | { type: 'setRtlCode'; value: boolean }
   | { type: 'applyFix'; fix: FixAction }
@@ -84,6 +86,8 @@ function updateLanguage(
         ...language,
         features: { ...language.features, [action.feature]: action.value },
       };
+    case 'setTypeDefinitions':
+      return { ...language, types: action.types };
     case 'setPlaygroundCode':
     case 'setRtlCode':
       return language;
@@ -123,6 +127,7 @@ export function projectReducer(
     case 'setSyntaxStyle':
     case 'setOperator':
     case 'setFeature':
+    case 'setTypeDefinitions':
     case 'applyFix':
       return commit(state, (project) => {
         const language = updateLanguage(project.language, action);

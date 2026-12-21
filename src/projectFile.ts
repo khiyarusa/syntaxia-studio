@@ -1,4 +1,4 @@
-import type { ProjectFile, UserError } from './bridge/types';
+import type { ProjectFile, TypeDefinitions, UserError } from './bridge/types';
 import {
   IR_VERSION,
   PROJECT_FORMAT_VERSION,
@@ -79,6 +79,11 @@ function findShapeProblem(value: unknown): string | null {
   if (lang.features !== undefined && !isRecord(lang.features)) {
     return 'language.features';
   }
+  if (lang.types !== undefined) {
+    if (!isRecord(lang.types)) return 'language.types';
+    const problem = findTypesProblem(lang.types);
+    if (problem) return problem;
+  }
   if (value.workspace !== undefined) {
     if (!isRecord(value.workspace)) return 'workspace';
     const ws = value.workspace;
@@ -116,6 +121,71 @@ function mergeFeatures(partial: Partial<ProjectFile['language']['features']> | u
   };
 }
 
+function findTypesProblem(types: Record<string, unknown>): string | null {
+  const lists: Array<[string, string]> = [
+    ['structs', 'structs'],
+    ['enums', 'enums'],
+    ['unions', 'unions'],
+  ];
+  for (const [key, path] of lists) {
+    const value = types[key];
+    if (value === undefined) continue;
+    if (!Array.isArray(value)) return `language.types.${path}`;
+    for (const [index, item] of value.entries()) {
+      if (!isRecord(item) || typeof item.name !== 'string') {
+        return `language.types.${path}.${index}`;
+      }
+      if (key === 'structs') {
+        if (!Array.isArray(item.fields)) return `language.types.structs.${index}.fields`;
+        for (const [fieldIndex, field] of item.fields.entries()) {
+          if (
+            !isRecord(field) ||
+            typeof field.name !== 'string' ||
+            typeof field.type !== 'string'
+          ) {
+            return `language.types.structs.${index}.fields.${fieldIndex}`;
+          }
+        }
+      } else if (key === 'enums') {
+        if (
+          !Array.isArray(item.variants) ||
+          item.variants.some((variant) => typeof variant !== 'string')
+        ) {
+          return `language.types.enums.${index}.variants`;
+        }
+      } else {
+        if (
+          !Array.isArray(item.types) ||
+          item.types.some((member) => typeof member !== 'string')
+        ) {
+          return `language.types.unions.${index}.types`;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function normalizeTypes(partial: Partial<TypeDefinitions> | undefined): TypeDefinitions {
+  return {
+    structs: (partial?.structs ?? []).map((item) => ({
+      name: item.name,
+      fields: (item.fields ?? []).map((field) => ({
+        name: field.name,
+        type: field.type,
+      })),
+    })),
+    enums: (partial?.enums ?? []).map((item) => ({
+      name: item.name,
+      variants: [...(item.variants ?? [])],
+    })),
+    unions: (partial?.unions ?? []).map((item) => ({
+      name: item.name,
+      types: [...(item.types ?? [])],
+    })),
+  };
+}
+
 function mergeOperators(partial: Partial<ProjectFile['language']['operators']> | undefined) {
   const defaults = defaultOperatorFlags();
   return {
@@ -143,6 +213,7 @@ function normalizeProject(value: ProjectFile): ProjectFile {
         : 'indentation',
       operators: mergeOperators(raw.operators),
       features: mergeFeatures(language.features),
+      types: normalizeTypes(raw.types),
     },
     workspace: {
       selectedBlockId: value.workspace?.selectedBlockId ?? null,

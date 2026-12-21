@@ -4,6 +4,7 @@ import type {
   ProjectBridge,
   RunPermissions,
   RunResult,
+  TypeCheckResult,
 } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
@@ -49,7 +50,10 @@ export function PlaygroundPanel({
   const [stepIndex, setStepIndex] = useState(0);
   const [permissions, setPermissions] = useState<RunPermissions>({});
   const [pendingPermission, setPendingPermission] = useState<PermissionKey | null>(null);
+  const [typeResult, setTypeResult] = useState<TypeCheckResult | null>(null);
+  const [typeChecking, setTypeChecking] = useState(false);
   const requestRef = useRef(0);
+  const typeRequestRef = useRef(0);
 
   useEffect(() => {
     requestRef.current += 1;
@@ -59,6 +63,35 @@ export function PlaygroundPanel({
     setPermissions({});
     setPendingPermission(null);
   }, [source, language]);
+
+  useEffect(() => {
+    const id = ++typeRequestRef.current;
+    if (!source.trim() || language.typing === 'dynamic') {
+      setTypeResult(null);
+      setTypeChecking(false);
+      return;
+    }
+    setTypeResult(null);
+    setTypeChecking(true);
+    let cancelled = false;
+    void bridge
+      .checkTypes(language, source)
+      .then((checked) => {
+        if (!cancelled && id === typeRequestRef.current) {
+          setTypeResult(checked);
+          setTypeChecking(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && id === typeRequestRef.current) {
+          setTypeResult(null);
+          setTypeChecking(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bridge, language, source]);
 
   const execute = useCallback(
     async (nextPermissions: RunPermissions) => {
@@ -106,8 +139,22 @@ export function PlaygroundPanel({
   );
 
   const handleRun = useCallback(() => {
-    void execute({});
-  }, [execute]);
+    if (!source.trim() || running) return;
+    if (language.typing === 'dynamic') {
+      void execute({});
+      return;
+    }
+    void (async () => {
+      let checked: TypeCheckResult | null = null;
+      try {
+        checked = await bridge.checkTypes(language, source);
+      } catch {
+        checked = null;
+      }
+      if (checked) setTypeResult(checked);
+      if (checked?.ok) void execute({});
+    })();
+  }, [bridge, language, source, running, execute]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -150,6 +197,75 @@ export function PlaygroundPanel({
   const variables = activeStep ? activeStep.variables : result?.variables ?? {};
   const variableEntries = Object.entries(variables);
   const hasResult = result !== null;
+  const typeCheckBox =
+    language.typing === 'dynamic' ? (
+      <p className="typecheck-box typecheck-box--dynamic">{t('typeCheckDynamic')}</p>
+    ) : typeChecking ? (
+      <p className="typecheck-box" role="status">
+        {t('typeChecking')}
+      </p>
+    ) : typeResult ? (
+      typeResult.ok ? (
+        <div className="typecheck-box typecheck-box--ok" role="status">
+          <p className="typecheck-box__title">
+            <CheckIcon size={16} /> {t('typeCheckSuccess')} · {t('typingLabel')}:{' '}
+            {t(`typing_${typeResult.mode}` as MessageKey)}
+          </p>
+          {Object.keys(typeResult.inferred).length > 0 && (
+            <div className="inferred-chips" aria-label={t('inferredTypesTitle')}>
+              {Object.entries(typeResult.inferred).map(([name, ty]) => (
+                <code className="type-chip" key={name}>
+                  {name}: {ty}
+                </code>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="typecheck-box typecheck-box--error">
+          <p className="typecheck-box__title">
+            {t(
+              typeResult.diagnostics.length === 1
+                ? 'typeIssuesOne'
+                : 'typeIssuesMany',
+              { count: formatNumber(typeResult.diagnostics.length) },
+            )}
+          </p>
+          <ul className="parser-issue-list">
+            {typeResult.diagnostics.map((diagnostic, index) => (
+              <li
+                className="parser-issue"
+                key={`${diagnostic.code}-${diagnostic.line}-${diagnostic.column}-${index}`}
+              >
+                <div className="diagnostic__top">
+                  <span className="diagnostic__dot" aria-hidden="true" />
+                  <code className="diagnostic__code">{diagnostic.code}</code>
+                  <span className="parser-issue__loc">
+                    {t('parserIssueLocation', {
+                      line: formatNumber(diagnostic.line),
+                      column: formatNumber(diagnostic.column),
+                    })}
+                  </span>
+                </div>
+                <p className="diagnostic__message">{diagnostic.message[lang]}</p>
+                {diagnostic.hint && (
+                  <p className="parser-issue__hint">
+                    <strong>{t('parserHintPrefix')}</strong> {diagnostic.hint[lang]}
+                  </p>
+                )}
+                {diagnostic.example && (
+                  <div className="type-example">
+                    <span>{t('typeExampleLabel')}</span>
+                    <code dir="ltr">{diagnostic.example}</code>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="typecheck-box__note">{t('typeRunBlocked')}</p>
+        </div>
+      )
+    ) : null;
 
   return (
     <section className="card playground-card" aria-labelledby="playground-title">
@@ -162,7 +278,7 @@ export function PlaygroundPanel({
           type="button"
           className="btn btn-primary"
           onClick={handleRun}
-          disabled={!source.trim() || running}
+          disabled={!source.trim() || running || typeChecking}
         >
           <span aria-hidden="true">▶</span>
           {running ? t('running') : t('runButton')}
@@ -171,10 +287,13 @@ export function PlaygroundPanel({
 
       {!source.trim() ? (
         <p className="playground-empty">{t('playgroundEmpty')}</p>
-      ) : !hasResult ? (
-        <p className="playground-empty">{t('playgroundReadyHint')}</p>
       ) : (
-        <div className="playground-results">
+        <>
+          {typeCheckBox}
+          {!hasResult ? (
+            <p className="playground-empty">{t('playgroundReadyHint')}</p>
+          ) : (
+            <div className="playground-results">
           {pendingPermission && (
             <div className="permission-card" role="alert">
               <span className="permission-card__icon" aria-hidden="true">
@@ -339,7 +458,9 @@ export function PlaygroundPanel({
               </div>
             </div>
           )}
-        </div>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

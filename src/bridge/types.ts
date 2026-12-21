@@ -86,6 +86,37 @@ export function defaultOperatorFlags(): OperatorFlags {
   };
 }
 
+export interface StructField {
+  name: string;
+  type: string;
+}
+
+export interface StructDefinition {
+  name: string;
+  fields: StructField[];
+}
+
+export interface EnumDefinition {
+  name: string;
+  variants: string[];
+}
+
+export interface UnionDefinition {
+  name: string;
+  types: string[];
+}
+
+export interface TypeDefinitions {
+  structs: StructDefinition[];
+  enums: EnumDefinition[];
+  unions: UnionDefinition[];
+}
+
+export type TypeExpr =
+  | { kind: 'named'; name: string; args?: TypeExpr[] }
+  | { kind: 'nullable'; inner: TypeExpr }
+  | { kind: 'union'; options: TypeExpr[] };
+
 export interface LanguageDefinition {
   irVersion: number;
   id: string;
@@ -99,6 +130,7 @@ export interface LanguageDefinition {
   operators: OperatorFlags;
   typing: TypingMode;
   features: FeatureFlags;
+  types: TypeDefinitions;
 }
 
 export interface WorkspaceState {
@@ -122,7 +154,8 @@ export type FixAction =
   | { type: 'setKeyword'; role: string; lang: KeywordLanguage; value: string }
   | { type: 'addKeyword'; role: string; en: string; fa: string }
   | { type: 'setFeature'; feature: string; value: boolean }
-  | { type: 'setTyping'; value: TypingMode };
+  | { type: 'setTyping'; value: TypingMode }
+  | { type: 'setTypes'; types: TypeDefinitions };
 
 export interface FixSuggestion {
   action: FixAction;
@@ -196,10 +229,24 @@ export type AstExpr =
   | { kind: 'binary'; op: string; left: AstExpr; right: AstExpr }
   | { kind: 'call'; callee: string; args: AstExpr[] }
   | { kind: 'index'; target: AstExpr; index: AstExpr }
+  | { kind: 'member'; target: AstExpr; property: string }
+  | {
+      kind: 'struct';
+      typeName: string;
+      fields: AstMapEntry[];
+    }
+  | { kind: 'null' }
   | { kind: 'error' };
 
 export type AstStatement =
-  | { kind: 'let'; name: string; value: AstExpr; line: number; column: number }
+  | {
+      kind: 'let';
+      name: string;
+      value: AstExpr;
+      typeAnnotation?: TypeExpr;
+      line: number;
+      column: number;
+    }
   | { kind: 'assign'; name: string; value: AstExpr; line: number; column: number }
   | { kind: 'print'; value: AstExpr; line: number; column: number }
   | {
@@ -221,6 +268,9 @@ export type AstStatement =
       kind: 'function';
       name: string;
       params: string[];
+      typeParams?: string[];
+      paramTypes?: Array<TypeExpr | null>;
+      returnType?: TypeExpr;
       body: AstStatement[];
       line: number;
       column: number;
@@ -276,6 +326,22 @@ export interface RunResult {
   diagnostics: RuntimeDiagnostic[];
 }
 
+export interface TypeDiagnostic {
+  code: string;
+  line: number;
+  column: number;
+  message: LocalizedText;
+  hint?: LocalizedText;
+  example?: string;
+}
+
+export interface TypeCheckResult {
+  ok: boolean;
+  mode: TypingMode;
+  diagnostics: TypeDiagnostic[];
+  inferred: Record<string, string>;
+}
+
 export interface ProjectBridge {
   mode: 'desktop' | 'browser';
   appInfo(): Promise<AppInfo>;
@@ -289,6 +355,7 @@ export interface ProjectBridge {
     source: string,
     options?: RunOptions,
   ): Promise<RunResult>;
+  checkTypes(language: LanguageDefinition, source: string): Promise<TypeCheckResult>;
 }
 
 export const IR_VERSION = 1;

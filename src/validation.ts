@@ -7,6 +7,7 @@ import type {
   LanguageDefinition,
   LocalizedText,
   OperatorFlags,
+  TypeDefinitions,
 } from './bridge/types';
 import { IR_VERSION, KEYWORD_ROLES } from './bridge/types';
 
@@ -177,6 +178,427 @@ function setKeywordFix(
     action: { type: 'setKeyword', role, lang, value },
     label: localized(`Use “${value}” instead`, `استفاده از «${value}» به‌جای آن`),
   };
+}
+
+
+const BUILTIN_TYPE_NAMES = ['number', 'text', 'boolean', 'list', 'map', 'any', 'null'];
+
+const TYPE_IDENT_RE = /^[\p{L}_][\p{L}\p{N}_]*$/u;
+
+function isValidTypeIdent(value: string): boolean {
+  return TYPE_IDENT_RE.test(value);
+}
+
+function sanitizeTypeName(
+  raw: string,
+  fallback: string,
+  taken: Set<string>,
+): string {
+  let out = '';
+  Array.from(raw.trim()).forEach((ch, index) => {
+    if (/[\p{L}_]/u.test(ch) || (index > 0 && /[\p{N}]/u.test(ch))) out += ch;
+  });
+  if (out.length === 0) out = fallback;
+  const first = Array.from(out)[0] ?? 'T';
+  if (!/[\p{L}_]/u.test(first)) out = `T${out}`;
+  if (BUILTIN_TYPE_NAMES.includes(out)) out = `${out}Type`;
+  if (!taken.has(out)) return out;
+  for (let n = 2; n < 10000; n += 1) {
+    const candidate = `${out}${n}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+  return `${out}X`;
+}
+
+function uniqueTypeIdent(base: string, fallback: string, taken: Set<string>): string {
+  const out = sanitizeTypeName(base, fallback, new Set());
+  if (!taken.has(out)) return out;
+  for (let n = 2; n < 10000; n += 1) {
+    const candidate = `${out}${n}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+  return `${out}X`;
+}
+
+function splitTopLevelType(expr: string, separator: string): string[] | null {
+  const parts: string[] = [];
+  let current = '';
+  let depth = 0;
+  for (const ch of Array.from(expr)) {
+    if (ch === '<') {
+      depth += 1;
+      current += ch;
+    } else if (ch === '>') {
+      depth -= 1;
+      if (depth < 0) return null;
+      current += ch;
+    } else if (ch === separator && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (depth !== 0) return null;
+  parts.push(current.trim());
+  return parts;
+}
+
+function validateTypeExprString(
+  expr: string,
+  custom: Set<string>,
+  refs: Set<string>,
+): boolean {
+  const trimmed = expr.trim();
+  if (trimmed.length === 0) return false;
+  const body = trimmed.endsWith('?') ? trimmed.slice(0, -1).trim() : trimmed;
+  if (body.length === 0 || body.endsWith('?')) return false;
+  const parts = splitTopLevelType(body, '|');
+  if (!parts) return false;
+  return parts.every((part) => validateTypeAtom(part.trim(), custom, refs));
+}
+
+function validateTypeAtom(
+  part: string,
+  custom: Set<string>,
+  refs: Set<string>,
+): boolean {
+  let base = part.trim();
+  if (base.endsWith('?')) base = base.slice(0, -1).trim();
+  if (base.length === 0 || base.endsWith('?')) return false;
+  const open = base.indexOf('<');
+  if (open >= 0) {
+    if (!base.endsWith('>')) return false;
+    const name = base.slice(0, open).trim();
+    const inner = base.slice(open + 1, -1);
+    if ((name !== 'list' && name !== 'map') || inner.trim().length === 0) {
+      return false;
+    }
+    const args = splitTopLevelType(inner, ',');
+    if (!args || args.length !== 1 || args[0]?.trim().length === 0) return false;
+    return validateTypeExprString(args[0] as string, custom, refs);
+  }
+  if (!isValidTypeIdent(base)) return false;
+  if (BUILTIN_TYPE_NAMES.includes(base)) return true;
+  if (custom.has(base)) {
+    refs.add(base);
+    return true;
+  }
+  return false;
+}
+
+function findTypePath(
+  graph: Map<string, Set<string>>,
+  start: string,
+  goal: string,
+  visited: Set<string>,
+): string[] | null {
+  if (start === goal) return [goal];
+  if (visited.has(start)) return null;
+  visited.add(start);
+  for (const next of graph.get(start) ?? []) {
+    const path = findTypePath(graph, next, goal, visited);
+    if (path) return [start, ...path];
+  }
+  return null;
+}
+
+function cloneTypes(types: TypeDefinitions): TypeDefinitions {
+  return JSON.parse(JSON.stringify(types)) as TypeDefinitions;
+}
+
+function typeFix(
+  types: TypeDefinitions,
+  label: LocalizedText,
+): FixSuggestion {
+  return {
+    action: { type: 'setTypes', types },
+    label,
+  };
+}
+
+function validateTypeDefinitions(language: LanguageDefinition): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const types = language.types;
+  const allNames = new Set<string>();
+  for (const item of [...types.structs, ...types.enums, ...types.unions]) {
+    if (item.name.length > 0) allNames.add(item.name);
+  }
+  const customNames = new Set(
+    Array.from(allNames).filter(
+      (name) => isValidTypeIdent(name) && !BUILTIN_TYPE_NAMES.includes(name),
+    ),
+  );
+  const usedNames = new Set<string>();
+
+  const checkName = (
+    kind: 'structs' | 'enums' | 'unions',
+    index: number,
+    name: string,
+  ) => {
+    const invalid =
+      name.length === 0 ||
+      !isValidTypeIdent(name) ||
+      BUILTIN_TYPE_NAMES.includes(name);
+    const duplicate = !invalid && usedNames.has(name);
+    if (invalid || duplicate) {
+      const taken = new Set([...allNames, ...usedNames]);
+      const suggestion = sanitizeTypeName(name, 'Type', taken);
+      const fixed = cloneTypes(types);
+      fixed[kind][index]!.name = suggestion;
+      diagnostics.push({
+        code: 'E1010',
+        severity: 'error',
+        path: `types.${kind}.${index}.name`,
+        message: duplicate
+          ? localized(
+              `The type name “${name}” is already used. Every type needs its own unique name.`,
+              `نام نوع «${name}» قبلاً استفاده شده است. هر نوع به نام یکتای خودش نیاز دارد.`,
+            )
+          : localized(
+              `The type name “${name}” can't be used. Use letters, numbers or underscores, start with a letter, and avoid built-in names.`,
+              `نام نوع «${name}» قابل استفاده نیست. فقط از حروف، اعداد یا زیرخط استفاده کنید، با حرف شروع کنید و نام‌های درون‌ساخت را بردارید.`,
+            ),
+        fix: typeFix(
+          fixed,
+          localized(`Rename to “${suggestion}”`, `تغییر نام به «${suggestion}»`),
+        ),
+      });
+    }
+    if (name.length > 0) usedNames.add(name);
+  };
+
+  types.structs.forEach((item, index) => checkName('structs', index, item.name));
+  types.enums.forEach((item, index) => checkName('enums', index, item.name));
+  types.unions.forEach((item, index) => checkName('unions', index, item.name));
+
+  const graph = new Map<string, Set<string>>();
+  const structRefs: Array<Array<{ fieldIndex: number; refs: Set<string> }>> = [];
+  structRefs.length = types.structs.length;
+  types.structs.forEach((_, index) => {
+    structRefs[index] = [];
+  });
+  const unionRefs: Array<Array<{ typeIndex: number; refs: Set<string> }>> = [];
+  unionRefs.length = types.unions.length;
+  types.unions.forEach((_, index) => {
+    unionRefs[index] = [];
+  });
+
+  types.structs.forEach((item, si) => {
+    const seenFields = new Set<string>();
+    item.fields.forEach((field, fi) => {
+      const invalid = field.name.length === 0 || !isValidTypeIdent(field.name);
+      const duplicate = !invalid && seenFields.has(field.name);
+      if (invalid || duplicate) {
+        const taken = new Set([
+          ...item.fields.map((f) => f.name),
+          ...Array.from(seenFields),
+        ]);
+        const suggestion = uniqueTypeIdent(field.name, 'field', taken);
+        const fixed = cloneTypes(types);
+        fixed.structs[si]!.fields[fi]!.name = suggestion;
+        diagnostics.push({
+          code: 'E1011',
+          severity: 'error',
+          path: `types.structs.${si}.fields.${fi}.name`,
+          message: duplicate
+            ? localized(
+                `The struct “${item.name}” already has a field called “${field.name}”. Field names must be unique.`,
+                `ساختار «${item.name}» از قبل فیلدی به نام «${field.name}» دارد. نام فیلدها باید یکتا باشند.`,
+              )
+            : localized(
+                `The field name “${field.name}” can't be used. Use letters, numbers or underscores, starting with a letter.`,
+                `نام فیلد «${field.name}» قابل استفاده نیست. از حروف، اعداد یا زیرخط استفاده کنید و با حرف شروع کنید.`,
+              ),
+          fix: typeFix(
+            fixed,
+            localized(`Rename to “${suggestion}”`, `تغییر نام به «${suggestion}»`),
+          ),
+        });
+      }
+      if (field.name.length > 0) seenFields.add(field.name);
+      const refs = new Set<string>();
+      if (validateTypeExprString(field.type, customNames, refs)) {
+        if (refs.size > 0) {
+          structRefs[si]!.push({ fieldIndex: fi, refs });
+          const entry = graph.get(item.name) ?? new Set<string>();
+          for (const ref of refs) entry.add(ref);
+          graph.set(item.name, entry);
+        }
+      } else {
+        const fixed = cloneTypes(types);
+        fixed.structs[si]!.fields[fi]!.type = 'any';
+        diagnostics.push({
+          code: 'E1011',
+          severity: 'error',
+          path: `types.structs.${si}.fields.${fi}.type`,
+          message: localized(
+            `The field “${field.name}” uses “${field.type}”, which isn't a valid type here. Use number, text, boolean, list<...>, map<...>, any, or one of your custom types.`,
+            `فیلد «${field.name}» از «${field.type}» استفاده می‌کند که اینجا نوع معتبری نیست. از number، text، boolean، list<...>، map<...>، any یا نوع‌های سفارشی خودت استفاده کن.`,
+          ),
+          fix: typeFix(
+            fixed,
+            localized('Use “any” instead', 'استفاده از «any» به‌جای آن'),
+          ),
+        });
+      }
+    });
+  });
+
+  types.enums.forEach((item, ei) => {
+    if (item.variants.length === 0) {
+      const fixed = cloneTypes(types);
+      fixed.enums[ei]!.variants = ['Variant1'];
+      diagnostics.push({
+        code: 'E1011',
+        severity: 'error',
+        path: `types.enums.${ei}.variants`,
+        message: localized(
+          `The enum “${item.name}” needs at least one variant.`,
+          `شمارشی «${item.name}» به حداقل یک حالت نیاز دارد.`,
+        ),
+        fix: typeFix(
+          fixed,
+          localized('Add variant “Variant1”', 'افزودن حالت «Variant1»'),
+        ),
+      });
+    }
+    const seenVariants = new Set<string>();
+    item.variants.forEach((variant, vi) => {
+      const invalid = variant.length === 0 || !isValidTypeIdent(variant);
+      const duplicate = !invalid && seenVariants.has(variant);
+      if (invalid || duplicate) {
+        const taken = new Set([...item.variants, ...Array.from(seenVariants)]);
+        const suggestion = uniqueTypeIdent(variant, 'Variant', taken);
+        const fixed = cloneTypes(types);
+        fixed.enums[ei]!.variants[vi] = suggestion;
+        diagnostics.push({
+          code: 'E1011',
+          severity: 'error',
+          path: `types.enums.${ei}.variants.${vi}`,
+          message: duplicate
+            ? localized(
+                `The enum “${item.name}” already has a variant called “${variant}”. Variants must be unique.`,
+                `شمارشی «${item.name}» از قبل حالتی به نام «${variant}» دارد. حالت‌ها باید یکتا باشند.`,
+              )
+            : localized(
+                `The variant name “${variant}” can't be used. Use letters, numbers or underscores, starting with a letter.`,
+                `نام حالت «${variant}» قابل استفاده نیست. از حروف، اعداد یا زیرخط استفاده کنید و با حرف شروع کنید.`,
+              ),
+          fix: typeFix(
+            fixed,
+            localized(
+              `Use “${suggestion}” instead`,
+              `استفاده از «${suggestion}» به‌جای آن`,
+            ),
+          ),
+        });
+      }
+      if (variant.length > 0) seenVariants.add(variant);
+    });
+  });
+
+  types.unions.forEach((item, ui) => {
+    if (item.types.length === 0) {
+      const fixed = cloneTypes(types);
+      fixed.unions[ui]!.types = ['any'];
+      diagnostics.push({
+        code: 'E1011',
+        severity: 'error',
+        path: `types.unions.${ui}.types`,
+        message: localized(
+          `The union “${item.name}” needs at least one member type.`,
+          `اتحاد «${item.name}» به حداقل یک نوع عضو نیاز دارد.`,
+        ),
+        fix: typeFix(
+          fixed,
+          localized('Add “any” to the union', 'افزودن «any» به اتحاد'),
+        ),
+      });
+    }
+    item.types.forEach((member, ti) => {
+      const refs = new Set<string>();
+      if (validateTypeExprString(member, customNames, refs)) {
+        if (refs.size > 0) {
+          unionRefs[ui]!.push({ typeIndex: ti, refs });
+          const entry = graph.get(item.name) ?? new Set<string>();
+          for (const ref of refs) entry.add(ref);
+          graph.set(item.name, entry);
+        }
+      } else {
+        const fixed = cloneTypes(types);
+        fixed.unions[ui]!.types[ti] = 'any';
+        diagnostics.push({
+          code: 'E1011',
+          severity: 'error',
+          path: `types.unions.${ui}.types.${ti}`,
+          message: localized(
+            `The union “${item.name}” lists “${member}”, which isn't a valid type here. Use number, text, boolean, list<...>, map<...>, any, or one of your custom types.`,
+            `اتحاد «${item.name}» نوع «${member}» را فهرست کرده که اینجا نوع معتبری نیست. از number، text، boolean، list<...>، map<...>، any یا نوع‌های سفارشی خودت استفاده کن.`,
+          ),
+          fix: typeFix(
+            fixed,
+            localized('Use “any” instead', 'استفاده از «any» به‌جای آن'),
+          ),
+        });
+      }
+    });
+  });
+
+  types.structs.forEach((item, si) => {
+    for (const { fieldIndex, refs } of structRefs[si] ?? []) {
+      for (const refName of refs) {
+        const path = findTypePath(graph, refName, item.name, new Set());
+        if (path) {
+          const chain = [item.name, ...path].join(' → ');
+          const fixed = cloneTypes(types);
+          fixed.structs[si]!.fields[fieldIndex]!.type = 'any';
+          diagnostics.push({
+            code: 'E1012',
+            severity: 'error',
+            path: `types.structs.${si}.fields.${fieldIndex}.type`,
+            message: localized(
+              `The type “${item.name}” refers to itself through “${item.fields[fieldIndex]!.name}”: ${chain}. Break the cycle so values have a finite shape.`,
+              `نوع «${item.name}» از طریق «${item.fields[fieldIndex]!.name}» به خودش برمی‌گردد: ${chain}. چرخه را بشکن تا مقدارها شکل محدود داشته باشند.`,
+            ),
+            fix: typeFix(
+              fixed,
+              localized('Use “any” to break the cycle', 'استفاده از «any» برای شکستن چرخه'),
+            ),
+          });
+          break;
+        }
+      }
+    }
+  });
+  types.unions.forEach((item, ui) => {
+    for (const { typeIndex, refs } of unionRefs[ui] ?? []) {
+      for (const refName of refs) {
+        const path = findTypePath(graph, refName, item.name, new Set());
+        if (path) {
+          const chain = [item.name, ...path].join(' → ');
+          const fixed = cloneTypes(types);
+          fixed.unions[ui]!.types[typeIndex] = 'any';
+          diagnostics.push({
+            code: 'E1012',
+            severity: 'error',
+            path: `types.unions.${ui}.types.${typeIndex}`,
+            message: localized(
+              `The union “${item.name}” refers to itself through “${item.types[typeIndex]}”: ${chain}. Break the cycle so values have a finite shape.`,
+              `اتحاد «${item.name}» از طریق «${item.types[typeIndex]}» به خودش برمی‌گردد: ${chain}. چرخه را بشکن تا مقدارها شکل محدود داشته باشند.`,
+            ),
+            fix: typeFix(
+              fixed,
+              localized('Use “any” to break the cycle', 'استفاده از «any» برای شکستن چرخه'),
+            ),
+          });
+          break;
+        }
+      }
+    }
+  });
+
+  return diagnostics;
 }
 
 export function validateLanguage(language: LanguageDefinition): Diagnostic[] {
@@ -374,6 +796,8 @@ export function validateLanguage(language: LanguageDefinition): Diagnostic[] {
     }
   }
 
+  diagnostics.push(...validateTypeDefinitions(language));
+
   const ops: OperatorFlags = language.operators;
   if (ops.logical) {
     for (const role of Object.keys(language.keywords).sort()) {
@@ -517,6 +941,8 @@ export function applyFixAction(language: LanguageDefinition, action: FixAction):
     }
     case 'setTyping':
       return { ...language, typing: action.value };
+    case 'setTypes':
+      return { ...language, types: action.types };
     default:
       return language;
   }

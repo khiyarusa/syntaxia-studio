@@ -15,7 +15,7 @@ const en = {
   browserNotice:
     "You're in the browser preview. Your work autosaves here; native Windows build tools live in the desktop app.",
   capabilityMatrix: 'What works where',
-  stageBadge: 'Playground · Stage 04',
+  stageBadge: 'Type system · Stage 05',
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a friendly starting language, rename its words and make it yours. No compiler knowledge needed.',
@@ -271,7 +271,37 @@ const en = {
   playgroundOutputAria: 'Program output',
   playgroundDiagnosticsAria: 'Runtime feedback',
   shortcutRun: 'Run program',
-  footerNote: 'Stage 04 · Interpreter playground · White & gold workshop',
+  typesSectionTitle: 'Custom types',
+  typesSectionHint:
+    'Define structs, enums and unions for your language. They become types you can use in programs.',
+  addStruct: 'Add struct',
+  addEnum: 'Add enum',
+  addUnion: 'Add union',
+  structLabel: 'Struct',
+  enumLabel: 'Enum',
+  unionLabel: 'Union',
+  typeNameLabel: 'Type name',
+  fieldNameLabel: 'Field name',
+  fieldTypeLabel: 'Field type',
+  variantsLabel: 'Variants (comma separated)',
+  unionTypesLabel: 'Member types (comma separated)',
+  addField: 'Add field',
+  removeField: 'Remove field',
+  removeTypeLabel: 'Remove {name}',
+  typePlaceholder: 'e.g. number, list<text>, Player',
+  noCustomTypes:
+    'No custom types yet. Add a struct, enum or union to give your language more shape.',
+  typeCheckTitle: 'Type check',
+  typeCheckDynamic:
+    'Dynamic mode: types are checked while the program runs. Choose Inferred or Strict to check before running.',
+  typeChecking: 'Checking types…',
+  typeCheckSuccess: 'Types look good!',
+  typeIssuesOne: '1 type issue',
+  typeIssuesMany: '{count} type issues',
+  inferredTypesTitle: 'Inferred types',
+  typeExampleLabel: 'Example:',
+  typeRunBlocked: 'Fix the type issues above before running the program.',
+  footerNote: 'Stage 05 · Type system · White & gold workshop',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -293,7 +323,7 @@ export const fa: Record<MessageKey, string> = {
   browserNotice:
     'شما در پیش‌نمایش مرورگر هستید. کار شما اینجا خودکار ذخیره می‌شود؛ ابزارهای ساخت بومی در برنامهٔ دسکتاپ ویندوز هستند.',
   capabilityMatrix: 'چه چیزی کجا کار می‌کند',
-  stageBadge: 'زمین بازی · مرحلهٔ ۰۴',
+  stageBadge: 'سیستم نوع · مرحلهٔ ۰۵',
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان شروع دوستانه انتخاب کن، واژه‌هایش را عوض کن و آن را مال خودت کن. به دانش کامپایلر نیازی نیست.',
@@ -549,7 +579,37 @@ export const fa: Record<MessageKey, string> = {
   playgroundOutputAria: 'خروجی برنامه',
   playgroundDiagnosticsAria: 'بازخورد اجرا',
   shortcutRun: 'اجرای برنامه',
-  footerNote: 'مرحلهٔ ۰۴ · زمین بازی · کارگاه سفید و طلایی',
+  typesSectionTitle: 'نوع‌های سفارشی',
+  typesSectionHint:
+    'ساختارها، شمارشی‌ها و اتحادها را برای زبانت تعریف کن تا در برنامه‌ها به‌عنوان نوع استفاده شوند.',
+  addStruct: 'افزودن ساختار',
+  addEnum: 'افزودن شمارشی',
+  addUnion: 'افزودن اتحاد',
+  structLabel: 'ساختار',
+  enumLabel: 'شمارشی',
+  unionLabel: 'اتحاد',
+  typeNameLabel: 'نام نوع',
+  fieldNameLabel: 'نام فیلد',
+  fieldTypeLabel: 'نوع فیلد',
+  variantsLabel: 'حالت‌ها (با ویرگول جدا شوند)',
+  unionTypesLabel: 'نوع‌های عضو (با ویرگول جدا شوند)',
+  addField: 'افزودن فیلد',
+  removeField: 'حذف فیلد',
+  removeTypeLabel: 'حذف {name}',
+  typePlaceholder: 'مثلاً number، list<text>، Player',
+  noCustomTypes:
+    'هنوز نوع سفارشی نداری. یک ساختار، شمارشی یا اتحاد اضافه کن تا زبانت شکل بیشتری بگیرد.',
+  typeCheckTitle: 'بررسی نوع',
+  typeCheckDynamic:
+    'حالت پویا: نوع‌ها هنگام اجرای برنامه بررسی می‌شوند. برای بررسی قبل از اجرا حالت استنتاجی یا سخت‌گیر را انتخاب کن.',
+  typeChecking: 'در حال بررسی نوع‌ها…',
+  typeCheckSuccess: 'نوع‌ها درست هستند!',
+  typeIssuesOne: '۱ مشکل نوع',
+  typeIssuesMany: '{count} مشکل نوع',
+  inferredTypesTitle: 'نوع‌های استنتاج‌شده',
+  typeExampleLabel: 'نمونه:',
+  typeRunBlocked: 'قبل از اجرای برنامه مشکلات نوع بالا را درست کن.',
+  footerNote: 'مرحلهٔ ۰۵ · سیستم نوع · کارگاه سفید و طلایی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

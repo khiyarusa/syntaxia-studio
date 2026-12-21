@@ -489,6 +489,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onFeatureChange={(feature, value) =>
                     dispatch({ type: 'setFeature', feature, value })
                   }
+                  onTypesChange={(types) =>
+                    dispatch({ type: 'setTypeDefinitions', types })
+                  }
                 />
                 <ParserPanel
                   bridge={bridge}

@@ -5,6 +5,7 @@ import type {
   FixSuggestion,
   KeywordLanguage,
   LanguageDefinition,
+  TypeDefinitions,
 } from './bridge/types';
 import { TEMPLATES, cloneTemplate } from './templates';
 import { applyFix, hasErrors, validateLanguage } from './validation';
@@ -20,10 +21,11 @@ interface Patch {
     | 'setFeature'
     | 'setTyping'
     | 'setSyntaxStyle'
-    | 'setOperator';
+    | 'setOperator'
+    | 'setTypes';
   role?: string;
   lang?: KeywordLanguage;
-  value?: string | boolean;
+  value?: string | boolean | TypeDefinitions;
   feature?: string;
   operator?: string;
 }
@@ -75,6 +77,9 @@ function applyPatches(language: LanguageDefinition, patches: Patch[]): LanguageD
           ...next,
           syntaxStyle: String(patch.value) as LanguageDefinition['syntaxStyle'],
         };
+        break;
+      case 'setTypes':
+        next = { ...next, types: patch.value as TypeDefinitions };
         break;
       case 'setOperator': {
         const operator = patch.operator as keyof LanguageDefinition['operators'];

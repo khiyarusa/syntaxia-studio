@@ -3223,6 +3223,185 @@ kbd {
   }
 }
 
+/* ---------- Custom types editor (Stage 05) ---------- */
+
+.types-section {
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.types-empty {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  background: color-mix(in srgb, var(--color-tint) 32%, transparent);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.type-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.type-block__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.type-kind-chip {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--color-tint);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--color-border));
+  color: var(--color-accent);
+}
+
+.text-input--compact {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  border-radius: 10px;
+}
+
+.type-block__head .text-input--compact {
+  flex: 1;
+}
+
+.type-input {
+  font-family: var(--font-code);
+}
+
+.type-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.type-field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.type-add-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.types-add-field {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 0.77rem;
+}
+
+/* ---------- Type check box ---------- */
+
+.typecheck-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 0.83rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.typecheck-box--dynamic {
+  border-style: dashed;
+}
+
+.typecheck-box--ok {
+  border-color: color-mix(in srgb, var(--color-success) 30%, transparent);
+  background: var(--color-success-bg);
+  color: var(--color-text);
+}
+
+.typecheck-box--error {
+  border-color: color-mix(in srgb, var(--color-danger) 32%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger-bg) 45%, var(--color-surface));
+}
+
+.typecheck-box__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.typecheck-box__note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.inferred-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.type-chip {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.type-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.type-example code {
+  font-family: var(--font-code), var(--font-fa);
+  font-size: 0.74rem;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  unicode-bidi: plaintext;
+}
+
+.tok--type {
+  color: #a8c7fa;
+}
+
+@media (max-width: 640px) {
+  .type-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- Motion ---------- */
 
 @keyframes floaty {

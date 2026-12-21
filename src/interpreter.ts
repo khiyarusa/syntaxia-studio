@@ -27,6 +27,8 @@ type Value =
   | { kind: 'list'; items: Value[] }
   | { kind: 'map'; entries: Map<string, Value> }
   | { kind: 'function'; fn: FunctionValue }
+  | { kind: 'struct'; typeName: string; fields: Map<string, Value> }
+  | { kind: 'enum'; typeName: string; variant: string }
   | { kind: 'null' };
 
 interface FunctionValue {
@@ -82,6 +84,14 @@ function displayValue(value: Value, nested = false): string {
     }
     case 'function':
       return `<function ${value.fn.name}>`;
+    case 'struct': {
+      const parts = sortedKeys(value.fields.keys()).map(
+        (key) => `${key}: ${displayValue(value.fields.get(key) as Value, true)}`,
+      );
+      return `${value.typeName} { ${parts.join(', ')} }`;
+    }
+    case 'enum':
+      return `${value.typeName}.${value.variant}`;
     case 'null':
       return 'null';
   }
@@ -100,6 +110,8 @@ function truthy(value: Value): boolean {
     case 'map':
       return value.entries.size > 0;
     case 'function':
+    case 'struct':
+    case 'enum':
       return true;
     case 'null':
       return false;
@@ -120,6 +132,10 @@ function typeName(value: Value): string {
       return 'map';
     case 'function':
       return 'function';
+    case 'struct':
+      return 'struct';
+    case 'enum':
+      return 'enum';
     case 'null':
       return 'nothing';
   }
@@ -159,6 +175,20 @@ function valuesEqual(left: Value, right: Value): boolean {
         left.fn.params.length === other.fn.params.length &&
         left.fn.params.every((param, index) => param === other.fn.params[index])
       );
+    }
+    case 'struct': {
+      const other = right as typeof left;
+      if (left.typeName !== other.typeName) return false;
+      if (left.fields.size !== other.fields.size) return false;
+      for (const [key, value] of left.fields) {
+        const otherValue = other.fields.get(key);
+        if (!otherValue || !valuesEqual(value, otherValue)) return false;
+      }
+      return true;
+    }
+    case 'enum': {
+      const other = right as typeof left;
+      return left.typeName === other.typeName && left.variant === other.variant;
     }
   }
 }
@@ -481,6 +511,79 @@ class Interpreter {
         );
       case 'index':
         return this.evalIndex(this.evalExpr(expr.target), this.evalExpr(expr.index));
+      case 'null':
+        return { kind: 'null' };
+      case 'struct': {
+        const definition = this.language.types.structs.find(
+          (item) => item.name === expr.typeName,
+        );
+        if (!definition) {
+          this.fail(
+            'E6017',
+            `I couldn't find a struct called “${expr.typeName}”.`,
+            `ساختاری به نام «${expr.typeName}» پیدا نکردم.`,
+          );
+        }
+        const fields = new Map<string, Value>();
+        for (const entry of expr.fields) {
+          if (!definition.fields.some((field) => field.name === entry.key)) {
+            this.fail(
+              'E6017',
+              `The struct “${expr.typeName}” has no field called “${entry.key}”.`,
+              `ساختار «${expr.typeName}» فیلدی به نام «${entry.key}» ندارد.`,
+            );
+          }
+          if (fields.has(entry.key)) {
+            this.fail(
+              'E6017',
+              `The field “${entry.key}” was given more than once.`,
+              `فیلد «${entry.key}» بیش از یک بار مقدار گرفت.`,
+            );
+          }
+          fields.set(entry.key, this.evalExpr(entry.value));
+        }
+        for (const field of definition.fields) {
+          if (!fields.has(field.name)) {
+            this.fail(
+              'E6017',
+              `The struct “${expr.typeName}” needs a value for “${field.name}”.`,
+              `ساختار «${expr.typeName}» به مقداری برای «${field.name}» نیاز دارد.`,
+            );
+          }
+        }
+        return { kind: 'struct', typeName: expr.typeName, fields };
+      }
+      case 'member': {
+        if (expr.target.kind === 'identifier') {
+          const name = expr.target.name;
+          const foundEnum = this.language.types.enums.find((item) => item.name === name);
+          if (foundEnum) {
+            if (foundEnum.variants.includes(expr.property)) {
+              return { kind: 'enum', typeName: name, variant: expr.property };
+            }
+            this.fail(
+              'E6018',
+              `The enum “${name}” has no variant called “${expr.property}”.`,
+              `شمارشی «${name}» حالتی به نام «${expr.property}» ندارد.`,
+            );
+          }
+        }
+        const target = this.evalExpr(expr.target);
+        if (target.kind === 'struct') {
+          const value = target.fields.get(expr.property);
+          if (value) return value;
+          this.fail(
+            'E6018',
+            `This struct has no field called “${expr.property}”.`,
+            `این ساختار فیلدی به نام «${expr.property}» ندارد.`,
+          );
+        }
+        return this.fail(
+          'E6018',
+          `I can't read “${expr.property}” from ${typeName(target)}.`,
+          `نمی‌توانم «${expr.property}» را از ${typeName(target)} بخوانم.`,
+        );
+      }
       case 'error':
         return { kind: 'null' };
     }

@@ -307,7 +307,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-04-welcome-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-05-welcome-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -316,7 +316,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-04-welcome-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-05-welcome-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -330,7 +330,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-04-editor-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-05-editor-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -339,7 +339,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-04-editor-fa.png'),
+      path: resolve(SHOTS_DIR, 'stage-05-editor-fa.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -352,7 +352,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: resolve(SHOTS_DIR, 'stage-04-editor-dark-en.png'),
+      path: resolve(SHOTS_DIR, 'stage-05-editor-dark-en.png'),
       fullPage: true,
       animations: 'disabled',
     });
@@ -586,5 +586,95 @@ test.describe('Stage 04 interpreter playground', () => {
     await page.getByRole('button', { name: /Run program/ }).click();
     await expect(page.getByText('E6002')).toBeVisible();
     await expect(page.getByText(/Line 1, column 1/)).toBeVisible();
+  });
+});
+
+test.describe('Stage 05 type system', () => {
+  test('strict typed struct/enum program checks, runs and blocks type errors with examples', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.locator('.template-card').filter({ hasText: 'Core' }).click();
+    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    const editor = page.getByLabel('Program source');
+
+    await editor.fill(
+      'let p: Point = Point { x: 1, y: 2 }\nprint(p.x)\nlet c: Status = Status.Ok\nprint(c)\n',
+    );
+    await expect(page.getByText('Types look good!')).toBeVisible();
+    await expect(page.locator('.inferred-chips')).toContainText('p: Point');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('1\nStatus.Ok');
+    await expectNoAxeViolations(page);
+
+    await editor.fill('let x: number = null');
+    await expect(page.getByText('E7010')).toBeVisible();
+    await expect(page.getByText(/Make the type nullable/)).toBeVisible();
+    await expect(page.getByText(/Example:/)).toBeVisible();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveCount(0);
+    await expectNoAxeViolations(page);
+
+    await editor.fill('let x = 1');
+    await expect(page.getByText('E7001')).toBeVisible();
+    await expect(page.getByText(/Strict mode needs a type/)).toBeVisible();
+  });
+
+  test('inferred mode infers types and runs generic functions', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.template-card').filter({ hasText: 'Core' }).click();
+    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    const slider = page.getByLabel(/How strictly should the language check types/i);
+    await slider.fill('1');
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Inferred');
+    const editor = page.getByLabel('Program source');
+    await editor.fill(
+      'fn identity<T>(value: T): T {\n  return value\n}\nlet total = 1 + 2\nlet answer = identity(5)\nprint(total)\nprint(answer)\n',
+    );
+    await expect(page.getByText('Types look good!')).toBeVisible();
+    await expect(page.locator('.inferred-chips')).toContainText('total: number');
+    await expect(page.locator('.inferred-chips')).toContainText('answer: number');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('3\n5');
+  });
+
+  test('custom types editor fixes cyclic definitions and persists', async ({ page }) => {
+    await startWithSalam(page);
+    await page.getByRole('button', { name: /Add struct/i }).click();
+    const nameInput = page.getByLabel(/Type name — Struct 2/);
+    await nameInput.fill('Node');
+    await page.getByLabel(/Field type — Node #1/).fill('Node');
+    await expect(page.getByText('E1012')).toBeVisible();
+    await expect(page.getByText(/refers to itself through/)).toBeVisible();
+    await page.getByRole('button', { name: /Fix: Use “any” to break the cycle/i }).click();
+    await expect(page.getByText('E1012')).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    ).toBeVisible();
+    await expect(page.getByLabel(/Field type — Player #1/)).toHaveValue('text');
+    await expect(page.getByLabel(/Type name — Struct 2/)).toHaveValue('Node');
+    await expect(page.getByLabel(/Field type — Node #1/)).toHaveValue('any');
+  });
+
+  test('strict sample program has annotations and Persian type feedback', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.template-card').filter({ hasText: 'Core' }).click();
+    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await page.getByRole('button', { name: 'Insert sample program' }).click();
+    const editor = page.getByLabel('Program source');
+    await expect(editor).toHaveValue(/: text/);
+    await expect(editor).toHaveValue(/: number/);
+    await expect(page.getByText('Types look good!')).toBeVisible();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('Hello, world!');
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByText('نوع‌ها درست هستند!')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'نوع‌های سفارشی' })).toBeVisible();
+    await expectNoAxeViolations(page);
   });
 });
