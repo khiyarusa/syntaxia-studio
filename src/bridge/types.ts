@@ -1,4 +1,5 @@
 import type { PackageActionResult, PackageCatalogResult } from '../packages';
+import type { GalleryState } from '../gallery';
 
 export type KeywordLanguage = 'en' | 'fa';
 
@@ -478,6 +479,8 @@ export interface ProjectBridge {
   listPackages(): Promise<PackageCatalogResult>;
   installPackage(packageId: string, allowSensitive?: boolean): Promise<PackageActionResult>;
   uninstallPackage(packageId: string): Promise<PackageActionResult>;
+  loadGalleryState(): Promise<GalleryState>;
+  saveGalleryState(state: GalleryState): Promise<void>;
 }
 
 export const IR_VERSION = 1;

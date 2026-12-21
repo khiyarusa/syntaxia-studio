@@ -1,6 +1,7 @@
 //! IPC commands. Thin wrappers over tested inner functions so the Windows CI
 //! job exercises the same logic the UI calls.
 
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
@@ -32,6 +33,7 @@ pub struct AppState {
     sandbox_root: PathBuf,
     builds_root: PathBuf,
     packages_root: PathBuf,
+    gallery_root: PathBuf,
 }
 
 impl AppState {
@@ -40,12 +42,14 @@ impl AppState {
         sandbox_root: PathBuf,
         builds_root: PathBuf,
         packages_root: PathBuf,
+        gallery_root: PathBuf,
     ) -> Self {
         Self {
             store,
             sandbox_root,
             builds_root,
             packages_root,
+            gallery_root,
         }
     }
 }
@@ -189,6 +193,32 @@ pub fn install_package_inner(
     result
 }
 
+pub fn load_gallery_state_inner(gallery_root: &Path) -> serde_json::Value {
+    let fallback = serde_json::json!({ "ratings": {}, "imported": [] });
+    let raw = match fs::read_to_string(gallery_root.join("state.json")) {
+        Ok(raw) => raw,
+        Err(_) => return fallback,
+    };
+    match serde_json::from_str::<serde_json::Value>(&raw) {
+        Ok(value) if value.is_object() => value,
+        _ => fallback,
+    }
+}
+
+pub fn save_gallery_state_inner(
+    gallery_root: &Path,
+    gallery_state: &serde_json::Value,
+) -> Result<(), String> {
+    if !gallery_state.is_object() {
+        return Err("gallery state must be a JSON object".to_string());
+    }
+    fs::create_dir_all(gallery_root).map_err(|error| error.to_string())?;
+    let raw = serde_json::to_string_pretty(gallery_state).map_err(|error| error.to_string())?;
+    let temp = gallery_root.join("state.tmp");
+    fs::write(&temp, format!("{raw}\n")).map_err(|error| error.to_string())?;
+    fs::rename(&temp, gallery_root.join("state.json")).map_err(|error| error.to_string())
+}
+
 pub fn uninstall_package_inner(packages_root: &Path, package_id: &str) -> PackageActionResult {
     let lock_path = packages_root.join("lock.json");
     let installed = load_lock(&lock_path);
@@ -320,6 +350,20 @@ pub fn install_package(
 #[tauri::command]
 pub fn uninstall_package(state: State<'_, AppState>, package_id: String) -> PackageActionResult {
     uninstall_package_inner(&state.packages_root, &package_id)
+}
+
+#[tauri::command]
+pub fn load_gallery_state(state: State<'_, AppState>) -> serde_json::Value {
+    load_gallery_state_inner(&state.gallery_root)
+}
+
+#[tauri::command]
+pub fn save_gallery_state(
+    state: State<'_, AppState>,
+    gallery_state: serde_json::Value,
+) -> Result<bool, String> {
+    save_gallery_state_inner(&state.gallery_root, &gallery_state)?;
+    Ok(true)
 }
 
 #[tauri::command]
@@ -577,5 +621,22 @@ mod tests {
             .installed
             .iter()
             .any(|entry| entry.id == "pixel-net"));
+    }
+
+    #[test]
+    fn gallery_state_roundtrips_ratings_and_imported_languages() {
+        let dir = TempDir::new().unwrap();
+        let initial = load_gallery_state_inner(dir.path());
+        assert!(initial["ratings"].is_object());
+        let state = serde_json::json!({
+            "ratings": { "salam": 5, "nava": 4 },
+            "imported": [{ "id": "shared", "author": "Friend" }]
+        });
+        save_gallery_state_inner(dir.path(), &state).expect("save gallery state");
+        assert!(dir.path().join("state.json").exists());
+        let loaded = load_gallery_state_inner(dir.path());
+        assert_eq!(loaded["ratings"]["salam"], 5);
+        assert_eq!(loaded["imported"][0]["id"], "shared");
+        assert!(save_gallery_state_inner(dir.path(), &serde_json::json!("bad")).is_err());
     }
 }

@@ -1,0 +1,1182 @@
+[
+  {
+    "id": "salam",
+    "language": {
+      "irVersion": 1,
+      "id": "salam",
+      "version": "0.1.0",
+      "name": "Salam",
+      "description": {
+        "en": "A friendly Persian-keyword teaching language for your first programs and games.",
+        "fa": "یک زبان آموزشی دوستانه با کلیدواژه‌های فارسی برای اولین برنامه‌ها و بازی‌ها."
+      },
+      "templateKind": "education",
+      "keywordLanguage": "fa",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "print",
+          "fa": "چاپ"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "while",
+          "fa": "تا"
+        },
+        "function": {
+          "en": "function",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "return",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "indentation",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "dynamic",
+      "features": {
+        "functions": true,
+        "classes": false,
+        "lists": true,
+        "maps": true,
+        "files": false,
+        "network": false,
+        "async": false,
+        "generics": false,
+        "nullSafety": false
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Player",
+            "fields": [
+              {
+                "name": "name",
+                "type": "text"
+              },
+              {
+                "name": "score",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "enums": [
+          {
+            "name": "Color",
+            "variants": [
+              "Red",
+              "Green",
+              "Blue"
+            ]
+          }
+        ],
+        "unions": []
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "tags": [
+      "education",
+      "persian",
+      "beginner"
+    ],
+    "rating": {
+      "average": 4.8,
+      "count": 24
+    },
+    "featured": true,
+    "examples": [
+      {
+        "id": "hello",
+        "title": {
+          "en": "Greeting",
+          "fa": "درود"
+        },
+        "description": {
+          "en": "Print a warm Persian greeting.",
+          "fa": "یک سلام گرم فارسی چاپ کن."
+        },
+        "source": "چاپ(\"سلام دنیا!\")\n",
+        "expectedOutput": [
+          "سلام دنیا!"
+        ]
+      },
+      {
+        "id": "count",
+        "title": {
+          "en": "Counting loop",
+          "fa": "حلقهٔ شمارش"
+        },
+        "description": {
+          "en": "Count from 1 to 3.",
+          "fa": "از ۱ تا ۳ بشمار."
+        },
+        "source": "بگذار i = 1\nتا i <= 3\n  چاپ(i)\n  i = i + 1\n",
+        "expectedOutput": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bolt",
+    "language": {
+      "irVersion": 1,
+      "id": "bolt",
+      "version": "0.1.0",
+      "name": "Bolt",
+      "description": {
+        "en": "A fast scripting language with friendly words for automation and small tools.",
+        "fa": "یک زبان اسکریپتی سریع با واژه‌های دوستانه برای خودکارسازی و ابزارهای کوچک."
+      },
+      "templateKind": "scripting",
+      "keywordLanguage": "en",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "say",
+          "fa": "بنویس"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "otherwise",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "loop",
+          "fa": "تکرار"
+        },
+        "function": {
+          "en": "task",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "give",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "indentation",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "dynamic",
+      "features": {
+        "functions": true,
+        "classes": true,
+        "lists": true,
+        "maps": true,
+        "files": true,
+        "network": true,
+        "async": true,
+        "generics": false,
+        "nullSafety": false
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Task",
+            "fields": [
+              {
+                "name": "title",
+                "type": "text"
+              },
+              {
+                "name": "done",
+                "type": "boolean"
+              }
+            ]
+          }
+        ],
+        "enums": [],
+        "unions": [
+          {
+            "name": "Id",
+            "types": [
+              "number",
+              "text"
+            ]
+          }
+        ]
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "tags": [
+      "scripting",
+      "async"
+    ],
+    "rating": {
+      "average": 4.6,
+      "count": 18
+    },
+    "featured": false,
+    "examples": [
+      {
+        "id": "hello",
+        "title": {
+          "en": "Hello",
+          "fa": "سلام"
+        },
+        "description": {
+          "en": "Say hello in Bolt.",
+          "fa": "در بولت سلام کن."
+        },
+        "source": "say(\"Hello, Bolt!\")\n",
+        "expectedOutput": [
+          "Hello, Bolt!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pixel",
+    "language": {
+      "irVersion": 1,
+      "id": "pixel",
+      "version": "0.1.0",
+      "name": "Pixel",
+      "description": {
+        "en": "A playful 2D game language where sprites, sound and input feel built in.",
+        "fa": "یک زبان بازی‌سازی دوبعدی سرگرم‌کننده که در آن تصاویر، صدا و ورودی درون زبان هستند."
+      },
+      "templateKind": "game",
+      "keywordLanguage": "en",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "draw",
+          "fa": "بکش"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "repeat",
+          "fa": "تکرار"
+        },
+        "function": {
+          "en": "def",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "give",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "braces",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "dynamic",
+      "features": {
+        "functions": true,
+        "classes": true,
+        "lists": true,
+        "maps": true,
+        "files": false,
+        "network": false,
+        "async": false,
+        "generics": false,
+        "nullSafety": false
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Sprite",
+            "fields": [
+              {
+                "name": "name",
+                "type": "text"
+              },
+              {
+                "name": "x",
+                "type": "number"
+              },
+              {
+                "name": "y",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "enums": [
+          {
+            "name": "Direction",
+            "variants": [
+              "Up",
+              "Down",
+              "Left",
+              "Right"
+            ]
+          }
+        ],
+        "unions": []
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "tags": [
+      "game",
+      "fun"
+    ],
+    "rating": {
+      "average": 4.7,
+      "count": 21
+    },
+    "featured": true,
+    "examples": [
+      {
+        "id": "math",
+        "title": {
+          "en": "Quick math",
+          "fa": "ریاضی سریع"
+        },
+        "description": {
+          "en": "Draw the result of a calculation.",
+          "fa": "نتیجهٔ یک محاسبه را بکش."
+        },
+        "source": "draw(6 * 7)\n",
+        "expectedOutput": [
+          "42"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dataflow",
+    "language": {
+      "irVersion": 1,
+      "id": "dataflow",
+      "version": "0.1.0",
+      "name": "DataFlow",
+      "description": {
+        "en": "A clear data-wrangling language for tables, CSV files and charts.",
+        "fa": "یک زبان روشن برای کار با داده‌ها، جدول‌ها، فایل‌های CSV و نمودارها."
+      },
+      "templateKind": "data",
+      "keywordLanguage": "en",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "show",
+          "fa": "بنما"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "while",
+          "fa": "تا"
+        },
+        "function": {
+          "en": "flow",
+          "fa": "جریان"
+        },
+        "return": {
+          "en": "emit",
+          "fa": "بفرست"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "indentation",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "inferred",
+      "features": {
+        "functions": true,
+        "classes": false,
+        "lists": true,
+        "maps": true,
+        "files": true,
+        "network": false,
+        "async": false,
+        "generics": false,
+        "nullSafety": false
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Row",
+            "fields": [
+              {
+                "name": "name",
+                "type": "text"
+              },
+              {
+                "name": "count",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "enums": [],
+        "unions": []
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "tags": [
+      "data",
+      "inferred"
+    ],
+    "rating": {
+      "average": 4.4,
+      "count": 11
+    },
+    "featured": false,
+    "examples": [
+      {
+        "id": "list",
+        "title": {
+          "en": "Length of a list",
+          "fa": "طول فهرست"
+        },
+        "description": {
+          "en": "Show the number of items.",
+          "fa": "تعداد آیتم‌ها را نشان بده."
+        },
+        "source": "show(len([10, 20, 30]))\n",
+        "expectedOutput": [
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "core",
+    "language": {
+      "irVersion": 1,
+      "id": "core",
+      "version": "0.1.0",
+      "name": "Core",
+      "description": {
+        "en": "A strict, systems-flavored language focused on safety and native speed.",
+        "fa": "یک زبان سخت‌گیر با حال‌وهوای سیستمی که روی امنیت و سرعت بومی تمرکز دارد."
+      },
+      "templateKind": "systems",
+      "keywordLanguage": "en",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "print",
+          "fa": "چاپ"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "while",
+          "fa": "تا"
+        },
+        "function": {
+          "en": "fn",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "return",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "braces",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "strict",
+      "features": {
+        "functions": true,
+        "classes": true,
+        "lists": true,
+        "maps": true,
+        "files": true,
+        "network": false,
+        "async": true,
+        "generics": true,
+        "nullSafety": true
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Point",
+            "fields": [
+              {
+                "name": "x",
+                "type": "number"
+              },
+              {
+                "name": "y",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "enums": [
+          {
+            "name": "Status",
+            "variants": [
+              "Ok",
+              "Failed"
+            ]
+          }
+        ],
+        "unions": [
+          {
+            "name": "Value",
+            "types": [
+              "number",
+              "text",
+              "boolean"
+            ]
+          }
+        ]
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "tags": [
+      "systems",
+      "strict",
+      "typed"
+    ],
+    "rating": {
+      "average": 4.9,
+      "count": 30
+    },
+    "featured": true,
+    "examples": [
+      {
+        "id": "typed",
+        "title": {
+          "en": "Typed helper",
+          "fa": "کمک‌کنندهٔ نوع‌دار"
+        },
+        "description": {
+          "en": "Define a typed function and print its result.",
+          "fa": "یک تابع نوع‌دار تعریف کن و نتیجه را چاپ کن."
+        },
+        "source": "fn double(n: number): number {\n  return n * 2\n}\nprint(double(21))\n",
+        "expectedOutput": [
+          "42"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "webby",
+    "language": {
+      "irVersion": 1,
+      "id": "webby",
+      "version": "0.1.0",
+      "name": "Webby",
+      "description": {
+        "en": "A bright web language for pages, buttons and online ideas.",
+        "fa": "یک زبان وب شاد برای صفحه‌ها، دکمه‌ها و ایده‌های آنلاین."
+      },
+      "templateKind": "web",
+      "keywordLanguage": "en",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "print",
+          "fa": "چاپ"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "while",
+          "fa": "تا"
+        },
+        "function": {
+          "en": "function",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "return",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "braces",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "inferred",
+      "features": {
+        "functions": true,
+        "classes": true,
+        "lists": true,
+        "maps": true,
+        "files": false,
+        "network": true,
+        "async": true,
+        "generics": false,
+        "nullSafety": true
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Page",
+            "fields": [
+              {
+                "name": "title",
+                "type": "text"
+              },
+              {
+                "name": "url",
+                "type": "text"
+              }
+            ]
+          }
+        ],
+        "enums": [],
+        "unions": []
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Syntaxia Studio",
+    "license": "MIT",
+    "tags": [
+      "web",
+      "inferred"
+    ],
+    "rating": {
+      "average": 4.3,
+      "count": 9
+    },
+    "featured": false,
+    "examples": [
+      {
+        "id": "hello",
+        "title": {
+          "en": "Web greeting",
+          "fa": "درود وب"
+        },
+        "description": {
+          "en": "Print a message for the web.",
+          "fa": "یک پیام برای وب چاپ کن."
+        },
+        "source": "print(\"Hello, Webby!\")\n",
+        "expectedOutput": [
+          "Hello, Webby!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nava",
+    "language": {
+      "irVersion": 1,
+      "id": "nava",
+      "version": "0.1.0",
+      "name": "Nava",
+      "description": {
+        "en": "A calm, readable teaching language with English words and inferred types.",
+        "fa": "یک زبان آموزشی آرام و خوانا با کلمه‌های انگلیسی و نوع‌های استنتاجی."
+      },
+      "templateKind": "education",
+      "keywordLanguage": "en",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "print",
+          "fa": "چاپ"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "while",
+          "fa": "تا"
+        },
+        "function": {
+          "en": "function",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "return",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "indentation",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "inferred",
+      "features": {
+        "functions": true,
+        "classes": false,
+        "lists": true,
+        "maps": true,
+        "files": false,
+        "network": false,
+        "async": false,
+        "generics": false,
+        "nullSafety": false
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Player",
+            "fields": [
+              {
+                "name": "name",
+                "type": "text"
+              },
+              {
+                "name": "score",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "enums": [
+          {
+            "name": "Color",
+            "variants": [
+              "Red",
+              "Green",
+              "Blue"
+            ]
+          }
+        ],
+        "unions": []
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Nava Community",
+    "license": "MIT",
+    "tags": [
+      "education",
+      "community"
+    ],
+    "rating": {
+      "average": 4.5,
+      "count": 7
+    },
+    "featured": false,
+    "examples": [
+      {
+        "id": "hello",
+        "title": {
+          "en": "Hello Nava",
+          "fa": "سلام نوا"
+        },
+        "description": {
+          "en": "Print a friendly message.",
+          "fa": "یک پیام دوستانه چاپ کن."
+        },
+        "source": "print(\"Hello from Nava!\")\n",
+        "expectedOutput": [
+          "Hello from Nava!"
+        ]
+      },
+      {
+        "id": "list",
+        "title": {
+          "en": "List length",
+          "fa": "طول فهرست"
+        },
+        "description": {
+          "en": "Count items in a list.",
+          "fa": "آیتم‌های فهرست را بشمار."
+        },
+        "source": "let items = [1, 2, 3]\nprint(len(items))\n",
+        "expectedOutput": [
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mina",
+    "language": {
+      "irVersion": 1,
+      "id": "mina",
+      "version": "0.1.0",
+      "name": "Mina",
+      "description": {
+        "en": "A Persian poetry language with curly braces and friendly words.",
+        "fa": "یک زبان شعر فارسی با آکولاد و کلمه‌های دوستانه."
+      },
+      "templateKind": "scripting",
+      "keywordLanguage": "fa",
+      "keywords": {
+        "let": {
+          "en": "let",
+          "fa": "بگذار"
+        },
+        "print": {
+          "en": "print",
+          "fa": "چاپ"
+        },
+        "if": {
+          "en": "if",
+          "fa": "اگر"
+        },
+        "else": {
+          "en": "else",
+          "fa": "وگرنه"
+        },
+        "while": {
+          "en": "while",
+          "fa": "تا"
+        },
+        "function": {
+          "en": "function",
+          "fa": "کار"
+        },
+        "return": {
+          "en": "return",
+          "fa": "برگرد"
+        },
+        "true": {
+          "en": "true",
+          "fa": "درست"
+        },
+        "false": {
+          "en": "false",
+          "fa": "نادرست"
+        }
+      },
+      "syntaxStyle": "braces",
+      "operators": {
+        "arithmetic": true,
+        "comparison": true,
+        "logical": true,
+        "assignment": true
+      },
+      "typing": "dynamic",
+      "features": {
+        "functions": true,
+        "classes": false,
+        "lists": true,
+        "maps": true,
+        "files": false,
+        "network": false,
+        "async": false,
+        "generics": false,
+        "nullSafety": false
+      },
+      "types": {
+        "structs": [
+          {
+            "name": "Player",
+            "fields": [
+              {
+                "name": "name",
+                "type": "text"
+              },
+              {
+                "name": "score",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "enums": [
+          {
+            "name": "Color",
+            "variants": [
+              "Red",
+              "Green",
+              "Blue"
+            ]
+          }
+        ],
+        "unions": []
+      },
+      "packs": {
+        "core": true,
+        "math": true,
+        "strings": true,
+        "json": true,
+        "dates": true,
+        "files": true,
+        "http": true,
+        "games": false,
+        "ui": false,
+        "automation": false,
+        "sqlite": false,
+        "crypto": true
+      }
+    },
+    "author": "Mina Poets",
+    "license": "MIT",
+    "tags": [
+      "persian",
+      "poetry",
+      "community"
+    ],
+    "rating": {
+      "average": 4.9,
+      "count": 12
+    },
+    "featured": true,
+    "examples": [
+      {
+        "id": "hello",
+        "title": {
+          "en": "Hello Mina",
+          "fa": "سلام مینا"
+        },
+        "description": {
+          "en": "Print a poetic greeting.",
+          "fa": "یک سلام شاعرانه چاپ کن."
+        },
+        "source": "چاپ(\"سلام از مینا!\")\n",
+        "expectedOutput": [
+          "سلام از مینا!"
+        ]
+      },
+      {
+        "id": "branch",
+        "title": {
+          "en": "Choose a branch",
+          "fa": "انتخاب شاخه"
+        },
+        "description": {
+          "en": "Use braces to choose a path.",
+          "fa": "با آکولاد یک مسیر را انتخاب کن."
+        },
+        "source": "بگذار x = 2\nاگر x < 3 {\n  چاپ(\"کوچک\")\n} وگرنه {\n  چاپ(\"بزرگ\")\n}\n",
+        "expectedOutput": [
+          "کوچک"
+        ]
+      }
+    ]
+  }
+]

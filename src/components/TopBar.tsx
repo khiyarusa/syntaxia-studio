@@ -16,6 +16,7 @@ interface TopBarProps {
   onRetrySave: () => void;
   onOpenSettings: () => void;
   onOpenShortcuts: () => void;
+  onOpenGallery: () => void;
 }
 
 export function TopBar({
@@ -29,6 +30,7 @@ export function TopBar({
   onRetrySave,
   onOpenSettings,
   onOpenShortcuts,
+  onOpenGallery,
 }: TopBarProps) {
   const { t, lang, persianDigits } = useI18n();
   const savedTime = saveStatus.savedAt
@@ -114,6 +116,14 @@ export function TopBar({
         <span className="mode-pill" title={bridgeMode === 'browser' ? t('browserNotice') : t('desktopApp')}>
           {bridgeMode === 'browser' ? t('webPreview') : t('desktopApp')}
         </span>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-small top-bar__gallery"
+          onClick={onOpenGallery}
+        >
+          {t('galleryButton')}
+        </button>
 
         <div className="top-bar__utility" role="group" aria-label={t('settingsButton')}>
           <button

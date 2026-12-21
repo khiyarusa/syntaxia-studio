@@ -34,6 +34,7 @@ import {
   serializeLock,
 } from '../packages';
 import type { PackageActionResult, PackageCatalogResult } from '../packages';
+import { normalizeGalleryState, type GalleryState } from '../gallery';
 import { checkTypesLocal } from '../typeChecker';
 
 const KEY_PREFIX = 'syntaxia.studio.v1';
@@ -43,6 +44,7 @@ const BACKUP_KEY = `${KEY_PREFIX}.backup`;
 const CORRUPT_PROJECT_KEY = `${KEY_PREFIX}.project.corrupt`;
 const CORRUPT_JOURNAL_KEY = `${KEY_PREFIX}.journal.corrupt`;
 const PACKAGES_KEY = `${KEY_PREFIX}.packages`;
+const GALLERY_KEY = `${KEY_PREFIX}.gallery`;
 
 const DOCS_BROWSER_ERROR: Diagnostic = {
   code: 'E9100',
@@ -91,6 +93,7 @@ export const BROWSER_STORAGE_KEYS = {
   corruptProject: CORRUPT_PROJECT_KEY,
   corruptJournal: CORRUPT_JOURNAL_KEY,
   packages: PACKAGES_KEY,
+  gallery: GALLERY_KEY,
 } as const;
 
 export interface StorageLike {
@@ -453,6 +456,33 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
         };
       }
       return result;
+    },
+
+    async loadGalleryState(): Promise<GalleryState> {
+      let raw: string | null = null;
+      try {
+        raw = store.getItem(GALLERY_KEY);
+      } catch {
+        raw = null;
+      }
+      if (!raw) return normalizeGalleryState(null);
+      try {
+        return normalizeGalleryState(JSON.parse(raw));
+      } catch {
+        return normalizeGalleryState(null);
+      }
+    },
+
+    async saveGalleryState(state: GalleryState): Promise<void> {
+      try {
+        store.setItem(GALLERY_KEY, JSON.stringify(state));
+      } catch {
+        throw {
+          code: 'E9201',
+          messageEn: "We couldn't save your gallery ratings in this browser. Nothing was lost — try again.",
+          messageFa: 'نتوانستیم امتیازهای گالری را در این مرورگر ذخیره کنیم. چیزی از دست نرفت — دوباره تلاش کن.',
+        };
+      }
     },
   };
 }

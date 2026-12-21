@@ -20,6 +20,7 @@ import type {
 } from './types';
 import { normalizeUserError } from './types';
 import type { PackageActionResult, PackageCatalogResult } from '../packages';
+import type { GalleryState } from '../gallery';
 
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {
@@ -67,6 +68,10 @@ export function createTauriBridge(): ProjectBridge {
       call<PackageActionResult>('install_package', { packageId, allowSensitive }),
     uninstallPackage: (packageId: string) =>
       call<PackageActionResult>('uninstall_package', { packageId }),
+    loadGalleryState: () => call<GalleryState>('load_gallery_state'),
+    saveGalleryState: async (state: GalleryState) => {
+      await call<boolean>('save_gallery_state', { galleryState: state });
+    },
   };
 }
 

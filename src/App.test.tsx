@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { encodeSharePayload } from './share';
+import { BUILTIN_GALLERY, exportGalleryBundle, type GalleryEntry } from './gallery';
 import { I18nProvider } from './i18n/I18nProvider';
 import {
   BROWSER_STORAGE_KEYS,
@@ -1180,5 +1181,100 @@ describe('Syntaxia Studio Stage 11 package manager', () => {
     );
     await user.click(within(net).getByRole('button', { name: /^Install$/ }));
     expect(await within(net).findByText('Installed')).toBeInTheDocument();
+  });
+});
+
+describe('Syntaxia Studio Stage 12 community gallery', () => {
+  function friendBundle() {
+    const base = BUILTIN_GALLERY.find((entry) => entry.id === 'nava') as GalleryEntry;
+    const copy = JSON.parse(JSON.stringify(base)) as GalleryEntry;
+    copy.id = 'nava-friend';
+    copy.language.id = 'nava-friend';
+    copy.language.name = 'Nava Friend';
+    copy.author = 'Friend';
+    return exportGalleryBundle(copy);
+  }
+
+  it('searches, runs examples, rates with persistence and installs a language in one click', async () => {
+    const storage = new MemoryStorage();
+    const { user } = renderApp({ storage });
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Gallery' }));
+    expect(await screen.findByRole('heading', { name: 'Community gallery' })).toBeInTheDocument();
+    const search = screen.getByLabelText('Search languages');
+    await user.type(search, 'Nava');
+    expect(screen.getByRole('heading', { name: 'Nava' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Salam$/ })).not.toBeInTheDocument();
+    const card = screen.getByRole('heading', { name: 'Nava' }).closest('article') as HTMLElement;
+    expect(within(card).getByText(/4\.5 out of 5/)).toBeInTheDocument();
+    await user.click(within(card).getAllByRole('button', { name: 'Run example' })[0]);
+    expect(await within(card).findByText('Hello from Nava!')).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'Rate 5 stars' }));
+    expect(await within(card).findByText(/4\.6 out of 5/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Gallery' }));
+    await user.type(await screen.findByLabelText('Search languages'), 'Nava');
+    const reopened = screen
+      .getByRole('heading', { name: 'Nava' })
+      .closest('article') as HTMLElement;
+    expect(
+      await within(reopened).findByRole('button', { name: 'Rate 5 stars' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(within(reopened).getAllByRole('button', { name: 'Use this language' })[0]);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Language name/i)).toHaveValue('Nava');
+    expect((screen.getByLabelText('Program source') as HTMLTextAreaElement).value).toContain(
+      'Hello from Nava!',
+    );
+    await waitForSaved();
+  });
+
+  it('imports shared bundles with validation, persists them, and confirms replacement in the editor', async () => {
+    const storage = new MemoryStorage();
+    const first = renderApp({ storage });
+    await screen.findByRole('heading', { level: 1 });
+    await first.user.click(screen.getByRole('button', { name: 'Gallery' }));
+    await first.user.click(screen.getByText('Share or import a language bundle'));
+    const bundleField = await screen.findByLabelText('Language bundle JSON');
+    await first.user.click(bundleField);
+    await first.user.paste('not json');
+    await first.user.click(screen.getByRole('button', { name: 'Import language' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not valid JSON/i);
+
+    await first.user.clear(bundleField);
+    await first.user.click(bundleField);
+    await first.user.paste(friendBundle());
+    await first.user.click(screen.getByRole('button', { name: 'Import language' }));
+    expect(await screen.findByText(/Imported “Nava Friend”/)).toBeInTheDocument();
+    const importedCard = screen
+      .getByRole('heading', { name: 'Nava Friend' })
+      .closest('article') as HTMLElement;
+    expect(within(importedCard).getByText('Imported')).toBeInTheDocument();
+    first.unmount();
+
+    const second = renderApp({ storage });
+    await screen.findByRole('heading', { level: 1 });
+    await second.user.click(screen.getByRole('button', { name: 'Gallery' }));
+    expect(await screen.findByRole('heading', { name: 'Nava Friend' })).toBeInTheDocument();
+    await second.user.click(screen.getByRole('button', { name: 'Done' }));
+
+    await createFromTemplate(second.user, 'Salam');
+    await second.user.click(screen.getByRole('button', { name: 'Gallery' }));
+    await second.user.type(await screen.findByLabelText('Search languages'), 'Bolt');
+    const boltCard = screen
+      .getByRole('heading', { name: 'Bolt' })
+      .closest('article') as HTMLElement;
+    await second.user.click(within(boltCard).getAllByRole('button', { name: 'Use this language' })[0]);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Start with Bolt?')).toBeInTheDocument();
+    await second.user.click(within(dialog).getByRole('button', { name: /Replace with Bolt/i }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Language name/i)).toHaveValue('Bolt');
   });
 });

@@ -41,6 +41,8 @@ import { PacksPanel } from './components/PacksPanel';
 import { VscodePanel } from './components/VscodePanel';
 import { DocsPanel } from './components/DocsPanel';
 import { PackagesPanel } from './components/PackagesPanel';
+import { GalleryDialog } from './components/GalleryDialog';
+import { buildProjectFromGalleryEntry, type GalleryEntry } from './gallery';
 import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -93,6 +95,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [showSettings, setShowSettings] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showShare, setShowShare] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
+  const [pendingGallery, setPendingGallery] = useState<GalleryEntry | null>(null);
   const [shareNotice, setShareNotice] = useState(false);
   const [shareError, setShareError] = useState<UserError | null>(null);
 
@@ -272,6 +276,29 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
   const openShare = useCallback(() => setShowShare(true), []);
   const closeShare = useCallback(() => setShowShare(false), []);
+  const openGallery = useCallback(() => setShowGallery(true), []);
+  const closeGallery = useCallback(() => setShowGallery(false), []);
+  const installGalleryEntry = useCallback((entry: GalleryEntry) => {
+    dispatch({ type: 'load', project: buildProjectFromGalleryEntry(entry) });
+    setRecoveryWarnings(null);
+    setShareError(null);
+    setPendingGallery(null);
+    setShowGallery(false);
+    setActiveCategory('all');
+    setPendingFocusRole(null);
+    setView('editor');
+  }, []);
+  const handleGalleryUse = useCallback(
+    (entry: GalleryEntry) => {
+      if (project) {
+        setPendingGallery(entry);
+        setShowGallery(false);
+      } else {
+        installGalleryEntry(entry);
+      }
+    },
+    [project, installGalleryEntry],
+  );
 
   const toggleFavorite = useCallback((categoryId: CategoryId) => {
     setFavorites((current) =>
@@ -288,7 +315,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingTemplateId || showSettings || showShortcuts || showShare) return;
+      if (pendingTemplateId || pendingGallery || showSettings || showShortcuts || showShare || showGallery) return;
       const target = event.target as HTMLElement | null;
       const isTyping =
         target !== null &&
@@ -334,6 +361,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
     showSettings,
     showShortcuts,
     showShare,
+    showGallery,
+    pendingGallery,
     retrySave,
   ]);
 
@@ -358,6 +387,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
         onRetrySave={retrySave}
         onOpenSettings={openSettings}
         onOpenShortcuts={openShortcuts}
+        onOpenGallery={openGallery}
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
@@ -682,6 +712,23 @@ export function App({ bridge: injectedBridge }: AppProps) {
         />
       )}
 
+      {pendingGallery && (
+        <ConfirmDialog
+          title={t('replaceTitle', { name: pendingGallery.language.name })}
+          body={t('galleryReplaceBody')}
+          cancelLabel={t('replaceCancel')}
+          confirmLabel={t('replaceConfirm', { name: pendingGallery.language.name })}
+          onCancel={() => setPendingGallery(null)}
+          onConfirm={() => installGalleryEntry(pendingGallery)}
+        />
+      )}
+      {showGallery && (
+        <GalleryDialog
+          bridge={bridge}
+          onClose={closeGallery}
+          onUse={handleGalleryUse}
+        />
+      )}
       {showSettings && <PreferencesDialog onClose={closeSettings} />}
       {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
       {showShare && project && (

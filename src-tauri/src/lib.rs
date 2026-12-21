@@ -17,6 +17,7 @@ pub fn run() {
                 data_dir.join("sandbox"),
                 data_dir.join("builds"),
                 data_dir.join("packages"),
+                data_dir.join("gallery"),
             ));
             Ok(())
         })
@@ -37,6 +38,8 @@ pub fn run() {
             commands::list_packages,
             commands::install_package,
             commands::uninstall_package,
+            commands::load_gallery_state,
+            commands::save_gallery_state,
             commands::check_program,
         ])
         .run(tauri::generate_context!())
