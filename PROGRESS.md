@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **12 / 20** (Stages 00–11 complete; Milestone 2 reached)
-- Current stage: **Stage 12 · Gallery & Community** (next)
+- Completed stages: **13 / 20** (Stages 00–12 complete; Milestone 2 reached)
+- Current stage: **Stage 13 · Games & UI Packs** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1710,8 +1710,92 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 12 · Gallery & Community — next
+## Stage 12 · Gallery & Community — ✅ Complete (2026-12-21)
 
-Not yet started. Will add the offline-first public gallery of languages with
-ratings, examples, one-click install and package sharing per the stage file,
-preserving all earlier gates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50880101302>
+- Commits verified: `50ccf38`, `502afa9`.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  258 Vitest tests, build, Rust fmt/clippy, eight-crate tests, 29 Playwright
+  flows, fresh stage-12 screenshots.
+- **Windows desktop app (Tauri 2)** — success after adding missing
+  `serde_json` dependency (real CI catch): workspace clippy/tests incl. gallery
+  state round-trip command test, Tauri exe + NSIS.
+
+### What was built
+
+- **Bundled gallery catalog** `examples/gallery/languages.json`: six starters
+  plus community showcase **Nava** (English inferred indentation) and **Mina**
+  (Persian poetry braces), each with full validated `LanguageDefinition`,
+  bilingual metadata, tags, editorial rating/featured flags and runnable
+  examples with expected output.
+- **`src/gallery.ts`**: catalog/state normalization (whole 1–5 ratings,
+  re-validated imported entries), validated bundle export/import
+  (`{formatVersion:1, kind:'syntaxia-language', entry}`) with parse + language
+  validation and friendly bilingual errors, duplicate-id rejection, rating
+  average math, one-click project builder (first example source, RTL flag for
+  Persian keywords).
+- **Gallery modal**: top-bar Gallery button (welcome + editor), search/sort
+  (featured/rating/name), cards with tags/author/Imported/Featured badges,
+  rating summary + interactive 5-star buttons with persistence and clear-on-
+  repeat, examples with live **Run example** output, **Use this language**
+  one-click install with autosave/safe-replace confirm, **Copy share bundle**
+  and share/import details panel, friendly empty/save errors, EN/FA/RTL/axe.
+- **Persistence**: browser localStorage (corruption-safe); 18th/19th Tauri IPC
+  `load_gallery_state`/`save_gallery_state` writing app-data `gallery/state.json`
+  atomically with Windows CI round-trip test.
+- **Tests/docs**: `src/gallery.test.ts` (catalog validation, every example run
+  and type-check match, six invalid bundle cases, duplicate/unique imports,
+  state filtering, rating math, project build, bridge persistence/corruption),
+  2 App tests (258 Vitest), Playwright Stage 12 flow (29 flows),
+  stage-12 screenshots, `docs/gallery.md`, README/FA, capability matrix,
+  design system, development guide, CHANGELOG, D-0036/D-0037.
+
+### Self-review highlights
+
+- **bug-hunter**: fixed TS build error in test (invalid `exact` option on
+  role query), stacked dialogs when confirming replacement (gallery now closes
+  before confirm), and CI caught missing `serde_json` in `src-tauri` used by
+  gallery commands; fixed and verified green.
+- **architecture/security**: offline-first bundle format validated via existing
+  project parser + validator; nothing imported on failure; imported state
+  re-validated; no network/accounts; examples run only on explicit click.
+- **a11y/RTL**: large focus-trapped modal, labeled search/sort/stars/import,
+  aria-pressed star state, status/alert regions; axe zero violations EN/FA;
+  Persian RTL screenshots/tests.
+- **Parity/quality**: all bundled languages/examples test-validated; strict and
+  inferred examples pass type checker; UI works identically browser/desktop.
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Community gallery | ![Gallery EN](docs/screenshots/stage-12-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-12-gallery-fa.png) |
+| Library packages | ![Packages EN](docs/screenshots/stage-12-packages-en.png) | ![Packages FA](docs/screenshots/stage-12-packages-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI exercises
+  gallery state commands/persistence and builds installer; interactive
+  walkthrough tracked for Stage 17.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (`docs/gallery.md`, catalog examples,
+  shared bundle format, README/FA, guides).
+- [x] Persian RTL and accessibility checked (gallery EN/FA, axe, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Bundled offline catalog + local per-device ratings; no hosted global
+  ratings/moderation/sync. Sharing uses copy/pasted unsigned JSON bundles.
+- Bundle imports are validated statically; examples run only when the user
+  presses Run in the sandboxed interpreter.
+
+---
+
+## Stage 13 · Games & UI Packs — next
+
+Not yet started. Will implement the Games 2D and UI windows standard-library
+packs (turning the planned packs into ready packs with docs/examples/tests and
+friendly capability flags), preserving all earlier gates.

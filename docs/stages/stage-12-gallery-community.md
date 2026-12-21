@@ -14,11 +14,11 @@ Deliver this stage completely, tested and documented, without weakening earlier 
 - No silent feature drops; record decisions in DECISIONS.md.
 
 ## Acceptance checklist
-- [ ] Feature works end to end in the Windows app
-- [ ] Automated tests pass and CI is green
-- [ ] Docs and runnable examples updated
-- [ ] Persian RTL and accessibility checked
-- [ ] PROGRESS.md report written; next stage starts automatically if gates are green
+- [x] Feature works end to end in the Windows app (Windows CI runs gallery state commands + persistence test; interactive walkthrough tracked for Stage 17)
+- [x] Automated tests pass and CI is green (run 50880101302, Ubuntu + Windows)
+- [x] Docs and runnable examples updated
+- [x] Persian RTL and accessibility checked
+- [x] PROGRESS.md report written; next stage starts automatically if gates are green
 
 ## Detailed task breakdown
 1. Re-read the matching docs and this stage file completely before coding.
