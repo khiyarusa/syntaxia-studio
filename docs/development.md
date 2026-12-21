@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (30 flows) writes fresh Stage 13 screenshots to
+The Playwright suite (31 flows) writes fresh Stage 14 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages and gallery screens. Vitest runs 264 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel, docs, packages, gallery and copilot screens. Vitest runs 270 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -280,6 +280,32 @@ enabled pack function lists), Playwright Stage 13 flow (helpers run, pack toggle
 E6020, Persian labels, axe, packs screenshot). Live canvas/window rendering is
 documented as future work; descriptors serialize via `toJson`.
 
+### Offline copilot (Stage 14)
+
+`src/copilot.ts` is a pure deterministic module (no network/telemetry/model):
+`suggestKeywords(language)` (curated EN/FA alternatives per keyword role,
+filtered against current words/duplicates), `reviewDesign(language)` (findings
+with severity warning/advice/info for classes/async toggles, files/http pack
+mismatches, long active keywords, short bilingual descriptions, strict/inferred
+typing reminders), `exampleSuggestions(language)` (reuses docs
+`buildCookbookExamples`), `bindingSuggestions(language)` (keyword-correct
+runnable samples per enabled pack), `problemArea(code)` and
+`nextStepAdvice(code)` (W/E1–E9 bilingual area + next step), `detectIntent`
+(EN/FA keyword routing for keywords/errors/examples/bindings/review/help) and
+`answerCopilotQuestion`. `CopilotDialog` (top-bar **Copilot** button, editor
+only) shows a privacy pill, five quick actions, live panels and an Ask box:
+keywords apply via `dispatch(setKeyword)`, examples/binding samples replace
+playground code via `dispatch(setPlaygroundCode)`, problem explanations combine
+`validateLanguage` diagnostics (with one-click `applyFix` buttons),
+`bridge.parseProgram` and `bridge.checkTypes` for non-dynamic modes, and
+binding Try sample runs through `bridge.runProgram`. All changes are normal
+undoable/autosaved reducer actions; no new IPC commands or crates. Tests:
+`src/copilot.test.ts` (all templates' binding samples run through interpreter,
+keyword/review/intent/answer behavior), 2 App tests (keyword apply, example
+insert, live binding demo, chat review, parse error explanation, E1005 one-click
+fix) and Playwright Stage 14 flow (EN + FA, axe, screenshots). Cloud providers
+are intentionally not wired (documented in capability matrix).
+
 ### Type system semantics (Stage 05)
 
 Modes: `dynamic` skips static checking; `inferred` checks expressions,
@@ -385,6 +411,7 @@ src/                       React + TypeScript UI
   ├─ docs.ts               adaptive cookbook examples + tutorial steps
   ├─ packages.ts           package resolver/security mirror + lock helpers
   ├─ gallery.ts            gallery catalog, bundles, ratings + project builder
+  ├─ copilot.ts            offline keyword/error/example/binding/review helpers
   ├─ stdlib.ts             browser stdlib helpers (sha256, base64, Jalali)
   ├─ packs.ts              pack registry import for the Library packs UI
   ├─ components/           mascot, palette, live sample, designer panel

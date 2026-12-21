@@ -282,6 +282,29 @@ code-word language, nine words) and **Design choices**:
   rose friendly alert; friendly empty state for no search matches. Fully EN/FA,
   RTL, dark-mode compatible and axe clean.
 
+## Offline copilot dialog (Stage 14)
+
+- **Copilot** secondary pill button in the top bar (editor only; FA: دستیار)
+  opens a `max-width: 820px` scrollable modal with focus trap, Escape/backdrop
+  close and Done button. Heading, bilingual intro and a compact green privacy
+  pill with info icon (“Offline · no network · no telemetry · nothing leaves
+  this device”).
+- Quick-action row of secondary pill buttons (active action highlighted with
+  gold border/tint). Panels:
+  - Keywords: responsive cards per role with current EN/FA chips and
+    alternative buttons (`dir=ltr`/`dir=rtl`) that apply with a green applied
+    status message.
+  - Problems: uses the shared rose diagnostic card pattern with code chip, area
+    and location labels, message/hint/example, a “Next step” hint line and a
+    primary fix button when the diagnostic provides one.
+  - Examples/bindings: code cards with dark code window, primary/secondary
+    buttons and live output card; binding function chips reuse the pack chips.
+  - Review: finding cards with warning gold-tint or neutral surface, severity
+    pill and bilingual title/detail.
+- Conversation log uses simple role-labelled list; Ask form uses a labelled
+  input + primary Ask button. Fully EN/FA, RTL, dark-mode compatible and
+  axe-scanned.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

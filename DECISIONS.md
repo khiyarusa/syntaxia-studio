@@ -875,3 +875,62 @@ consequences, and how to revisit it.
   descriptors inside a sandboxed preview window; automation/SQLite remain
   Stage 16 with permission/bundled-driver requirements.
 
+## D-0040 — Copilot is offline and deterministic; cloud LLM providers deferred (Stage 14)
+
+- **Context:** docs/21 asks for an optional AI copilot that suggests keywords,
+  explains errors, generates examples and stdlib bindings, and reviews language
+  design, explicitly “never required; works offline without it”; the app ships
+  with strict CSP and no accounts/secrets.
+- **Options:** (a) integrate a cloud LLM requiring an API key/network/CSP
+  changes; (b) ship an optional offline deterministic assistant built from IR
+  analysis, diagnostics, docs examples and pack metadata; (c) skip the stage.
+- **Decision:** (b). `src/copilot.ts` implements pure local functions with no
+  network/telemetry/keys: keyword alternatives from curated EN/FA pools filtered
+  against current words; design review heuristics (unimplemented classes/async
+  toggles, files/http feature vs pack mismatches, long active keywords, short
+  bilingual descriptions, strict/inferred reminders) with warning/advice/tip
+  severities; adaptive examples reusing `buildCookbookExamples`; keyword-correct
+  runnable binding samples per enabled pack; problem-area + next-step advice for
+  W/E1–E9; EN/FA intent routing and deterministic answers. `CopilotDialog`
+  presents five quick actions + question box and applies changes through normal
+  reducer actions (`setKeyword`, `setPlaygroundCode`, `applyFix`) so everything
+  is undoable/autosaved. Problem explanations combine validation diagnostics,
+  `bridge.parseProgram` and `bridge.checkTypes` (non-dynamic). Tests run every
+  template's binding samples through the interpreter and cover UI flows/axe in
+  EN/FA. Cloud providers are intentionally not wired; the capability matrix
+  records the deferred requirements (user secret, CSP connect-src expansion,
+  egress consent, provider-specific error handling).
+- **Consequences:** The stage is fully usable offline on Windows with zero new
+  secrets, dependencies, IPC commands or crates; privacy promise and strict CSP
+  remain intact. Answers are heuristic/deterministic rather than generative;
+  intent matching is keyword-based and curated pools cover the nine built-in
+  keyword roles. Users who want generative AI can use external tools without
+  the studio sending data anywhere.
+- **Revisit:** A future opt-in “bring your own provider” stage could add
+  explicit per-request consent, local-only key storage and CSP network allowance
+  while keeping the offline copilot as the default.
+
+## D-0041 — Copilot integrates as an editor-only modal over existing reducer actions (Stage 14)
+
+- **Context:** Copilot needs beginner-friendly actions (apply keyword, insert
+  code, run samples, fix issues) without duplicating editing logic or cluttering
+  the already-rich editor canvas.
+- **Options:** (a) permanent side panel; (b) separate command palette; (c)
+  editor-only top-bar modal using existing reducer actions and bridges.
+- **Decision:** (c). **Copilot** appears in the top bar when editing; the modal
+  is accessible (focus trap, Escape/backdrop, Done), shows a green privacy pill,
+  and never mutates state directly: keyword suggestions dispatch `setKeyword`,
+  examples/binding samples dispatch `setPlaygroundCode`, fixes dispatch
+  `applyFix`, so undo/redo and autosave work unchanged. Problem explanations
+  reuse the existing validation, parser and type bridges; Try sample uses
+  `runProgram`. Applied feedback is a non-blocking green status. Tests cover
+  applying a Persian keyword into the editor, inserting an example, running a
+  Core binding demo live, chat review, parse error explanation and applying an
+  E1005 fix; Playwright verifies EN/FA/RTL/axe and screenshots.
+- **Consequences:** No hidden editor commands or duplicate code; copilot remains
+  optional and closable. It adds a modal surface consistent with Gallery,
+  Preferences and Shortcuts; keyboard shortcuts pause while open.
+- **Revisit:** Stage 18 advanced language features could let copilot suggest
+  modules/imports; a future docs/UI pass could surface inline hints in editor
+  fields.
+

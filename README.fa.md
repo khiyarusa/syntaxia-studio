@@ -7,10 +7,26 @@
 افزونهٔ VS Code، مستندات و مثال‌های زیبا. زبان‌ها از مسیر Rust به باینری‌های بومی
 کامپایل می‌شوند؛ پس واقعاً سریع‌اند.
 
-## وضعیت — مرحلهٔ ۱۳ · بسته‌های بازی و رابط کاربری ✅
+## وضعیت — مرحلهٔ ۱۴ · دستیار آفلاین ✅
 
-مرحله‌های ۰۰ تا ۱۳ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
+مرحله‌های ۰۰ تا ۱۴ کامل و در CI تأیید شده‌اند (آزمون‌های اوبونتو + ساخت برنامهٔ
 ویندوزی Tauri 2 و نصب‌کننده):
+
+- **دستیار آفلاین (مرحلهٔ ۱۴)**: پنجرهٔ اختیاری **دستیار** در نوار بالا (انگلیسی:
+  Copilot) که کاملاً روی دستگاه اجرا می‌شود؛ بدون شبکه، کلید یا آمارگیری و با
+  حفظ CSP سخت‌گیر تauri. پنج اقدام سریع + کادر پرسش دوزبانه: **پیشنهاد کلمات
+  کلیدی** (جایگزین‌های کوتاه انگلیسی/فارسی با اعمال یک‌کلیکی، واگردپذیر و ذخیرهٔ
+  خودکار)، **توضیح مشکلات** (تشخیص‌های طراحی + تجزیه‌گر + نوع با حوزه، مکان،
+  راهنما، نمونه، گام بعدی محلی و اصلاح یک‌کلیکی)، **تولید نمونه** (نمونهٔ اجرایی
+  تطبیقی به زمین بازی)، **نمونه‌های کتابخانه** (بسته‌های آماده با کد نمونهٔ
+  هم‌خوان با کلیدواژه‌های زبان، اجرای زندهٔ **امتحان نمونه** و درج)، و **بازبینی
+  طراحی** (یافته‌های هشدار/توصیه/نکته: کلاس/ناهمگام پیاده‌نشده، ناسازگاری
+  قابلیت فایل/شبکه با بسته، کلمه‌های بلند، توضیح کوتاه، یادآور نوع). پاسخ‌های
+  گفت‌وگوی قطعی دوزبانه به کلمه‌ها/خطاها/نمونه/کتابخانه/بازبینی مسیر می‌دهند.
+  سازگار با axe، آزمون‌شده در راست‌به‌چپ، با `src/copilot.test.ts` برای همهٔ
+  قالب‌ها؛ ارائه‌دهنده‌های ابری مولد عمداً در این مرحله وصل نشده‌اند (در ماتریس
+  قابلیت صادقانه ثبت شده).
+- **مستندات مرتبط**: [`docs/copilot.md`](docs/copilot.md).
 
 - **بسته‌های بازی دوبعدی و پنجره‌های رابط کاربری (مرحلهٔ ۱۳)**: دو بستهٔ
   برنامه‌ریزی‌شده در مفسر، آینهٔ مرورگر، Rust بومی و WASM آماده شدند: `games`
@@ -232,23 +248,23 @@
   فایل‌های آسیب‌دیده، بنر بازیابی و واگرد/ازنو (۱۰۰ مرحله) شامل زبان، طراحی، کد و
   وضعیت راست‌به‌چپ.
 
-| ویرایشگر انگلیسی (کلیدهای بسته مرحلهٔ ۱۳) | ویرایشگر فارسی |
+| ویرایشگر انگلیسی (دستیار مرحلهٔ ۱۴) | ویرایشگر فارسی |
 | --- | --- |
-| ![ویرایشگر انگلیسی](docs/screenshots/stage-13-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-13-editor-fa.png) |
+| ![ویرایشگر انگلیسی](docs/screenshots/stage-14-editor-en.png) | ![ویرایشگر فارسی](docs/screenshots/stage-14-editor-fa.png) |
 | **خوش‌آمدگویی** | **حالت تیره** |
-| ![خوش‌آمدگویی](docs/screenshots/stage-13-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-13-editor-dark-en.png) |
+| ![خوش‌آمدگویی](docs/screenshots/stage-14-welcome-en.png) | ![ویرایشگر تیره](docs/screenshots/stage-14-editor-dark-en.png) |
 | **پنجرهٔ اشتراک‌گذاری** | **ویجت جاسازی‌شده (فارسی، راست‌به‌چپ)** |
-| ![پنجرهٔ اشتراک](docs/screenshots/stage-13-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-13-embed-widget-fa.png) |
+| ![پنجرهٔ اشتراک](docs/screenshots/stage-14-share-dialog-en.png) | ![ویجت جاسازی](docs/screenshots/stage-14-embed-widget-fa.png) |
 | **گالری اجتماع** | **گالری اجتماع (فارسی، راست‌به‌چپ)** |
-| ![گالری](docs/screenshots/stage-13-gallery-en.png) | ![گالری فارسی](docs/screenshots/stage-13-gallery-fa.png) |
+| ![گالری](docs/screenshots/stage-14-gallery-en.png) | ![گالری فارسی](docs/screenshots/stage-14-gallery-fa.png) |
 | **کتابخانه‌های کد** | **کتابخانه‌های کد (فارسی، راست‌به‌چپ)** |
-| ![بسته‌ها](docs/screenshots/stage-13-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-13-packages-fa.png) |
+| ![بسته‌ها](docs/screenshots/stage-14-packages-en.png) | ![بسته‌ها فارسی](docs/screenshots/stage-14-packages-fa.png) |
 | **راهنمای مستندات** | **راهنمای مستندات (فارسی، راست‌به‌چپ)** |
-| ![راهنمای مستندات](docs/screenshots/stage-13-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-13-docs-guide-fa.png) |
+| ![راهنمای مستندات](docs/screenshots/stage-14-docs-guide-en.png) | ![راهنمای مستندات فارسی](docs/screenshots/stage-14-docs-guide-fa.png) |
 | **بسته‌های کتابخانه** | **پنل افزونهٔ VS Code** |
-| ![پنل بسته‌ها](docs/screenshots/stage-13-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-13-vscode-panel-en.png) |
+| ![پنل بسته‌ها](docs/screenshots/stage-14-packs-panel-en.png) | ![پنل VS Code](docs/screenshots/stage-14-vscode-panel-en.png) |
 
-تصاویر مراحل قبلی (`stage-00-*` تا `stage-12-*`) در `docs/screenshots/` باقی
+تصاویر مراحل قبلی (`stage-00-*` تا `stage-13-*`) در `docs/screenshots/` باقی
 مانده‌اند. قواعد طراحی در [`docs/design-system.md`](docs/design-system.md) و
 تفاوت قابلیت‌ها در [`docs/capability-matrix.md`](docs/capability-matrix.md).
 مرجع کتابخانهٔ استاندارد: [`docs/stdlib.md`](docs/stdlib.md).
@@ -256,6 +272,7 @@
 مرجع سازندهٔ مستندات: [`docs/docs-generator.md`](docs/docs-generator.md).
 مرجع مدیر بسته: [`docs/packages.md`](docs/packages.md).
 مرجع گالری: [`docs/gallery.md`](docs/gallery.md).
+مرجع دستیار: [`docs/copilot.md`](docs/copilot.md).
 
 ## شروع سریع
 
@@ -266,8 +283,8 @@
 npm ci
 npm run dev                               # سرور Vite روی :1420
 npm run tauri dev                         # برنامهٔ دسکتاپ ویندوز
-npm test                                  # ۲۶۴ آزمون Vitest
-npm run test:e2e                          # ۳۰ جریان Playwright
+npm test                                  # ۲۷۰ آزمون Vitest
+npm run test:e2e                          # ۳۱ جریان Playwright
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates

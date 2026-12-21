@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Stage 14 — AI Copilot
+- Added optional **Offline copilot** (`src/copilot.ts` + `CopilotDialog`,
+  top-bar Copilot button in editor): deterministic, no network/keys/telemetry,
+  preserving strict CSP. Quick actions: Suggest keywords (curated EN/FA
+  alternatives with one-click undoable apply), Explain problems (design/parser/
+  type diagnostics with area, location, hints, examples, next-step advice and
+  one-click fixes), Generate example (adaptive cookbook samples into
+  playground), Binding demos (ready packs with keyword-correct runnable samples,
+  live Try sample + insert) and Review design (warnings/advice/tips for
+  classes/async toggles, file/http pack mismatches, long keywords, short
+  descriptions, typing reminders). Bilingual intent chat answers English/Persian
+  questions and opens matching actions.
+- Added `src/copilot.test.ts` (keywords, review, all-template runnable binding
+  samples, problem areas/next steps, EN/FA intents/answers), 2 App tests (270
+  Vitest total), Playwright Stage 14 flow (31 flows) covering EN/FA/RTL/axe/
+  screenshots; docs/copilot.md, README/FA, capability matrix (honest deferral of
+  cloud LLM providers), design system, development guide, decisions D-0040/41.
+
 ### Stage 13 — Games & UI Packs
 - Turned `games` and `ui` packs into ready packs (registry stable/stage 13,
   defaults on in IR/TS/templates) with functions in interpreter, TS mirror,

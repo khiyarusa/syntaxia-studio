@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 13 (Games & UI Packs)
+# Capability Matrix — Stage 14 (AI Copilot)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -59,6 +59,12 @@ UI so no capability is silently different. Future stages expand this table.
 | Ratings | ✅ 5-star control, averaged with baseline, persisted in app-data `gallery/state.json` via IPC `load_gallery_state`/`save_gallery_state` | ✅ localStorage persistence, corruption-safe normalization | Per-device ratings; baseline editorial count; click same star clears |
 | Share/import language bundles | ✅ Copy bundle JSON; validated import with duplicate protection + Imported badge persisted | ✅ | Validation: JSON/shape/slug/rating/examples/IR parse/zero validation errors; bilingual errors |
 | Hosted gallery / moderation / global ratings | ❌ offline-first bundled catalog + clipboard bundles only | ❌ | No accounts/server/network; future hosted option would need owner infra |
+| Optional offline copilot (suggest keywords, explain errors, generate examples, binding demos, design review) | ✅ top-bar Copilot modal; deterministic local IR/diagnostic analysis; no network/keys/telemetry | ✅ identical TS implementation + bridge calls | Applies keywords/code/fixes via normal reducer (undoable/autosaved); EN/FA intent chat |
+| Copilot keyword alternatives | ✅ curated EN/FA alternatives filtered against current words | ✅ | Apply per English/Persian word with feedback; empty message when no ideas |
+| Copilot problem explanations | ✅ design validation fixes + parser + type diagnostics with area, location, hints, examples, next step | ✅ | Healthy programs show positive message; one-click fixes reuse Checks actions |
+| Copilot binding demos & examples | ✅ ready packs with keyword-correct samples; live Try sample; adaptive runnable examples | ✅ | Tests run every template's binding sample through the interpreter |
+| Cloud LLM provider (bring your own key) | ❌ intentionally not wired | ❌ | Needs user secret, CSP network permission, egress consent + provider handling; local copilot covers documented actions offline |
+| Copilot design review | ✅ warning/advice/tip findings (classes/async unimplemented, file/http pack mismatch, long keywords, short description, typing tips) | ✅ | Heuristic advice; validation remains blocking source of truth |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |

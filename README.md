@@ -8,10 +8,27 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 13 · Games & UI Packs ✅
+## Status — Stage 14 · AI Copilot ✅
 
-Stages 00–13 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–14 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
+
+- **Offline Copilot (Stage 14)**: optional top-bar **Copilot** modal (FA:
+  دستیار) that runs entirely on-device with no network/keys/telemetry, keeping
+  the strict Tauri CSP intact. Five quick actions + bilingual question box:
+  **Suggest keywords** (curated short EN/FA alternatives with one-click apply,
+  undoable/autosaved), **Explain problems** (design + parser + type diagnostics
+  with area labels, location, hints, examples, localized next steps and
+  one-click fixes), **Generate example** (adaptive runnable examples ->
+  playground), **Binding demos** (ready packs with keyword-correct sample code,
+  live **Try sample** execution and insert), and **Review design** (warning/
+  advice/tip findings: unimplemented classes/async toggles, Files/Network vs
+  pack mismatches, long keywords, short descriptions, typing reminders).
+  Deterministic EN/FA intent chat answers route keywords/errors/examples/
+  bindings/review. Fully axe-clean, RTL tested, with `src/copilot.test.ts`
+  covering every template; generative cloud providers are intentionally not
+  wired in this stage (documented honestly in the capability matrix).
+- **Selected docs**: [`docs/copilot.md`](docs/copilot.md).
 
 - **Games 2D & UI windows packs (Stage 13)**: the two planned packs became
   ready across interpreter, browser mirror, native Rust and WASM:
@@ -243,23 +260,23 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 13 pack switches) | Editor — Persian RTL |
+| Editor — English (Stage 14 copilot) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-13-editor-en.png) | ![Persian editor](docs/screenshots/stage-13-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-14-editor-en.png) | ![Persian editor](docs/screenshots/stage-14-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-13-welcome-en.png) | ![Dark editor](docs/screenshots/stage-13-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-14-welcome-en.png) | ![Dark editor](docs/screenshots/stage-14-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-13-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-13-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-14-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-14-embed-widget-fa.png) |
 | **Community gallery** | **Community gallery (Persian RTL)** |
-| ![Gallery EN](docs/screenshots/stage-13-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-13-gallery-fa.png) |
+| ![Gallery EN](docs/screenshots/stage-14-gallery-en.png) | ![Gallery FA](docs/screenshots/stage-14-gallery-fa.png) |
 | **Library packages** | **Library packages (Persian RTL)** |
-| ![Packages EN](docs/screenshots/stage-13-packages-en.png) | ![Packages FA](docs/screenshots/stage-13-packages-fa.png) |
+| ![Packages EN](docs/screenshots/stage-14-packages-en.png) | ![Packages FA](docs/screenshots/stage-14-packages-fa.png) |
 | **Docs guide** | **Docs guide (Persian RTL)** |
-| ![Docs guide](docs/screenshots/stage-13-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-13-docs-guide-fa.png) |
+| ![Docs guide](docs/screenshots/stage-14-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-14-docs-guide-fa.png) |
 | **Library packs** | **VS Code extension panel** |
-| ![Packs panel](docs/screenshots/stage-13-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-13-vscode-panel-en.png) |
+| ![Packs panel](docs/screenshots/stage-14-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-14-vscode-panel-en.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-12-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-13-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 Standard library reference: [`docs/stdlib.md`](docs/stdlib.md).
@@ -267,6 +284,7 @@ VS Code generator reference: [`docs/vscode.md`](docs/vscode.md).
 Docs generator reference: [`docs/docs-generator.md`](docs/docs-generator.md).
 Package manager reference: [`docs/packages.md`](docs/packages.md).
 Gallery reference: [`docs/gallery.md`](docs/gallery.md).
+Copilot reference: [`docs/copilot.md`](docs/copilot.md).
 
 ## Quick start
 
@@ -277,8 +295,8 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (264)
-npm run test:e2e                          # Playwright UI/RTL/a11y (30 flows)
+npm test                                  # Vitest unit/component tests (270)
+npm run test:e2e                          # Playwright UI/RTL/a11y (31 flows)
 npm run lint && npm run typecheck
 cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs -p syntaxia-packages
 cargo run -p syntaxia-ir --example validate_templates
@@ -319,6 +337,7 @@ docs/vscode.md            VS Code extension generator reference
 docs/docs-generator.md    Docs & examples generator reference
 docs/packages.md          Offline package manager reference
 docs/gallery.md           Community gallery, ratings & bundle reference
+docs/copilot.md           Offline copilot actions, intents & limits
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations
