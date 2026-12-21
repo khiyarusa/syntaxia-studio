@@ -636,3 +636,64 @@ consequences, and how to revisit it.
 - **Revisit:** Stage 17 release/signing can add compression or Marketplace
   publishing workflow if the owner supplies a publisher token.
 
+## D-0032 — Generated docs and examples executed at generation time (Stage 10)
+
+- **Context:** docs/13 requires every language to automatically get
+  documentation with getting started, reference, runnable cookbook and animated
+  tutorials, with examples tested in CI so they never rot, in English and
+  Persian from the same source of truth.
+- **Options:** (a) hand-write static docs per template; (b) generate prose from
+  IR only without executing examples; (c) add `syntaxia-docs` which generates
+  adaptive Markdown + offline HTML + example files and validates every example
+  by type checking and running it with the real interpreter, mirrored by a TS
+  generator locked to Rust golden output.
+- **Decision:** (c). `generate_examples` derives candidates from capabilities
+  (`hello`, `variables`, `conditions` always; `loops` with operators; `functions`
+  with functions+arithmetic and strict annotations; `math-pack`/`strings-pack`
+  from packs), adjusts keywords/syntax style/typing, runs type checker when not
+  dynamic and interpreter, keeps only passing examples and records real output.
+  `generate_docs` emits README/README.en/README.fa, getting-started, reference
+  (quick facts, keyword table, enabled pack functions from the shared registry,
+  quick sample), cookbook, example source + `.output.txt` files and a script-free
+  white-gold `index.html` with EN/FA RTL sections, dark mode, prefers-reduced-
+  motion and HTML escaping. `export_docs` validates the language first, writes
+  `<slug>-docs/` deterministically and refuses invalid languages with bilingual
+  diagnostics. The 14th Tauri IPC command `export_docs` writes to app-data
+  `builds/docs/`; CLI `syntaxia-docs` prints the folder. `examples/docs/salam/`
+  is the byte-compared golden example.
+- **Consequences:** Docs cannot drift because CI regenerates, compares golden
+  files and runs all examples; every built-in language gets valid strict/braces/
+  indentation examples; Tauri/browser UI share adaptive rules via `src/docs.ts`
+  (Salam sources and outputs locked to Rust golden files through
+  `import.meta.glob` tests). Prose is template-generated; free-form/AI prose and
+  video tutorials are explicit future work.
+- **Revisit:** Stage 14 AI copilot can enrich prose; Stage 13/18 can add richer
+  syntax/interactive tutorials; later i18n aliases extend code examples.
+
+## D-0033 — In-app docs panel with live tutorial/cookbook and offline HTML site (Stage 10)
+
+- **Context:** docs/13 asks for animated tutorials in-app and beautiful docs;
+  the browser preview must work without Rust while desktop exports files.
+- **Options:** (a) only export files from desktop; (b) in-app docs require the
+  Rust IPC for every view; (c) build the in-app Guide/Reference/Cookbook panel
+  in TS from IR and execute examples via the existing interpreter bridge, while
+  Rust handles folder/HTML export.
+- **Decision:** (c). `DocsPanel` has accessible tabs (Guide/Reference/Cookbook),
+  an animated step card (CSS fade/slide disabled under reduced-motion, progress
+  dots, Previous/Next, Run this step), a reference tab with fact tiles, keyword
+  table highlighting the active language, operator/feature lists and pack
+  functions, and a cookbook tab of adaptive examples with Run example and live
+  output/diagnostics from `bridge.runProgram` (browser TS mirror or desktop Rust
+  interpreter). Desktop adds **Export documentation** calling `export_docs`
+  with validation diagnostics, folder path, file/example counts and elapsed ms;
+  browser shows an honest notice (E9100 from bridge) with no fake export button
+  while keeping all in-app tabs fully functional.
+- **Consequences:** Beginners can learn and run examples immediately on any
+  platform; experts get live docs reflecting edits to the language definition;
+  the offline `index.html` is script-free and portable. Duplicate adaptive rules
+  between Rust and TS are guarded by `src/docs.test.ts` comparing Salam examples
+  and outputs to `examples/docs/salam/`, and by Rust tests running all templates.
+  Animations are CSS transitions only, not video.
+- **Revisit:** Stage 13/14 could add richer interactive tutorials or generated
+  screenshots; HTML site could gain a search index if docs grow beyond one page.
+

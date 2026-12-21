@@ -38,11 +38,11 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (25 flows) writes fresh Stage 09 screenshots to
+The Playwright suite (26 flows) writes fresh Stage 10 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs and VS Code panel screens. Vitest runs 241 tests
+`wcag21aa` on English, Persian, dark-mode, share-dialog, embed, packs, VS Code panel and docs screens. Vitest runs 246 tests
 across validation/parser/interpreter/type fixture parity, reducer/history,
 browser storage/project normalization, i18n/formatting, tokens/contrast,
 theme helpers and App flows. Rust runs `syntaxia-ir` tests,
@@ -180,6 +180,31 @@ tests with a tiny `vscode` stub. The 13th Tauri command
 `E9000` with an honest notice. `syntaxia-extension` CLI prints the VSIX path and
 `examples/vscode/salam/` is a golden generated extension checked byte-for-byte.
 
+### Docs & examples generator (Stage 10)
+
+`crates/syntaxia-docs` depends on IR + types + interpreter and exposes
+`generate_examples(language)` (adaptive candidates filtered by type check and
+actual interpreter execution, capturing real output), `generate_docs(language)`
+(Markdown files for EN/FA + `index.html` + example files), `export_docs(language,
+output_dir)` (validates language, writes `<slug>-docs/` into app-data
+`builds/docs/`, returns folder/files/example_count/elapsed_ms) and
+`summary_json`. Example candidates mirror `src/docs.ts`:
+`hello`, `variables`, `conditions` always; `loops` with arithmetic/comparison/
+assignment; `functions` with functions+arithmetic (strict annotations); `math-pack`
+and `strings-pack` when those packs are on. The HTML site is script-free with
+inline CSS, white-gold + dark-mode variables, RTL Persian section, HTML-escaped
+text and prefers-reduced-motion disable. `examples/docs/salam/` is the golden
+output; `syntaxia-docs` CLI prints the folder path. The 14th Tauri command
+`export_docs` wraps `export_docs_inner`; browser bridge returns `E9100`.
+
+In-app, `DocsPanel` uses `src/docs.ts` (`buildCookbookExamples`,
+`buildTutorialSteps`, `activeKeyword`) with tabs Guide/Reference/Cookbook:
+animated tutorial steps run through `bridge.runProgram`, cookbook examples run
+live with output/error regions, reference shows facts, keywords (active column
+highlighted), operators/features and enabled packs from `PACKS`. Tests
+`src/docs.test.ts` compare Salam sources/outputs to the Rust golden files and
+run every template's examples through `runProgramLocal`/`checkTypesLocal`.
+
 ### Type system semantics (Stage 05)
 
 Modes: `dynamic` skips static checking; `inferred` checks expressions,
@@ -263,11 +288,13 @@ crates/syntaxia-codegen/   Rust transpiler (native + WASM targets), runtime
                            Size), WASM builder and single-file widget exporter
 crates/syntaxia-vscode/    VS Code extension generator (grammar, snippets,
                            extension host script) + deterministic VSIX writer
-src-tauri/                 Tauri 2 shell + 13 IPC commands (app_info,
+crates/syntaxia-docs/      Bilingual docs, runnable cookbook + offline HTML
+src-tauri/                 Tauri 2 shell + 14 IPC commands (app_info,
                            list_templates, create_project, load_project,
                            save_project, validate_project, parse_program,
                            run_program, check_program, generate_rust,
-                           build_native, export_web, export_vscode_extension)
+                           build_native, export_web, export_vscode_extension,
+                           export_docs)
 src/                       React + TypeScript UI
   ├─ bridge/               ProjectBridge: Tauri IPC or browser preview adapter
   ├─ validation.ts         instant UI mirror locked to Rust by shared fixtures
@@ -277,6 +304,7 @@ src/                       React + TypeScript UI
   ├─ keywordCategories.ts  jewel-colored word categories + favorites storage
   ├─ design/               tokens + WCAG contrast helpers + theme helpers
   ├─ share.ts              stateless #share= base64url payload + embed snippet
+  ├─ docs.ts               adaptive cookbook examples + tutorial steps
   ├─ stdlib.ts             browser stdlib helpers (sha256, base64, Jalali)
   ├─ packs.ts              pack registry import for the Library packs UI
   ├─ components/           mascot, palette, live sample, designer panel
@@ -342,7 +370,7 @@ browser interpreter so it works in any page without a build step.
 
 ### IPC capability surface
 
-Thirteen allowlisted commands are exposed (no shell, filesystem or network
+Fourteen allowlisted commands are exposed (no shell, filesystem or network
 plugin
 in `src-tauri/capabilities/default.json`. The CSP blocks remote scripts, styles
 and fonts; all fonts are bundled locally via `@fontsource`.

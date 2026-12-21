@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Stage 10 — Docs & Examples Generator
+- Added `crates/syntaxia-docs`: adaptive runnable examples generated from the
+  IR (keywords, braces/indentation, strict annotations, operators, packs) and
+  verified by parser/type-checker/interpreter at generation time; bilingual
+  Markdown docs (README, getting-started, reference with keyword table and
+  enabled packs, cookbook with real outputs); single-file offline white-gold
+  `index.html` with EN/FA RTL sections, dark mode, reduced-motion rule and
+  escaping; deterministic folder export with validation refusal; CLI
+  `syntaxia-docs`; golden example `examples/docs/salam/`.
+- Added 14th Tauri IPC command `export_docs` (app-data `builds/docs/`) with
+  Windows CI command test, browser E9100 notice, and in-app **Docs & examples**
+  card: animated step tutorial with Run this step, Reference tab (facts,
+  keywords, packs) and Cookbook tab with live Run example output via
+  `src/docs.ts`; desktop Export documentation with paths/counts/elapsed.
+- Added `src/docs.test.ts` golden/output/type/runtime parity tests, Rust docs
+  tests (golden, all templates, escaping, export/refusal), 2 App tests (246
+  Vitest total), Playwright Stage 10 flow (26 flows); docs/docs-generator.md,
+  README/FA, capability matrix, design system, development guide, decisions
+  D-0032/D-0033, stage-10 screenshots; CI now lints/tests `syntaxia-docs`.
+
 ### Stage 09 — VS Code Extension Generator
 - Added `crates/syntaxia-vscode`: pure extension generation from the language IR
   (`package.json`, `language-configuration.json`, TextMate grammar, keyword-based

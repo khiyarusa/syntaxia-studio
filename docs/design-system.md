@@ -223,6 +223,28 @@ code-word language, nine words) and **Design choices**:
 - All strings EN/FA, axe-scanned in browser notice; screenshots of the panel in
   English and Persian attached to the stage report.
 
+## Docs & examples card (Stage 10)
+
+- **Docs & examples** card: heading with localised intro and desktop-only
+  primary **Export documentation** button; browser shows a warm honest notice
+  (no fake export button). Export results reuse the green success callout with
+  folder path, file/example counts and localized elapsed time; validation errors
+  reuse rose diagnostic cards.
+- **Tabs**: pill-shaped tablist on a warm background; active tab uses the
+  gold gradient with dark charcoal text, clear focus ring. Panels are labelled
+  for assistive tech (`role=tab`/`tabpanel`, `aria-selected`).
+- **Guide tab**: animated tutorial card (soft gold border on a warm surface,
+  `docsFadeIn` opacity/translate transition, disabled under
+  `prefers-reduced-motion`), progress dots (active dot grows to a gold pill),
+  localized step counter, **Run this step** primary button plus Previous/Next
+  secondary buttons, dark code window and output card with live status region.
+- **Reference tab**: responsive fact tiles, keyword table with active
+  English/Persian word highlighted in a gold tint chip, enabled pack list with
+  monospace function chips.
+- **Cookbook tab**: stacked example cards matching the tutorial card surface,
+  each with **Run example** and live output/error region. All EN/FA and
+  axe-scanned including RTL layout.
+
 ## Preferences
 
 - **Theme**: `System` (default), `Light`, `Dark`. Stored in

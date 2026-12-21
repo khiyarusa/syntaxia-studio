@@ -8,12 +8,33 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 09 · VS Code Extension Generator ✅
+## Status — Stage 10 · Docs & Examples Generator ✅
 
-Stages 00–09 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
+Stages 00–10 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
 build/installer):
 
-- **VS Code extension generator**: new `crates/syntaxia-vscode` turns a
+- **Docs & examples generator**: new `crates/syntaxia-docs` builds
+  bilingual documentation (English + Persian) from the IR and a **runnable
+  cookbook** whose examples are checked with the parser, type checker (when
+  active) and interpreter at generation time, so docs never rot. Export writes
+  `<slug>-docs/`: README, getting-started, reference (quick facts, keyword
+  table, enabled packs/functions), cookbook, `examples/*.syntaxia` +
+  `.output.txt`, and a single-file offline white-gold `index.html` with English
+  and Persian RTL sections, dark-mode support, reduced-motion handling and full
+  HTML escaping. Adaptive example rules respect active keywords, indentation vs
+  braces, strict annotations, operators and packs. Golden example in
+  `examples/docs/salam/`, CLI `syntaxia-docs`, 14th Tauri IPC command
+  `export_docs` into app-data `builds/docs/`.
+- **In-app Docs & examples card**: animated step tutorial (progress dots,
+  Previous/Next, per-step **Run this step**), Reference tab (facts, keyword
+  table highlighting active words, enabled operators/features/packs) and
+  Cookbook tab with **Run example** live output — all working in browser preview
+  and desktop via `src/docs.ts` (locked to Rust golden examples). Desktop
+  **Export documentation** shows validation diagnostics, folder path, file and
+  example counts, elapsed time; browser shows an honest notice (`E9100`) with no
+  fake button. New reference: [`docs/docs-generator.md`](docs/docs-generator.md).
+
+- **VS Code extension generator (Stage 09)**: new `crates/syntaxia-vscode` turns a
   language into a complete extension folder + deterministic offline-installable
   `.vsix` (no external zip/vsce dependency): TextMate grammar generated from the
   IR (keywords EN/FA, comments, strings, numbers incl. Persian digits, enabled
@@ -173,21 +194,24 @@ build/installer):
   corrupt-file preservation, recovery banner, undo/redo (100 steps) across
   language, designer, code and RTL workspace state.
 
-| Editor — English (Stage 09 VS Code panel) | Editor — Persian RTL |
+| Editor — English (Stage 10 docs card) | Editor — Persian RTL |
 | --- | --- |
-| ![English editor](docs/screenshots/stage-09-editor-en.png) | ![Persian editor](docs/screenshots/stage-09-editor-fa.png) |
+| ![English editor](docs/screenshots/stage-10-editor-en.png) | ![Persian editor](docs/screenshots/stage-10-editor-fa.png) |
 | **Welcome** | **Dark mode** |
-| ![Welcome](docs/screenshots/stage-09-welcome-en.png) | ![Dark editor](docs/screenshots/stage-09-editor-dark-en.png) |
+| ![Welcome](docs/screenshots/stage-10-welcome-en.png) | ![Dark editor](docs/screenshots/stage-10-editor-dark-en.png) |
 | **Share dialog** | **Embeddable widget (Persian RTL)** |
-| ![Share dialog](docs/screenshots/stage-09-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-09-embed-widget-fa.png) |
+| ![Share dialog](docs/screenshots/stage-10-share-dialog-en.png) | ![Embed widget](docs/screenshots/stage-10-embed-widget-fa.png) |
+| **Docs guide** | **Docs guide (Persian RTL)** |
+| ![Docs guide](docs/screenshots/stage-10-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-10-docs-guide-fa.png) |
 | **Library packs** | **VS Code extension panel** |
-| ![Packs panel](docs/screenshots/stage-09-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-09-vscode-panel-en.png) |
+| ![Packs panel](docs/screenshots/stage-10-packs-panel-en.png) | ![VS Code panel](docs/screenshots/stage-10-vscode-panel-en.png) |
 
-Older stage screenshots (`stage-00-*` … `stage-08-*`) remain in
+Older stage screenshots (`stage-00-*` … `stage-09-*`) remain in
 `docs/screenshots/`. Design rules: [`docs/design-system.md`](docs/design-system.md).
 Capability differences: [`docs/capability-matrix.md`](docs/capability-matrix.md).
 Standard library reference: [`docs/stdlib.md`](docs/stdlib.md).
 VS Code generator reference: [`docs/vscode.md`](docs/vscode.md).
+Docs generator reference: [`docs/docs-generator.md`](docs/docs-generator.md).
 
 ## Quick start
 
@@ -198,15 +222,16 @@ Linux/macOS are supported for development and tests only.
 npm ci
 npm run dev                               # Vite dev server :1420
 npm run tauri dev                         # Windows desktop app (WebView2)
-npm test                                  # Vitest unit/component tests (241)
-npm run test:e2e                          # Playwright UI/RTL/a11y (25 flows)
+npm test                                  # Vitest unit/component tests (246)
+npm run test:e2e                          # Playwright UI/RTL/a11y (26 flows)
 npm run lint && npm run typecheck
-cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode
+cargo test -p syntaxia-ir -p syntaxia-compiler -p syntaxia-interpreter -p syntaxia-types -p syntaxia-codegen -p syntaxia-vscode -p syntaxia-docs
 cargo run -p syntaxia-ir --example validate_templates
 cargo run -p syntaxia-compiler --example parse_demo
 cargo run -p syntaxia-interpreter --example run_demo
 cargo run -p syntaxia-codegen --bin syntaxia-build -- --template salam --source examples/salam_hello.syntaxia --out /tmp/salam-out --target wasm
 cargo run -p syntaxia-vscode --bin syntaxia-extension -- --template salam --out /tmp/salam-vscode
+cargo run -p syntaxia-docs --bin syntaxia-docs -- --template salam --out /tmp/salam-docs
 npm run tauri build                       # Windows exe + NSIS installer
 ```
 
@@ -222,15 +247,18 @@ crates/syntaxia-interpreter/ Sandboxed interpreter, trace, host permissions
 crates/syntaxia-types/    Gradual type checker (dynamic/inferred/strict)
 crates/syntaxia-codegen/  Rust transpiler, native + WASM builders, web widget export
 crates/syntaxia-vscode/   VS Code extension + deterministic VSIX generator
+crates/syntaxia-docs/     Bilingual docs, runnable cookbook + offline HTML site
 src/                      React + TypeScript UI (designer, parser, playground, share, embed widget, i18n)
-src-tauri/                Tauri 2 Windows shell + 13 IPC commands
+src-tauri/                Tauri 2 Windows shell + 14 IPC commands
 examples/templates/       Six starter Language Definition IR JSON files
 examples/fixtures/        Shared validation/parser/interpreter/type fixtures
 examples/projects/        Runnable example project
 examples/conformance/     Shared interpreter ↔ native ↔ WASM programs
 examples/stdlib/          Runnable standard-library pack examples
 examples/vscode/salam/    Golden generated VS Code extension example
+examples/docs/salam/      Golden generated docs + runnable examples
 docs/vscode.md            VS Code extension generator reference
+docs/docs-generator.md    Docs & examples generator reference
 examples/fixtures/pack-registry.json  Canonical pack registry for UI/tests
 examples/golden/          Golden generated Rust snapshot
 benchmarks/               Honest benchmark harness + implementations

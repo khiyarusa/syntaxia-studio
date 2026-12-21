@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 09 (VS Code Extension Generator)
+# Capability Matrix — Stage 10 (Docs & Examples Generator)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -40,6 +40,12 @@ UI so no capability is silently different. Future stages expand this table.
 | VS Code diagnostics & formatter | ✅ basic bracket/string diagnostics (setting to disable) + whitespace formatter | n/a | Honest limits documented; richer diagnostics can use compiled WASM later |
 | Debugger hook | ⚠️ configuration provider hook `registerDebugHook` registered | n/a | Full Debug Adapter Protocol server not shipped yet |
 | VS Code Marketplace publishing | ⚠️ generated folder/VSIX + instructions; `npx @vscode/vsce publish` is a user-run network step | n/a | Needs user's own publisher account/token; never requested/stored |
+| Auto-generated docs from IR (README, getting started, reference, cookbook; EN + FA) | ✅ Markdown + offline HTML site exported via IPC `export_docs` into `builds/docs/` | ✅ In-app docs generated live from IR (`src/docs.ts`) | Golden `examples/docs/salam/` compared byte-for-byte; examples verified by parser/type-checker/interpreter |
+| Runnable cookbook examples tested so they never rot | ✅ Generated examples checked and executed during generation; golden output files | ✅ Cookbook/tutorial Run buttons execute via bridge/interpreter with live output | Adaptive to keywords, braces/indentation, strict annotations, operators and packs |
+| Animated in-app tutorial | ✅ Step-by-step guide with progress dots, transitions, Run this step | ✅ | CSS animation disabled under reduced-motion; EN/FA narration |
+| Offline HTML docs site | ✅ Single-file white-gold `index.html` with EN + Persian RTL, dark mode, escaped text, no remote assets/scripts | n/a | Subtle CSS animation with prefers-reduced-motion; no JS required |
+| Docs folder export | ✅ via IPC `export_docs`; validation refusal; paths/counts/elapsed shown | ❌ honest notice (E9100 if called); in-app tabs still work | Browser never shows fake export button |
+| Free-form/prose docs or video tutorials | ❌ template-generated prose from IR/registry | same | Honest limit; AI prose can come in Stage 14 |
 | Localized builtin aliases (Persian function names) | ❌ deferred | ❌ | Builtin names are English identifiers; UI/diagnostics/docs fully EN/FA; tracked for a later stage |
 | Single-file offline web widget (`widget.html`) | ✅ written to app-data `builds/web/` with `program.wasm` + `program.rs` | n/a | Wasm embedded as base64; no network; widget inline JS syntax-checked with `node --check`; widget size ~52 KB for Salam hello |
 | Shareable language links (stateless URL hash) | ✅ `#share=` base64url project payload | ✅ same in preview | Drops derived output; size limit 12,000 chars; friendly E8011–E8014; hash cleared after opening; autosave continues |
