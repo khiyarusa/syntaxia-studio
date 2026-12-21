@@ -40,8 +40,8 @@ describe('stage 17 release manifest', () => {
     const sums = readFileSync(join(dir, 'SHA256SUMS.txt'), 'utf8').trim().split('\n');
     expect(sums.length).toBe(6);
     expect(sums.join('\n')).toContain('syntaxia-studio_0.1.0_x64-setup.exe');
-    expect(readFileSync(join(dir, 'RELEASE_NOTES.en.md'), 'utf8')).toContain('Stages 00–17');
-    expect(readFileSync(join(dir, 'RELEASE_NOTES.fa.md'), 'utf8')).toContain('مرحله‌های ۰۰ تا ۱۷');
+    expect(readFileSync(join(dir, 'RELEASE_NOTES.en.md'), 'utf8')).toContain('Stages 00–19');
+    expect(readFileSync(join(dir, 'RELEASE_NOTES.fa.md'), 'utf8')).toContain('مرحله‌های ۰۰ تا ۱۹');
     expect(readFileSync(join(dir, 'LICENSE'), 'utf8').length).toBeGreaterThan(100);
   });
 

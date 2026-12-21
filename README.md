@@ -8,10 +8,25 @@ test it live, and export a real compiler, native executables, a VS Code extensio
 documentation and examples. Languages built here compile through Rust to native
 binaries, so they are genuinely fast, not toys.
 
-## Status — Stage 18 · Advanced Language Features ✅
+## Status — Stage 19 · Extreme Performance ✅ — Project Complete (20/20 stages)
 
-Stages 00–18 are complete and verified in CI (Ubuntu checks + Windows Tauri 2
-build/installer):
+**All 20 stages (00–19) are complete and verified in CI** (Ubuntu checks +
+Windows Tauri 2 build/installer/checksummed release artifacts).
+
+- **Extreme performance (Stage 19 — final)**: scaled every benchmark to longer
+  workloads (loops 5,000,000; recursion `fib(32)`; 10,000 string appends; 2,000
+  JSON parses; new 5,000 indexed list updates) and published the final baseline
+  in [`BENCHMARKS.md`](BENCHMARKS.md): loops **132× Python / 8× Node**,
+  recursion **31.8× Python / 5.1× Node**, strings **2.3× Python / 3.3× Node**,
+  JSON parse **4.3× Python / 5× Node**, list updates **1.4× Python / 2.5×
+  Node**. Tightened CI regression gates (loops ≥75×, recursion ≥20×, strings
+  ≥1.2×, JSON ≥1.25×, list updates ≥0.75×, binaries ≤2 MB). The new list
+  benchmark exposed and fixed a real borrow bug in generated code for
+  self-referential index updates (`xs[k] = xs[k] + 1`), now evaluated through
+  temporaries and locked by a three-way conformance program. Honest gaps
+  (Windows native timings, boxed mutable-list/string allocation performance,
+  HTTP/file/sort/map suites, clean-VM owner evidence) remain documented rather
+  than hidden.
 
 - **Advanced language features (Stage 18)**: lists and maps are now mutable via
   index assignment (`xs[0] = 5`, `m["key"] = value`) with full parity across

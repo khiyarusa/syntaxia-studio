@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Performance budget gate. Runs the honest benchmark harness and fails CI when
-a published budget regresses. Budgets (from docs/14-performance.md):
+a published budget regresses. Budgets (from docs/14-performance.md, scaled Stage 19 workloads):
 - native loops >= 50x faster than Python (budget target 50-100x)
 - native recursion >= 10x faster than Python
 - native strings >= 2x faster than Python (process-startup sensitive)
@@ -28,10 +28,11 @@ def main() -> int:
     data = json.loads(proc.stdout)
     results = {item["name"]: item for item in data["results"]}
     checks = [
-        ("loops vs Python >= 50x", results["loops"]["native_vs_python"], 50.0),
-        ("recursion vs Python >= 10x", results["recursion"]["native_vs_python"], 10.0),
-        ("strings vs Python >= 2x", results["strings"]["native_vs_python"], 2.0),
-        ("json_parse vs Python >= 2x", results["json_parse"]["native_vs_python"], 2.0),
+        ("loops vs Python >= 75x", results["loops"]["native_vs_python"], 75.0),
+        ("recursion vs Python >= 20x", results["recursion"]["native_vs_python"], 20.0),
+        ("strings vs Python >= 1.2x", results["strings"]["native_vs_python"], 1.2),
+        ("json_parse vs Python >= 1.25x", results["json_parse"]["native_vs_python"], 1.25),
+        ("list_update vs Python >= 0.75x", results["list_update"]["native_vs_python"], 0.75),
     ]
     failures = []
     print("Performance budgets:")

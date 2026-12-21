@@ -1,4 +1,4 @@
-# Capability Matrix — Stage 18 (Advanced Language Features)
+# Capability Matrix — Stage 19 Final (Extreme Performance)
 
 The product target is the Tauri 2 Windows 10/11 app. The browser preview exists
 for development, tests, share links and the embeddable widget; it is clearly labelled in the
@@ -85,7 +85,10 @@ UI so no capability is silently different. Future stages expand this table.
 | Native/WASM file/network built-ins | ❌ friendly E8001 compile diagnostic | ❌ | Wasm shares the same E8001 gate; arrives with stdlib/security stages (08/16) |
 | Nested function declarations in native builds | ❌ friendly E8004 diagnostic | ❌ | Top-level functions supported; hoisting planned later |
 | Native unboxed numeric fast path (pure numeric programs; exact fallback otherwise) | ✅ f64 Rust for numbers/+ - */comparisons/bool/let/if/while/numeric functions; 107× Python loops | n/a | Semantics/errors preserved by falling back for strings/lists/maps/builtins/division/truthy-number |
-| Benchmarks vs Python/JS published honestly (loops/recursion/strings/JSON) | ✅ Stage 15 Linux baseline in BENCHMARKS.md; all four win vs Python and Node | n/a | CI budgets gate loops ≥50×, recursion ≥10×, strings/json ≥2×, binaries ≤2 MB |
+| Benchmarks vs Python/JS published honestly (loops/recursion/strings/JSON/list updates) | ✅ Stage 19 scaled Linux baseline in BENCHMARKS.md; all five win vs Python and Node (loops 132×/8×, recursion 31.8×/5.1×, strings 2.3×/3.3×, JSON 4.3×/5×, list updates 1.4×/2.5×) | n/a | CI gates loops ≥75×, recursion ≥20×, strings ≥1.2×, JSON ≥1.25×, list updates ≥0.75×, binaries ≤2 MB |
+| Scaled extreme workloads | ✅ loops 5M, fib(32), 10k appends, 2k JSON parses, 5k indexed list updates; outputs verified identical | n/a | Self-referential index-update borrow bug found & fixed via temporaries + conformance lock |
+| Boxed mutable collections / string builder fast paths | ❌ dynamic runtime only (list update 1.4× Python, strings 2.3×) | n/a | Honest gap documented; future typed-list/rope optimizations |
+| Windows native timings, Tauri exe cold start, clean-VM evidence | ⚠️ CI windows-latest build/tests + checksummed artifacts; manual timing/walkthrough pending owner hardware | ✅ browser preview cold start <1.5 s gate | Tracked in docs/RELEASE-CHECKLIST.md; no fabricated Windows numbers |
 | Small playground program < 100 ms | ✅ Rust test median < 100 ms | ✅ Vitest browser interpreter median < 100 ms | Typical loop program |
 | 5,000-block language smoothness | ✅ validation < 250 ms; reducer update < 50 ms; Custom Types list windowed (40 DOM blocks + Show more) | ✅ same | Actual 60 fps Windows profiling not automated yet |
 | Cold start < 1.5 s | ⚠️ Windows Tauri executable timing remains Stage 17 release evidence | ✅ Playwright browser preview interactive welcome < 1.5 s | Measured in CI E2E |

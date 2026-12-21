@@ -39,7 +39,7 @@ def main():
         raise SystemExit(f"missing CLI at {cli}")
 
     results = []
-    for name in ["loops", "recursion", "strings", "json_parse"]:
+    for name in ["loops", "recursion", "strings", "json_parse", "list_update"]:
         source = IMPL / f"{name}.syntaxia"
         out_dir = Path("/tmp/syntaxia-bench") / name
         shutil.rmtree(out_dir, ignore_errors=True)

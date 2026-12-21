@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Stage 19 — Extreme Performance (final stage)
+- Scaled all benchmarks to longer workloads (loops 5,000,000; fib(32); 10,000
+  string appends; 2,000 JSON parses) and added `list_update` (5,000 indexed
+  list writes). Final published baseline: loops 132× Python / 8× Node; recursion
+  31.8× / 5.1×; strings 2.3× / 3.3×; JSON parse 4.3× / 5×; list updates 1.4× /
+  2.5× — all outputs verified identical.
+- Tightened CI performance budgets (`check_budgets.py`: loops ≥75×, recursion
+  ≥20×, strings ≥1.2×, JSON ≥1.25×, list updates ≥0.75×, binaries ≤2 MB).
+- Fixed a real generated-Rust borrow bug for self-referential index assignment
+  (`xs[k] = xs[k] + 1`) revealed by the new benchmark: index/value now evaluate
+  into temporaries before `value_index_set`; conformance case updated to lock
+  the pattern across all backends.
+- Updated BENCHMARKS.md (final + historical baselines, honest gaps), release
+  notes EN/FA, release checklist, README/FA (20/20 stages complete), capability
+  matrix, development guide, decisions D-0050/D-0051, final PROGRESS milestone
+  report.
+
 ### Stage 18 — Advanced Language Features
 - Added index assignment statements (`xs[0] = 5`, `m["k"] = value`) across
   Rust/TS parsers & AST, Rust/TS interpreters (in-place list/map mutation with

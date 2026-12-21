@@ -10,7 +10,7 @@ tokens or private keys.
 - [ ] Version is identical in `package.json` and `src-tauri/tauri.conf.json`
       (checked by `scripts/build_release_manifest.mjs`); `CHANGELOG.md` and
       `docs/releases/<version>.en.md` / `.fa.md` are updated.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` (275 Vitest tests) pass.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` (286 Vitest tests) pass.
 - [ ] `npm run build`, `python3 scripts/security_checks.py` pass.
 - [ ] `cargo fmt --all -- --check`, workspace clippy and tests pass;
       `python3 benchmarks/check_budgets.py` passes.

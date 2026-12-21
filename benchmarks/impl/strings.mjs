@@ -1,6 +1,6 @@
 let text = "";
 let i = 0;
-while (i < 3000) {
+while (i < 10000) {
   text += "ab";
   i += 1;
 }

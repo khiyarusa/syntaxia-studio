@@ -512,7 +512,9 @@ impl<'a> Generator<'a> {
                     );
                 }
                 let ident = self.var_ident(name);
-                format!("{pad}value_index_set(&mut {ident}, &({index_code}), {value_code})?;\n")
+                format!(
+                    "{pad}{{ let __index_value = {index_code}; let __new_value = {value_code}; value_index_set(&mut {ident}, &__index_value, __new_value)?; }}\n"
+                )
             }
             Statement::Print {
                 value,

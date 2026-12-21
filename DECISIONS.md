@@ -1190,3 +1190,60 @@ consequences, and how to revisit it.
   deferred; Stage 19 extreme performance will revisit typed/unboxed function
   results and larger benchmarks.
 
+## D-0050 — Extreme benchmark scaling, tightened regression gates and temp-evaluation fix (Stage 19)
+
+- **Context:** Stage 15 budgets measured small workloads where process startup
+  dominates; Stage 19 (“Extreme Performance”) should stress native output more
+  heavily, keep honest methodology and catch regressions, without changing
+  language semantics for benchmark gains.
+- **Options:** (a) cherry-pick microbenchmarks or alter algorithms (e.g.,
+  memoize fib) to inflate ratios; (b) scale workloads substantially, add a
+  mutable-collections benchmark, tighten CI gates conservatively and fix issues
+  the benchmarks expose; (c) add risky typed/boxed rewrites.
+- **Decision:** (b). Workloads scaled: loops 5M, recursion fib(32), 10k string
+  appends, 2,000 JSON parses, plus `list_update` (5,000 indexed list writes).
+  Final Linux medians: loops 132.5× Python / 8.0× Node; recursion 31.8× / 5.1×;
+  strings 2.3× / 3.3×; JSON 4.3× / 5.1×; list updates 1.4× / 2.5×, with raw
+  outputs verified identical. CI gates (`benchmarks/check_budgets.py`): loops
+  ≥75× Python, recursion ≥20×, strings ≥1.2×, json_parse ≥1.25×, list_update
+  ≥0.75×, binaries ≤2 MB — deliberately below medians for CI variance. The new
+  list benchmark exposed generated-code borrow error for `xs[k] = xs[k] + 1`:
+  `translate_statement` now emits scoped temporaries (`__index_value`,
+  `__new_value`) before `value_index_set(&mut ident, …)`; conformance case adds
+  self-referential update to lock interpreter/native/WASM parity. Historical
+  Stage 15 and Stage 06 tables stay in BENCHMARKS.md; honest gaps (O(n²) string
+  concat dynamic path, boxed list updates 1.4× Python, Windows timings pending
+  owner hardware, HTTP/file/sort/map suites not shipped) are published.
+- **Consequences:** Stronger stress evidence and tighter regression protection
+  without semantic tricks or unverified Windows claims; benchmark suite runtime
+  grows slightly (Python-side ~seconds) but remains fast in CI. Numbers are
+  Linux dev-sandbox only and labelled as such.
+- **Revisit:** Future typed-list/string-builder codegen and Windows benchmark
+  runs on release hardware; add sort/hash-map suites if collections grow.
+
+## D-0051 — Project completion boundary: 20/20 stages shipped with explicit residual gaps (Stage 19)
+
+- **Context:** Continuous autonomous build required completing all 20 stages
+  (00–19) with every stage ending in green Ubuntu + Windows CI; final reporting
+  must be honest about residual limits and owner-only release steps.
+- **Options:** (a) declare everything done and hide gaps; (b) mark project
+  complete at stage 19 with comprehensive verification evidence, explicit
+  deferred features and owner checklists; (c) continue indefinitely polishing.
+- **Decision:** (b). All stages 00–19 are marked complete with green CI
+  evidence, stage reports, screenshots, tests (286 Vitest, 32 Playwright flows,
+  eight Rust crates, budgets, security checks) and honest capability matrix.
+  Residual gaps are explicitly owned and documented: classes/async runtime
+  objects, generic custom types, closures, flow narrowing, Persian builtin
+  aliases, live canvas/window renderers, boxed collection/string performance
+  beyond current wins, HTTP/real networking, hosted gallery/signing, cloud AI
+  providers, and owner-only release steps (Authenticode signing, auto-update
+  keys/endpoint, fresh Windows 10/11 clean-VM manual walkthrough). The release
+  checklist, SECURITY.md and docs/advanced-features.md remain the entry points.
+- **Consequences:** The repository is in a releasable, fully tested state with
+  repeatable CI artifacts and no hidden claims; owners can pick up deferred
+  features or signing without reverse-engineering. Project stops here as all
+  requested stages are complete; further work is new scope.
+- **Revisit:** Owner-run Stage 17 release checklist + signing/updater, future
+  advanced language features/performance stages, and localization of builtin
+  aliases.
+

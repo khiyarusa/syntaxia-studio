@@ -1,7 +1,7 @@
 let text = "{\"items\":[1,2,3,4,5,6,7,8,9,10],\"name\":\"syntaxia benchmark\",\"ok\":true}"
 let i = 0
 let total = 0
-repeat i < 300 {
+repeat i < 2000 {
   let data = fromJson(text)
   total = total + len(data["items"]) + data["items"][0]
   i = i + 1

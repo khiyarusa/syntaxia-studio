@@ -116,10 +116,10 @@
   {
     "name": "List and map index assignment",
     "template": "pixel",
-    "source": "let xs = [1, 2]\nxs[0] = 5\nlet m = { \"a\": 1 }\nm[\"b\"] = 2\ndraw(xs[0] + m[\"b\"])\ndraw(xs)\ndraw(m)\n",
+    "source": "let xs = [1, 2]\nxs[0] = 5\nxs[1] = xs[0] + xs[1]\nlet m = { \"a\": 1 }\nm[\"b\"] = m[\"a\"] + 1\ndraw(xs[0] + m[\"b\"])\ndraw(xs)\ndraw(m)\n",
     "expectedOutput": [
       "7",
-      "[5, 2]",
+      "[5, 7]",
       "{\"a\": 1, \"b\": 2}"
     ]
   }

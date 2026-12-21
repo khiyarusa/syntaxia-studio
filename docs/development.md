@@ -38,7 +38,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The Playwright suite (32 flows) writes fresh Stage 18 screenshots to
+The Playwright suite (32 flows) writes fresh Stage 19 screenshots to
 `docs/screenshots/` and HTML reports to `playwright-report/` (ignored by git).
 CI uploads both as artifacts. The tests use `prefers-reduced-motion` emulation
 to verify animations stop, and axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`,
@@ -400,6 +400,25 @@ type cases, one three-way conformance program; runnable
 Docs/advanced-features.md documents semantics, errors, parity and honest
 deferred features (classes/async runtime, generic custom types, closures, flow
 narrowing, Persian builtin aliases) tracked in capability matrix/D-0049.
+
+### Extreme performance (Stage 19 — final)
+
+Benchmarks in `benchmarks/impl/` were scaled: loops 5,000,000; recursion
+`fib(32)`; strings 10,000 appends; JSON 2,000 parses; new `list_update` (5,000
+indexed list writes, also exercises Stage 18 mutations). `benchmarks/run.py`
+runs all five against Python and Node with verified identical outputs;
+`benchmarks/check_budgets.py` gates loops ≥75× Python, recursion ≥20×, strings
+≥1.2×, json_parse ≥1.25×, list_update ≥0.75× and binaries ≤2 MB (thresholds
+below measured medians to absorb run-to-run variance; the CI step runs every
+Ubuntu push). The new list benchmark exposed a generated-code borrow error for
+self-referential index assignment; `translate_statement` now evaluates index
+and value into scoped temporaries (`__index_value`, `__new_value`) before
+`value_index_set(&mut ident, …)`, and the conformance suite includes
+`xs[1] = xs[0] + xs[1]` to lock native/WASM/interpreter parity. Final Linux
+baseline and honest gaps (boxed list/string allocation, Windows timings,
+HTTP/file/sort/map suites, clean-VM owner evidence) are published in
+BENCHMARKS.md (Stage 15/06 historical baselines retained). All 20 stages 00–19
+are complete; Vitest 286, Playwright 32 flows, eight Rust crates.
 
 ### Type system semantics (Stage 05)
 
