@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **13 / 20** (Stages 00–12 complete; Milestone 2 reached)
-- Current stage: **Stage 13 · Games & UI Packs** (next)
+- Completed stages: **14 / 20** (Stages 00–13 complete; Milestone 2 reached)
+- Current stage: **Stage 14 · AI Copilot** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1794,8 +1794,88 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 13 · Games & UI Packs — next
+## Stage 13 · Games & UI Packs — ✅ Complete (2026-12-21)
 
-Not yet started. Will implement the Games 2D and UI windows standard-library
-packs (turning the planned packs into ready packs with docs/examples/tests and
-friendly capability flags), preserving all earlier gates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50887071309>
+- Commits verified: `f5234f4` series.
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  264 Vitest tests, build, Rust fmt/clippy, eight-crate tests, 30 Playwright
+  flows, fresh stage-13 screenshots.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests incl.
+  native/WASM games+UI conformance and Tauri build/installer.
+
+### What was built
+
+- **Ready `games` pack**: `distance`, `lerp`, `sign`, `rectOverlap` (8 args),
+  `circleOverlap` (6 args; negative radius E6022), `sprite(x,y,size,color,label)`
+  returning sorted descriptor maps (size ≤ 0 E6022). **Ready `ui` pack**:
+  `panel`, `button` (non-positive size E6022), `textInput`, `checkbox`
+  (non-boolean E6002) descriptor maps. Implemented with parity in Rust
+  interpreter, TS mirror, Rust/TS type checkers (map<any>/boolean/number) and
+  native/WASM runtime template (`std_*` helpers + translate_call arity/pack
+  gate), with E6020 runtime / E8015 codegen when toggled off.
+- **Defaults & registry**: packs games/ui marked stable Stage 13 with function
+  lists; ready packs default on in `PackFlags`, TS defaults and all template
+  JSON; only automation/SQLite remain honestly planned Stage 16. Library packs
+  card shows Ready switches/function chips for Games 2D and UI windows.
+- **Examples/tests**: `examples/stdlib/games.syntaxia` + `ui.syntaxia`
+  (8 runnable examples total), 4 new runtime fixtures (games/UI outputs,
+  disabled packs, negative radius), 1 inferred type fixture, games+UI
+  three-way conformance program (10 conformance programs), golden Rust runtime
+  regenerated, docs golden regenerated (new pack lists), Playwright Stage 13
+  flow (helpers run in playground, pack toggle E6020, Persian labels, axe,
+  screenshots). Updated planned-pack expectations in Stage 08 tests/E2E and
+  project-file defaults test; Vitest timeout raised to 15s after a heavy
+  existing Stage 03 test hit 5s under full DOM load (assertions unchanged).
+- **Docs**: docs/stdlib.md new Games/UI references and status table, README/FA,
+  capability matrix (honest descriptor-only limit for live renderers), design
+  system, development guide, CHANGELOG, DECISIONS D-0038/D-0039.
+
+### Self-review highlights
+
+- **bug-hunter**: caught codegen builtin gating patches not applied for new
+  names (E8003) and fixed builtin pack/arity tables; regenerated Rust docs
+  golden after pack defaults changed; updated stale planned-pack tests; fixed
+  TS fixture type-checker `boolean` parameter support and Rust match comma;
+  raised Vitest timeout for a heavy existing test.
+- **Parity**: interpreter ↔ native exe ↔ WASM conformance covers maps,
+  geometry, booleans, UI descriptors and JSON output; 17 runtime fixtures + 3
+  type fixtures.
+- **a11y/RTL**: ready switches, function chips, E6020 message, Persian labels
+  and axe checks in E2E; screenshots attached.
+- **Security**: pure deterministic helpers; validated sizes/radii/booleans;
+  no file/network access added; descriptor maps serialize safely.
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Library packs (Games/UI ready) | ![Packs EN](docs/screenshots/stage-13-packs-panel-en.png) | ![Packs FA](docs/screenshots/stage-13-packs-panel-fa.png) |
+| Gallery / packages | ![Gallery EN](docs/screenshots/stage-13-gallery-en.png) | ![Packages FA](docs/screenshots/stage-13-packages-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs native/WASM
+  games+UI conformance and builds installer; interactive walkthrough tracked
+  for Stage 17.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (`examples/stdlib/games.syntaxia`,
+  `ui.syntaxia`, docs/stdlib.md, README/FA, guides, golden regenerated).
+- [x] Persian RTL and accessibility checked (packs EN/FA, axe, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Packs provide deterministic geometry/hit-testing and scene/UI descriptors
+  (maps serializable with `toJson`); no live 2D canvas or native window renderer
+  consumes them yet (documented in capability matrix).
+- automation and SQLite packs remain planned Stage 16 with no fake toggles.
+
+---
+
+## Stage 14 · AI Copilot — next
+
+Not yet started. Will add the AI copilot per the matching docs/stage while
+keeping offline/opt-in telemetry rules and all earlier gates intact.
