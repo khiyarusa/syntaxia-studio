@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **4 / 20** (Stage 00 · Foundation, Stage 01 · Cute Shell Design System, Stage 02 · Language IR Designer Core, Stage 03 · Grammar & Parser Generator)
-- Current stage: **Stage 04 · Interpreter Playground** (next)
+- Completed stages: **5 / 20** (Stages 00–04 complete; Milestone 1 reached)
+- Current stage: **Stage 05 · Type System** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -630,9 +630,178 @@ Stage 00/01 screenshots remain archived.
 
 ---
 
-## Stage 04 · Interpreter Playground — next
+## Stage 04 · Interpreter Playground — ✅ Complete (2026-12-21)
 
-Not started yet. Will build the tree-walking interpreter, live playground,
-step debugger/variable inspector/time-travel and sandboxed file/network
-permission prompts per docs/06, docs/15, docs/27, without weakening Stages
-00–03.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50735258512>
+- Commit verified: `b974472` (`docs: stage 04 interpreter playground docs and decisions`)
+- **Web, core & accessibility (Ubuntu)** — success (2m24s): ESLint, typecheck,
+  155 Vitest tests, frontend build, Rust fmt, clippy for `syntaxia-ir`,
+  `syntaxia-compiler` and `syntaxia-interpreter`, core tests (30 IR + 10
+  compiler + 14 interpreter incl. fixtures, sandbox host, trace, properties),
+  template validator + parser + interpreter demo examples, 15 Playwright flows
+  incl. Stage 04 playground and axe scans.
+- **Windows desktop app (Tauri 2)** — success (4m44s): workspace clippy/tests
+  (including `run_program` sandbox command tests) and `tauri build` exe + NSIS
+  installer.
+
+### Implementation plan
+
+- **Rust**: new `crates/syntaxia-interpreter` (host permissions/sandbox +
+  tree-walking interpreter + trace/time-travel); parser index expression
+  support and statement line/column; `run_program` Tauri command (8 IPC total)
+  with `SandboxHost` rooted at app-data `sandbox/`.
+- **TypeScript**: mirror interpreter `src/interpreter.ts` + types; parser index
+  support and statement positions; shared `examples/fixtures/interpreter-cases.json`
+  (20 cases) and expanded parser fixtures (20 cases); `PlaygroundPanel` with
+  Run, output console, variables inspector, trace controls/time-travel slider,
+  runtime diagnostics and permission prompt.
+- **Risks**: infinite loops/recursion overflow; Rust/TS semantic drift; runtime
+  errors without location; sandbox escape via paths/symlinks/size; silent
+  feature/network claims; stale output after source edits.
+- **Test strategy**: shared Rust/TS interpreter fixtures (output, variables,
+  diagnostic code/line/column/permission), Rust sandbox host tests (traversal,
+  absolute paths, symlink escape, size limit, permissions), recording host test,
+  trace tests, proptest + tricky-program panic tests, TS parser/interpreter
+  tests, App component tests for run/time-travel/permission/Persian, Playwright
+  Stage 04 flows + axe.
+
+### What was built
+
+- **Interpreter**: bounded tree-walking runtime for values (number, text,
+  boolean, list, map, function, internal null), truthiness, short-circuit
+  `and`/`or`, arithmetic/concatenation/comparison, indexing lists/text/maps,
+  `len`, user functions with recursion and arity checks, loops/conditionals,
+  step budget (5,000 default, configurable) `E6008`, call-depth guard `E6016`,
+  friendly bilingual runtime errors `E6001`–`E6016` with line/column and hints.
+- **Playground UI**: Run program (Ctrl/Cmd+Enter), output console, variables
+  inspector, recorded trace (`let`/`assign`/`print`/`if`/`while`/`function`/
+  `return`/`call`) with Previous/Next/Latest/slider time-travel replay of past
+  output/variable snapshots, localized step labels and Persian numerals.
+- **Sandbox & permissions**: `Host` trait + `Permissions` (`fileRead`,
+  `fileWrite`, `network`); built-ins `readFile`/`writeFile`/`fetch` gated by
+  language features (`E6009`); ungranted calls return `E6010` with permission
+  key -> UI Allow once/Deny prompt; granted calls in browser preview report
+  `E6011` (fully sandboxed) honestly; desktop `SandboxHost` performs real
+  sandboxed file I/O in app-data `sandbox/` (relative-only, traversal/symlink
+  rejection, 1 MB limit); network permission is requested but unavailable until
+  Stage 08/16, documented in capability matrix.
+- **Parser additions**: postfix index expressions `expr[index]`, statement
+  line/column fields, grammar EBNF update, matching Rust ↔ TS fixture cases.
+- **Docs/examples**: runnable `run_demo` interpreter example, capability matrix
+  (incl. honest limitations: read-only indexing, no first-class closures yet,
+  bare return null), design-system playground components, development semantics,
+  README/FA, changelog, decisions D-0016/0017/0018, Stage 04 screenshots.
+
+### Mandatory skills — what was checked
+
+- **stage-runner**: Stages 00–03 gates retained; Ubuntu + Windows CI green
+  before Stage 05; milestone summary written after 5 stages.
+- **architecture-guardian**: interpreter depends only on compiler AST + IR;
+  host I/O isolated behind `Host` trait; shared fixtures contract; additive
+  AST/workspace fields; IPC stays typed.
+- **compiler-guardian / type-system-checker**: parser index/positions locked by
+  fixtures; runtime errors bilingual and positioned; full type system remains
+  Stage 05.
+- **codegen-parity**: interpreter mirror locked by 20 shared fixtures plus trace
+  tests (D-0016); no Rust/WASM backends yet.
+- **bug-hunter**: fixed test programs using bare expressions (parser correctly
+  rejects; documented statement-only grammar); verified trace step ordering and
+  step-limit edge (exactly `maxSteps` steps allowed, next attempt E6008);
+  sandbox test covers symlink/traversal/size; recursion cap prevents stack
+  overflow; source/language changes reset stale result and permissions;
+  bridge errors normalized to friendly message not raw stack.
+- **test-engineer**: 155 Vitest tests (23 parser + 23 interpreter total new
+  fixtures/behaviour), 15 Playwright flows, 6 sandbox host unit tests, 14
+  interpreter integration/properties tests, 20 parser fixtures + 20
+  interpreter fixtures shared Rust/TS.
+- **cute-ux-guardian**: warm output console, compact variables rows, gold
+  trace slider, friendly permission card with clear Allow once/Deny choices,
+  honest browser-preview explanations, no dead ends.
+- **accessibility-checker**: labelled Run/output/range controls, `aria-live`
+  output/status, alert permission prompt, keyboard-operable slider/buttons,
+  axe zero violations across new error/permission/playground/persian screens.
+- **i18n-rtl-checker**: all new keys in EN/FA; Persian playground headings,
+  Persian numerals in step status/locations tested; `dir=auto` variable values;
+  RTL screenshots/overflow/axe green.
+- **docs-examples-writer**: runnable interpreter demo, fixtures as executable
+  spec, README/FA, development, design-system, capability matrix, changelog,
+  decisions, screenshots.
+- **performance-optimizer**: no performance claims; production JS 381.2 KB
+  (114.3 KB gzip), CSS 105.4 KB (31.1 KB gzip); step budget bounds runtime.
+- **security-auditor**: interpreter has no direct fs/network; sandbox host path
+  traversal/symlink/size guards tested; permissions default denied; browser
+  preview never touches OS; network unavailable honestly; no secrets.
+- **release-manager**: Windows workspace tests/build/installer green with new
+  runtime crate.
+- **growth-community**: no new community surface yet; playground traces make
+  shared teaching examples possible later (Stage 12+).
+
+### Screenshots (attached)
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Welcome | ![Welcome EN](docs/screenshots/stage-04-welcome-en.png) | ![Welcome FA](docs/screenshots/stage-04-welcome-fa.png) |
+| Editor + parser + playground | ![Editor EN](docs/screenshots/stage-04-editor-en.png) | ![Editor FA](docs/screenshots/stage-04-editor-fa.png) |
+| Dark mode | ![Dark editor](docs/screenshots/stage-04-editor-dark-en.png) | — |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI tests
+  `run_program` + sandbox host and builds exe/NSIS; interactive manual Windows
+  walkthrough remains tracked for Stage 17 release evidence.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated.
+- [x] Persian RTL and accessibility checked.
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Network access is permission-gated but not implemented (honest unavailable);
+  real network pack in Stage 08 / security hardening Stage 16.
+- Read-only collection indexing; no collection mutation, closures/first-class
+  functions, classes or async runtime yet (capability matrix).
+- Visual block canvas zoom/minimap still deferred as tracked.
+
+---
+
+## Milestone 1 Summary — Stages 00–04 (2026-12-21)
+
+**Theme:** From empty repository to a real, sandboxed language workshop.
+
+- **What works end to end:** Tauri 2 Windows shell (8 IPC commands, minimal
+  capabilities, strict CSP) + React/TS UI + Rust workspaces; versioned IR with
+  six starter languages; full designer (keywords EN/FA, typing slider, syntax
+  blocks, operators, nine features, guided fixes); IR-driven EBNF grammar,
+  lexer and parser with Unicode/Persian identifiers and recovery diagnostics;
+  bounded tree-walking interpreter with output, variables, step trace and
+  time-travel; capability sandbox with real desktop file sandbox + honest
+  network/browser limits; crash-safe atomic project storage with journal,
+  backup and corrupt-file preservation; white-gold design system with dark
+  mode, full Persian RTL, bundled offline fonts, Persian numerals, Jalali
+  dates, mascot, confetti, axe WCAG AA and reduced motion.
+- **Cumulative verification:** 155 Vitest tests, 15 Playwright flows, Rust
+  suites across `syntaxia-ir` (30), `syntaxia-compiler` (10) and
+  `syntaxia-interpreter` (14 incl. sandbox/trace/fuzz), shared fixtures
+  (22 validation, 20 parser, 20 interpreter) executed by Rust and TS, Windows
+  Tauri build + NSIS installer in CI, Ubuntu lint/typecheck/E2E/axe/screenshots.
+- **Key architectural boundaries:** IR JSON is the single source of truth;
+  compiler front-end and runtime consume IR/AST without touching OS resources;
+  host I/O is behind `Host` + `Permissions`; UI talks to core through a thin
+  `ProjectBridge`; validation/parser/interpreter TS mirrors stay lockstep with
+  Rust via shared fixtures until Stage 07 unifies them via WASM.
+- **Debt/next milestones:** Replace TS mirrors with WASM core (Stage 07);
+  type checker (Stage 05); Rust/WASM codegen (06/07); stdlib/network packs
+  (08); real visual block canvas enhancements; Windows release hardening,
+  signed installer, interactive Windows 10/11 walkthrough and action-major
+  bumps (Stage 17).
+
+---
+
+## Stage 05 · Type System — next
+
+Not started yet. Will implement optional gradual typing (dynamic, inferred,
+strict), primitives, lists, maps, structs, enums, unions, generics, null
+safety, and plain-language type errors with examples per docs/05, docs/28,
+without weakening Stages 00–04.
