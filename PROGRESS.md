@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **11 / 20** (Stages 00–10 complete; Milestone 2 reached)
-- Current stage: **Stage 11 · Package Manager** (next)
+- Completed stages: **12 / 20** (Stages 00–11 complete; Milestone 2 reached)
+- Current stage: **Stage 12 · Gallery & Community** (next)
 - Last updated: 2026-12-21
 
 ---
@@ -1624,7 +1624,94 @@ docs/stdlib.md, 6 runnable examples, README/FA, development, design system,
 
 ---
 
-## Stage 11 · Package Manager — next
+## Stage 11 · Package Manager — ✅ Complete (2026-12-21)
 
-Not yet started. Will add package/extension management per the matching docs
-and stage file, preserving all earlier gates.
+### CI evidence (green)
+
+- Run: <https://github.com/khiyarusa/syntaxia-studio/actions/runs/50871085885>
+- Commits verified: `29b0a27` series (packages crate/IPC, UI, docs).
+- **Web, core & accessibility (Ubuntu)** — success: ESLint, typecheck,
+  252 Vitest tests, build, Rust fmt/clippy, eight-crate tests, 28 Playwright
+  flows, fresh stage-11 screenshots.
+- **Windows desktop app (Tauri 2)** — success: workspace clippy/tests incl.
+  package commands resolve/scan/persist lock test, Tauri exe + NSIS.
+
+### Implementation plan / what was built
+
+- **Rust `crates/syntaxia-packages`**: `PackageManifest` catalog
+  (`examples/packages/registry.json` with Salam Greetings, Salam Polish →
+  depends ^1.0.0, Pixel Math, Pixel Net sensitive, Core Utils), semver
+  constraints (`*`, exact, `^`, `~`, `>=`, `<=`, `>`, `<`), dependency-first
+  resolver with cycle/missing/conflict/invalid manifest diagnostics
+  (E1101–E1106), idempotent installs, uninstall protection E1105, atomic
+  lockfile `{formatVersion:1,packages}` in app-data `packages/lock.json`,
+  static security scan (W1101 file/network helpers require explicit opt-in,
+  W1102 large source), `combined_example_source` for runnable previews.
+- **TS mirror** `src/packages.ts` + browser bridge localStorage lock (same
+  format, E1109 storage warning), locked by 14 shared fixtures
+  `examples/fixtures/package-cases.json` + edge registry; Rust and TS tests run
+  all catalog examples with combined sources through interpreters.
+- **Tauri**: 15th–17th IPC commands `list_packages`, `install_package`,
+  `uninstall_package`, Windows command test with dependency resolution,
+  blocked uninstall, sensitive opt-in and reload.
+- **UI**: **Library packages** card (EN: Library packages, FA: کتابخانه‌های کد)
+  with package cards, version/deps/functions, gold security panel with consent
+  checkbox, install/uninstall busy states, friendly diagnostics cards, **Try
+  example** live output and **Insert helpers** into playground (undoable/
+  autosaved), empty state, axe clean.
+- **Tests/docs**: 4 `packages.test.ts`, 2 App tests (252 Vitest), 4 Rust crate
+  tests incl. fixtures/examples/lock, 2 Playwright flows (28 total),
+  stage-11 screenshots, `docs/packages.md`, README/FA, capability matrix,
+  design system, development guide, CHANGELOG, D-0034/D-0035; CI lints/tests
+  `syntaxia-packages`.
+
+### Self-review highlights
+
+- **bug-hunter**: fixed fixture manifests missing functions/example (caused
+  E1101 before dependency checks), missing root E1106 mapping, invalid-semver
+  manifest pre-check ordering, Persian title collision with Packs heading
+  (renamed packages FA heading to کتابخانه‌های کد), duplicate text/heading
+  selectors in App/E2E, and clippy too-many-arguments.
+- **Security**: static scan blocks sensitive helpers until explicit review
+  checkbox; runtime permission prompts still apply; lock writes atomic;
+  storage failures friendly and state-preserving; no network/accounts.
+- **a11y/RTL**: labelled consent checkbox, diagnostic cards, live outputs;
+  axe zero violations on package screens EN/FA; Persian RTL screenshot/tests.
+- **Parity**: TS and Rust share 14 fixtures and example outputs; golden docs
+  unaffected; all earlier gates retained.
+
+### Screenshots
+
+| Screen | English | Persian (RTL) |
+| --- | --- | --- |
+| Library packages | ![Packages EN](docs/screenshots/stage-11-packages-en.png) | ![Packages FA](docs/screenshots/stage-11-packages-fa.png) |
+| Docs guide | ![Docs guide EN](docs/screenshots/stage-11-docs-guide-en.png) | ![Docs guide FA](docs/screenshots/stage-11-docs-guide-fa.png) |
+
+### Acceptance checklist
+
+- [x] Feature works end to end in the Windows app — Windows CI runs package
+  commands + lock persistence tests and builds installer; interactive
+  walkthrough tracked for Stage 17.
+- [x] Automated tests pass and CI is green (run above).
+- [x] Docs and runnable examples updated (`docs/packages.md`, bundled catalog
+  with runnable examples, shared fixtures, README/FA, guides).
+- [x] Persian RTL and accessibility checked (packages EN/FA, axe, consent
+  checkbox, screenshots).
+- [x] PROGRESS.md report written; next stage starts automatically.
+
+### Known limits / deferred
+
+- Bundled offline catalog only; no remote download/publishing/accounts.
+- Packages are library source combined with programs/examples, not binary
+  modules; static pattern scan is a review aid (runtime permissions still
+  enforce file/network access).
+- Packages target starter language ids; custom languages show the friendly
+  empty state.
+
+---
+
+## Stage 12 · Gallery & Community — next
+
+Not yet started. Will add the offline-first public gallery of languages with
+ratings, examples, one-click install and package sharing per the stage file,
+preserving all earlier gates.
