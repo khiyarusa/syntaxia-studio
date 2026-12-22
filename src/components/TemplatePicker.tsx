@@ -92,6 +92,7 @@ export function TemplatePicker({
                 className={`template-card ${isSelected ? 'is-selected' : ''}`}
                 aria-pressed={isSelected}
                 onClick={() => onSelect(template.id)}
+                title={`${template.description[lang]} — ${t('tip_templateCard')}`}
                 style={{ '--jewel': accent } as CSSProperties}
               >
                 <span className="template-card__head">

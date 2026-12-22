@@ -2467,3 +2467,60 @@ snapshot:
 - Baseline Windows hardware timings still belong to clean-VM owner evidence
   (`docs/RELEASE-CHECKLIST.md`); bundle size is the Linux Vite build.
 - Simplification fixes themselves ship in stages 21–29 per the backlog.
+
+## Stage 21 · Zero-Knowledge Onboarding & Plain Language — ✅ Complete (2026-12-22)
+
+### What shipped
+- **First-run tour** (`FirstRunWizard.tsx`): 3 short friendly screens (welcome →
+  three steps → ready), big primary buttons, Back/Next/Skip always visible,
+  never asks a technical question. Dismissal stored in
+  `syntaxia.studio.v2.welcome` and never reshown automatically; settings has
+  “Show welcome tour again”.
+- **Beginner mode is the default**: `syntaxia.studio.v2.advanced` (default
+  off) hides custom types, typing strictness/operators/features, Expert IR,
+  parser AST/tokens, text packs, packages, native/web/VS Code export panels,
+  and technical role IDs — all still present and one click away in Settings →
+  *Show advanced tools*. Nothing removed.
+- **Plain language EN + FA**: new headings/copy for the default flow
+  (`About your language`, `Shape your language`, `Check your code`,
+  `Try it`, `Word toolbox`, `Checkup`, `Guide & examples`, `Extra tools`,
+  `Shared helpers`, `Make a Windows app`, `Put it on a web page`,
+  `Code editor add-on`), plain playlist step labels, internal-stage leaks
+  removed from badge/footer/planned packs. Persian translations rewritten by
+  meaning (RTL checked).
+- **Guidance & empty states**: `NextSteps` card answers “what do I press next”
+  with Change a word / Go to Try it actions; Try it empty state explains what
+  to do and inserts a sample in one click with a gentle heading.
+- **Plain tooltips**: `title` tooltips added across navigation, template
+  cards, palette search/pin, all nine word roles, designer toggles, parser
+  controls, run button, settings and welcome-tour replay; settings advanced
+  switch and tour replay button.
+- **Usability test script**: `docs/usability-test-v2.md` with 5 beginner tasks,
+  pass bar, record sheet and stage re-check plan.
+
+### Tests / evidence
+- `npm test`: **290 passed / 18 files** (new tests: 3-step skippable tour +
+  persistence, beginner default hides technical panels + writes tooltips +
+  empty Try it inserts sample and runs, advanced toggle reveals expert panels
+  and persists).
+- `npm run lint`, `npm run typecheck` green.
+- Playwright Stage 21 flows (EN + FA RTL): tour step navigation/skip/reload
+  persistence, beginner labels, tooltips, empty-state Try it run, advanced
+  toggle + reload, axe WCAG AA, RTL overflow check; legacy suites opt into
+  advanced mode through an init script.
+
+### Skills checked
+- **cute-ux / accessibility-checker:** skip always visible, large buttons,
+  tooltips, labelled regions, axe scans; no focus traps in the inline tour.
+- **i18n-rtl-checker:** all new keys EN+FA parity test green (Persian letters
+  asserted), RTL mirroring uses logical properties; Persian tour verified.
+- **stage-runner / bug-hunter:** progressive disclosure hides without deleting;
+  existing projects/flows still work; persistence keys are safe-read/write.
+- **architecture-guardian:** preferences live in I18nProvider; no IR or
+  project format change.
+
+### Known limits
+- Tooltips use native `title` (desktop hover); a custom touch tooltip can be
+  added if Windows tablet input becomes a requirement.
+- Usability sessions with real participants are owner-run evidence; the script
+  and automation stand in for CI.

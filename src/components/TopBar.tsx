@@ -76,7 +76,7 @@ export function TopBar({
               onClick={onUndo}
               disabled={!canUndo}
               aria-label={t('undo')}
-              title={t('undoHint')}
+              title={t('tip_undo')}
             >
               <UndoGlyph />
               <span>{t('undo')}</span>
@@ -87,7 +87,7 @@ export function TopBar({
               onClick={onRedo}
               disabled={!canRedo}
               aria-label={t('redo')}
-              title={t('redoHint')}
+              title={t('tip_redo')}
             >
               <RedoGlyph />
               <span>{t('redo')}</span>
@@ -124,6 +124,7 @@ export function TopBar({
             type="button"
             className="btn btn-secondary btn-small top-bar__gallery"
             onClick={onOpenCopilot}
+            title={t('tip_copilot')}
           >
             {t('copilotButton')}
           </button>
@@ -133,6 +134,7 @@ export function TopBar({
           type="button"
           className="btn btn-secondary btn-small top-bar__gallery"
           onClick={onOpenGallery}
+          title={t('tip_gallery')}
         >
           {t('galleryButton')}
         </button>
@@ -143,7 +145,7 @@ export function TopBar({
             className="icon-button icon-button--top"
             onClick={onOpenSettings}
             aria-label={t('settingsButton')}
-            title={t('settingsButton')}
+            title={t('tip_settings')}
           >
             <SettingsIcon size={18} />
           </button>
@@ -152,7 +154,7 @@ export function TopBar({
             className="icon-button icon-button--top"
             onClick={onOpenShortcuts}
             aria-label={t('shortcutsButton')}
-            title={t('shortcutsButton')}
+            title={t('tip_shortcuts')}
           >
             <HelpIcon size={18} />
           </button>

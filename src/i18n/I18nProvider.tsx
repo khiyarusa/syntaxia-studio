@@ -22,6 +22,8 @@ import {
 
 const LANG_STORAGE_KEY = 'syntaxia.studio.lang';
 const NUMERALS_STORAGE_KEY = 'syntaxia.studio.numerals';
+export const ADVANCED_STORAGE_KEY = 'syntaxia.studio.v2.advanced';
+export const WELCOME_STORAGE_KEY = 'syntaxia.studio.v2.welcome';
 
 interface I18nContextValue {
   lang: UiLanguage;
@@ -34,6 +36,11 @@ interface I18nContextValue {
   setTheme: (theme: ThemePreference) => void;
   persianDigits: boolean;
   setPersianNumerals: (enabled: boolean) => void;
+  advanced: boolean;
+  setAdvanced: (enabled: boolean) => void;
+  welcomeSeen: boolean;
+  completeWelcome: () => void;
+  reopenWelcome: () => void;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -46,6 +53,22 @@ function readStoredLang(): UiLanguage {
     // Storage may be unavailable in tests or hardened browsers.
   }
   return 'en';
+}
+
+function readStoredFlag(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredFlag(key: string, value: boolean): void {
+  try {
+    window.localStorage.setItem(key, String(value));
+  } catch {
+    // The setting still applies for this session.
+  }
 }
 
 function readNumeralsOverride(): boolean | null {
@@ -78,6 +101,12 @@ export function I18nProvider({
   );
   const [numeralsOverride, setNumeralsOverride] = useState<boolean | null>(() =>
     readNumeralsOverride(),
+  );
+  const [advanced, setAdvancedState] = useState<boolean>(() =>
+    readStoredFlag(ADVANCED_STORAGE_KEY),
+  );
+  const [welcomeSeen, setWelcomeSeenState] = useState<boolean>(() =>
+    readStoredFlag(WELCOME_STORAGE_KEY),
   );
 
   const persianDigits = numeralsOverride ?? lang === 'fa';
@@ -135,6 +164,21 @@ export function I18nProvider({
     setNumeralsOverride(enabled);
   }, []);
 
+  const setAdvanced = useCallback((enabled: boolean) => {
+    setAdvancedState(enabled);
+    writeStoredFlag(ADVANCED_STORAGE_KEY, enabled);
+  }, []);
+
+  const completeWelcome = useCallback(() => {
+    setWelcomeSeenState(true);
+    writeStoredFlag(WELCOME_STORAGE_KEY, true);
+  }, []);
+
+  const reopenWelcome = useCallback(() => {
+    setWelcomeSeenState(false);
+    writeStoredFlag(WELCOME_STORAGE_KEY, false);
+  }, []);
+
   const t = useCallback(
     (key: MessageKey, params?: Record<string, string | number>) => {
       const template = dictionaries[lang][key];
@@ -163,6 +207,11 @@ export function I18nProvider({
       setTheme,
       persianDigits,
       setPersianNumerals,
+      advanced,
+      setAdvanced,
+      welcomeSeen,
+      completeWelcome,
+      reopenWelcome,
     }),
     [
       lang,
@@ -173,6 +222,11 @@ export function I18nProvider({
       setTheme,
       persianDigits,
       setPersianNumerals,
+      advanced,
+      setAdvanced,
+      welcomeSeen,
+      completeWelcome,
+      reopenWelcome,
     ],
   );
 

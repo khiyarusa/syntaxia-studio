@@ -73,6 +73,7 @@ export function PaletteSidebar({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('paletteSearchPlaceholder')}
+          title={t('paletteSearchTip')}
           autoComplete="off"
           dir="auto"
         />
@@ -83,6 +84,7 @@ export function PaletteSidebar({
         className={`palette-all ${activeCategory === 'all' ? 'is-active' : ''}`}
         aria-pressed={activeCategory === 'all'}
         onClick={() => onSelectCategory('all')}
+        title={t('paletteSearchTip')}
       >
         <span className="palette-all__glyph" aria-hidden="true">
           ✦

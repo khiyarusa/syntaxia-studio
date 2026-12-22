@@ -5,6 +5,7 @@ import { CloseIcon, MoonIcon, MonitorIcon, SunIcon } from './Icons';
 
 interface PreferencesDialogProps {
   onClose: () => void;
+  onReplayWelcome?: () => void;
 }
 
 const THEME_OPTIONS: Array<{
@@ -17,8 +18,17 @@ const THEME_OPTIONS: Array<{
   { value: 'dark', labelKey: 'themeDark', Icon: MoonIcon },
 ];
 
-export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
-  const { t, theme, setTheme, persianDigits, setPersianNumerals } = useI18n();
+export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialogProps) {
+  const {
+    t,
+    theme,
+    setTheme,
+    persianDigits,
+    setPersianNumerals,
+    advanced,
+    setAdvanced,
+    reopenWelcome,
+  } = useI18n();
 
   return (
     <Modal titleId="preferences-title" onClose={onClose} className="preferences-dialog">
@@ -74,6 +84,40 @@ export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
           <span className="field-hint">{t('numeralsHint')}</span>
         </span>
       </label>
+
+      <fieldset className="field field-fieldset advanced-preferences">
+        <legend className="field-label">{t('advancedLegend')}</legend>
+        <label className="switch-row" htmlFor="preference-advanced">
+          <span className="switch">
+            <input
+              id="preference-advanced"
+              type="checkbox"
+              checked={advanced}
+              onChange={(event) => setAdvanced(event.target.checked)}
+              title={t('advancedHint')}
+            />
+            <span className="switch__track" aria-hidden="true">
+              <span className="switch__thumb" />
+            </span>
+          </span>
+          <span className="switch-row__text">
+            <span className="switch-row__label">{t('advancedToggle')}</span>
+            <span className="field-hint">{t('advancedHint')}</span>
+          </span>
+        </label>
+        {onReplayWelcome && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            onClick={() => {
+              reopenWelcome();
+              onReplayWelcome();
+            }}
+          >
+            {t('welcomeTourReopen')}
+          </button>
+        )}
+      </fieldset>
 
       <div className="dialog-actions">
         <button type="button" className="btn btn-primary" onClick={onClose}>

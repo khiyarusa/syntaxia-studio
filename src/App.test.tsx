@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { encodeSharePayload } from './share';
 import { BUILTIN_GALLERY, exportGalleryBundle, type GalleryEntry } from './gallery';
-import { I18nProvider } from './i18n/I18nProvider';
+import {
+  ADVANCED_STORAGE_KEY,
+  I18nProvider,
+  WELCOME_STORAGE_KEY,
+} from './i18n/I18nProvider';
 import {
   BROWSER_STORAGE_KEYS,
   createBrowserBridge,
@@ -29,9 +33,16 @@ function renderApp(options?: {
   storage?: MemoryStorage;
   lang?: 'en' | 'fa';
   bridge?: ProjectBridge;
+  beginner?: boolean;
+  showTour?: boolean;
 }) {
   const storage = options?.storage ?? new MemoryStorage();
   const bridge = options?.bridge ?? createBrowserBridge(storage);
+  window.localStorage.setItem(
+    ADVANCED_STORAGE_KEY,
+    options?.beginner ? 'false' : 'true',
+  );
+  window.localStorage.setItem(WELCOME_STORAGE_KEY, options?.showTour ? 'false' : 'true');
   const user = userEvent.setup();
   const result = render(
     <I18nProvider initialLang={options?.lang ?? 'en'}>
@@ -52,7 +63,7 @@ async function waitForSaved() {
 async function createFromTemplate(user: ReturnType<typeof userEvent.setup>, name: string) {
   await user.click(screen.getByRole('button', { name: new RegExp(name) }));
   await user.click(screen.getByRole('button', { name: new RegExp(`Start with ${name}`) }));
-  await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+  await screen.findByRole('heading', { level: 1, name: /About your language/i });
 }
 
 describe('Syntaxia Studio Stage 00 foundation flow', () => {
@@ -120,7 +131,7 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
 
     renderApp({ storage });
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Language name/i)).toHaveValue('Persisted Language');
   });
@@ -158,7 +169,7 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
     expect(document.documentElement.dir).toBe('rtl');
     expect(document.documentElement.lang).toBe('fa');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'هویت زبان' }),
+      screen.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('نام زبان')).toHaveValue('Salam');
     expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
@@ -167,7 +178,7 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
     expect(document.documentElement.dir).toBe('ltr');
     expect(document.documentElement.lang).toBe('en');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Language identity' }),
+      screen.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeInTheDocument();
   });
 
@@ -254,7 +265,7 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
       within(confirmDialog).getByRole('button', { name: /Replace with Bolt/i }),
     );
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Language name/i)).toHaveValue('Bolt');
   });
@@ -284,7 +295,7 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Custom friendly error');
     await user.click(screen.getByRole('button', { name: /Try again/i }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
   });
 });
@@ -330,7 +341,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
 
     unmount();
     renderApp({ storage });
-    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    await screen.findByRole('heading', { level: 1, name: /About your language/i });
     expect(screen.getByRole('button', { name: 'Unpin Logic' })).toBeInTheDocument();
   });
 
@@ -367,7 +378,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
     unmount();
 
     renderApp({ storage });
-    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    await screen.findByRole('heading', { level: 1, name: /About your language/i });
     expect(document.documentElement.dataset.theme).toBe('dark');
 
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
@@ -440,7 +451,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: /Replace with Bolt/i }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
     expect(document.querySelector('.confetti')).not.toBeInTheDocument();
   });
@@ -451,7 +462,7 @@ describe('Syntaxia Studio Stage 06 native Rust output', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    expect(screen.getByRole('heading', { name: 'Build a native app' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Make a Windows app' })).toBeInTheDocument();
     expect(
       screen.getByText(/run in the Windows desktop app/i),
     ).toBeInTheDocument();
@@ -538,7 +549,7 @@ describe('Syntaxia Studio Stage 05 type system', () => {
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Core');
 
-    await user.click(screen.getByRole('button', { name: /Insert sample program/i }));
+    await user.click(screen.getByRole('button', { name: /Put a sample program here/i }));
     const editor = screen.getByLabelText('Program source');
     expect((editor as HTMLTextAreaElement).value).toContain(': text');
     expect((editor as HTMLTextAreaElement).value).toContain(': number');
@@ -610,7 +621,7 @@ describe('Syntaxia Studio Stage 04 interpreter playground', () => {
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
 
-    expect(screen.getByRole('heading', { name: 'Playground' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Try it' })).toBeInTheDocument();
     const editor = screen.getByLabelText('Program source');
     await user.click(editor);
     await user.paste('بگذار x = 1\nتا x < 3\n  چاپ(x)\n  x = x + 1\n');
@@ -625,7 +636,7 @@ describe('Syntaxia Studio Stage 04 interpreter playground', () => {
     fireEvent.change(slider, { target: { value: '2' } });
     expect(await screen.findByText('Step 3 of 8')).toBeInTheDocument();
     expect(screen.getByLabelText('Program output').textContent).toBe('1');
-    expect(screen.getByText('Print a line')).toBeInTheDocument();
+    expect(screen.getByText('Show a line')).toBeInTheDocument();
     const variableRow = document.querySelector('.variable-row');
     expect(variableRow?.textContent).toContain('x');
     expect(variableRow?.textContent).toContain('1');
@@ -673,11 +684,11 @@ describe('Syntaxia Studio Stage 04 interpreter playground', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    await user.click(screen.getByRole('button', { name: /Insert sample program/i }));
+    await user.click(screen.getByRole('button', { name: /Put a sample program here/i }));
     await user.click(screen.getByRole('button', { name: 'فارسی' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'زمین بازی' }),
+      await screen.findByRole('heading', { name: 'امتحانش کن' }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /اجرای برنامه/ }));
     const output = await screen.findByLabelText('خروجی برنامه');
@@ -692,17 +703,17 @@ describe('Syntaxia Studio Stage 03 grammar & parser', () => {
     await createFromTemplate(user, 'Salam');
 
     expect(
-      screen.getByRole('heading', { name: /Try your syntax/i }),
+      screen.getByRole('heading', { name: /Check your code/i }),
     ).toBeInTheDocument();
     const editor = screen.getByLabelText('Program source');
     expect(editor).toHaveValue('');
     expect(
-      screen.getByRole('button', { name: /Insert sample program/i }),
+      screen.getByRole('button', { name: /Put a sample program here/i }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Insert sample program/i }));
+    await user.click(screen.getByRole('button', { name: /Put a sample program here/i }));
     expect((editor as HTMLTextAreaElement).value).toContain('بگذار');
-    expect(await screen.findByText('Grammar looks good!')).toBeInTheDocument();
+    expect(await screen.findByText('Your code looks good!')).toBeInTheDocument();
     expect(screen.getByText(/Statements:/)).toHaveTextContent(/Statements: 5/);
 
     // Syntax tree and tokens are available to experts.
@@ -726,16 +737,16 @@ describe('Syntaxia Studio Stage 03 grammar & parser', () => {
 
     // App-level undo reverts the last typed character and restores a valid parse.
     await user.keyboard('{Control>}z{/Control}');
-    expect(await screen.findByText('Grammar looks good!')).toBeInTheDocument();
+    expect(await screen.findByText('Your code looks good!')).toBeInTheDocument();
 
     // RTL code display option persists in workspace state.
-    await user.click(screen.getByRole('checkbox', { name: /Right-to-left code display/i }));
+    await user.click(screen.getByRole('checkbox', { name: /Show code right-to-left/i }));
     expect(editor).toHaveAttribute('dir', 'rtl');
     await waitForSaved();
     unmount();
 
     renderApp({ storage });
-    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    await screen.findByRole('heading', { level: 1, name: /About your language/i });
     expect(screen.getByLabelText('Program source')).toHaveValue('بگذار x = 1 ');
     expect(screen.getByLabelText('Program source')).toHaveAttribute('dir', 'rtl');
   });
@@ -754,7 +765,7 @@ describe('Syntaxia Studio Stage 03 grammar & parser', () => {
 
     await user.click(screen.getByRole('button', { name: 'فارسی' }));
     expect(
-      await screen.findByRole('heading', { name: 'نحو زبانت را امتحان کن' }),
+      await screen.findByRole('heading', { name: 'کدت را بررسی کن' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('کد برنامه')).toBeInTheDocument();
     expect(await screen.findByText(/فهرست‌ها در این زبان خاموش‌اند/)).toBeInTheDocument();
@@ -854,7 +865,7 @@ describe('Syntaxia Studio Stage 02 language designer core', () => {
     first.unmount();
 
     renderApp({ storage });
-    await screen.findByRole('heading', { level: 1, name: /Language identity/i });
+    await screen.findByRole('heading', { level: 1, name: /About your language/i });
     expect(screen.getByRole('radio', { name: /Braces/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^classes/i })).toBeChecked();
   });
@@ -895,7 +906,7 @@ describe('Syntaxia Studio Stage 07 WASM and web export', () => {
     window.history.replaceState(null, '', `/#share=${encoded}`);
     renderApp({ storage, bridge });
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
     expect(await screen.findByText(/Opened from a share link/i)).toBeInTheDocument();
     expect(screen.getAllByText('Shared Pixel').length).toBeGreaterThan(0);
@@ -914,7 +925,7 @@ describe('Syntaxia Studio Stage 07 WASM and web export', () => {
     const first = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(first.user, 'Salam');
-    expect(screen.getByRole('heading', { name: 'Export web widget' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Put it on a web page' })).toBeInTheDocument();
     expect(
       screen.getByText(/WebAssembly export is compiled in the Windows desktop app/i),
     ).toBeInTheDocument();
@@ -955,7 +966,7 @@ describe('Syntaxia Studio Stage 08 standard library packs', () => {
     const { user, storage } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    expect(screen.getByRole('heading', { name: 'Library packs' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Extra tools' })).toBeInTheDocument();
     const math = screen.getByRole('checkbox', { name: 'Turn Math pack on or off' });
     expect(math).toBeChecked();
     await user.click(math);
@@ -973,9 +984,9 @@ describe('Syntaxia Studio Stage 08 standard library packs', () => {
     const automationCard = screen
       .getByRole('heading', { name: 'Automation' })
       .closest('article') as HTMLElement;
-    expect(within(automationCard).getByText('Coming in Stage 16')).toBeInTheDocument();
+    expect(within(automationCard).getByText('Coming soon')).toBeInTheDocument();
     expect(within(automationCard).queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(within(automationCard).getByText(/nothing is silently missing/i)).toBeInTheDocument();
+    expect(within(automationCard).getByText(/nothing is missing silently/i)).toBeInTheDocument();
   });
 
   it('shows Persian pack names, descriptions and planned-stage labels', async () => {
@@ -984,13 +995,13 @@ describe('Syntaxia Studio Stage 08 standard library packs', () => {
     await user.click(screen.getByRole('button', { name: /Salam/ }));
     await user.click(screen.getByRole('button', { name: /شروع با Salam/ }));
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.getByRole('heading', { name: 'بسته‌های کتابخانه' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ابزارهای اضافه' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' })).toBeChecked();
     expect(
       screen.getByRole('checkbox', { name: 'بستهٔ بازی‌های دوبعدی را روشن یا خاموش کن' }),
     ).toBeChecked();
-    expect(screen.getAllByText(/در مرحلهٔ ۱۶/).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText(/هنوز در دسترس نیست/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/به‌زودی/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/هنوز آماده نیست/).length).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -999,7 +1010,7 @@ describe('Syntaxia Studio Stage 09 VS Code extension generator', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    expect(screen.getByRole('heading', { name: 'VS Code extension' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Code editor add-on' })).toBeInTheDocument();
     expect(
       screen.getByText(/VS Code extension generation runs in the Windows desktop app/i),
     ).toBeInTheDocument();
@@ -1053,7 +1064,7 @@ describe('Syntaxia Studio Stage 10 docs and examples', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    expect(screen.getByRole('heading', { name: 'Docs & examples' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Guide & examples' })).toBeInTheDocument();
     expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
     expect(
       screen.getByText(/docs folder export .* runs in the Windows desktop app/i),
@@ -1085,7 +1096,7 @@ describe('Syntaxia Studio Stage 10 docs and examples', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Reference' }));
     const docsCard = screen
-      .getByRole('heading', { name: 'Docs & examples' })
+      .getByRole('heading', { name: 'Guide & examples' })
       .closest('section') as HTMLElement;
     expect(within(docsCard).getByRole('heading', { name: 'Keywords' })).toBeInTheDocument();
     expect(within(docsCard).getByText('چاپ')).toBeInTheDocument();
@@ -1134,7 +1145,7 @@ describe('Syntaxia Studio Stage 11 package manager', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    expect(await screen.findByRole('heading', { name: 'Library packages' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Shared helpers' })).toBeInTheDocument();
     const greetings = (
       await screen.findByRole('heading', { name: 'Salam Greetings' })
     ).closest('article') as HTMLElement;
@@ -1231,7 +1242,7 @@ describe('Syntaxia Studio Stage 12 community gallery', () => {
 
     await user.click(within(reopened).getAllByRole('button', { name: 'Use this language' })[0]);
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Language name/i)).toHaveValue('Nava');
     expect((screen.getByLabelText('Program source') as HTMLTextAreaElement).value).toContain(
@@ -1280,7 +1291,7 @@ describe('Syntaxia Studio Stage 12 community gallery', () => {
     expect(within(dialog).getByText('Start with Bolt?')).toBeInTheDocument();
     await second.user.click(within(dialog).getByRole('button', { name: /Replace with Bolt/i }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Language identity/i }),
+      await screen.findByRole('heading', { level: 1, name: /About your language/i }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Language name/i)).toHaveValue('Bolt');
   });
@@ -1350,5 +1361,66 @@ describe('Syntaxia Studio Stage 14 offline copilot', () => {
     expect((await within(reopened).findAllByText('E1005')).length).toBeGreaterThan(0);
     await user.click(within(reopened).getByRole('button', { name: /Use “if_let” instead/i }));
     await waitFor(() => expect(variableEnglish).toHaveValue('if_let'));
+  });
+});
+
+
+describe('Syntaxia Studio Stage 21 onboarding & plain language', () => {
+  it('shows a skippable 3-step tour that never returns after dismissal', async () => {
+    const { user } = renderApp({ beginner: true, showTour: true });
+    const region = await screen.findByRole('region', { name: 'Welcome tour' });
+    expect(within(region).getByText('Step 1 of 3')).toBeInTheDocument();
+    await user.click(within(region).getByRole('button', { name: 'Next' }));
+    expect(within(region).getByText('Step 2 of 3')).toBeInTheDocument();
+    await user.click(within(region).getByRole('button', { name: 'Back' }));
+    expect(within(region).getByText('Step 1 of 3')).toBeInTheDocument();
+    await user.click(within(region).getByRole('button', { name: 'Skip' }));
+    expect(screen.queryByRole('region', { name: 'Welcome tour' })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(WELCOME_STORAGE_KEY)).toBe('true');
+  });
+
+  it('starts in beginner mode with plain labels, tooltips and an empty-state action', async () => {
+    const { user } = renderApp({ beginner: true, showTour: false });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await waitForSaved();
+    expect(screen.getByRole('heading', { name: 'Shape your language' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Check your code' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Try it' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Extra tools' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Typing strictness/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Custom types/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/For experts:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Stage 14/)).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.keyword-role__id')).toHaveLength(0);
+    expect(screen.getByText('What to do next')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Variable — English word/i)).toHaveAttribute(
+      'title',
+      expect.stringMatching(/named box/i),
+    );
+
+    const emptyState = document.querySelector('.playground-empty-state') as HTMLElement;
+    await user.click(within(emptyState).getByRole('button', { name: /Put a sample program/i }));
+    await user.click(screen.getByRole('button', { name: /Run program/i }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Program output').textContent).toBe('Hello, world!'),
+    );
+  });
+
+  it('turning on advanced tools reveals expert panels and remembers the choice', async () => {
+    const { user } = renderApp({ beginner: true, showTour: false });
+    await screen.findByRole('heading', { level: 1 });
+    await createFromTemplate(user, 'Salam');
+    await user.click(screen.getByRole('button', { name: 'Display settings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
+    const toggle = within(dialog).getByRole('checkbox', { name: /Show advanced tools/i });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    expect(window.localStorage.getItem(ADVANCED_STORAGE_KEY)).toBe('true');
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('heading', { name: 'Extra tools' })).toBeInTheDocument();
+    expect(screen.getByText(/Typing strictness/i)).toBeInTheDocument();
+    expect(screen.getByText(/For experts:/i)).toBeInTheDocument();
+    expect(document.querySelectorAll('.keyword-role__id').length).toBeGreaterThan(0);
   });
 });

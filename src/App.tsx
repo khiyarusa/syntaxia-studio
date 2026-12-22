@@ -48,6 +48,9 @@ import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaletteSidebar } from './components/PaletteSidebar';
+import { FirstRunWizard } from './components/FirstRunWizard';
+import { NextSteps } from './components/NextSteps';
+import { buildSampleSource } from './components/SamplePreview';
 import { SamplePreview } from './components/SamplePreview';
 import { Confetti } from './components/Confetti';
 import { PreferencesDialog } from './components/PreferencesDialog';
@@ -72,7 +75,7 @@ interface AppProps {
 
 export function App({ bridge: injectedBridge }: AppProps) {
   const bridge = useMemo(() => injectedBridge ?? createBridge(), [injectedBridge]);
-  const { t, lang, formatNumber, persianDigits } = useI18n();
+  const { t, lang, formatNumber, persianDigits, advanced } = useI18n();
 
   const [bootState, setBootState] = useState<BootState>('loading');
   const [bootError, setBootError] = useState<UserError | null>(null);
@@ -468,6 +471,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
               </div>
             )}
 
+            {!advanced && <FirstRunWizard />}
+
             {templates.length === 0 ? (
               <p className="card state-view__message">{t('templatesError')}</p>
             ) : (
@@ -560,6 +565,19 @@ export function App({ bridge: injectedBridge }: AppProps) {
               </div>
             </div>
 
+            <NextSteps
+              onJumpWords={() => {
+                const input = document.getElementById('language-name');
+                input?.scrollIntoView({ block: 'center' });
+                input?.focus();
+              }}
+              onJumpRun={() => {
+                const target = document.getElementById('try-it');
+                target?.scrollIntoView({ block: 'start' });
+                (target as HTMLElement | null)?.focus?.();
+              }}
+            />
+
             <div className="editor-workspace">
               <PaletteSidebar
                 language={project.language}
@@ -597,6 +615,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                     })
                   }
                   headingRef={editorHeadingRef}
+                  showTechnicalIds={advanced}
                 />
                 <DesignerPanel
                   language={project.language}
@@ -614,13 +633,17 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onTypesChange={(types) =>
                     dispatch({ type: 'setTypeDefinitions', types })
                   }
+                  advanced={advanced}
                 />
-                <PacksPanel
-                  language={project.language}
-                  onPackChange={(pack, value) =>
-                    dispatch({ type: 'setPack', pack, value })
-                  }
-                />
+                {advanced && (
+                  <PacksPanel
+                    language={project.language}
+                    onPackChange={(pack, value) =>
+                      dispatch({ type: 'setPack', pack, value })
+                    }
+                  />
+                )}
+                {advanced && (
                 <PackagesPanel
                   bridge={bridge}
                   language={project.language}
@@ -631,6 +654,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                     })
                   }
                 />
+                )}
                 <ParserPanel
                   bridge={bridge}
                   language={project.language}
@@ -642,23 +666,37 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onRtlCodeChange={(value) =>
                     dispatch({ type: 'setRtlCode', value })
                   }
+                  advanced={advanced}
                 />
                 <PlaygroundPanel
                   bridge={bridge}
                   language={project.language}
                   source={project.workspace.playgroundCode}
+                  advanced={advanced}
+                  onInsertSample={() =>
+                    dispatch({
+                      type: 'setPlaygroundCode',
+                      value: buildSampleSource(project.language, lang),
+                    })
+                  }
                 />
+                {advanced && (
                 <NativePanel
                   bridge={bridge}
                   language={project.language}
                   source={project.workspace.playgroundCode}
                 />
+                )}
+                {advanced && (
                 <WebExportPanel
                   bridge={bridge}
                   language={project.language}
                   source={project.workspace.playgroundCode}
                 />
-                <VscodePanel bridge={bridge} language={project.language} />
+                )}
+                {advanced && (
+                  <VscodePanel bridge={bridge} language={project.language} />
+                )}
                 <DocsPanel bridge={bridge} language={project.language} />
               </div>
 
@@ -691,7 +729,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
                 />
 
-                <ExpertPanel project={project} />
+                {advanced && <ExpertPanel project={project} />}
               </div>
             </div>
           </section>
@@ -749,7 +787,17 @@ export function App({ bridge: injectedBridge }: AppProps) {
           onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
         />
       )}
-      {showSettings && <PreferencesDialog onClose={closeSettings} />}
+      {showSettings && (
+        <PreferencesDialog
+          onClose={closeSettings}
+          onReplayWelcome={() => {
+            setShowSettings(false);
+            setSelectedTemplateId(null);
+            setCreateError(null);
+            setView('welcome');
+          }}
+        />
+      )}
       {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
       {showShare && project && (
         <ShareDialog project={project} onClose={closeShare} />

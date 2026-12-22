@@ -6,6 +6,19 @@ import { resolve } from 'node:path';
 const SHOTS_DIR = resolve(process.cwd(), 'docs/screenshots');
 mkdirSync(SHOTS_DIR, { recursive: true });
 
+// Legacy stage suites exercise the full designer; v2 stage-21 tests clear
+// these flags explicitly to verify the beginner default.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window.localStorage.getItem('syntaxia.studio.v2.advanced') === null) {
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
+    }
+    if (window.localStorage.getItem('syntaxia.studio.v2.welcome') === null) {
+      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'true');
+    }
+  });
+});
+
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -27,7 +40,7 @@ async function startWithSalam(page: Page, options?: { waitForConfetti?: boolean 
   await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
   await page.getByRole('button', { name: 'Start with Salam' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Language identity' }),
+    page.getByRole('heading', { level: 1, name: 'About your language' }),
   ).toBeVisible();
   if (options?.waitForConfetti !== false) {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
@@ -60,7 +73,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByLabel('Language name')).toHaveValue('My Salam');
 
@@ -80,7 +93,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await expect(variableEnglish).toHaveValue('if_let');
 
     // Expert IR view shows the same source of truth that is saved.
-    await page.getByText('For experts: Language Definition IR').click();
+    await page.getByText('For experts: the language file (JSON)').click();
     await expect(page.locator('.ir-preview')).toContainText('"if_let"');
 
     expect(pageErrors).toEqual([]);
@@ -92,7 +105,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
-    await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' })).toBeVisible();
     await expect(page.getByLabel('نام زبان')).toHaveValue('Salam');
 
     const fontFamily = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
@@ -166,7 +179,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await page.locator('.template-card').filter({ hasText: 'Bolt' }).click();
     await page.getByRole('button', { name: 'Start with Bolt' }).click();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
@@ -218,7 +231,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await page.getByRole('button', { name: 'Pin Logic' }).click();
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Unpin Logic' })).toBeVisible();
 
@@ -248,7 +261,7 @@ test.describe('Stage 01 cute shell — design system', () => {
 
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('.status-bar')).toContainText('IR v۱');
@@ -325,7 +338,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
     await page.getByRole('button', { name: 'Start with Salam' }).click();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.save-status')).toContainText(/Saved/);
@@ -336,7 +349,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     });
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'هویت زبان' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' })).toBeVisible();
     await page.waitForTimeout(150);
     await page.screenshot({
       path: resolve(SHOTS_DIR, 'stage-16-editor-fa.png'),
@@ -442,7 +455,7 @@ test.describe('Stage 02 language designer core', () => {
     // Everything persists across reload.
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByRole('radio', { name: /Braces/ })).toBeChecked();
     await expect(page.getByRole('checkbox', { name: /^classes/i })).toBeChecked();
@@ -461,13 +474,13 @@ test.describe('Stage 03 grammar & parser', () => {
   }) => {
     await startWithSalam(page);
     const parserCard = page.locator('.parser-card');
-    await expect(parserCard.getByRole('heading', { name: 'Try your syntax' })).toBeVisible();
+    await expect(parserCard.getByRole('heading', { name: 'Check your code' })).toBeVisible();
     const editor = page.getByLabel('Program source');
     await expect(editor).toHaveValue('');
 
-    await page.getByRole('button', { name: 'Insert sample program' }).click();
+    await page.getByRole('button', { name: 'Put a sample program here' }).click();
     await expect(editor).toHaveValue(/بگذار/);
-    await expect(page.getByText('Grammar looks good!')).toBeVisible();
+    await expect(page.getByText('Your code looks good!')).toBeVisible();
     await expect(page.getByText(/Statements: 5/)).toBeVisible();
 
     await page.getByText('For experts: Parsed syntax tree').click();
@@ -486,14 +499,14 @@ test.describe('Stage 03 grammar & parser', () => {
     await expect(editor).toHaveAttribute('dir', 'rtl');
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByLabel('Program source')).toHaveValue('بگذار x = 1 $');
     await expect(page.getByLabel('Program source')).toHaveAttribute('dir', 'rtl');
     await expect(page.getByText('E5001')).toBeVisible();
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'نحو زبانت را امتحان کن' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'کدت را بررسی کن' })).toBeVisible();
     await expect(page.getByText(/نویسهٔ «\$» را اینجا نمی‌شناسم/)).toBeVisible();
     await expect(page.getByText(/خط ۱، ستون ۱۳/)).toBeVisible();
     await expectNoAxeViolations(page);
@@ -508,8 +521,8 @@ test.describe('Stage 03 grammar & parser', () => {
     await page.locator('.template-card').filter({ hasText: 'Webby' }).click();
     await page.getByRole('button', { name: 'Start with Webby' }).click();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
-    await page.getByRole('button', { name: 'Insert sample program' }).click();
-    await expect(page.getByText('Grammar looks good!')).toBeVisible();
+    await page.getByRole('button', { name: 'Put a sample program here' }).click();
+    await expect(page.getByText('Your code looks good!')).toBeVisible();
     await expect(page.getByLabel('Program source')).toHaveValue(/function/);
     await expect(page.getByLabel('Program source')).toHaveValue(/\{/);
     await page.getByRole('button', { name: /Run program/ }).click();
@@ -652,7 +665,7 @@ test.describe('Stage 05 type system', () => {
     await expect(page.getByText('E1012')).toHaveCount(0);
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByLabel(/Field type — Player #1/)).toHaveValue('text');
     await expect(page.getByLabel(/Type name — Struct 2/)).toHaveValue('Node');
@@ -664,7 +677,7 @@ test.describe('Stage 05 type system', () => {
     await page.locator('.template-card').filter({ hasText: 'Core' }).click();
     await page.getByRole('button', { name: 'Start with Core' }).click();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
-    await page.getByRole('button', { name: 'Insert sample program' }).click();
+    await page.getByRole('button', { name: 'Put a sample program here' }).click();
     const editor = page.getByLabel('Program source');
     await expect(editor).toHaveValue(/: text/);
     await expect(editor).toHaveValue(/: number/);
@@ -684,7 +697,7 @@ test.describe('Stage 06 native Rust output', () => {
     page,
   }) => {
     await startWithSalam(page);
-    await expect(page.getByRole('heading', { name: 'Build a native app' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Make a Windows app' })).toBeVisible();
     await expect(
       page.getByText(/run in the Windows desktop app/i),
     ).toBeVisible();
@@ -695,7 +708,7 @@ test.describe('Stage 06 native Rust output', () => {
     await expectNoAxeViolations(page);
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'ساخت برنامهٔ بومی' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ساختن برنامهٔ ویندوزی' })).toBeVisible();
     await expect(
       page.locator('.native-card').getByText(/در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
     ).toBeVisible();
@@ -715,7 +728,7 @@ test.describe('Stage 07 WASM and web export', () => {
 
     const source = 'بگذار نام = "دنیا"\nچاپ("سلام " + نام)\n';
     await page.getByLabel('Program source').fill(source);
-    await expect(page.getByRole('heading', { name: 'Export web widget' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Put it on a web page' })).toBeVisible();
     await expect(
       page.getByText(/WebAssembly export is compiled in the Windows desktop app/i),
     ).toBeVisible();
@@ -746,7 +759,7 @@ test.describe('Stage 07 WASM and web export', () => {
     sharedPage.on('pageerror', (error) => sharedErrors.push(error.message));
     await sharedPage.goto(shareUrl);
     await expect(
-      sharedPage.getByRole('heading', { level: 1, name: 'Language identity' }),
+      sharedPage.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(sharedPage.getByText(/Opened from a share link/i)).toBeVisible();
     await expect(sharedPage.getByLabel('Program source')).toHaveValue(source);
@@ -804,7 +817,7 @@ test.describe('Stage 08 standard library packs', () => {
     page,
   }) => {
     await startWithSalam(page);
-    await expect(page.getByRole('heading', { name: 'Library packs' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
     const math = page.getByRole('checkbox', { name: 'Turn Math pack on or off' });
     await expect(math).toBeChecked();
     await expect(page.getByRole('heading', { name: 'Math', exact: true })).toBeVisible();
@@ -826,12 +839,12 @@ test.describe('Stage 08 standard library packs', () => {
     });
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'بسته‌های کتابخانه' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ابزارهای اضافه' })).toBeVisible();
     await expect(
       page.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' }),
     ).not.toBeChecked();
     await expect(page.getByText(/بستهٔ ریاضی در این زبان خاموش است/)).toBeVisible();
-    await expect(page.getByText(/در مرحلهٔ ۱۶/).first()).toBeVisible();
+    await expect(page.getByText(/به‌زودی/).first()).toBeVisible();
     await expect(
       page.getByRole('checkbox', { name: 'بستهٔ بازی‌های دوبعدی را روشن یا خاموش کن' }),
     ).toBeChecked();
@@ -843,7 +856,7 @@ test.describe('Stage 08 standard library packs', () => {
 
     // Reload keeps the pack choice through autosave.
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'بسته‌های کتابخانه' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ابزارهای اضافه' })).toBeVisible();
     await expect(
       page.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' }),
     ).not.toBeChecked();
@@ -860,7 +873,7 @@ test.describe('Stage 08 standard library packs', () => {
       games.getByRole('checkbox', { name: 'Turn Games 2D pack on or off' }),
     ).toBeChecked();
     const automation = page.locator('.pack-card').filter({ hasText: 'Automation' });
-    await expect(automation.getByText('Coming in Stage 16')).toBeVisible();
+    await expect(automation.getByText('Coming soon')).toBeVisible();
     await expect(automation.getByRole('checkbox')).toHaveCount(0);
   });
 });
@@ -870,7 +883,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     page,
   }) => {
     await startWithSalam(page);
-    await expect(page.getByRole('heading', { name: 'VS Code extension' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Code editor add-on' })).toBeVisible();
     await expect(
       page.getByText(/VS Code extension generation runs in the Windows desktop app/i),
     ).toBeVisible();
@@ -883,7 +896,7 @@ test.describe('Stage 09 VS Code extension generator', () => {
     });
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'افزونهٔ VS Code' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'افزونهٔ ویرایشگر کد' })).toBeVisible();
     await expect(
       page.getByText(/تولید افزونهٔ VS Code در برنامهٔ دسکتاپ ویندوز انجام می‌شود/),
     ).toBeVisible();
@@ -902,7 +915,7 @@ test.describe('Stage 10 docs and examples generator', () => {
   }) => {
     await startWithSalam(page);
     const docs = page.locator('.docs-card');
-    await expect(docs.getByRole('heading', { name: 'Docs & examples' })).toBeVisible();
+    await expect(docs.getByRole('heading', { name: 'Guide & examples' })).toBeVisible();
     await expect(docs.getByText('Step 1 of 5')).toBeVisible();
     await expect(
       docs.getByText(/docs folder export .* runs in the Windows desktop app/i),
@@ -936,7 +949,7 @@ test.describe('Stage 10 docs and examples generator', () => {
     await expectNoAxeViolations(page);
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(docs.getByRole('heading', { name: 'مستندات و نمونه‌ها' })).toBeVisible();
+    await expect(docs.getByRole('heading', { name: 'راهنما و نمونه‌ها' })).toBeVisible();
     await expect(docs.getByRole('tab', { name: 'راهنما' })).toBeVisible();
     await expect(docs.getByRole('tab', { name: 'مرجع' })).toBeVisible();
     await expect(docs.getByRole('tab', { name: 'دفترچهٔ نمونه‌ها' })).toBeVisible();
@@ -958,7 +971,7 @@ test.describe('Stage 11 package manager', () => {
   }) => {
     await startWithSalam(page);
     const packages = page.locator('.packages-card');
-    await expect(packages.getByRole('heading', { name: 'Library packages' })).toBeVisible();
+    await expect(packages.getByRole('heading', { name: 'Shared helpers' })).toBeVisible();
     const greetings = packages
       .locator('.package-card')
       .filter({ has: page.getByRole('heading', { name: 'Salam Greetings' }) });
@@ -984,7 +997,7 @@ test.describe('Stage 11 package manager', () => {
     await expect(greetings.getByText('E1105')).toBeVisible();
 
     await page.reload();
-    await expect(page.locator('.packages-card').getByText('Library packages')).toBeVisible();
+    await expect(page.locator('.packages-card').getByText('Shared helpers')).toBeVisible();
     const reloadedPolish = page
       .locator('.packages-card .package-card')
       .filter({ has: page.getByRole('heading', { name: 'Salam Polish' }) });
@@ -992,7 +1005,7 @@ test.describe('Stage 11 package manager', () => {
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     await expect(
-      page.locator('.packages-card').getByRole('heading', { name: 'کتابخانه‌های کد' }),
+      page.locator('.packages-card').getByRole('heading', { name: 'کمک‌کننده‌های آماده' }),
     ).toBeVisible();
     await expect(
       page
@@ -1010,7 +1023,7 @@ test.describe('Stage 11 package manager', () => {
     await page.goto('/');
     await page.locator('.template-card').filter({ hasText: 'Pixel' }).click();
     await page.getByRole('button', { name: 'Start with Pixel' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Language identity' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const net = page.locator('.packages-card .package-card').filter({ hasText: 'Pixel Net' });
     await net.getByRole('button', { name: 'Install', exact: true }).click();
@@ -1056,7 +1069,7 @@ test.describe('Stage 12 community gallery', () => {
 
     await navaCard.getByRole('button', { name: 'Use this language' }).first().click();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Language identity' }),
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByLabel('Language name')).toHaveValue('Nava');
     await expect(page.getByLabel('Program source')).toHaveValue(/Hello from Nava!/);
@@ -1203,5 +1216,119 @@ test.describe('Stage 15 performance budgets', () => {
     const elapsed = Date.now() - started;
     test.info().annotations.push({ type: 'cold-start-ms', description: String(elapsed) });
     expect(elapsed).toBeLessThan(1500);
+  });
+});
+
+
+test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
+  test('first-run tour, beginner labels, advanced toggle and persistence in EN', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
+    });
+    await page.reload();
+
+    const tour = page.getByRole('region', { name: 'Welcome tour' });
+    await expect(tour).toBeVisible();
+    await expect(tour.getByText('Step 1 of 3')).toBeVisible();
+    await expect(tour.getByText('You can build your own language')).toBeVisible();
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await expect(tour.getByText('Step 2 of 3')).toBeVisible();
+    await tour.getByRole('button', { name: 'Back' }).click();
+    await expect(tour.getByText('Step 1 of 3')).toBeVisible();
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await expect(tour.getByText('Step 3 of 3')).toBeVisible();
+    await tour.getByRole('button', { name: 'Skip' }).click();
+    await expect(tour).toHaveCount(0);
+    await expectNoAxeViolations(page);
+
+    // Tour never returns after reload.
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+
+    // Beginner editor: plain labels, no technical panels, tooltips present.
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(page.getByRole('heading', { name: 'Shape your language' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Check your code' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Try it' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Extra tools' })).toHaveCount(0);
+    await expect(page.getByText(/Typing strictness/i)).toHaveCount(0);
+    await expect(page.getByText(/Custom types/i)).toHaveCount(0);
+    await expect(page.getByText(/For experts:/i)).toHaveCount(0);
+    await expect(page.locator('.keyword-role__id')).toHaveCount(0);
+    await expect(page.getByText('What to do next')).toBeVisible();
+    await expect(page.getByLabel(/Variable — English word/i)).toHaveAttribute(
+      'title',
+      /named box that remembers/i,
+    );
+    await expect(page.locator('.playground-empty-state')).toBeVisible();
+    await page.locator('.playground-empty-state').getByRole('button', { name: /Put a sample program/i }).click();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toContainText('Hello, world!');
+    await expectNoAxeViolations(page);
+
+    // Enable advanced tools in settings; expert controls appear and persist.
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await dialog.getByRole('checkbox', { name: /Show advanced tools/i }).check();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
+    await expect(page.getByText(/For experts:/i)).toBeVisible();
+    await expect(page.getByText(/Typing strictness/i)).toBeVisible();
+    await expect(page.locator('.keyword-role__id').first()).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
+  });
+
+  test('Persian plain labels, RTL tour and advanced setting work', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
+    });
+    await page.reload();
+    const tour = page.getByRole('region', { name: 'تور خوش‌آمدگویی' });
+    await expect(tour).toBeVisible();
+    await expect(tour.getByText('گام ۱ از ۳')).toBeVisible();
+    await tour.getByRole('button', { name: 'بعدی' }).click();
+    await tour.getByRole('button', { name: 'بعدی' }).click();
+    await tour.getByRole('button', { name: 'شروع کنیم!' }).click();
+    await expect(tour).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'زبان برنامه‌نویسی خودت را بساز' }),
+    ).toBeVisible();
+    await expect(page.getByText('مرحلهٔ ۱۴')).toHaveCount(0);
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await page.getByRole('button', { name: 'شروع با Salam' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'به زبانت شکل بده' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'کدت را بررسی کن' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'امتحانش کن' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ابزارهای اضافه' })).toHaveCount(0);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
   });
 });

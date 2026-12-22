@@ -21,6 +21,7 @@ interface IdentityEditorProps {
   onKeywordLanguageChange: (value: KeywordLanguage) => void;
   onKeywordChange: (role: string, lang: KeywordLanguage, value: string) => void;
   headingRef?: RefObject<HTMLHeadingElement | null>;
+  showTechnicalIds?: boolean;
 }
 
 export function IdentityEditor({
@@ -35,6 +36,7 @@ export function IdentityEditor({
   onKeywordLanguageChange,
   onKeywordChange,
   headingRef,
+  showTechnicalIds = false,
 }: IdentityEditorProps) {
   const { t, lang } = useI18n();
 
@@ -97,6 +99,7 @@ export function IdentityEditor({
           spellCheck={false}
           aria-invalid={Boolean(nameError)}
           aria-describedby={nameError ? 'language-name-error' : undefined}
+          title={t('nameLabel')}
           dir="auto"
         />
         {nameError && (
@@ -213,14 +216,19 @@ export function IdentityEditor({
                   } as CSSProperties
                 }
               >
-                <div className="keyword-role">
+                <div
+                  className="keyword-role"
+                  title={t(`tip_role_${role}` as MessageKey)}
+                >
                   <span className="keyword-role__name">
                     <span className="keyword-dot" aria-hidden="true" />
                     {roleLabel}
                   </span>
-                  <code className="keyword-role__id" dir="ltr">
-                    {role}
-                  </code>
+                  {showTechnicalIds && (
+                    <code className="keyword-role__id" dir="ltr">
+                      {role}
+                    </code>
+                  )}
                 </div>
                 {(['en', 'fa'] as const).map((spellingLang) => {
                   const path = `keywords.${role}.${spellingLang}`;
@@ -258,6 +266,7 @@ export function IdentityEditor({
                           spellCheck={false}
                           aria-invalid={Boolean(error)}
                           aria-describedby={error ? errorId : undefined}
+                          title={t(`tip_role_${role}` as MessageKey)}
                         />
                       </div>
                       {error && (

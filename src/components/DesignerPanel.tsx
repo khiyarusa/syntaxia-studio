@@ -25,6 +25,7 @@ interface DesignerPanelProps {
   onOperatorChange: (operator: OperatorKey, value: boolean) => void;
   onFeatureChange: (feature: FeatureKey, value: boolean) => void;
   onTypesChange: (types: TypeDefinitions) => void;
+  advanced?: boolean;
 }
 
 const OPERATOR_SAMPLES: Record<OperatorKey, string> = {
@@ -42,6 +43,7 @@ export function DesignerPanel({
   onOperatorChange,
   onFeatureChange,
   onTypesChange,
+  advanced = false,
 }: DesignerPanelProps) {
   const { t } = useI18n();
   const typingIndex = Math.max(0, TYPING_MODES.indexOf(language.typing));
@@ -50,6 +52,52 @@ export function DesignerPanel({
       .filter((diagnostic) => diagnostic.severity === 'warning')
       .map((diagnostic) => diagnostic.path),
   );
+
+  if (!advanced) {
+    return (
+      <section className="card designer-card designer-card--simple" aria-labelledby="designer-title">
+        <div className="card-heading">
+          <h2 id="designer-title">{t('designerTitle')}</h2>
+          <p>{t('designerIntro')}</p>
+        </div>
+        <fieldset className="field field-fieldset designer-section">
+          <legend className="designer-section__title">{t('layoutLabel')}</legend>
+          <div className="segmented">
+            {(['indentation', 'braces'] as const).map((style) => (
+              <label
+                key={style}
+                className={`segmented__option ${
+                  language.syntaxStyle === style ? 'is-selected' : ''
+                }`}
+                title={t('tip_syntaxStyle')}
+              >
+                <input
+                  type="radio"
+                  name="syntax-style"
+                  value={style}
+                  checked={language.syntaxStyle === style}
+                  onChange={() => onSyntaxStyleChange(style)}
+                  aria-describedby="syntax-style-description"
+                />
+                <span className="segmented__glyph" aria-hidden="true">
+                  {style === 'indentation' ? '⇥' : '{ }'}
+                </span>
+                <span>
+                  {style === 'indentation' ? t('layoutSpaces') : t('layoutCurly')}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p id="syntax-style-description" className="field-hint">
+            {language.syntaxStyle === 'indentation'
+              ? t('layoutSpacesDesc')
+              : t('layoutCurlyDesc')}
+          </p>
+        </fieldset>
+        <p className="field-hint">{t('beginnerDesignerNote')}</p>
+      </section>
+    );
+  }
 
   return (
     <section className="card designer-card" aria-labelledby="designer-title">
@@ -75,6 +123,7 @@ export function DesignerPanel({
             onChange={(event) =>
               onTypingChange(TYPING_MODES[Number(event.target.value)] ?? 'dynamic')
             }
+            title={t('tip_typing')}
             aria-valuetext={t(`typing_${language.typing}` as MessageKey)}
             aria-describedby="typing-description"
           />
@@ -194,6 +243,7 @@ function ToggleCard({
   return (
     <label
       htmlFor={id}
+      title={description}
       className={`toggle-card ${checked ? 'is-on' : ''} ${
         warning ? 'has-warning' : ''
       }`}

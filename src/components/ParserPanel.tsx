@@ -15,6 +15,7 @@ interface ParserPanelProps {
   rtlCode: boolean;
   onSourceChange: (value: string) => void;
   onRtlCodeChange: (value: boolean) => void;
+  advanced?: boolean;
 }
 
 export function ParserPanel({
@@ -24,6 +25,7 @@ export function ParserPanel({
   rtlCode,
   onSourceChange,
   onRtlCodeChange,
+  advanced = false,
 }: ParserPanelProps) {
   const { t, lang, formatNumber } = useI18n();
   const [result, setResult] = useState<ParseResult | null>(null);
@@ -64,6 +66,7 @@ export function ParserPanel({
             id="parser-rtl-code"
             type="checkbox"
             checked={rtlCode}
+            title={t('tip_rtl')}
             onChange={(event) => onRtlCodeChange(event.target.checked)}
           />
           <span>{t('parserRtlLabel')}</span>
@@ -80,6 +83,7 @@ export function ParserPanel({
           value={source}
           onChange={(event) => onSourceChange(event.target.value)}
           placeholder={t('parserPlaceholder')}
+          title={t('codeBoxLabel')}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -96,6 +100,7 @@ export function ParserPanel({
             type="button"
             className="btn btn-secondary btn-small"
             onClick={() => onSourceChange(buildSampleSource(language, lang))}
+            title={t('tip_insertSample')}
           >
             {t('parserInsertSample')}
           </button>
@@ -113,11 +118,13 @@ export function ParserPanel({
               </span>
               <div>
                 <p className="parser-success__title">{t('parserSuccess')}</p>
-                <p className="parser-success__meta">
-                  {t('parserStatementsLabel')}:{' '}
-                  {formatNumber(result.program.statements.length)} ·{' '}
-                  {t('parserTokensLabel')}: {formatNumber(result.tokens.length)}
-                </p>
+                {advanced && (
+                  <p className="parser-success__meta">
+                    {t('parserStatementsLabel')}:{' '}
+                    {formatNumber(result.program.statements.length)} ·{' '}
+                    {t('parserTokensLabel')}: {formatNumber(result.tokens.length)}
+                  </p>
+                )}
               </div>
             </div>
           ) : (
@@ -161,7 +168,7 @@ export function ParserPanel({
             </div>
           )}
 
-          {result.ok && (
+          {advanced && result.ok && (
             <details className="parser-details">
               <summary>{t('parserAstSummary')}</summary>
               <pre
@@ -175,7 +182,7 @@ export function ParserPanel({
             </details>
           )}
 
-          {result.tokens.length > 0 && (
+          {advanced && result.tokens.length > 0 && (
             <details className="parser-details">
               <summary>
                 {t('parserTokensSummary')} ({formatNumber(result.tokens.length)})

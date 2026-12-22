@@ -14,6 +14,8 @@ interface PlaygroundPanelProps {
   bridge: ProjectBridge;
   language: LanguageDefinition;
   source: string;
+  advanced?: boolean;
+  onInsertSample?: () => void;
 }
 
 type PermissionKey = keyof RunPermissions;
@@ -43,6 +45,8 @@ export function PlaygroundPanel({
   bridge,
   language,
   source,
+  advanced = false,
+  onInsertSample,
 }: PlaygroundPanelProps) {
   const { t, lang, formatNumber } = useI18n();
   const [result, setResult] = useState<RunResult | null>(null);
@@ -211,7 +215,7 @@ export function PlaygroundPanel({
             <CheckIcon size={16} /> {t('typeCheckSuccess')} · {t('typingLabel')}:{' '}
             {t(`typing_${typeResult.mode}` as MessageKey)}
           </p>
-          {Object.keys(typeResult.inferred).length > 0 && (
+          {advanced && Object.keys(typeResult.inferred).length > 0 && (
             <div className="inferred-chips" aria-label={t('inferredTypesTitle')}>
               {Object.entries(typeResult.inferred).map(([name, ty]) => (
                 <code className="type-chip" key={name}>
@@ -268,7 +272,7 @@ export function PlaygroundPanel({
     ) : null;
 
   return (
-    <section className="card playground-card" aria-labelledby="playground-title">
+    <section id="try-it" className="card playground-card" aria-labelledby="playground-title">
       <div className="card-heading playground-heading">
         <div>
           <h2 id="playground-title">{t('playgroundTitle')}</h2>
@@ -279,6 +283,7 @@ export function PlaygroundPanel({
           className="btn btn-primary"
           onClick={handleRun}
           disabled={!source.trim() || running || typeChecking}
+          title={t('tip_run')}
         >
           <span aria-hidden="true">▶</span>
           {running ? t('running') : t('runButton')}
@@ -286,7 +291,19 @@ export function PlaygroundPanel({
       </div>
 
       {!source.trim() ? (
-        <p className="playground-empty">{t('playgroundEmpty')}</p>
+        <div className="playground-empty-state">
+          <h3>{t('emptyTryTitle')}</h3>
+          <p className="playground-empty">{t('emptyTryBody')}</p>
+          {onInsertSample && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={onInsertSample}
+            >
+              {t('emptyTryAction')}
+            </button>
+          )}
+        </div>
       ) : (
         <>
           {typeCheckBox}
