@@ -495,7 +495,7 @@ test.describe('Stage 03 grammar & parser', () => {
     await expect(page.getByText(/don't recognise the character/)).toBeVisible();
     await expectNoAxeViolations(page);
 
-    await page.getByRole('checkbox', { name: 'Right-to-left code display' }).check();
+    await page.getByRole('checkbox', { name: 'Show code right-to-left' }).check();
     await expect(editor).toHaveAttribute('dir', 'rtl');
     await page.reload();
     await expect(
@@ -549,7 +549,7 @@ test.describe('Stage 04 interpreter playground', () => {
     await slider.fill('2');
     await expect(page.getByText('Step 3 of 8')).toBeVisible();
     await expect(output).toHaveText('1');
-    await expect(page.getByText('Print a line')).toBeVisible();
+    await expect(page.getByText('Show a line')).toBeVisible();
     await expect(page.locator('.variable-row').filter({ hasText: 'x' })).not.toContainText('3');
 
     await page.getByRole('button', { name: 'Latest' }).click();
@@ -557,7 +557,7 @@ test.describe('Stage 04 interpreter playground', () => {
     await expect(output).toHaveText('1\n2');
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'زمین بازی' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'امتحانش کن' })).toBeVisible();
     await expect(page.getByRole('button', { name: /اجرای برنامه/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'خروجی', exact: true })).toBeVisible();
     await expect(page.getByText(/گام ۸ از ۸/)).toBeVisible();
@@ -804,7 +804,7 @@ test.describe('Stage 07 WASM and web export', () => {
     await expectNoAxeViolations(page);
     await dialog.getByRole('button', { name: 'انجام شد' }).click();
 
-    await expect(page.getByRole('heading', { name: 'خروجی ویجت وب' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'قرار دادن در یک صفحهٔ وب' })).toBeVisible();
     await expect(
       page.getByText(/خروجی WebAssembly در برنامهٔ دسکتاپ ویندوز کامپایل می‌شود/),
     ).toBeVisible();
@@ -1285,7 +1285,7 @@ test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
     await dialog.getByRole('checkbox', { name: /Show advanced tools/i }).check();
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
-    await expect(page.getByText(/For experts:/i)).toBeVisible();
+    await expect(page.getByText(/For experts: the language file/i)).toBeVisible();
     await expect(page.getByText(/Typing strictness/i)).toBeVisible();
     await expect(page.locator('.keyword-role__id').first()).toBeVisible();
     await page.reload();
@@ -1300,8 +1300,10 @@ test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
     await page.evaluate(() => {
       window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
       window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
+      window.localStorage.setItem('syntaxia.studio.lang', 'fa');
     });
     await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     const tour = page.getByRole('region', { name: 'تور خوش‌آمدگویی' });
     await expect(tour).toBeVisible();
     await expect(tour.getByText('گام ۱ از ۳')).toBeVisible();
