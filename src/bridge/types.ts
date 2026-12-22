@@ -124,6 +124,7 @@ export interface PackFlags {
   core: boolean;
   math: boolean;
   strings: boolean;
+  lists: boolean;
   json: boolean;
   dates: boolean;
   files: boolean;
@@ -141,6 +142,7 @@ export const PACK_KEYS: PackKey[] = [
   'core',
   'math',
   'strings',
+  'lists',
   'json',
   'dates',
   'files',
@@ -157,6 +159,7 @@ export function defaultPackFlags(): PackFlags {
     core: true,
     math: true,
     strings: true,
+    lists: true,
     json: true,
     dates: true,
     files: true,

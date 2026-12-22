@@ -6,8 +6,8 @@
       "fa": "کمک‌کننده‌های هسته"
     },
     "description": {
-      "en": "Everyday helpers that every language starts with: len and typeOf.",
-      "fa": "کمک‌کننده‌های روزمره که هر زبان با آن‌ها شروع می‌شود: len و typeOf."
+      "en": "Everyday helpers that every language starts with: len, typeOf, assert and error.",
+      "fa": "کمک‌کننده‌های روزمره که هر زبان با آن‌ها شروع می‌شود: len، typeOf، assert و error."
     },
     "status": "stable",
     "stage": "08",
@@ -23,8 +23,8 @@
       "fa": "ریاضی"
     },
     "description": {
-      "en": "abs, min, max, floor, ceil, round, sqrt, pow and clamp for numbers.",
-      "fa": "abs، min، max، floor، ceil، round، sqrt، pow و clamp برای عددها."
+      "en": "abs, min, max, floor, ceil, round, sqrt, pow, clamp, random and randomInt for numbers.",
+      "fa": "abs، min، max، floor، ceil، round، sqrt، pow، clamp، random و randomInt برای عددها."
     },
     "status": "stable",
     "stage": "08",
@@ -63,6 +63,30 @@
       "split",
       "join",
       "substring"
+    ]
+  },
+  {
+    "id": "lists",
+    "name": {
+      "en": "Lists & maps",
+      "fa": "فهرست‌ها و نگاشت‌ها"
+    },
+    "description": {
+      "en": "push, reverse, sort, slice and indexOf for lists, plus keys, values, hasKey and get for maps — everything returns a new value.",
+      "fa": "push، reverse، sort، slice و indexOf برای فهرست‌ها، و keys، values، hasKey و get برای نگاشت‌ها — همه مقدار تازه برمی‌گردانند."
+    },
+    "status": "stable",
+    "stage": "26",
+    "functions": [
+      "push",
+      "reverse",
+      "sort",
+      "slice",
+      "indexOf",
+      "keys",
+      "values",
+      "hasKey",
+      "get"
     ]
   },
   {

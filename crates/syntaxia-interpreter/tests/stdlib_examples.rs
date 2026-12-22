@@ -17,7 +17,7 @@ fn every_stdlib_example_runs_and_prints_output() {
     files.sort();
     assert_eq!(
         files.len(),
-        8,
+        9,
         "expected one runnable example per ready pack"
     );
     for path in files {

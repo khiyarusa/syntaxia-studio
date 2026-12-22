@@ -29,6 +29,7 @@
 - **کمک‌کننده‌های هسته** (`core`): `len`, `typeOf`
 - **ریاضی** (`math`): `abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`, `pow`, `clamp`
 - **رشته‌های متنی** (`strings`): `upper`, `lower`, `trim`, `contains`, `startsWith`, `endsWith`, `replace`, `split`, `join`, `substring`
+- **فهرست‌ها و نگاشت‌ها** (`lists`): `push`, `reverse`, `sort`, `slice`, `indexOf`, `keys`, `values`, `hasKey`, `get`
 - **JSON** (`json`): `toJson`, `fromJson`
 - **تاریخ و جلالی** (`dates`): `toJalali`, `toGregorian`, `isJalaliLeap`
 - **فایل‌ها** (`files`): `readFile`, `writeFile`

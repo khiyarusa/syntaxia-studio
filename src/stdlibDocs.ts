@@ -1,0 +1,70 @@
+import type { LocalizedText } from './bridge/types';
+
+export interface StdlibFunctionDoc {
+  summary: LocalizedText;
+  example: string;
+}
+
+const doc = (en: string, fa: string, example: string): StdlibFunctionDoc => ({
+  summary: { en, fa },
+  example,
+});
+
+/** Plain-language description and runnable snippet for every ready helper. */
+export const STDLIB_DOCS: Record<string, StdlibFunctionDoc> = {
+  len: doc('Counts items in a list or map, or letters in text.', 'تعداد آیتم‌های فهرست یا نگاشت یا حروف متن را می‌شمارد.', 'len("سلام")'),
+  typeOf: doc('Tells you the kind of a value, like number or text.', 'نوع یک مقدار مانند عدد یا متن را می‌گوید.', 'typeOf(42)'),
+  abs: doc('Removes the minus sign from a number.', 'علامت منفی را از عدد برمی‌دارد.', 'abs(-5)'),
+  min: doc('Picks the smaller of two numbers.', 'کوچک‌ترِ دو عدد را انتخاب می‌کند.', 'min(3, 7)'),
+  max: doc('Picks the larger of two numbers.', 'بزرگ‌ترِ دو عدد را انتخاب می‌کند.', 'max(3, 7)'),
+  floor: doc('Rounds a number down to a whole number.', 'عدد را به پایین‌ترین عدد صحیح گرد می‌کند.', 'floor(2.9)'),
+  ceil: doc('Rounds a number up to a whole number.', 'عدد را به بالاترین عدد صحیح گرد می‌کند.', 'ceil(2.1)'),
+  round: doc('Rounds a number to the nearest whole number.', 'عدد را به نزدیک‌ترین عدد صحیح گرد می‌کند.', 'round(2.5)'),
+  sqrt: doc('Finds the square root of zero or a positive number.', 'ریشهٔ دوم صفر یا عدد مثبت را پیدا می‌کند.', 'sqrt(9)'),
+  pow: doc('Multiplies a number by itself a chosen number of times.', 'عددی را به توان عددی دیگر می‌رساند.', 'pow(2, 3)'),
+  clamp: doc('Keeps a number between a low and high limit.', 'عدد را بین کمترین و بیشترین حد نگه می‌دارد.', 'clamp(15, 0, 10)'),
+  random: doc('Makes a number from 0 to 1 using a whole-number seed (same seed, same result).', 'با یک دانهٔ صحیح عددی بین ۰ تا ۱ می‌سازد (دانهٔ یکسان، نتیجهٔ یکسان).', 'random(7)'),
+  randomInt: doc('Picks a whole number between two limits using a seed.', 'با یک دانهٔ صحیح عددی بین دو حد انتخاب می‌کند.', 'randomInt(7, 1, 6)'),
+  upper: doc('Changes letters to uppercase.', 'حروف را بزرگ می‌نویسد.', 'upper("hello")'),
+  lower: doc('Changes letters to lowercase.', 'حروف را کوچک می‌نویسد.', 'lower("HELLO")'),
+  trim: doc('Removes spaces from the start and end of text.', 'فاصله‌های اول و آخر متن را برمی‌دارد.', 'trim("  hi  ")'),
+  contains: doc('Checks whether text includes a piece of text.', 'بررسی می‌کند متن یک بخش را در خود دارد یا نه.', 'contains("hello", "ell")'),
+  startsWith: doc('Checks whether text starts with a piece of text.', 'بررسی می‌کند متن با یک بخش شروع می‌شود یا نه.', 'startsWith("hello", "he")'),
+  endsWith: doc('Checks whether text ends with a piece of text.', 'بررسی می‌کند متن با یک بخش تمام می‌شود یا نه.', 'endsWith("hello", "lo")'),
+  replace: doc('Replaces every matching piece of text with another.', 'هر بخش مطابق را با متن دیگری جایگزین می‌کند.', 'replace("a-b", "-", "+")'),
+  split: doc('Cuts text into a list using a separator.', 'متن را با یک جداکننده به فهرست تقسیم می‌کند.', 'split("a,b", ",")'),
+  join: doc('Joins a list of text with a separator.', 'فهرست متن را با یک جداکننده به هم می‌چسباند.', 'join(["a", "b"], "-")'),
+  substring: doc('Takes part of text from one position to another.', 'بخشی از متن را از یک جایگاه تا جایگاه دیگر برمی‌دارد.', 'substring("hello", 1, 4)'),
+  push: doc('Returns a new list with one value added at the end.', 'فهرست تازه‌ای با یک مقدار اضافه‌شده در پایان برمی‌گرداند.', 'push([1, 2], 3)'),
+  reverse: doc('Returns a new list with the order turned around.', 'فهرست تازه‌ای با ترتیب برعکس برمی‌گرداند.', 'reverse([1, 2, 3])'),
+  sort: doc('Returns a new list of numbers or text in order.', 'فهرست تازه‌ای از عددها یا متن مرتب‌شده برمی‌گرداند.', 'sort([3, 1, 2])'),
+  slice: doc('Returns a part of a list between two positions.', 'بخشی از فهرست بین دو جایگاه را برمی‌گرداند.', 'slice([1, 2, 3, 4], 1, 3)'),
+  indexOf: doc('Finds the first position of a value, or -1 if missing.', 'نخستین جایگاه یک مقدار را پیدا می‌کند، یا اگر نبود ‎-1.', 'indexOf(["a", "b"], "b")'),
+  keys: doc('Lists the text keys of a map in order.', 'کلیدهای متنی نگاشت را به ترتیب برمی‌گرداند.', 'keys({"b": 1, "a": 2})'),
+  values: doc('Lists the values of a map in key order.', 'مقدارهای نگاشت را به ترتیب کلید برمی‌گرداند.', 'values({"b": 1, "a": 2})'),
+  hasKey: doc('Checks whether a map has a text key.', 'بررسی می‌کند نگاشت یک کلید متنی دارد یا نه.', 'hasKey({"a": 1}, "a")'),
+  get: doc('Reads a map key, or returns a fallback value when missing.', 'کلید نگاشت را می‌خواند، یا اگر نبود مقدار جایگزین را برمی‌گرداند.', 'get({"a": 1}, "b", 0)'),
+  toJson: doc('Turns a value into readable JSON text.', 'یک مقدار را به متن خوانای JSON تبدیل می‌کند.', 'toJson({"ok": true})'),
+  fromJson: doc('Reads JSON text back into a value.', 'متن JSON را دوباره به مقدار تبدیل می‌کند.', 'fromJson("[1,2]")'),
+  toJalali: doc('Changes a Gregorian date to a Jalali date.', 'تاریخ میلادی را به تاریخ جلالی تبدیل می‌کند.', 'toJalali(2024, 3, 20)'),
+  toGregorian: doc('Changes a Jalali date to a Gregorian date.', 'تاریخ جلالی را به تاریخ میلادی تبدیل می‌کند.', 'toGregorian(1403, 1, 1)'),
+  isJalaliLeap: doc('Checks whether a Jalali year is a leap year.', 'بررسی می‌کند سال جلالی کبیسه است یا نه.', 'isJalaliLeap(1403)'),
+  readFile: doc('Reads a sandbox file in the Windows app (asks permission).', 'فایلی در جعبهٔ شنی برنامهٔ ویندوز را می‌خواند (اجازه می‌پرسد).', 'readFile("note.txt")'),
+  writeFile: doc('Saves text to a sandbox file in the Windows app (asks permission).', 'متنی را در فایل جعبهٔ شنی برنامهٔ ویندوز ذخیره می‌کند (اجازه می‌پرسد).', 'writeFile("note.txt", "سلام")'),
+  fetch: doc('Opens a web address when network is enabled and allowed.', 'وقتی شبکه روشن و اجازه داده شده باشد نشانی وب را باز می‌کند.', 'fetch("https://example.com")'),
+  sha256: doc('Makes a short fingerprint (hash) of text.', 'اثر انگشت (هش) کوتاهی از متن می‌سازد.', 'sha256("hello")'),
+  base64Encode: doc('Encodes text as Base64 letters.', 'متن را به حروف Base64 کدگذاری می‌کند.', 'base64Encode("سلام")'),
+  base64Decode: doc('Decodes Base64 text back to normal text.', 'متن Base64 را به متن معمولی برمی‌گرداند.', 'base64Decode("2LPZhNin2YU=")'),
+  distance: doc('Measures the straight distance between two points.', 'فاصلهٔ مستقیم بین دو نقطه را اندازه می‌گیرد.', 'distance(0, 0, 3, 4)'),
+  lerp: doc('Mixes two numbers smoothly by a factor.', 'دو عدد را با ضریبی به‌نرمی با هم ترکیب می‌کند.', 'lerp(0, 10, 0.5)'),
+  sign: doc('Tells whether a number is positive, negative or zero.', 'می‌گوید عدد مثبت، منفی یا صفر است.', 'sign(-3)'),
+  rectOverlap: doc('Checks whether two rectangles touch or overlap.', 'بررسی می‌کند دو مستطیل هم را لمس می‌کنند یا نه.', 'rectOverlap(0, 0, 10, 10, 5, 5, 10, 10)'),
+  circleOverlap: doc('Checks whether two circles touch or overlap.', 'بررسی می‌کند دو دایره هم را لمس می‌کنند یا نه.', 'circleOverlap(0, 0, 2, 3, 0, 2)'),
+  sprite: doc('Makes a small 2D sprite description for a game.', 'توصیف کوچکی از یک تصویر دوبعدی برای بازی می‌سازد.', 'sprite(10, 20, 4, "#F2C94C", "player")'),
+  panel: doc('Makes a small window panel description.', 'توصیف کوچکی از یک پنل پنجره می‌سازد.', 'panel("Settings", 320, 200)'),
+  button: doc('Makes a button description for a window.', 'توصیف دکمه‌ای برای پنجره می‌سازد.', 'button("OK", 10, 10, 80, 30)'),
+  textInput: doc('Makes a text box description for a window.', 'توصیف جعبهٔ متن برای پنجره می‌سازد.', 'textInput("Name", "")'),
+  checkbox: doc('Makes a checkbox description for a window.', 'توصیف کادر انتخابی برای پنجره می‌سازد.', 'checkbox("Sound", true)'),
+  assert: doc('Stops with your friendly message when a check is false.', 'اگر بررسی نادرست بود، با پیام دوستانه‌ات برنامه را متوقف می‌کند.', 'let ok = assert(2 > 1, "2 should be bigger")'),
+  error: doc('Stops the program on purpose with your friendly message.', 'برنامه را عمداً با پیام دوستانه‌ات متوقف می‌کند.', 'let stopped = error("Stop here")'),
+};

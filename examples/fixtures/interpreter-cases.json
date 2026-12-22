@@ -789,5 +789,95 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "Stage 26 lists and maps helpers",
+    "template": "pixel",
+    "source": "draw(push([1, 2], 3))\ndraw(reverse([1, 2, 3]))\ndraw(sort([3, 1, 2]))\ndraw(sort([\"pear\", \"apple\"]))\ndraw(slice([1, 2, 3, 4], 1, 3))\ndraw(indexOf([\"a\", \"b\"], \"b\"))\nlet m = {\"b\": 2, \"a\": 1}\ndraw(keys(m))\ndraw(values(m))\ndraw(hasKey(m, \"a\"))\ndraw(get(m, \"missing\", 0))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "[1, 2, 3]",
+      "[3, 2, 1]",
+      "[1, 2, 3]",
+      "[\"apple\", \"pear\"]",
+      "[2, 3]",
+      "1",
+      "[\"a\", \"b\"]",
+      "[1, 2]",
+      "true",
+      "0"
+    ],
+    "expectedVariables": {
+      "m": "{\"a\": 1, \"b\": 2}"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "Stage 26 seeded random helpers",
+    "template": "pixel",
+    "source": "draw(random(7))\ndraw(randomInt(7, 1, 6))\ndraw(random(0))\ndraw(randomInt(42, -2, 2))\n",
+    "expectedOk": true,
+    "expectedOutput": [
+      "0.00044065131805837154",
+      "4",
+      "0.25266689783893526",
+      "0"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "Stage 26 assert passes and error stops with friendly code",
+    "template": "pixel",
+    "source": "draw(assert(2 > 1, \"math works\"))\ndraw(error(\"stop here\"))\n",
+    "expectedOk": false,
+    "expectedOutput": [
+      "true"
+    ],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6026",
+        "line": 2,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "Stage 26 lists pack off is friendly",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setPack",
+        "pack": "lists",
+        "value": false
+      }
+    ],
+    "source": "draw(sort([2, 1]))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6020",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "name": "Stage 26 random invalid seed and sort mixed types",
+    "template": "pixel",
+    "source": "draw(sort([1, \"a\"]))\n",
+    "expectedOk": false,
+    "expectedOutput": [],
+    "expectedVariables": {},
+    "expectedDiagnostics": [
+      {
+        "code": "E6002",
+        "line": 1,
+        "column": 1
+      }
+    ]
   }
 ]

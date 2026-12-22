@@ -223,6 +223,15 @@ export function bindingSuggestions(language: LanguageDefinition): BindingSuggest
   if (language.packs.strings) {
     add('strings', 'Strings', 'رشته‌های متنی', ['upper', 'split', 'join'], `${printKw}(upper("hello"))\n`);
   }
+  if (language.packs.lists) {
+    add(
+      'lists',
+      'Lists & maps',
+      'فهرست‌ها و نگاشت‌ها',
+      ['push', 'sort', 'keys'],
+      `${printKw}(sort(push([2, 1], 3)))\n`,
+    );
+  }
   if (language.packs.json) {
     add('json', 'JSON', 'JSON', ['toJson', 'fromJson'], `${printKw}(toJson({ "ok": ${trueKw} }))\n`);
   }

@@ -101,6 +101,7 @@ const PACK_TITLES: Array<[string, string, string]> = [
   ['Core helpers', 'core', 'کمک‌کننده‌های هسته'],
   ['Math', 'math', 'ریاضی'],
   ['Strings', 'strings', 'رشته‌های متنی'],
+  ['Lists & maps', 'lists', 'فهرست‌ها و نگاشت‌ها'],
   ['JSON', 'json', 'JSON'],
   ['Dates & Jalali', 'dates', 'تاریخ و جلالی'],
   ['Files', 'files', 'فایل‌ها'],

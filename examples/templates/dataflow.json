@@ -87,6 +87,7 @@
   },
   "packs": {
     "core": true,
+    "lists": true,
     "math": true,
     "strings": true,
     "json": true,

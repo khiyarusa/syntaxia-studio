@@ -490,5 +490,52 @@
         "column": 1
       }
     ]
+  },
+  {
+    "name": "Stage 26 lists and random helpers type check in inferred mode",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let xs = push([2, 1], 3)\nlet ys = sort(xs)\nlet n = indexOf(ys, 2)\nlet r = randomInt(1, 1, 6)\nlet checked = assert(n >= 0, \"found\")\nlet m = {\"a\": 1}\nlet ok = hasKey(m, \"a\")\nlet fallback = get(m, \"b\", 0)\n",
+    "expectedOk": true,
+    "expectedInferred": {
+      "xs": "list<any>",
+      "ys": "list<any>",
+      "n": "number",
+      "r": "number",
+      "checked": "boolean",
+      "m": "map<number>",
+      "ok": "boolean",
+      "fallback": "any"
+    },
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "Stage 26 lists helper argument type errors",
+    "template": "pixel",
+    "patches": [
+      {
+        "op": "setTyping",
+        "value": "inferred"
+      }
+    ],
+    "source": "let bad = sort(1)\nlet bad2 = keys([1, 2])\n",
+    "expectedOk": false,
+    "expectedDiagnostics": [
+      {
+        "code": "E7007",
+        "line": 1,
+        "column": 1
+      },
+      {
+        "code": "E7007",
+        "line": 2,
+        "column": 1
+      }
+    ]
   }
 ]

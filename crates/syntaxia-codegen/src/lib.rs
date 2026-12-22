@@ -850,12 +850,13 @@ impl<'a> Generator<'a> {
         column: usize,
     ) -> String {
         let builtin_pack = match callee {
-            "len" | "typeOf" => Some("core"),
-            "abs" | "min" | "max" | "floor" | "ceil" | "round" | "sqrt" | "pow" | "clamp" => {
-                Some("math")
-            }
+            "len" | "typeOf" | "assert" | "error" => Some("core"),
+            "abs" | "min" | "max" | "floor" | "ceil" | "round" | "sqrt" | "pow" | "clamp"
+            | "random" | "randomInt" => Some("math"),
             "upper" | "lower" | "trim" | "contains" | "startsWith" | "endsWith" | "replace"
             | "split" | "join" | "substring" => Some("strings"),
+            "push" | "reverse" | "sort" | "slice" | "indexOf" | "keys" | "values" | "hasKey"
+            | "get" => Some("lists"),
             "toJson" | "fromJson" => Some("json"),
             "toJalali" | "toGregorian" | "isJalaliLeap" => Some("dates"),
             "readFile" | "writeFile" => Some("files"),
@@ -873,6 +874,7 @@ impl<'a> Generator<'a> {
                     "core" => ("Core helpers", "کمک‌کننده‌های هسته"),
                     "math" => ("Math", "ریاضی"),
                     "strings" => ("Strings", "رشته‌های متنی"),
+                    "lists" => ("Lists & maps", "فهرست‌ها و نگاشت‌ها"),
                     "json" => ("JSON", "JSON"),
                     "dates" => ("Dates & Jalali", "تاریخ و جلالی"),
                     "files" => ("Files", "فایل‌ها"),
@@ -935,12 +937,12 @@ impl<'a> Generator<'a> {
         let builtin_expected: Option<usize> = match callee {
             "typeOf" | "abs" | "floor" | "ceil" | "round" | "sqrt" | "upper" | "lower" | "trim"
             | "toJson" | "fromJson" | "isJalaliLeap" | "sha256" | "base64Encode"
-            | "base64Decode" | "sign" => Some(1),
+            | "base64Decode" | "sign" | "error" | "random" | "reverse" | "sort" | "keys"
+            | "values" => Some(1),
             "min" | "max" | "pow" | "contains" | "startsWith" | "endsWith" | "split" | "join"
-            | "textInput" | "checkbox" => Some(2),
-            "clamp" | "replace" | "substring" | "toJalali" | "toGregorian" | "lerp" | "panel" => {
-                Some(3)
-            }
+            | "textInput" | "checkbox" | "assert" | "push" | "indexOf" | "hasKey" => Some(2),
+            "clamp" | "replace" | "substring" | "toJalali" | "toGregorian" | "lerp" | "panel"
+            | "randomInt" | "slice" | "get" => Some(3),
             "distance" => Some(4),
             "sprite" | "button" => Some(5),
             "circleOverlap" => Some(6),
@@ -955,6 +957,28 @@ impl<'a> Generator<'a> {
                 "typeOf" => format!(
                     "Value::Text(std_type_name(&({})).to_string())",
                     arg_codes[0]
+                ),
+                "assert" => format!("std_assert(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "error" => format!("std_error(&({}))?", arg_codes[0]),
+                "random" => format!("std_random(&({}))?", arg_codes[0]),
+                "randomInt" => format!(
+                    "std_random_int(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "push" => format!("std_push(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "reverse" => format!("std_reverse(&({}))?", arg_codes[0]),
+                "sort" => format!("std_sort(&({}))?", arg_codes[0]),
+                "slice" => format!(
+                    "std_slice(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
+                ),
+                "indexOf" => format!("std_index_of(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "keys" => format!("std_keys(&({}))?", arg_codes[0]),
+                "values" => format!("std_values(&({}))?", arg_codes[0]),
+                "hasKey" => format!("std_has_key(&({}), &({}))?", arg_codes[0], arg_codes[1]),
+                "get" => format!(
+                    "std_get(&({}), &({}), &({}))?",
+                    arg_codes[0], arg_codes[1], arg_codes[2]
                 ),
                 "abs" => format!("std_abs(&({}))?", arg_codes[0]),
                 "min" => format!("std_min(false, &({}), &({}))?", arg_codes[0], arg_codes[1]),

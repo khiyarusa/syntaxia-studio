@@ -18,8 +18,9 @@ and a capability row in [`capability-matrix.md`](capability-matrix.md).
     language. Turn it on in Library packs or remove this call.” (and the
     Persian equivalent).
   - `E8015` at native/WASM codegen time for the same situation.
-  - Ready packs in Stage 13: core, math, strings, JSON, dates/Jalali, files,
-    HTTP, crypto, games 2D and UI windows; planned: automation, SQLite.
+  - Ready packs in Stage 26: core, math, strings, lists & maps, JSON,
+    dates/Jalali, files, HTTP, crypto, games 2D and UI windows; planned:
+    automation, SQLite.
 - **Defaults** (also applied to older projects): `core`, `math`, `strings`,
   `json`, `dates`, `files`, `http` and `crypto` are on; planned packs (`games`,
   `ui`, `automation`, `sqlite`) are off. File and network *language features*
@@ -48,17 +49,20 @@ and a capability row in [`capability-matrix.md`](capability-matrix.md).
 - **Persian/English**: the UI, docs and every diagnostic are localized EN/FA.
   Built-in function names are English identifiers in this stage; localized
   aliases are tracked in the capability matrix for a later stage.
-- **Determinism:** no function uses wall-clock time, randomness or the network,
-  so conformance tests are stable across platforms. Dates use the arithmetic
-  Jalali calendar with explicit validation.
+- **Determinism:** no function uses wall-clock time, unseeded randomness or
+  the network, so conformance tests are stable across platforms. `random` and
+  `randomInt` use an explicit whole-number seed that gives the same result in
+  every backend. Dates use the arithmetic Jalali calendar with explicit
+  validation.
 
 ## Pack registry (single source of truth: `examples/fixtures/pack-registry.json`)
 
 | Pack | Status | Stage | Functions |
 | --- | --- | --- | --- |
-| `core` | Ready | 08 | `len`, `typeOf` |
-| `math` | Ready | 08 | `abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`, `pow`, `clamp` |
+| `core` | Ready | 08 | `len`, `typeOf`, `assert`, `error` |
+| `math` | Ready | 08 | `abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`, `pow`, `clamp`, `random`, `randomInt` |
 | `strings` | Ready | 08 | `upper`, `lower`, `trim`, `contains`, `startsWith`, `endsWith`, `replace`, `split`, `join`, `substring` |
+| `lists` | Ready | 26 | `push`, `reverse`, `sort`, `slice`, `indexOf`, `keys`, `values`, `hasKey`, `get` |
 | `json` | Ready | 08 | `toJson`, `fromJson` |
 | `dates` | Ready | 08 | `toJalali`, `toGregorian`, `isJalaliLeap` |
 | `files` | Ready | 08 | `readFile`, `writeFile` (desktop sandbox only) |
@@ -77,6 +81,8 @@ and a capability row in [`capability-matrix.md`](capability-matrix.md).
 | --- | --- | --- |
 | `len(value)` | `len(list \| map \| text) -> number` | Lists/maps count entries; text counts Unicode characters (emoji and Persian letters count as one). |
 | `typeOf(value)` | `typeOf(any) -> text` | `"number"`, `"text"`, `"boolean"`, `"list"`, `"map"`, `"function"`, `"struct"`, `"enum"`, `"nothing"`. |
+| `assert(condition, message)` | `assert(any, text) -> boolean` | Stops with friendly `E6026` and your message when `condition` is false/empty; returns `true` otherwise. |
+| `error(message)` | `error(text) -> any` | Stops the program on purpose with friendly `E6026` and your message. |
 
 ```syntaxia
 draw(typeOf(42))
@@ -94,6 +100,8 @@ draw(len([1, 2, 3]))
 | `sqrt(number)` | `number` | Negative input → `E6022`. |
 | `pow(base, exponent)` | `number` | Overflow/non-finite result → `E6022`. |
 | `clamp(value, low, high)` | `number` | Clamps into `[low, high]`; reversed bounds → `E6022`. |
+| `random(seed)` | `number` | Deterministic pseudo-random number in `[0, 1)` from a whole-number seed `0…2147483647`; same seed → same result in every backend. Invalid seed → `E6022`. |
+| `randomInt(seed, low, high)` | `number` | Whole number in `[low, high]` (inclusive) using the same seeded step; `low > high` or range `> 4294967296` → `E6022`. |
 
 ```syntaxia
 draw(round(2.5))
@@ -118,6 +126,29 @@ Persian text, emoji and mixed RTL/LTR strings work in all backends.
 draw(trim("  سلام دنیا  "))
 draw(join(split("a,b,c", ","), "-"))
 draw(substring("😀ab", 0, 2))
+```
+
+### Lists & maps
+
+All helpers return a new value; assign the result (`items = push(items, 3)`) if you want to keep it.
+
+| Function | Signature | Notes |
+| --- | --- | --- |
+| `push(list, value)` | `list` | New list with `value` added at the end. |
+| `reverse(list)` | `list` | New list in reverse order. |
+| `sort(list)` | `list` | New sorted list: all numbers ascending, or all text alphabetically; mixed/list of other kinds → `E6002`. |
+| `slice(list, start, end)` | `list` | Positions `0 ≤ start ≤ end`, `end` clamps to length; invalid → `E6022`. |
+| `indexOf(list, value)` | `number` | First matching position or `-1`. |
+| `keys(map)` | `list` of `text` | Map keys in sorted order. |
+| `values(map)` | `list` | Map values in the same key order. |
+| `hasKey(map, key)` | `boolean` | Whether the map has the text key. |
+| `get(map, key, fallback)` | `any` | Value for the key, or `fallback` when missing. |
+
+```syntaxia
+draw(push([1, 2], 3))
+draw(sort([3, 1, 2]))
+draw(keys({"b": 2, "a": 1}))
+draw(get({"a": 1}, "missing", 0))
 ```
 
 ### JSON
@@ -216,8 +247,9 @@ draw(toJson(checkbox("Sound", true)))
 ## Runnable examples and tests
 
 - `examples/stdlib/core.syntaxia`, `math.syntaxia`, `strings.syntaxia`,
-  `json.syntaxia`, `dates.syntaxia`, `games.syntaxia`, `ui.syntaxia`,
-  `crypto.syntaxia` — executed by
+  `lists.syntaxia`, `json.syntaxia`, `dates.syntaxia`, `games.syntaxia`,
+  `ui.syntaxia`, `crypto.syntaxia` — one runnable example per ready pack,
+  executed by
   `crates/syntaxia-interpreter/tests/stdlib_examples.rs` on every CI run.
 - `examples/fixtures/interpreter-cases.json` — 17 stdlib runtime fixtures
   (output, Unicode/Persian/emoji, error codes) run on Rust and browser

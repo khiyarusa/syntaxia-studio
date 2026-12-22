@@ -1455,6 +1455,33 @@ impl<'a> TypeChecker<'a> {
                 Type::Number
             }
             "typeOf" => self.check_builtin_call(callee, args, &["any"], Type::Text),
+            "assert" => self.check_builtin_call(callee, args, &["any", "text"], Type::Boolean),
+            "error" => self.check_builtin_call(callee, args, &["text"], Type::Any),
+            "random" => self.check_builtin_call(callee, args, &["number"], Type::Number),
+            "randomInt" => {
+                self.check_builtin_call(callee, args, &["number", "number", "number"], Type::Number)
+            }
+            "push" => self.check_builtin_call(
+                callee,
+                args,
+                &["list", "any"],
+                Type::List(Box::new(Type::Any)),
+            ),
+            "reverse" | "sort" => {
+                self.check_builtin_call(callee, args, &["list"], Type::List(Box::new(Type::Any)))
+            }
+            "slice" => self.check_builtin_call(
+                callee,
+                args,
+                &["list", "number", "number"],
+                Type::List(Box::new(Type::Any)),
+            ),
+            "indexOf" => self.check_builtin_call(callee, args, &["list", "any"], Type::Number),
+            "keys" | "values" => {
+                self.check_builtin_call(callee, args, &["map"], Type::List(Box::new(Type::Any)))
+            }
+            "hasKey" => self.check_builtin_call(callee, args, &["map", "text"], Type::Boolean),
+            "get" => self.check_builtin_call(callee, args, &["map", "text", "any"], Type::Any),
             "abs" | "floor" | "ceil" | "round" | "sqrt" => {
                 self.check_builtin_call(callee, args, &["number"], Type::Number)
             }
@@ -1613,19 +1640,22 @@ impl<'a> TypeChecker<'a> {
             }
             let ok = match *expected {
                 "list" => matches!(arg, Type::List(_)),
+                "map" => matches!(arg, Type::Map(_)),
                 "number" => matches!(arg, Type::Number),
                 "text" => matches!(arg, Type::Text),
                 _ => true,
             };
             if !ok {
                 let actual_text = self.format_type(arg);
-                let expected_en = if *expected == "list" {
-                    "a list"
+                let expected_en = if *expected == "list" || *expected == "map" {
+                    format!("a {}", expected)
                 } else {
-                    expected
+                    (*expected).to_string()
                 };
                 let expected_fa = if *expected == "list" {
                     "فهرست"
+                } else if *expected == "map" {
+                    "نگاشت"
                 } else if *expected == "number" {
                     "عدد"
                 } else if *expected == "boolean" {

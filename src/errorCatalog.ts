@@ -479,6 +479,26 @@ export const ERROR_HELP: Record<string, ErrorHelp> = {
     'Your last drawing was still on the easel, so we saved it for you.',
     'آخرین نقاشی‌ات هنوز روی سه‌پایه بود، پس برایت نگهش داشتیم.',
   ),
+  E6025: help(
+    'A date or number needs a normal value',
+    'تاریخ یا عدد به مقدار معمولی نیاز دارد',
+    'The date or number is outside the range this helper accepts.',
+    'تاریخ یا عدد بیرون از بازه‌ای است که این کمک‌کننده می‌پذیرد.',
+    'Use an ordinary date and time value.',
+    'از یک مقدار تاریخ و زمان معمولی استفاده کنید.',
+    'The calendar or clock got a day that does not exist. Try a real date.',
+    'تقویم یا ساعت روزی را گرفت که وجود ندارد. یک تاریخ واقعی امتحان کنید.',
+  ),
+  E6026: help(
+    'The program stopped on purpose',
+    'برنامه عمداً متوقف شد',
+    'A check or stop block found a problem and ended the program with your message.',
+    'یک بررسی یا بلاک توقف مشکلی دید و برنامه را با پیام شما تمام کرد.',
+    'Read your message, fix the value, then run again.',
+    'پیام خود را بخوانید، مقدار را درست کنید و دوباره اجرا کنید.',
+    'You asked the program to stop and tell you something. That is a useful alarm bell.',
+    'از برنامه خواستی متوقف شود و چیزی به تو بگوید. این یک زنگ هشدار مفید است.',
+  ),
 };
 
 const FAMILY_HELP: Record<string, ErrorHelp> = {

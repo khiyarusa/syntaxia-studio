@@ -155,7 +155,13 @@ function BlockItem(props: BlockItemProps) {
       ltr: false,
     });
   }
-  if (block.kind === 'let' || block.kind === 'assign' || block.kind === 'print' || block.kind === 'return') {
+  if (
+    block.kind === 'let' ||
+    block.kind === 'assign' ||
+    block.kind === 'print' ||
+    block.kind === 'return' ||
+    block.kind === 'assert'
+  ) {
     fields.push({
       field: 'value',
       label: 'blockFieldValue',
@@ -163,7 +169,7 @@ function BlockItem(props: BlockItemProps) {
       ltr: true,
     });
   }
-  if (block.kind === 'if' || block.kind === 'while') {
+  if (block.kind === 'if' || block.kind === 'while' || block.kind === 'assert') {
     fields.push({
       field: 'condition',
       label: 'blockFieldCondition',

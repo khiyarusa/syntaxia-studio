@@ -1058,6 +1058,45 @@ class TypeChecker {
     if (callee === 'typeOf') {
       return this.checkBuiltinCall(callee, args, ['any'], TEXT);
     }
+    if (callee === 'assert') {
+      return this.checkBuiltinCall(callee, args, ['any', 'text'], BOOLEAN);
+    }
+    if (callee === 'error') {
+      return this.checkBuiltinCall(callee, args, ['text'], ANY);
+    }
+    if (callee === 'random') {
+      return this.checkBuiltinCall(callee, args, ['number'], NUMBER);
+    }
+    if (callee === 'randomInt') {
+      return this.checkBuiltinCall(callee, args, ['number', 'number', 'number'], NUMBER);
+    }
+    if (callee === 'push') {
+      return this.checkBuiltinCall(callee, args, ['list', 'any'], {
+        kind: 'list',
+        inner: ANY,
+      });
+    }
+    if (callee === 'reverse' || callee === 'sort') {
+      return this.checkBuiltinCall(callee, args, ['list'], { kind: 'list', inner: ANY });
+    }
+    if (callee === 'slice') {
+      return this.checkBuiltinCall(callee, args, ['list', 'number', 'number'], {
+        kind: 'list',
+        inner: ANY,
+      });
+    }
+    if (callee === 'indexOf') {
+      return this.checkBuiltinCall(callee, args, ['list', 'any'], NUMBER);
+    }
+    if (callee === 'keys' || callee === 'values') {
+      return this.checkBuiltinCall(callee, args, ['map'], { kind: 'list', inner: ANY });
+    }
+    if (callee === 'hasKey') {
+      return this.checkBuiltinCall(callee, args, ['map', 'text'], BOOLEAN);
+    }
+    if (callee === 'get') {
+      return this.checkBuiltinCall(callee, args, ['map', 'text', 'any'], ANY);
+    }
     if (['abs', 'floor', 'ceil', 'round', 'sqrt'].includes(callee)) {
       return this.checkBuiltinCall(callee, args, ['number'], NUMBER);
     }
@@ -1201,7 +1240,7 @@ class TypeChecker {
   private checkBuiltinCall(
     callee: string,
     args: T[],
-    params: Array<'number' | 'text' | 'boolean' | 'list' | 'any'>,
+    params: Array<'number' | 'text' | 'boolean' | 'list' | 'map' | 'any'>,
     ret: T,
   ): T {
     if (args.length !== params.length) {
@@ -1217,14 +1256,27 @@ class TypeChecker {
       if (expected === 'any' || arg.kind === 'any') return;
       if (expected === 'list') {
         if (arg.kind === 'list') return;
+      } else if (expected === 'map') {
+        if (arg.kind === 'map') return;
       } else if (arg.kind === expected) {
         return;
       }
       const actualText = this.formatType(arg);
+      const expectedEn = expected === 'list' || expected === 'map' ? `a ${expected}` : expected;
+      const expectedFa =
+        expected === 'list'
+          ? 'فهرست'
+          : expected === 'map'
+            ? 'نگاشت'
+            : expected === 'number'
+              ? 'عدد'
+              : expected === 'boolean'
+                ? 'درست یا نادرست'
+                : 'متن';
       this.diag(
         'E7007',
-        `${callee} needs ${expected === 'list' ? 'a list' : expected} for argument ${index + 1}, but got “${actualText}”.`,
-        `${callee} برای آرگومان ${index + 1} به ${expected === 'list' ? 'فهرست' : expected === 'number' ? 'عدد' : expected === 'boolean' ? 'درست یا نادرست' : 'متن'} نیاز دارد، اما «${actualText}» دریافت شد.`,
+        `${callee} needs ${expectedEn} for argument ${index + 1}, but got “${actualText}”.`,
+        `${callee} برای آرگومان ${index + 1} به ${expectedFa} نیاز دارد، اما «${actualText}» دریافت شد.`,
       );
     });
     return ret;

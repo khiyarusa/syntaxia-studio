@@ -550,6 +550,189 @@ fn std_substring(value: &Value, start: &Value, end: &Value) -> Result<Value, Str
     Ok(Value::Text(chars[start_index..end_index].iter().collect()))
 }
 
+fn std_expect_list<'a>(value: &'a Value, name: &str) -> Result<&'a Vec<Value>, String> {
+    match value {
+        Value::List(items) => Ok(items),
+        other => Err(error_text(
+            &format!(
+                "{name} needs a list as the first value, but got {}.",
+                std_type_name(other)
+            ),
+            &format!(
+                "{name} به فهرست به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.",
+                std_type_name(other)
+            ),
+        )),
+    }
+}
+
+fn std_expect_map<'a>(value: &'a Value, name: &str) -> Result<&'a BTreeMap<String, Value>, String> {
+    match value {
+        Value::Map(map) => Ok(map),
+        other => Err(error_text(
+            &format!(
+                "{name} needs a map as the first value, but got {}.",
+                std_type_name(other)
+            ),
+            &format!(
+                "{name} به نگاشت به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.",
+                std_type_name(other)
+            ),
+        )),
+    }
+}
+
+fn std_expect_random_seed(value: &Value, name: &str) -> Result<i64, String> {
+    let seed = std_expect_number(value, name, "a whole-number seed")?;
+    if seed.fract() != 0.0 || seed < 0.0 || seed > 2147483647.0 {
+        return Err(error_text(
+            &format!("{name} needs a whole-number seed between 0 and 2147483647."),
+            &format!("{name} به یک دانهٔ صحیح بین ۰ تا ۲۱۴۷۴۸۳۶۴۷ نیاز دارد."),
+        ));
+    }
+    Ok(seed as i64)
+}
+
+fn std_seeded_step(seed: i64) -> u32 {
+    let mut x = (seed as u64 as u32) & 0x7fff_ffff;
+    if x == 0 {
+        x = 0x6d2b79f5;
+    }
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    x
+}
+
+fn std_assert(condition: &Value, message: &Value) -> Result<Value, String> {
+    let text = std_expect_text(message, "assert", "a message")?;
+    if !truthy(condition) {
+        return Err(error_text(
+            &format!("The program stopped at a check: {text}"),
+            &format!("برنامه در یک بررسی متوقف شد: {text}"),
+        ));
+    }
+    Ok(Value::Boolean(true))
+}
+
+fn std_error(message: &Value) -> Result<Value, String> {
+    let text = std_expect_text(message, "error", "a message")?;
+    Err(error_text(
+        &format!("The program stopped on purpose: {text}"),
+        &format!("برنامه عمداً متوقف شد: {text}"),
+    ))
+}
+
+fn std_random(seed: &Value) -> Result<Value, String> {
+    let seed = std_expect_random_seed(seed, "random")?;
+    Ok(Value::Number(std_seeded_step(seed) as f64 / 4294967296.0))
+}
+
+fn std_random_int(seed: &Value, low: &Value, high: &Value) -> Result<Value, String> {
+    let seed = std_expect_random_seed(seed, "randomInt")?;
+    let low = std_expect_whole(low, "randomInt", "the low number")?;
+    let high = std_expect_whole(high, "randomInt", "the high number")?;
+    let span = high.saturating_sub(low).saturating_add(1);
+    if low > high || span > 4294967296 {
+        return Err(error_text(
+            "randomInt needs whole limits with low ≤ high and a range up to 4294967296.",
+            "randomInt به کران‌های صحیح با پایین ≤ بالا و بازه‌ای حداکثر ۴۲۹۴۹۶۷۲۹۶ نیاز دارد.",
+        ));
+    }
+    let roll = (std_seeded_step(seed) as f64) % (span as f64);
+    Ok(Value::Number(low as f64 + roll))
+}
+
+fn std_push(list: &Value, value: &Value) -> Result<Value, String> {
+    let items = std_expect_list(list, "push")?;
+    let mut next = items.clone();
+    next.push(value.clone());
+    Ok(make_list(next))
+}
+
+fn std_reverse(list: &Value) -> Result<Value, String> {
+    let items = std_expect_list(list, "reverse")?;
+    let mut next = items.clone();
+    next.reverse();
+    Ok(make_list(next))
+}
+
+fn std_sort(list: &Value) -> Result<Value, String> {
+    let items = std_expect_list(list, "sort")?;
+    if items.is_empty() {
+        return Ok(make_list(Vec::new()));
+    }
+    if items.iter().all(|item| matches!(item, Value::Number(_))) {
+        let mut next = items.clone();
+        next.sort_by(|a, b| match (a, b) {
+            (Value::Number(x), Value::Number(y)) => x.total_cmp(y),
+            _ => std::cmp::Ordering::Equal,
+        });
+        return Ok(make_list(next));
+    }
+    if items.iter().all(|item| matches!(item, Value::Text(_))) {
+        let mut next = items.clone();
+        next.sort_by(|a, b| match (a, b) {
+            (Value::Text(x), Value::Text(y)) => x.cmp(y),
+            _ => std::cmp::Ordering::Equal,
+        });
+        return Ok(make_list(next));
+    }
+    Err(error_text(
+        "sort needs a list of numbers or a list of text.",
+        "sort به فهرستی از عددها یا فهرستی از متن نیاز دارد.",
+    ))
+}
+
+fn std_slice(list: &Value, start: &Value, end: &Value) -> Result<Value, String> {
+    let items = std_expect_list(list, "slice")?;
+    let start = std_expect_whole(start, "slice", "a starting position")?;
+    let end = std_expect_whole(end, "slice", "an ending position")?;
+    if start < 0 || end < start {
+        return Err(error_text(
+            "slice needs whole positions with 0 ≤ start ≤ end.",
+            "slice به جایگاه‌های صحیح با ۰ ≤ شروع ≤ پایان نیاز دارد.",
+        ));
+    }
+    let start_index = (start as usize).min(items.len());
+    let end_index = (end as usize).min(items.len());
+    Ok(make_list(items[start_index..end_index].to_vec()))
+}
+
+fn std_index_of(list: &Value, wanted: &Value) -> Result<Value, String> {
+    let items = std_expect_list(list, "indexOf")?;
+    let found = items
+        .iter()
+        .position(|item| equal_values(item, wanted))
+        .map(|index| index as f64)
+        .unwrap_or(-1.0);
+    Ok(Value::Number(found))
+}
+
+fn std_keys(value: &Value) -> Result<Value, String> {
+    let map = std_expect_map(value, "keys")?;
+    Ok(make_list(
+        map.keys().map(|key| Value::Text(key.clone())).collect(),
+    ))
+}
+
+fn std_values(value: &Value) -> Result<Value, String> {
+    let map = std_expect_map(value, "values")?;
+    Ok(make_list(map.values().cloned().collect()))
+}
+
+fn std_has_key(value: &Value, key: &Value) -> Result<Value, String> {
+    let map = std_expect_map(value, "hasKey")?;
+    let key = std_expect_text(key, "hasKey", "a text key")?;
+    Ok(Value::Boolean(map.contains_key(key)))
+}
+
+fn std_get(value: &Value, key: &Value, fallback: &Value) -> Result<Value, String> {
+    let map = std_expect_map(value, "get")?;
+    let key = std_expect_text(key, "get", "a text key")?;
+    Ok(map.get(key).cloned().unwrap_or_else(|| fallback.clone()))
+}
+
 fn std_json_escape_string(text: &str) -> String {
     let mut out = String::from("\"");
     for ch in text.chars() {

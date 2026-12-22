@@ -12,6 +12,7 @@ import {
   buildTutorialSteps,
 } from '../docs';
 import { PACKS } from '../packs';
+import { STDLIB_DOCS } from '../stdlibDocs';
 import { CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
 
@@ -411,6 +412,27 @@ export function DocsPanel({ bridge, language }: DocsPanelProps) {
               </li>
             ))}
           </ul>
+
+          <h3>{t('docsFunctionsTitle')}</h3>
+          <div className="docs-function-list">
+            {enabledPacks.flatMap((pack) =>
+              pack.functions.map((fn) => {
+                const help = STDLIB_DOCS[fn];
+                if (!help) return [];
+                return [
+                  <details className="docs-function" key={`${pack.id}-${fn}`}>
+                    <summary>
+                      <code dir="ltr">{fn}</code>
+                      <span>{titleOf(help.summary)}</span>
+                    </summary>
+                    <pre className="docs-code" dir="ltr" tabIndex={0}>
+                      <code>{help.example}</code>
+                    </pre>
+                  </details>,
+                ];
+              }),
+            )}
+          </div>
         </div>
       )}
 

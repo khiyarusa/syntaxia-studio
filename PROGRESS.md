@@ -2782,3 +2782,76 @@ snapshot:
   checks still run on Windows desktop).
 - Responsive display headings now use the shared scale tokens rather than
   separate viewport clamps, keeping type consistent across screens.
+
+## Stage 26 · Completeness: Language Features & Standard Library — ✅ Complete (2026-12-22)
+
+### What shipped
+- **New `lists` pack (default on, 13 pack flags total):** `push`, `reverse`,
+  `sort` (numbers ascending / text alphabetical), `slice`, `indexOf` for lists
+  and `keys`, `values`, `hasKey`, `get` for maps. All helpers return new values
+  (immutable old lists/maps), validate positions/types with friendly EN/FA
+  errors, and are toggleable with undo/autosave; old projects get the pack on
+  via safe defaults.
+- **Seeded randomness in Math pack:** `random(seed)` and
+  `randomInt(seed, low, high)` use a shared xorshift step, so the same whole
+  seed returns the same value in browser interpreter, Rust interpreter, native
+  Rust and WASM. Invalid seeds/ranges give `E6022`.
+- **Error-handling helpers in Core:** `assert(condition, message)` and
+  `error(message)` stop the program on purpose with friendly bilingual `E6026`
+  (catalog entry + docs) and the user's own message; passing checks return
+  `true`. Added the **Check something** block to Block Studio (plain EN/FA
+  name/description/synonyms) which serializes to runnable code in indentation
+  and strict/brace styles.
+- **Friendly docs per helper:** new `docs/stdlibDocs.ts` covers every ready
+  function (55 functions) with plain-language EN/FA summaries and runnable
+  examples; the Docs panel Reference tab shows them in expandable rows.
+  `docs/stdlib.md` updated with the lists pack, randomness, assert/error and
+  all signatures; `docs/error-catalog.md` + catalog include E6026.
+- **Backends & fixtures in lockstep:** TS interpreter + type checker, Rust
+  interpreter + type checker, generated Rust runtime (shared by native and
+  WASM), codegen pack/arity mapping, interpreter fixtures, type fixtures,
+  three-way conformance case, `examples/stdlib/lists.syntaxia` (9th runnable
+  pack example), regenerated golden Rust source and Salam docs.
+- **Gradual typing preserved:** new signatures work in Inferred/Strict and
+  Dynamic skips checks; type fixtures lock inferred types and E7007 argument
+  errors. No benchmark hot-path change; performance gates unchanged.
+
+### Tests / evidence
+- `npx vitest run` — **26 files, 336 tests passed** (new
+  `src/stdlib26.test.ts`: lists/maps outputs + immutability, deterministic
+  seeded random + E6022 validation, E6026 assert/error bilingual, gradual
+  typing, pack-off E6020, docs coverage of all 55 helpers, assert block
+  serialization/run in indentation + strict braces).
+- `cargo test -p syntaxia-ir -p syntaxia-types -p syntaxia-interpreter -p syntaxia-docs -p syntaxia-codegen --test codegen_cases` — all passed, including
+  native conformance for the new lists/maps/random/assert case and regenerated
+  golden Rust/docs snapshots. WASM conformance runs in CI with the shared
+  runtime template.
+- `npx playwright test -g "Stage 26"` — **1 passed** (lists/maps/random/assert
+  outputs, E6026 friendly card, lists pack-off E6020, Check-something block,
+  in-app EN/FA per-function docs, RTL + axe clean, reload persistence).
+- `npm run typecheck`, `npm run lint`, `npm run build` — all passed.
+
+### Skills checked
+- **architecture-guardian / compiler-guardian / codegen-parity:** IR flag
+  additive with serde/default + TS normalize; one shared runtime template for
+  native/WASM; interpreter, native and type checker parity locked by shared
+  fixtures + conformance case; no parser panic paths changed.
+- **bug-hunter / test-engineer:** immutable list helpers, mixed-type sort,
+  seeded range limits, E6026 message propagation, pack-off respected in all
+  backends, strict brace block code; hostile seed/limits/Slice boundaries.
+- **cute-ux / accessibility-checker:** expandable reference docs use semantic
+  `<details>`, logical spacing/tokens (stage 25 discipline tests still pass),
+  Persian summaries RTL, axe scan.
+- **i18n-rtl-checker:** every new helper summary/error/block label EN+FA;
+  Persian message interpolation in E6026 verified.
+- **security-auditor:** no new network/file access, randomness is deterministic
+  (no OS entropy), all limits validated before integer conversion.
+
+### Known limits
+- Randomness is deliberately seeded/deterministic (not cryptographic, no wall
+  clock); good for games/quizzes and reproducible tests. Unseeded time-based
+  randomness is intentionally not added.
+- `assert`/`error` stop the program with a friendly message; catching and
+  recovering from runtime errors (try/catch) remains future work.
+- In-app helper examples show snippets rather than one-click run cards; the
+  cookbook tab still provides runnable examples for core packs.

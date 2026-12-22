@@ -5230,6 +5230,7 @@ body.embed-page {
 .block-card--function,
 .block-card--return { --jewel: var(--jewel-violet); }
 .block-card--comment { --jewel: var(--gold-strong); }
+.block-card--assert { --jewel: var(--jewel-amber); }
 
 .block-card:hover {
   box-shadow: var(--shadow-warm);
@@ -6264,4 +6265,41 @@ body.embed-page {
   .gallery-star:active,
   .pack-card:hover,
   .switch-row:active { transform: none; }
+}
+
+
+/* ---------- Stage 26: standard library docs ---------- */
+
+.docs-function-list {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.docs-function {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-bg);
+  padding: var(--space-1) var(--space-2);
+}
+
+.docs-function summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.docs-function summary code {
+  color: var(--color-accent);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.docs-function .docs-code {
+  margin-top: var(--space-1);
 }

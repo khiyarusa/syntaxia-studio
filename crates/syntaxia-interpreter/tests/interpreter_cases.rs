@@ -74,6 +74,7 @@ fn apply_patches(language: &mut LanguageDefinition, patches: &[Patch]) {
                 "core" => language.packs.core = *value,
                 "math" => language.packs.math = *value,
                 "strings" => language.packs.strings = *value,
+                "lists" => language.packs.lists = *value,
                 "json" => language.packs.json = *value,
                 "dates" => language.packs.dates = *value,
                 "files" => language.packs.files = *value,

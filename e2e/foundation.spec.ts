@@ -1731,3 +1731,69 @@ test.describe('Stage 25 visual polish & design system', () => {
     await shot('stage25-editor-dark-en');
   });
 });
+
+test.describe('Stage 26 language completeness & standard library', () => {
+  test('lists, maps, seeded random, assert and error work with friendly diagnostics and docs', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    const editor = page.getByLabel('Program source');
+    await editor.fill(
+      'چاپ(sort([3, 1, 2]))\nچاپ(toJson(keys({"b": 2, "a": 1})))\nچاپ(randomInt(7, 1, 6))\nبگذار بررسی = assert(2 > 1, "خوب")\nچاپ(بررسی)\n',
+    );
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText(
+      '[1, 2, 3]\n["a","b"]\n4\ntrue',
+    );
+    await expectNoAxeViolations(page);
+
+    // A failed check stops with the friendly E6026 card and the user's message.
+    await editor.fill('چاپ(assert(1 > 2, "too small"))\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    const card = page.locator('.playground-card .human-error').first();
+    await expect(card.getByText('The program stopped on purpose')).toBeVisible();
+    await expect(card.getByText(/The program stopped at a check: too small/)).toBeVisible();
+    await expect(card.locator('.diagnostic__code')).toBeHidden();
+
+    // Turning the lists pack off gives a friendly E6020 instead of a crash.
+    await page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }).uncheck();
+    await editor.fill('چاپ(sort([2, 1]))\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.locator('.playground-card').getByText('A helper group is switched off').first()).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }).check();
+
+    // The Check something block creates runnable error-handling code.
+    const blockButton = page
+      .locator('.block-palette-button')
+      .filter({ hasText: 'Check something' });
+    await blockButton.click();
+    await expect(editor).toHaveValue(/assert\(true, "Everything is okay"\)/);
+    await editor.fill('بگذار x = 1\nچاپ(x)\nبگذار بررسی = assert(x == 1, "x should be one")\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('1');
+
+    // In-app reference has plain docs and examples per helper in EN and FA.
+    const docs = page.locator('.docs-card');
+    await docs.getByRole('tab', { name: 'Reference' }).click();
+    await expect(docs.getByRole('heading', { name: 'What each helper does' })).toBeVisible();
+    const sortDoc = docs.locator('.docs-function').filter({ hasText: 'sort' }).first();
+    await expect(sortDoc).toContainText('Returns a new list of numbers or text in order.');
+    await sortDoc.locator('summary').click();
+    await expect(sortDoc.locator('pre')).toContainText('sort([3, 1, 2])');
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(docs.getByRole('heading', { name: 'هر کمک‌کننده چه کاری می‌کند' })).toBeVisible();
+    const faSort = docs.locator('.docs-function').filter({ hasText: 'sort' }).first();
+    await expect(faSort).toContainText('فهرست تازه‌ای از عددها یا متن مرتب‌شده');
+    await expectNoAxeViolations(page);
+
+    // The new pack persists and old projects get it safely (default on).
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await expect(
+      page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }),
+    ).toBeChecked();
+  });
+});

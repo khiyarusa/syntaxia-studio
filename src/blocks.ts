@@ -8,7 +8,8 @@ export type BlockKind =
   | 'while'
   | 'function'
   | 'return'
-  | 'comment';
+  | 'comment'
+  | 'assert';
 
 export interface BlockNode {
   id: string;
@@ -33,7 +34,8 @@ export interface BlockKindInfo {
     | 'block_while'
     | 'block_function'
     | 'block_return'
-    | 'block_comment';
+    | 'block_comment'
+    | 'block_assert';
   descKey:
     | 'blockDesc_let'
     | 'blockDesc_assign'
@@ -42,7 +44,8 @@ export interface BlockKindInfo {
     | 'blockDesc_while'
     | 'blockDesc_function'
     | 'blockDesc_return'
-    | 'blockDesc_comment';
+    | 'blockDesc_comment'
+    | 'blockDesc_assert';
   container: boolean;
   synonyms: { en: string[]; fa: string[] };
 }
@@ -128,6 +131,16 @@ export const BLOCK_KINDS: BlockKindInfo[] = [
       fa: ['یادداشت', 'توضیح', 'کامنت', 'یادآوری'],
     },
   },
+  {
+    kind: 'assert',
+    labelKey: 'block_assert',
+    descKey: 'blockDesc_assert',
+    container: false,
+    synonyms: {
+      en: ['check', 'assert', 'ensure', 'verify', 'must'],
+      fa: ['بررسی', 'مطمئن شو', 'تضمین', 'باید', 'کنترل'],
+    },
+  },
 ];
 
 export function kindInfo(kind: BlockKind): BlockKindInfo {
@@ -165,6 +178,8 @@ export function createBlock(kind: BlockKind, language?: LanguageDefinition): Blo
       return { id, kind, value: '1' };
     case 'comment':
       return { id, kind, comment: 'Note' };
+    case 'assert':
+      return { id, kind, condition: 'true', value: '"Everything is okay"' };
   }
 }
 
@@ -229,6 +244,13 @@ export function serializeBlocks(language: LanguageDefinition, blocks: BlockNode[
         case 'comment': {
           const text = (block.comment ?? '').trim();
           lines.push(`${pad}# ${text || 'Note'}`);
+          break;
+        }
+        case 'assert': {
+          const typePart = strict ? ': boolean' : '';
+          lines.push(
+            `${pad}${words('let', 'let')} __checked${typePart} = assert(${condition || 'true'}, ${value || '"Everything is okay"'})`,
+          );
           break;
         }
         case 'let': {
@@ -538,6 +560,7 @@ export function tidyBlocks(blocks: BlockNode[]): BlockNode[] {
     if: 5,
     while: 6,
     return: 7,
+    assert: 8,
   };
   return [...blocks]
     .map((block) => ({

@@ -204,10 +204,31 @@ function valuesEqual(left: Value, right: Value): boolean {
 }
 
 
+function seededStep(seed: number): number {
+  let x = (seed & 0x7fffffff) >>> 0;
+  if (x === 0) x = 0x6d2b79f5;
+  x = (x ^ ((x << 13) >>> 0)) >>> 0;
+  x = (x ^ (x >>> 17)) >>> 0;
+  x = (x ^ ((x << 5) >>> 0)) >>> 0;
+  return x >>> 0;
+}
+
+function compareText(left: string, right: string): number {
+  const a = Array.from(left);
+  const b = Array.from(right);
+  const length = Math.min(a.length, b.length);
+  for (let index = 0; index < length; index += 1) {
+    const diff = (a[index] as string).codePointAt(0)! - (b[index] as string).codePointAt(0)!;
+    if (diff !== 0) return diff < 0 ? -1 : 1;
+  }
+  return a.length - b.length;
+}
+
 const PACK_LABELS: Record<string, [string, string]> = {
   core: ['Core helpers', 'کمک‌کننده‌های هسته'],
   math: ['Math', 'ریاضی'],
   strings: ['Strings', 'رشته‌های متنی'],
+  lists: ['Lists & maps', 'فهرست‌ها و نگاشت‌ها'],
   json: ['JSON', 'JSON'],
   dates: ['Dates & Jalali', 'تاریخ و جلالی'],
   files: ['Files', 'فایل‌ها'],
@@ -1189,6 +1210,30 @@ class Interpreter {
     );
   }
 
+  private expectWhole(value: Value, fnName: string, what: string): number {
+    const number = this.expectNumber(value, fnName, what);
+    if (!Number.isInteger(number) || Math.abs(number) > 9_000_000_000_000_000) {
+      this.fail(
+        'E6002',
+        `${fnName} needs ${what} as a whole number.`,
+        `${fnName} به ${what} به‌صورت عدد صحیح نیاز دارد.`,
+      );
+    }
+    return number;
+  }
+
+  private randomSeedValue(value: Value, fnName: string): number {
+    const seed = this.expectNumber(value, fnName, 'a whole-number seed');
+    if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647) {
+      this.fail(
+        'E6022',
+        `${fnName} needs a whole-number seed between 0 and 2147483647.`,
+        `${fnName} به یک دانهٔ صحیح بین ۰ تا ۲۱۴۷۴۸۳۶۴۷ نیاز دارد.`,
+      );
+    }
+    return seed;
+  }
+
   private callStd<T>(action: () => T): T {
     try {
       return action();
@@ -1548,6 +1593,188 @@ class Interpreter {
           ['label', { kind: 'string', value: label }],
         ]),
       };
+    }
+    if (name === 'assert' || name === 'error') {
+      this.requirePack('core');
+      if (name === 'assert') {
+        this.expectArity(name, args, 2);
+        const condition = args[0] as Value;
+        const message = this.expectString(args[1] as Value, name, 'a message');
+        if (!truthy(condition)) {
+          this.fail(
+            'E6026',
+            `The program stopped at a check: ${message}`,
+            `برنامه در یک بررسی متوقف شد: ${message}`,
+          );
+        }
+        return { kind: 'boolean', value: true };
+      }
+      this.expectArity(name, args, 1);
+      const message = this.expectString(args[0] as Value, name, 'a message');
+      this.fail(
+        'E6026',
+        `The program stopped on purpose: ${message}`,
+        `برنامه عمداً متوقف شد: ${message}`,
+      );
+    }
+    if (name === 'random' || name === 'randomInt') {
+      this.requirePack('math');
+      if (name === 'random') {
+        this.expectArity(name, args, 1);
+        const seed = this.randomSeedValue(args[0] as Value, name);
+        return { kind: 'number', value: seededStep(seed) / 4294967296 };
+      }
+      this.expectArity(name, args, 3);
+      const seed = this.randomSeedValue(args[0] as Value, name);
+      const low = this.expectWhole(args[1] as Value, name, 'the low number');
+      const high = this.expectWhole(args[2] as Value, name, 'the high number');
+      const span = high - low + 1;
+      if (low > high || span > 4294967296) {
+        this.fail(
+          'E6022',
+          'randomInt needs whole limits with low ≤ high and a range up to 4294967296.',
+          'randomInt به کران‌های صحیح با پایین ≤ بالا و بازه‌ای حداکثر ۴۲۹۴۹۶۷۲۹۶ نیاز دارد.',
+        );
+      }
+      const roll = seededStep(seed) % span;
+      return { kind: 'number', value: low + roll };
+    }
+    if (
+      ['push', 'reverse', 'sort', 'slice', 'indexOf', 'keys', 'values', 'hasKey', 'get'].includes(
+        name,
+      )
+    ) {
+      this.requirePack('lists');
+      if (name === 'keys' || name === 'values') {
+        this.expectArity(name, args, 1);
+        const map = args[0] as Value;
+        if (map.kind !== 'map') {
+          this.fail(
+            'E6002',
+            `${name} needs a map as the first value, but got ${typeName(map)}.`,
+            `${name} به نگاشت به‌عنوان مقدار اول نیاز دارد، اما ${typeName(map)} دریافت شد.`,
+          );
+        }
+        const names = Array.from(map.entries.keys()).sort((a, b) => compareText(a, b));
+        if (name === 'keys') {
+          return {
+            kind: 'list',
+            items: names.map((key) => ({ kind: 'string', value: key })),
+          };
+        }
+        return {
+          kind: 'list',
+          items: names.map((key) => map.entries.get(key) as Value),
+        };
+      }
+      if (name === 'hasKey' || name === 'get') {
+        this.expectArity(name, args, name === 'get' ? 3 : 2);
+        const map = args[0] as Value;
+        if (map.kind !== 'map') {
+          this.fail(
+            'E6002',
+            `${name} needs a map as the first value, but got ${typeName(map)}.`,
+            `${name} به نگاشت به‌عنوان مقدار اول نیاز دارد، اما ${typeName(map)} دریافت شد.`,
+          );
+        }
+        const key = this.expectString(args[1] as Value, name, 'a text key');
+        if (name === 'hasKey') {
+          return { kind: 'boolean', value: map.entries.has(key) };
+        }
+        return map.entries.get(key) ?? (args[2] as Value);
+      }
+      if (name === 'push') {
+        this.expectArity(name, args, 2);
+        const list = args[0] as Value;
+        if (list.kind !== 'list') {
+          this.fail(
+            'E6002',
+            `push needs a list as the first value, but got ${typeName(list)}.`,
+            `push به فهرست به‌عنوان مقدار اول نیاز دارد، اما ${typeName(list)} دریافت شد.`,
+          );
+        }
+        return { kind: 'list', items: [...list.items, args[1] as Value] };
+      }
+      if (name === 'reverse') {
+        this.expectArity(name, args, 1);
+        const list = args[0] as Value;
+        if (list.kind !== 'list') {
+          this.fail(
+            'E6002',
+            `reverse needs a list as the first value, but got ${typeName(list)}.`,
+            `reverse به فهرست به‌عنوان مقدار اول نیاز دارد، اما ${typeName(list)} دریافت شد.`,
+          );
+        }
+        return { kind: 'list', items: [...list.items].reverse() };
+      }
+      if (name === 'sort') {
+        this.expectArity(name, args, 1);
+        const list = args[0] as Value;
+        if (list.kind !== 'list') {
+          this.fail(
+            'E6002',
+            `sort needs a list as the first value, but got ${typeName(list)}.`,
+            `sort به فهرست به‌عنوان مقدار اول نیاز دارد، اما ${typeName(list)} دریافت شد.`,
+          );
+        }
+        if (list.items.length === 0) return { kind: 'list', items: [] };
+        if (list.items.every((item) => item.kind === 'number')) {
+          return {
+            kind: 'list',
+            items: [...list.items].sort(
+              (a, b) => (a as { value: number }).value - (b as { value: number }).value,
+            ),
+          };
+        }
+        if (list.items.every((item) => item.kind === 'string')) {
+          return {
+            kind: 'list',
+            items: [...list.items].sort((a, b) =>
+              compareText((a as { value: string }).value, (b as { value: string }).value),
+            ),
+          };
+        }
+        this.fail(
+          'E6002',
+          'sort needs a list of numbers or a list of text.',
+          'sort به فهرستی از عددها یا فهرستی از متن نیاز دارد.',
+        );
+      }
+      if (name === 'slice') {
+        this.expectArity(name, args, 3);
+        const list = args[0] as Value;
+        if (list.kind !== 'list') {
+          this.fail(
+            'E6002',
+            `slice needs a list as the first value, but got ${typeName(list)}.`,
+            `slice به فهرست به‌عنوان مقدار اول نیاز دارد، اما ${typeName(list)} دریافت شد.`,
+          );
+        }
+        const start = this.expectWhole(args[1] as Value, name, 'a starting position');
+        const end = this.expectWhole(args[2] as Value, name, 'an ending position');
+        if (start < 0 || end < start) {
+          this.fail(
+            'E6022',
+            'slice needs whole positions with 0 ≤ start ≤ end.',
+            'slice به جایگاه‌های صحیح با ۰ ≤ شروع ≤ پایان نیاز دارد.',
+          );
+        }
+        const startIndex = Math.min(start, list.items.length);
+        const endIndex = Math.min(end, list.items.length);
+        return { kind: 'list', items: list.items.slice(startIndex, endIndex) };
+      }
+      this.expectArity(name, args, 2);
+      const list = args[0] as Value;
+      if (list.kind !== 'list') {
+        this.fail(
+          'E6002',
+          `indexOf needs a list as the first value, but got ${typeName(list)}.`,
+          `indexOf به فهرست به‌عنوان مقدار اول نیاز دارد، اما ${typeName(list)} دریافت شد.`,
+        );
+      }
+      const wanted = args[1] as Value;
+      const found = list.items.findIndex((item) => valuesEqual(item, wanted));
+      return { kind: 'number', value: found };
     }
     if (name === 'readFile') {
       this.requirePack('files');

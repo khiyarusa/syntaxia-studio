@@ -610,6 +610,17 @@ fn assign_index_value(
     }
 }
 
+fn seeded_random_step(seed: i64) -> u32 {
+    let mut x = (seed as u64 as u32) & 0x7fff_ffff;
+    if x == 0 {
+        x = 0x6d2b79f5;
+    }
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    x
+}
+
 fn values_equal(left: &Value, right: &Value) -> bool {
     match (left, right) {
         (Value::Number(a), Value::Number(b)) => a == b,
@@ -1511,6 +1522,7 @@ impl<'a> Interpreter<'a> {
             "core" => ("Core helpers", "کمک‌کننده‌های هسته"),
             "math" => ("Math", "ریاضی"),
             "strings" => ("Strings", "رشته‌های متنی"),
+            "lists" => ("Lists & maps", "فهرست‌ها و نگاشت‌ها"),
             "json" => ("JSON", "JSON"),
             "dates" => ("Dates & Jalali", "تاریخ و جلالی"),
             "files" => ("Files", "فایل‌ها"),
@@ -1570,6 +1582,19 @@ impl<'a> Interpreter<'a> {
             ));
         }
         Ok(number as i64)
+    }
+
+    fn expect_random_seed(&self, value: &Value, function: &str) -> Result<i64, RuntimeDiagnostic> {
+        let seed = self.expect_number(value, function, "a whole-number seed")?;
+        if seed.fract() != 0.0 || seed < 0.0 || seed > 2147483647.0 {
+            return Err(self.error(
+                "E6022",
+                format!("{function} needs a whole-number seed between 0 and 2147483647."),
+                format!("{function} به یک دانهٔ صحیح بین ۰ تا ۲۱۴۷۴۸۳۶۴۷ نیاز دارد."),
+                None,
+            ));
+        }
+        Ok(seed as i64)
     }
 
     fn std_failure(&self, error: StdError) -> RuntimeDiagnostic {
@@ -1786,6 +1811,199 @@ impl<'a> Interpreter<'a> {
                 is_jalali_leap(jy)
                     .map(Value::Boolean)
                     .map_err(|error| self.std_failure(error))
+            }
+            "assert" | "error" => {
+                self.require_pack("core")?;
+                if name == "assert" {
+                    self.expect_arity(name, &args, 2)?;
+                    let message = self.expect_string(&args[1], name, "a message")?;
+                    if !args[0].truthy() {
+                        return Err(self.error(
+                            "E6026",
+                            format!("The program stopped at a check: {message}"),
+                            format!("برنامه در یک بررسی متوقف شد: {message}"),
+                            None,
+                        ));
+                    }
+                    Ok(Value::Boolean(true))
+                } else {
+                    self.expect_arity(name, &args, 1)?;
+                    let message = self.expect_string(&args[0], name, "a message")?;
+                    Err(self.error(
+                        "E6026",
+                        format!("The program stopped on purpose: {message}"),
+                        format!("برنامه عمداً متوقف شد: {message}"),
+                        None,
+                    ))
+                }
+            }
+            "random" | "randomInt" => {
+                self.require_pack("math")?;
+                if name == "random" {
+                    self.expect_arity(name, &args, 1)?;
+                    let seed = self.expect_random_seed(&args[0], name)?;
+                    Ok(Value::Number(seeded_random_step(seed) as f64 / 4294967296.0))
+                } else {
+                    self.expect_arity(name, &args, 3)?;
+                    let seed = self.expect_random_seed(&args[0], name)?;
+                    let low = self.expect_whole(&args[1], name, "the low number")?;
+                    let high = self.expect_whole(&args[2], name, "the high number")?;
+                    let span = high.saturating_sub(low).saturating_add(1);
+                    if low > high || span > 4294967296 {
+                        return Err(self.error(
+                            "E6022",
+                            "randomInt needs whole limits with low ≤ high and a range up to 4294967296.".to_string(),
+                            "randomInt به کران‌های صحیح با پایین ≤ بالا و بازه‌ای حداکثر ۴۲۹۴۹۶۷۲۹۶ نیاز دارد.".to_string(),
+                            None,
+                        ));
+                    }
+                    let roll = (seeded_random_step(seed) as f64) % (span as f64);
+                    Ok(Value::Number(low as f64 + roll))
+                }
+            }
+            "push" | "reverse" | "sort" | "slice" | "indexOf" | "keys" | "values" | "hasKey" | "get" => {
+                self.require_pack("lists")?;
+                if name == "keys" || name == "values" {
+                    self.expect_arity(name, &args, 1)?;
+                    let Value::Map(map) = &args[0] else {
+                        return Err(self.error(
+                            "E6002",
+                            format!("{name} needs a map as the first value, but got {}.", args[0].type_name()),
+                            format!("{name} به نگاشت به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                            None,
+                        ));
+                    };
+                    let mut names: Vec<String> = map.keys().cloned().collect();
+                    names.sort();
+                    let items: Vec<Value> = if name == "keys" {
+                        names.into_iter().map(Value::String).collect()
+                    } else {
+                        names
+                            .into_iter()
+                            .filter_map(|key| map.get(&key).cloned())
+                            .collect()
+                    };
+                    return Ok(Value::List(items));
+                }
+                if name == "hasKey" || name == "get" {
+                    self.expect_arity(name, &args, if name == "get" { 3 } else { 2 })?;
+                    let Value::Map(map) = &args[0] else {
+                        return Err(self.error(
+                            "E6002",
+                            format!("{name} needs a map as the first value, but got {}.", args[0].type_name()),
+                            format!("{name} به نگاشت به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                            None,
+                        ));
+                    };
+                    let key = self.expect_string(&args[1], name, "a text key")?;
+                    if name == "hasKey" {
+                        return Ok(Value::Boolean(map.contains_key(&key)));
+                    }
+                    return Ok(map.get(&key).cloned().unwrap_or_else(|| args[2].clone()));
+                }
+                if name == "push" {
+                    self.expect_arity(name, &args, 2)?;
+                    let Value::List(items) = &args[0] else {
+                        return Err(self.error(
+                            "E6002",
+                            format!("push needs a list as the first value, but got {}.", args[0].type_name()),
+                            format!("push به فهرست به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                            None,
+                        ));
+                    };
+                    let mut next = items.clone();
+                    next.push(args[1].clone());
+                    return Ok(Value::List(next));
+                }
+                if name == "reverse" {
+                    self.expect_arity(name, &args, 1)?;
+                    let Value::List(items) = &args[0] else {
+                        return Err(self.error(
+                            "E6002",
+                            format!("reverse needs a list as the first value, but got {}.", args[0].type_name()),
+                            format!("reverse به فهرست به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                            None,
+                        ));
+                    };
+                    let mut next = items.clone();
+                    next.reverse();
+                    return Ok(Value::List(next));
+                }
+                if name == "sort" {
+                    self.expect_arity(name, &args, 1)?;
+                    let Value::List(items) = &args[0] else {
+                        return Err(self.error(
+                            "E6002",
+                            format!("sort needs a list as the first value, but got {}.", args[0].type_name()),
+                            format!("sort به فهرست به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                            None,
+                        ));
+                    };
+                    if items.is_empty() {
+                        return Ok(Value::List(Vec::new()));
+                    }
+                    if items.iter().all(|item| matches!(item, Value::Number(_))) {
+                        let mut next = items.clone();
+                        next.sort_by(|a, b| match (a, b) {
+                            (Value::Number(x), Value::Number(y)) => x.total_cmp(y),
+                            _ => std::cmp::Ordering::Equal,
+                        });
+                        return Ok(Value::List(next));
+                    }
+                    if items.iter().all(|item| matches!(item, Value::String(_))) {
+                        let mut next = items.clone();
+                        next.sort_by(|a, b| match (a, b) {
+                            (Value::String(x), Value::String(y)) => x.cmp(y),
+                            _ => std::cmp::Ordering::Equal,
+                        });
+                        return Ok(Value::List(next));
+                    }
+                    return Err(self.error(
+                        "E6002",
+                        "sort needs a list of numbers or a list of text.".to_string(),
+                        "sort به فهرستی از عددها یا فهرستی از متن نیاز دارد.".to_string(),
+                        None,
+                    ));
+                }
+                if name == "slice" {
+                    self.expect_arity(name, &args, 3)?;
+                    let Value::List(items) = &args[0] else {
+                        return Err(self.error(
+                            "E6002",
+                            format!("slice needs a list as the first value, but got {}.", args[0].type_name()),
+                            format!("slice به فهرست به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                            None,
+                        ));
+                    };
+                    let start = self.expect_whole(&args[1], name, "a starting position")?;
+                    let end = self.expect_whole(&args[2], name, "an ending position")?;
+                    if start < 0 || end < start {
+                        return Err(self.error(
+                            "E6022",
+                            "slice needs whole positions with 0 ≤ start ≤ end.".to_string(),
+                            "slice به جایگاه‌های صحیح با ۰ ≤ شروع ≤ پایان نیاز دارد.".to_string(),
+                            None,
+                        ));
+                    }
+                    let start_index = (start as usize).min(items.len());
+                    let end_index = (end as usize).min(items.len());
+                    return Ok(Value::List(items[start_index..end_index].to_vec()));
+                }
+                self.expect_arity(name, &args, 2)?;
+                let Value::List(items) = &args[0] else {
+                    return Err(self.error(
+                        "E6002",
+                        format!("indexOf needs a list as the first value, but got {}.", args[0].type_name()),
+                        format!("indexOf به فهرست به‌عنوان مقدار اول نیاز دارد، اما {} دریافت شد.", args[0].type_name()),
+                        None,
+                    ));
+                };
+                let found = items
+                    .iter()
+                    .position(|item| values_equal(item, &args[1]))
+                    .map(|index| index as f64)
+                    .unwrap_or(-1.0);
+                Ok(Value::Number(found))
             }
             "sha256" | "base64Encode" | "base64Decode" => {
                 self.require_pack("crypto")?;
