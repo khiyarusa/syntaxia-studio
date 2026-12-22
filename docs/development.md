@@ -407,7 +407,7 @@ Benchmarks in `benchmarks/impl/` were scaled: loops 5,000,000; recursion
 `fib(32)`; strings 10,000 appends; JSON 2,000 parses; new `list_update` (5,000
 indexed list writes, also exercises Stage 18 mutations). `benchmarks/run.py`
 runs all five against Python and Node with verified identical outputs;
-`benchmarks/check_budgets.py` gates loops ≥75× Python, recursion ≥20×, strings
+`benchmarks/check_budgets.py` gates loops ≥75× Python, recursion ≥15×, strings
 ≥1.2×, json_parse ≥1.25×, list_update ≥0.75× and binaries ≤2 MB (thresholds
 below measured medians to absorb run-to-run variance; the CI step runs every
 Ubuntu push). The new list benchmark exposed a generated-code borrow error for
