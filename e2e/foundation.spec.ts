@@ -607,7 +607,7 @@ test.describe('Stage 05 type system', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ hasText: 'Core' }).click();
+    await page.locator('.template-card').filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) }).click();
     await page.getByRole('button', { name: 'Start with Core' }).click();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const editor = page.getByLabel('Program source');
@@ -636,7 +636,7 @@ test.describe('Stage 05 type system', () => {
 
   test('inferred mode infers types and runs generic functions', async ({ page }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ hasText: 'Core' }).click();
+    await page.locator('.template-card').filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) }).click();
     await page.getByRole('button', { name: 'Start with Core' }).click();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const slider = page.getByLabel(/How strictly should the language check types/i);
@@ -674,7 +674,7 @@ test.describe('Stage 05 type system', () => {
 
   test('strict sample program has annotations and Persian type feedback', async ({ page }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ hasText: 'Core' }).click();
+    await page.locator('.template-card').filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) }).click();
     await page.getByRole('button', { name: 'Start with Core' }).click();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await page.getByRole('button', { name: 'Put a sample program here' }).click();
