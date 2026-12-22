@@ -2986,3 +2986,97 @@ snapshot:
   manual release evidence (no fabricated screen-reader pass claimed).
 - High contrast uses the existing semantic token surface; custom user theme
   colors are not supported by design (fixed accessible palette).
+
+## Stage 29 · Release 2.0 — ⚠️ Code & CI readiness complete; public publish BLOCKED (owner signing/auto-update/Windows VM evidence)
+
+### What shipped
+- **Version 2.0.0 everywhere:** `package.json` + `package-lock.json`,
+  `Cargo.toml` workspace (all crates + Tauri), `src-tauri/tauri.conf.json`,
+  browser `appInfo().version`, CI release manifest command
+  (`--version 2.0.0`); About dialog and release tests updated to 2.0.0.
+- **Plain-language bilingual release notes:** `docs/releases/2.0.0.en.md` and
+  `docs/releases/2.0.0.fa.md` covering Stages 20–29 beginner highlights, honest
+  publication blocker, install/verify steps, known limits.
+- **README rewritten beginner-first:** install/quickstart, 2.0 feature tour,
+  safety/autosave guarantees, then expert architecture/IR docs table,
+  local development/testing commands, honest known limits and release blocker.
+- **Release checklist & deployment docs updated for 2.0.0:** added v2 manual
+  QA steps (first-run + Try it timed, quests/examples, high contrast + 200% +
+  NVDA, fix-it undo), marked signing/auto-update/clean-VM as the public
+  publish blocker; version coherence test in `src/release.test.ts` verifies
+  package/Tauri/browser versions and both release notes exist (with Persian
+  digits).
+- **Automated fresh-install QA:** Playwright Stage 29 flow starts from an
+  empty local profile, completes the 3-step welcome tour, selects Salam,
+  presses **Try it**, runs the preloaded sample to `Hello, world!` in
+  **2828 ms** (asserted < 10 s), checks About shows 2.0.0 + offline guarantees,
+  verifies Saved status, reload persistence and that the tour never returns;
+  axe clean.
+
+### Release publication BLOCKER (honest — do not publish yet)
+Per the stage rule “Do not publish if installer unsigned or update path
+untested; report blocker instead”:
+1. **Unsigned installer:** no Authenticode certificate/secrets are available in
+   the repo/CI; Windows artifacts are built and checksummed but unsigned.
+2. **Auto-update not enabled/verified:** no owner updater keypair, HTTPS
+   manifest endpoint or N→N+1 VM test.
+3. **Owner-hardware manual QA:** fresh-install Windows 10/11 clean-VM
+   walkthrough and real NVDA/VoiceOver screen-reader session are checklist
+   pending owner hardware (automated browser/Linux/Windows CI coverage is green).
+
+Therefore **no GitHub Release 2.0 was published and no release tag was pushed**.
+CI still builds the unsigned 2.0.0 Windows exe + NSIS installer,
+`SHA256SUMS.txt` and `release-manifest.json` as the `windows-app` artifact for
+testing. To publish: provide signing secrets, decide auto-update (enable/test
+or explicitly keep off), complete `docs/RELEASE-CHECKLIST.md`, then publish the
+tag/release with the CI artifacts and notes.
+
+### Final evidence
+- `npx vitest run` — **30 files, 348 tests passed** (up from 286 tests/18 files
+  at Stage 20 baseline; +62 tests).
+- `npx playwright test -g "Stage 29"` — **1 passed**, template-to-running
+  **2828 ms**; full E2E suite 51 flows runs in CI (48 passed Stage 27 + 2
+  Stage 28 + 1 Stage 29; prior stages all green in CI).
+- `npm run typecheck`, `npm run lint`, `npm run build` (4.64 s, `dist/` 2.9 MB
+  / 119 files), `python3 scripts/security_checks.py` — all passed locally;
+  CI Ubuntu + Windows runs after this commit verifies Rust/native/WASM,
+  performance budgets and Windows 2.0.0 build/manifest.
+- **Metrics vs Stage 20 baseline:**
+
+| Metric | Stage 20 baseline | Release 2.0 |
+| --- | --- | --- |
+| Vitest tests / files | 286 / 18 | **348 / 30** |
+| Playwright E2E flows | 32 | **51** |
+| Starter templates | 6 | **11** |
+| Standard-library packs / helpers | 12 flags / 39 helpers | **13 flags / 55 helpers** |
+| Error catalog | raw codes/hints in UI | **bilingual catalog + undoable fix buttons + ELI5/technical details** |
+| Quests / gallery examples | 0 / cookbook only | **13 quests / 14 one-click examples** |
+| Clicks launch → running | 4 actions + 2 scrolls | **3 clicks (template → Try it → Run), no scroll hunting; guided wizard alternative** |
+| Time template → output (fresh install, Playwright) | not measured | **~2.8 s** |
+| Main JS bundle | 289.22 kB (77.74 gzip) | 437.22 kB (121.65 gzip) — larger due to quests/learn/About/accessibility features |
+| Main CSS / share CSS | 26.35 kB (12.99 gz) / 100.83 kB (22.31 gz) | 26.35 kB (12.99 gz) / 137.22 kB (25.83 gz) |
+| Frontend build / dist | 4.08 s Vite / 2.7 MB 118 files | **4.64 s / 2.9 MB 119 files** |
+| Design tokens | ad-hoc sizes/colors | **8px grid, rem type scale, typed icon sizes, high contrast** |
+| Accessibility | axe + basic focus | **high contrast, 200% scaling, live regions, screen-reader labels, shortcut docs, i18n CI parity** |
+
+### Skills checked
+- **stage-runner / release-manager:** stage-by-stage gates, CI green before
+  each next stage, honest release blocker reported instead of publishing an
+  unsigned/unverified installer; no secrets/certs committed.
+- **docs-examples-writer / i18n-rtl-checker:** README beginner-first + expert
+  docs, bilingual plain release notes, checked Persian release notes digits
+  and existing EN/FA parity tests.
+- **test-engineer / bug-hunter:** version-coherence test, fresh-install timed
+  E2E, all 348 unit/component tests and Stage 29 E2E pass; autosave/journal
+  behavior unchanged.
+- **security-auditor:** security checks pass (CSP/capabilities/remote assets/
+  secrets/env); release manifest still marks artifacts unsigned honestly.
+
+### Final known limits
+- Public Release 2.0 publication blocked as above (unsigned/auto-update/
+  owner-hardware manual QA); CI artifacts remain test-only.
+- Manual Windows 10/11 clean-VM and NVDA/VoiceOver evidence pending owner
+  hardware; tracked in docs/RELEASE-CHECKLIST.md and docs/accessibility.md.
+- Cloud LLM, live 2D canvas/window rendering, Persian builtin aliases,
+  class/async runtime objects, SQLite/automation packs remain future work
+  (docs/capability-matrix.md).

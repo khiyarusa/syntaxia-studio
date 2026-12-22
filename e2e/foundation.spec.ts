@@ -1619,7 +1619,7 @@ test.describe('Stage 25 visual polish & design system', () => {
     const dialog = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Version', { exact: true })).toBeVisible();
-    await expect(dialog.getByText('0.1.0', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('2.0.0', { exact: true })).toBeVisible();
     await expect(dialog.getByText('100% offline', { exact: true })).toBeVisible();
     await expect(dialog.getByText('English + فارسی', { exact: true })).toBeVisible();
     await expect(dialog.getByText(/Nothing is uploaded/i)).toBeVisible();
@@ -2000,6 +2000,58 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
     await page.getByRole('button', { name: 'تنظیمات نمایش' }).click();
     const faSettings = page.getByRole('dialog');
     await expect(faSettings.getByText(/کنتراست بالا/).first()).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});
+
+test.describe('Stage 29 Release 2.0 final QA', () => {
+  test('fresh install: first-run tour, template Try it and timed template-to-running flow', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      window.localStorage.clear();
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
+    });
+    await page.reload();
+    const tour = page.getByRole('region', { name: 'Welcome tour' });
+    await expect(tour).toBeVisible();
+    await expect(tour.getByText('Step 1 of 3')).toBeVisible();
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await expect(tour.getByText('Step 3 of 3')).toBeVisible();
+    await tour.getByRole('button', { name: /Let.s start!/i }).click();
+    await expect(tour).toHaveCount(0);
+
+    const started = Date.now();
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await page.getByRole('button', { name: 'Try it with Salam' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toContainText('Hello, world!');
+    const templateToRunningMs = Date.now() - started;
+    console.log(`Stage29 template-to-running: ${templateToRunningMs} ms`);
+    expect(templateToRunningMs).toBeLessThan(10000);
+    await expectNoAxeViolations(page);
+
+    // About shows the 2.0.0 version and offline guarantees.
+    await page.getByRole('button', { name: 'About Syntaxia Studio' }).click();
+    const about = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
+    await expect(about.getByText('2.0.0', { exact: true })).toBeVisible();
+    await expect(about.getByText('100% offline', { exact: true })).toBeVisible();
+    await about.getByRole('button', { name: 'Done' }).click();
+
+    // Fresh project autosaved and the welcome tour never returns.
+    await expect(page.locator('.save-status')).toContainText(/Saved/);
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
     await expectNoAxeViolations(page);
   });
 });

@@ -10,7 +10,7 @@ tokens or private keys.
 - [ ] Version is identical in `package.json` and `src-tauri/tauri.conf.json`
       (checked by `scripts/build_release_manifest.mjs`); `CHANGELOG.md` and
       `docs/releases/<version>.en.md` / `.fa.md` are updated.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` (286 Vitest tests) pass.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` (300+ Vitest tests) pass.
 - [ ] `npm run build`, `python3 scripts/security_checks.py` pass.
 - [ ] `cargo fmt --all -- --check`, workspace clippy and tests pass;
       `python3 benchmarks/check_budgets.py` passes.
@@ -22,8 +22,8 @@ tokens or private keys.
 
 ```powershell
 Get-Content .\SHA256SUMS.txt
-Get-FileHash .\syntaxia-studio_0.1.0_x64-setup.exe -Algorithm SHA256
-Get-FileHash .\syntaxia-studio_0.1.0_x64.exe -Algorithm SHA256
+Get-FileHash .\syntaxia-studio_2.0.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\syntaxia-studio_2.0.0_x64.exe -Algorithm SHA256
 Get-Content .\release-manifest.json
 ```
 
@@ -33,7 +33,7 @@ Get-Content .\release-manifest.json
 - [ ] `RELEASE_NOTES.en.md`, `RELEASE_NOTES.fa.md`, `LICENSE`, `SECURITY.md`
       are present.
 
-## 3. Optional owner-only signing & updater path (not enabled in 0.1.0)
+## 3. Optional owner-only signing & updater path (not enabled / unverified for 2.0.0)
 
 Public CI artifacts are unsigned and auto-update is off. To sign/publish:
 
@@ -44,15 +44,15 @@ Public CI artifacts are unsigned and auto-update is off. To sign/publish:
    or a custom signing command. Never place certificate files/passwords in the
    repository or logs.
 2. **Verify signature** on Windows:
-   `Get-AuthenticodeSignature .\syntaxia-studio_0.1.0_x64-setup.exe` should show
+   `Get-AuthenticodeSignature .\syntaxia-studio_2.0.0_x64-setup.exe` should show
    `Valid` with the owner's publisher subject.
 3. **Auto-update (future):** add `tauri-plugin-updater`, generate an updater
    keypair offline, keep the private key/password in GitHub secrets
    (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), publish a
    signed `latest.json` endpoint over HTTPS, and test an update from N to N+1 on
    a clean VM. Requires owner key ownership and a hosted endpoint; not shipped
-   in 0.1.0.
-4. **GitHub Release:** create a tag (`v0.1.0`), attach the artifacts + checksums
+   in 2.0.0.
+4. **GitHub Release:** create a tag (`v2.0.0`), attach the artifacts + checksums
    + notes, paste bilingual notes, mark pre-release only if shipping an RC.
    This is an explicit owner action; the repo has no release-publishing token.
 
@@ -83,14 +83,19 @@ artifact SHA256, date and screenshot paths.
 | 16 | Copilot: keywords, problems, example, binding demo, review | Offline actions work; applying keyword/example/fix is undoable |
 | 17 | Theme/dark mode/Persian RTL/Persian numerals/Jalali dates | No clipped text, correct fonts, accessible contrast; keyboard navigation and modal focus traps work |
 | 18 | Offline test: disconnect network | All core features work offline; no telemetry/network errors |
+| 19 | First-run tour + template Try it | Tour works/skips; Try it preloads a runnable sample; Run shows output in under 10 seconds |
+| 20 | Quests + examples gallery | Complete a quest with live block check/hints/confetti; progress survives reload; example Open & remix confirms before replacing |
+| 21 | High contrast + 200% text + screen reader (NVDA) | Contrast switch persists; no overflow at 200%; canvas/errors/run output announce as documented in docs/accessibility.md |
+| 22 | Fix-it buttons & undo | Broken quote/bracket/type/name offers friendly fix, applies and Undo restores exactly |
 
 - [ ] Windows 10 walkthrough recorded (tester, date, commit, SHA256, screenshots, issues)
 - [ ] Windows 11 walkthrough recorded (tester, date, commit, SHA256, screenshots, issues)
 - [ ] Any failures triaged and fixed (or documented as known limits in release notes)
 
-> Honest status for 0.1.0: automated Windows CI builds/tests and installer
-> artifact checks are green on GitHub's `windows-latest` runner, but the fresh
-> Windows 10/11 clean-VM walkthrough above has not been executed by the repo
-> automation (no Windows 10/11 interactive hardware or signing keys available).
-> This table is the release evidence template for the owner before public
+> Honest status for 2.0.0: automated Ubuntu + Windows CI build/test and
+> installer artifact/checksum checks are green, but the public Release 2.0
+> GitHub Release is intentionally **not published**: the installer is unsigned,
+> auto-update is not enabled/verified, and the fresh Windows 10/11 clean-VM
+> walkthrough + NVDA/VoiceOver pass require owner hardware and signing secrets.
+> This table is the release evidence checklist for the owner before public
 > distribution.

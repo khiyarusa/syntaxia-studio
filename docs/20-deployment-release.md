@@ -1,10 +1,17 @@
 # Deployment & Release
 
-See also [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) (artifact verification,
-owner signing/updater path, Windows 10/11 clean-VM walkthrough) and
-[`releases/0.1.0.en.md`](releases/0.1.0.en.md) / [`releases/0.1.0.fa.md`](releases/0.1.0.fa.md).
+## Current status — 2.0.0 (blocked before public publish)
 
-## Current status — 0.1.0
+CI builds and verifies the Windows 2.0.0 portable exe, NSIS installer,
+`SHA256SUMS.txt` and `release-manifest.json`. Public GitHub Release publication
+is **blocked** until the owner provides Authenticode signing secrets, decides
+the auto-update path (enable/test keys+endpoint or explicitly keep it off), and
+completes the clean Windows 10/11 walkthrough in `docs/RELEASE-CHECKLIST.md`.
+See `docs/releases/2.0.0.en.md` / `.fa.md` for plain-language notes, and
+[`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) for artifact verification, owner
+signing/updater steps and the Windows 10/11 clean-VM walkthrough.
+
+## Release pipeline (2.0.0)
 
 - **Build:** GitHub Actions `windows-latest` runs workspace clippy/tests,
   `npm run tauri build` (NSIS current-user installer + exe), collects versioned
@@ -21,7 +28,7 @@ owner signing/updater path, Windows 10/11 clean-VM walkthrough) and
 - **Signing:** public CI artifacts are **unsigned** (`signing.codeSigned: false`
   in the manifest). Authenticode signing needs the owner certificate/secret in
   GitHub Actions and Tauri Windows signing config; never commit certificates.
-- **Auto-update:** not enabled in 0.1.0 (requires owner updater keypair, HTTPS
+- **Auto-update:** not enabled in 2.0.0 (requires owner updater keypair, HTTPS
   manifest endpoint and N→N+1 VM test). Path documented in the checklist.
 - **Manual Win10/11 walkthrough:** template + honest pending status in
   `RELEASE-CHECKLIST.md`; CI covers automated Windows behavior on
@@ -30,7 +37,7 @@ owner signing/updater path, Windows 10/11 clean-VM walkthrough) and
   match (release script enforces); crate versions inherit workspace Cargo.toml;
   `CHANGELOG.md` + `docs/releases/<version>.{en,fa}.md` are the source of notes.
 - **Commands:**
-  - Local manifest test: `node scripts/build_release_manifest.mjs --dir artifacts --version 0.1.0`
+  - Local manifest test: `node scripts/build_release_manifest.mjs --dir artifacts --version 2.0.0`
   - Verify: `Get-FileHash ... -Algorithm SHA256` vs `SHA256SUMS.txt`
   - Note: `artifacts/` is uploaded as the `windows-app` GitHub Actions artifact
     for 14 days on every CI run.
