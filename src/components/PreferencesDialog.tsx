@@ -28,6 +28,8 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
     advanced,
     setAdvanced,
     reopenWelcome,
+    soundEnabled,
+    setSoundEnabled,
   } = useI18n();
 
   return (
@@ -82,6 +84,25 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
         <span className="switch-row__text">
           <span className="switch-row__label">{t('numeralsLabel')}</span>
           <span className="field-hint">{t('numeralsHint')}</span>
+        </span>
+      </label>
+
+      <label className="switch-row" htmlFor="preference-sound">
+        <span className="switch">
+          <input
+            id="preference-sound"
+            type="checkbox"
+            checked={soundEnabled}
+            onChange={(event) => setSoundEnabled(event.target.checked)}
+            title={t('soundHint')}
+          />
+          <span className="switch__track" aria-hidden="true">
+            <span className="switch__thumb" />
+          </span>
+        </span>
+        <span className="switch-row__text">
+          <span className="switch-row__label">{t('soundLabel')}</span>
+          <span className="field-hint">{t('soundHint')}</span>
         </span>
       </label>
 

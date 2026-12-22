@@ -33,6 +33,13 @@ export type ProjectAction =
   | { type: 'setTypeDefinitions'; types: TypeDefinitions }
   | { type: 'setPlaygroundCode'; value: string }
   | { type: 'setRtlCode'; value: boolean }
+  | {
+      type: 'applyBlockState';
+      blocksJson: string;
+      blockPastJson: string;
+      blockFutureJson: string;
+      source: string;
+    }
   | { type: 'applyFix'; fix: FixAction }
   | { type: 'undo' }
   | { type: 'redo' };
@@ -97,6 +104,7 @@ function updateLanguage(
       return { ...language, types: action.types };
     case 'setPlaygroundCode':
     case 'setRtlCode':
+    case 'applyBlockState':
       return language;
     case 'setKeyword': {
       const existing = language.keywords[action.role];
@@ -156,6 +164,26 @@ export function projectReducer(
         return {
           ...project,
           workspace: { ...project.workspace, rtlCode: action.value },
+        };
+      });
+    case 'applyBlockState':
+      return commit(state, (project) => {
+        const ws = project.workspace;
+        if (
+          ws.blocksJson === action.blocksJson &&
+          ws.playgroundCode === action.source
+        ) {
+          return project;
+        }
+        return {
+          ...project,
+          workspace: {
+            ...ws,
+            blocksJson: action.blocksJson,
+            blockPastJson: action.blockPastJson,
+            blockFutureJson: action.blockFutureJson,
+            playgroundCode: action.source,
+          },
         };
       });
     case 'undo': {

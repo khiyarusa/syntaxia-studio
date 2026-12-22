@@ -225,6 +225,12 @@ pub struct WorkspaceState {
     pub playground_output: Vec<String>,
     #[serde(default)]
     pub rtl_code: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blocks_json: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub block_past_json: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub block_future_json: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

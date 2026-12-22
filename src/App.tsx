@@ -49,6 +49,7 @@ import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaletteSidebar } from './components/PaletteSidebar';
 import { FirstRunWizard } from './components/FirstRunWizard';
+import { BlockStudio } from './components/BlockStudio';
 import { NextSteps } from './components/NextSteps';
 import { buildSampleSource } from './components/SamplePreview';
 import { SamplePreview } from './components/SamplePreview';
@@ -655,6 +656,21 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                 />
                 )}
+                <BlockStudio
+                  language={project.language}
+                  blocksJson={project.workspace.blocksJson}
+                  blockPastJson={project.workspace.blockPastJson}
+                  blockFutureJson={project.workspace.blockFutureJson}
+                  onApply={(payload) =>
+                    dispatch({
+                      type: 'applyBlockState',
+                      blocksJson: payload.blocksJson,
+                      blockPastJson: payload.blockPastJson,
+                      blockFutureJson: payload.blockFutureJson,
+                      source: payload.source,
+                    })
+                  }
+                />
                 <ParserPanel
                   bridge={bridge}
                   language={project.language}

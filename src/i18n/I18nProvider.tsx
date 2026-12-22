@@ -24,6 +24,7 @@ const LANG_STORAGE_KEY = 'syntaxia.studio.lang';
 const NUMERALS_STORAGE_KEY = 'syntaxia.studio.numerals';
 export const ADVANCED_STORAGE_KEY = 'syntaxia.studio.v2.advanced';
 export const WELCOME_STORAGE_KEY = 'syntaxia.studio.v2.welcome';
+export const SOUND_STORAGE_KEY = 'syntaxia.studio.v2.sound';
 
 interface I18nContextValue {
   lang: UiLanguage;
@@ -41,6 +42,8 @@ interface I18nContextValue {
   welcomeSeen: boolean;
   completeWelcome: () => void;
   reopenWelcome: () => void;
+  soundEnabled: boolean;
+  setSoundEnabled: (enabled: boolean) => void;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -107,6 +110,9 @@ export function I18nProvider({
   );
   const [welcomeSeen, setWelcomeSeenState] = useState<boolean>(() =>
     readStoredFlag(WELCOME_STORAGE_KEY),
+  );
+  const [soundEnabled, setSoundState] = useState<boolean>(() =>
+    readStoredFlag(SOUND_STORAGE_KEY),
   );
 
   const persianDigits = numeralsOverride ?? lang === 'fa';
@@ -179,6 +185,11 @@ export function I18nProvider({
     writeStoredFlag(WELCOME_STORAGE_KEY, false);
   }, []);
 
+  const setSoundEnabled = useCallback((enabled: boolean) => {
+    setSoundState(enabled);
+    writeStoredFlag(SOUND_STORAGE_KEY, enabled);
+  }, []);
+
   const t = useCallback(
     (key: MessageKey, params?: Record<string, string | number>) => {
       const template = dictionaries[lang][key];
@@ -212,6 +223,8 @@ export function I18nProvider({
       welcomeSeen,
       completeWelcome,
       reopenWelcome,
+      soundEnabled,
+      setSoundEnabled,
     }),
     [
       lang,
@@ -227,6 +240,8 @@ export function I18nProvider({
       welcomeSeen,
       completeWelcome,
       reopenWelcome,
+      soundEnabled,
+      setSoundEnabled,
     ],
   );
 

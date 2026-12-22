@@ -191,6 +191,9 @@ export interface WorkspaceState {
   playgroundCode: string;
   playgroundOutput: string[];
   rtlCode: boolean;
+  blocksJson?: string;
+  blockPastJson?: string;
+  blockFutureJson?: string;
 }
 
 export interface ProjectFile {

@@ -113,6 +113,11 @@ function findShapeProblem(value: unknown): string | null {
     if (ws.rtlCode !== undefined && typeof ws.rtlCode !== 'boolean') {
       return 'workspace.rtlCode';
     }
+    for (const key of ['blocksJson', 'blockPastJson', 'blockFutureJson'] as const) {
+      if (ws[key] !== undefined && typeof ws[key] !== 'string') {
+        return `workspace.${key}`;
+      }
+    }
   }
   return null;
 }
@@ -240,6 +245,15 @@ function normalizeProject(value: ProjectFile): ProjectFile {
       playgroundCode: value.workspace?.playgroundCode ?? '',
       playgroundOutput: value.workspace?.playgroundOutput ?? [],
       rtlCode: value.workspace?.rtlCode ?? false,
+      ...(typeof value.workspace?.blocksJson === 'string'
+        ? { blocksJson: value.workspace.blocksJson }
+        : {}),
+      ...(typeof value.workspace?.blockPastJson === 'string'
+        ? { blockPastJson: value.workspace.blockPastJson }
+        : {}),
+      ...(typeof value.workspace?.blockFutureJson === 'string'
+        ? { blockFutureJson: value.workspace.blockFutureJson }
+        : {}),
     },
   };
 }

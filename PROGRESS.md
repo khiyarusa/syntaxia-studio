@@ -2524,3 +2524,66 @@ snapshot:
   added if Windows tablet input becomes a requirement.
 - Usability sessions with real participants are owner-run evidence; the script
   and automation stand in for CI.
+
+## Stage 22 · Scratch-True Block Feel — ✅ Complete (2026-12-22)
+
+### What shipped
+- **Block Workshop** (`src/blocks.ts`, `src/components/BlockStudio.tsx`): a
+  visual block canvas that generates real code for the current language
+  (indentation or braces, Persian/English keywords, strict-language `: any`
+  defaults) and syncs it into *Try it* / *Check your code*. Workspace stores
+  `blocksJson`, `blockPastJson`, `blockFutureJson` (optional fields; Rust IR
+  + TS mirror, old projects unchanged).
+- **Magnetic snapping & gentle invalid drops**: HTML5 drag with before/after
+  snap lines and container tint highlights; invalid drops (self, descendant,
+  non-container) bounce the block softly with a plain-language live hint;
+  root drop zone for moving blocks back out.
+- **Undo/redo everywhere, survives reload**: visible *Block undo* / *Block
+  redo* buttons + Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y while focus is in
+  the workshop; last 40 block edits saved with the project and restored after
+  reload. Global Undo/Redo also covers block edits through the reducer.
+- **Search & favorites**: plain-language synonyms in EN + FA (e.g. show/say/
+  بگو/چاپ, remember/variable/به خاطر بسپار, repeat/loop/تکرار), recent blocks
+  and favorites persisted locally.
+- **Block editing tools**: duplicate, delete, per-block comment/note,
+  multi-select checkboxes + selection bar + multi-drag, *Tidy up* auto-arrange
+  (setup → actions → control flow), nested *Add inside* + *Otherwise* branch
+  for if blocks.
+- **Keyboard-only path**: focusable cards, Space select, Alt+↑/↓ reorder,
+  Alt+→ move inside previous container, Alt+← move out, Alt+Delete delete,
+  labelled action buttons and in-app keyboard hint.
+- **Optional soft sounds + motion-safety**: Settings → *Gentle sounds* toggle
+  (default off), WebAudio chime on snap/undo/tidy, and CSS-only subtle
+  snap/bounce animations disabled under `prefers-reduced-motion`.
+- **Docs & bilingual copy**: `docs/block-studio.md`, all new EN/FA strings;
+  Playwright Stage 22 EN + FA RTL/axe flows.
+
+### Tests / evidence
+- New Vitest `src/blocks.test.ts` (5 tests: serialization parse/run for
+  Salam + Core, safe JSON/history parsing, nested add/update/duplicate/delete,
+  drop validation incl. self/descendant/non-container, keyboard moves/tidy).
+- New Vitest `src/blocksUi.test.tsx` (3 UI tests: add/run/search synonyms/
+  favorites/recents, edit/duplicate/comment/delete + undo/redo after reload,
+  keyboard reorder + invalid bounce + drag/drop + tidy + sound setting).
+- Targeted App.test regression suites green; Playwright Stage 22 (2 flows,
+  EN + FA RTL, axe) green locally; full Vitest 298 tests + CI.
+
+### Skills checked
+- **cute-ux / accessibility-checker:** big tactile blocks, snap highlights,
+  bounce animation, focus rings, labelled controls, live announcements; axe
+  `aria-selected` violation found and fixed; reduced-motion respected.
+- **architecture-guardian / codegen-parity:** block state is additive
+  workspace IR; Rust and TS project shapes mirror; generated code flows
+  through the existing parser/interpreter so all backends stay single-source.
+- **i18n-rtl-checker:** all block strings EN+FA; logical CSS properties;
+  Persian workshop verified in RTL; Latin expression inputs use `dir="ltr"`.
+- **bug-hunter / test-engineer / performance:** invalid drops never mutate
+  data; history capped at 40; JSON parsing rejects malformed state; pure
+  O(n) tree operations and no layout measurement during drag; 60fps target
+  covered by CSS-only highlights + existing 5,000-block budgets.
+
+### Known limits
+- Drag-and-drop uses desktop HTML5 DnD (touch drag not added; keyboard and
+  action buttons are fully functional alternatives).
+- Very large block trees (500+) render all cards in the DOM; virtualization
+  is deferred until profiling shows it is needed on Windows hardware.

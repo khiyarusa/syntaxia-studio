@@ -1334,3 +1334,80 @@ test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
     await expectNoAxeViolations(page);
   });
 });
+
+
+test.describe('Stage 22 Scratch-true block feel', () => {
+  test('builds, edits, tidies, undoes, saves and finds blocks with synonyms', async ({ page }) => {
+    await startWithSalam(page);
+    await expect(page.getByRole('heading', { name: 'Block workshop' })).toBeVisible();
+    await expect(page.getByText(/No blocks yet/)).toBeVisible();
+
+    const addBlock = async (label: string) => {
+      await page.locator('.blocks-add .block-palette-button').filter({ hasText: label }).first().click();
+    };
+
+    await addBlock('Show something');
+    await expect(page.getByLabel('Program source')).toHaveValue('چاپ("Hello")\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('Hello');
+
+    // Edit a block field; code updates live.
+    await page.locator('.block-card--print').getByLabel('Value').fill('"Salam"');
+    await expect(page.getByLabel('Program source')).toHaveValue('چاپ("Salam")\n');
+    await addBlock('Remember a value');
+    await expect(page.getByLabel('Program source')).toHaveValue(/چاپ\("Salam"\)[\s\S]*بگذار x = 1/);
+
+    // Tidy up puts setup blocks first.
+    await page.getByRole('button', { name: /Tidy up/ }).click();
+    await expect(page.getByLabel('Program source')).toHaveValue(/^بگذار x = 1\nچاپ\("Salam"\)/);
+
+    // Search with plain Persian synonyms.
+    await page.getByLabel('Find a block').fill('یادداشت');
+    await expect(page.locator('.blocks-add .block-palette-button').filter({ hasText: 'Write a note' })).toBeVisible();
+    await page.getByLabel('Find a block').fill('');
+
+    // Favorite a block and see the favorites section.
+    await page.getByRole('button', { name: 'Add Write a note to favorites' }).click();
+    await expect(page.getByRole('heading', { name: 'Favorites' })).toBeVisible();
+
+    // Reload: blocks + undo history survive autosave.
+    await expect(page.locator('.save-status')).toContainText(/Saved/);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
+    await expect(page.getByLabel('Program source')).toHaveValue(/^بگذار x = 1\nچاپ\("Salam"\)/);
+    await expect(page.locator('.block-canvas .block-card')).toHaveCount(2);
+    const undoBlock = page.getByRole('button', { name: 'Block undo' });
+    await expect(undoBlock).toBeEnabled();
+    await undoBlock.click();
+    await expect(page.getByLabel('Program source')).toHaveValue(/^چاپ\("Salam"\)\nبگذار/);
+
+    // Keyboard-only move and invalid-drop gentle hint.
+    const printCard = page.locator('.block-card--print');
+    await printCard.focus();
+    await page.keyboard.press('Alt+ArrowUp');
+    await expect(page.getByLabel('Program source')).toHaveValue(/^چاپ\("Salam"\)\nبگذار/);
+    await printCard.focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+    await expect(printCard).toHaveClass(/is-bounced/);
+    await expect(page.locator('.block-studio [role="status"]')).toContainText(/cannot go there/i);
+    await expectNoAxeViolations(page);
+  });
+
+  test('Persian block workshop is translated, RTL-mirrored and accessible', async ({ page }) => {
+    await startWithSalam(page);
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'کارگاه بلاک‌ها' })).toBeVisible();
+    await expect(page.getByLabel('پیدا کردن بلاک')).toBeVisible();
+    await page
+      .locator('.blocks-add .block-palette-button')
+      .filter({ hasText: 'نشان دادن چیزی' })
+      .first()
+      .click();
+    await expect(page.getByLabel('کد برنامه')).toHaveValue('چاپ("Hello")\n');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
+  });
+});
