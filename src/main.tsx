@@ -17,8 +17,10 @@ import './styles/app.css';
 import { App } from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import { initTheme } from './design/theme';
+import { initHighContrast } from './design/contrastMode';
 
 initTheme();
+initHighContrast();
 
 const container = document.getElementById('root');
 if (!container) {

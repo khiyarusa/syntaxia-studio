@@ -30,6 +30,25 @@ describe('i18n dictionaries', () => {
       ).toBe(true);
     }
   });
+
+
+  it('has no untranslated English duplicates and keeps placeholders aligned', () => {
+    const allowSame = new Set(['taglinePlaceholderEn', 'taglinePlaceholderFa', 'codeWordsFa', 'langEn', 'tab_en']);
+    for (const key of Object.keys(dictionaries.en) as Array<keyof typeof dictionaries.en>) {
+      if (!allowSame.has(key)) {
+        expect(dictionaries.fa[key], `${key} should be translated`).not.toBe(
+          dictionaries.en[key],
+        );
+      }
+      const enSlots = [...dictionaries.en[key].matchAll(/\{(\w+)\}/g)]
+        .map((match) => match[1])
+        .sort();
+      const faSlots = [...dictionaries.fa[key].matchAll(/\{(\w+)\}/g)]
+        .map((match) => match[1])
+        .sort();
+      expect(faSlots, `placeholder parity for ${key}`).toEqual(enSlots);
+    }
+  });
 });
 
 describe('localization formatting', () => {

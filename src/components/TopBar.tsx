@@ -72,6 +72,7 @@ export function TopBar({
               onClick={onUndo}
               disabled={!canUndo}
               aria-label={t('undo')}
+              aria-keyshortcuts="Control+Z Meta+Z"
               title={t('tip_undo')}
             >
               <UndoGlyph />
@@ -83,6 +84,7 @@ export function TopBar({
               onClick={onRedo}
               disabled={!canRedo}
               aria-label={t('redo')}
+              aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
               title={t('tip_redo')}
             >
               <RedoGlyph />
@@ -159,6 +161,7 @@ export function TopBar({
             className="icon-button icon-button--top"
             onClick={onOpenShortcuts}
             aria-label={t('shortcutsButton')}
+            aria-keyshortcuts="?"
             title={t('tip_shortcuts')}
           >
             <HelpIcon size={18} />

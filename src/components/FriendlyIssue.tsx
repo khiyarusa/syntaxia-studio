@@ -13,11 +13,11 @@ export function FriendlyUserError({ error }: { error: UserError }) {
   return (
     <div className="friendly-user-error">
       <p className="friendly-issue__title">{entry.title[lang]}</p>
-      <p className="friendly-issue__message">{message}</p>
+      <p className="friendly-issue__message" dir="auto">{message}</p>
       <details className="friendly-issue__details friendly-issue__five">
         <summary>{t('errorEli5')}</summary>
         <p>{entry.eli5[lang]}</p>
-        <p className="friendly-issue__what">
+        <p className="friendly-issue__what" dir="auto">
           <strong>{t('errorWhatToDo')}</strong> {entry.fix[lang]}
         </p>
       </details>

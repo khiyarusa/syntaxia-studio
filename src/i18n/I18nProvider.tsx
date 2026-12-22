@@ -10,6 +10,11 @@ import {
 import { dictionaries, type MessageKey } from './translations';
 import { dirFor, formatNumber, type UiLanguage } from './format';
 import {
+  applyHighContrast,
+  readHighContrast,
+  saveHighContrast,
+} from '../design/contrastMode';
+import {
   applyTheme,
   isThemePreference,
   readThemePreference,
@@ -44,6 +49,8 @@ interface I18nContextValue {
   reopenWelcome: () => void;
   soundEnabled: boolean;
   setSoundEnabled: (enabled: boolean) => void;
+  highContrast: boolean;
+  setHighContrast: (enabled: boolean) => void;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -114,6 +121,7 @@ export function I18nProvider({
   const [soundEnabled, setSoundState] = useState<boolean>(() =>
     readStoredFlag(SOUND_STORAGE_KEY),
   );
+  const [highContrast, setHighContrastState] = useState<boolean>(() => readHighContrast());
 
   const persianDigits = numeralsOverride ?? lang === 'fa';
 
@@ -145,6 +153,11 @@ export function I18nProvider({
     media.addEventListener?.('change', onChange);
     return () => media.removeEventListener?.('change', onChange);
   }, [theme]);
+
+  useEffect(() => {
+    applyHighContrast(highContrast);
+    saveHighContrast(highContrast);
+  }, [highContrast]);
 
   useEffect(() => {
     try {
@@ -190,6 +203,10 @@ export function I18nProvider({
     writeStoredFlag(SOUND_STORAGE_KEY, enabled);
   }, []);
 
+  const setHighContrast = useCallback((enabled: boolean) => {
+    setHighContrastState(enabled);
+  }, []);
+
   const t = useCallback(
     (key: MessageKey, params?: Record<string, string | number>) => {
       const template = dictionaries[lang][key];
@@ -225,6 +242,8 @@ export function I18nProvider({
       reopenWelcome,
       soundEnabled,
       setSoundEnabled,
+      highContrast,
+      setHighContrast,
     }),
     [
       lang,
@@ -242,6 +261,8 @@ export function I18nProvider({
       reopenWelcome,
       soundEnabled,
       setSoundEnabled,
+      highContrast,
+      setHighContrast,
     ],
   );
 

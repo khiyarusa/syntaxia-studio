@@ -1891,3 +1891,115 @@ test.describe('Stage 27 tutorials, quests & examples gallery', () => {
     await expectNoAxeViolations(page);
   });
 });
+
+test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
+  test('high contrast mode, keyboard focus, shortcuts dialog and screen-reader live regions', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+
+    // Keyboard: first Tab after a fresh load reaches the skip link with a visible focus ring.
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await page.keyboard.press('Tab');
+    const activeClass = await page.evaluate(() => document.activeElement?.className ?? '');
+    expect(activeClass).toContain('skip-link');
+    const outlineWidth = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el ? getComputedStyle(el).outlineWidth : '';
+    });
+    expect(parseFloat(outlineWidth)).toBeGreaterThanOrEqual(3);
+
+    // Shortcuts dialog documents arrow-key block editing and closes with Escape.
+    await page.keyboard.press('?');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByText('Move the focused block up or down')).toBeVisible();
+    await expect(page.getByText('Delete selected blocks')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+
+    // Screen-reader regions: block canvas is labelled, run output is a live status.
+    const canvas = page.getByRole('region', { name: /Block canvas/i });
+    await expect(canvas).toHaveAttribute('aria-describedby', 'blocks-keyboard-hint');
+    await page.locator('.block-palette-button').filter({ hasText: 'Show something' }).click();
+    await expect(page.locator('.block-studio [role="status"]').first()).not.toBeEmpty();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    const output = page.getByLabel('Program output');
+    await expect(output).toHaveAttribute('role', 'status');
+    await expect(output).toHaveAttribute('aria-live', 'polite');
+    await expect(output).toHaveAttribute('aria-atomic', 'true');
+    await expect(page.getByText(/Program finished with 1 output line/)).toBeAttached();
+
+    // Error cards are labelled groups with dir=auto mixed text and hidden code.
+    const editor = page.getByLabel('Program source');
+    await editor.fill('چاپ(assert(1 > 2, "too small"))\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    const card = page.getByRole('group', { name: 'The program stopped on purpose' });
+    await expect(card).toBeVisible();
+    await expect(card.locator('.human-error__message')).toHaveAttribute('dir', 'auto');
+    await expect(card.locator('.diagnostic__code')).toBeHidden();
+
+    // High contrast mode toggles, changes palette tokens and persists.
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Display settings' });
+    await expect(settings.getByText(/High contrast/i).first()).toBeVisible();
+    await settings.getByRole('checkbox', { name: /High contrast/i }).check();
+    await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+    const highBg = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim(),
+    );
+    expect(highBg.toLowerCase()).toBe('#ffffff');
+    await expectNoAxeViolations(page);
+    await settings.getByRole('button', { name: 'Done' }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expectNoAxeViolations(page);
+  });
+
+  test('200% text scaling, Persian mixed direction and localized digits hold in dialogs', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    const overflow = async () =>
+      page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await page.getByRole('button', { name: 'Quests', exact: true }).click();
+    const learn = page.getByRole('dialog', { name: 'Learn by doing' });
+    await expect(learn).toBeVisible();
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
+    await learn.getByRole('tab', { name: 'Examples' }).click();
+    await expect(learn.locator('.learn-card').first()).toBeVisible();
+    await learn.getByRole('button', { name: 'Done' }).click();
+
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '';
+    });
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    const faEditor = page.getByLabel('کد برنامه');
+    await faEditor.fill('چاپ(assert(1 > 2, "پیام"))\n');
+    await page.getByRole('button', { name: /اجرای برنامه/ }).click();
+    const faCard = page.locator('.playground-card .human-error').first();
+    await expect(faCard.locator('.human-error__message')).toHaveAttribute('dir', 'auto');
+    await expect(faCard.locator('.error-snippet')).toHaveAttribute('dir', 'ltr');
+    await page.getByRole('button', { name: 'مأموریت‌ها', exact: true }).click();
+    const faLearn = page.getByRole('dialog', { name: 'یادگیری با ساختن' });
+    await expect(faLearn.getByText(/[۰-۹]+ از [۰-۹]+ مأموریت/)).toBeVisible();
+    await expect(faLearn.getByText(/دقیقه/).first()).toBeVisible();
+    await expect(faLearn.getByRole('button', { name: 'پاک کردن پیشرفت' })).toHaveCount(0);
+    await expectNoAxeViolations(page);
+    await faLearn.getByRole('button', { name: 'تمام' }).click();
+    await page.getByRole('button', { name: 'تنظیمات نمایش' }).click();
+    const faSettings = page.getByRole('dialog');
+    await expect(faSettings.getByText(/کنتراست بالا/).first()).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});

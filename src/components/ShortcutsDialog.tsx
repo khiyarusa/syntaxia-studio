@@ -14,6 +14,10 @@ export function ShortcutsDialog({ onClose }: ShortcutsDialogProps) {
     { label: t('shortcutRedo'), keys: [['Ctrl', '⌘'], ['Shift'], ['Z']] },
     { label: t('shortcutSave'), keys: [['Ctrl', '⌘'], ['S']] },
     { label: t('shortcutRun'), keys: [['Ctrl', '⌘'], ['Enter']] },
+    { label: t('shortcutBlockMove'), keys: [['Alt'], ['↑', '↓']] },
+    { label: t('shortcutBlockNest'), keys: [['Alt'], ['←', '→']] },
+    { label: t('shortcutBlockDelete'), keys: [['Ctrl', '⌘'], ['Delete']] },
+    { label: t('shortcutBlockSelect'), keys: [['Space']] },
     { label: t('shortcutHelp'), keys: [['?']] },
     { label: t('shortcutClose'), keys: [['Esc']] },
   ];

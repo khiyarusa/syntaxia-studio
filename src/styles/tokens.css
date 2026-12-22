@@ -127,3 +127,52 @@
   --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 22px 60px rgba(0, 0, 0, 0.5);
 }
+
+/* Stage 28: high-contrast display mode (light + dark) */
+:root[data-contrast='high'] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-tint: #fff1b8;
+  --color-text: #000000;
+  --color-text-muted: #141414;
+  --color-border: #000000;
+  --color-accent: #3d2c00;
+  --color-accent-bg: #ffd84d;
+  --color-accent-bg-hover: #ffcf1a;
+  --color-accent-text: #000000;
+  --color-strong: #3d2c00;
+  --color-success: #004d1f;
+  --color-success-bg: #e2ffe7;
+  --color-danger: #8a0000;
+  --color-danger-bg: #ffe3e3;
+  --color-focus: #000000;
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  --shadow-warm: 0 0 0 2px #000000;
+  --shadow-soft: 0 0 0 1px #000000;
+  --shadow-float: 0 0 0 2px #000000;
+}
+
+:root[data-theme='dark'][data-contrast='high'] {
+  --color-bg: #000000;
+  --color-surface: #000000;
+  --color-surface-raised: #111111;
+  --color-tint: #332a00;
+  --color-text: #ffffff;
+  --color-text-muted: #f0f0f0;
+  --color-border: #ffffff;
+  --color-accent: #ffe066;
+  --color-accent-bg: #ffe066;
+  --color-accent-bg-hover: #fff0a3;
+  --color-accent-text: #000000;
+  --color-strong: #ffe066;
+  --color-success: #7dffa8;
+  --color-success-bg: #00260f;
+  --color-danger: #ff9b9b;
+  --color-danger-bg: #3d0000;
+  --color-focus: #ffff00;
+  --color-overlay: rgba(0, 0, 0, 0.85);
+  --shadow-warm: 0 0 0 2px #ffffff;
+  --shadow-soft: 0 0 0 1px #ffffff;
+  --shadow-float: 0 0 0 2px #ffffff;
+}

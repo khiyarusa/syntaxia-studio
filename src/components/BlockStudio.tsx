@@ -829,7 +829,7 @@ export function BlockStudio({
         </div>
       </div>
 
-      <p className="field-hint blocks-keyboard-hint">{t('blocksKeyboardHint')}</p>
+      <p className="field-hint blocks-keyboard-hint" id="blocks-keyboard-hint">{t('blocksKeyboardHint')}</p>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -837,6 +837,7 @@ export function BlockStudio({
       <div
         className="block-canvas"
         aria-label={t('blocksCanvasLabel')}
+        aria-describedby="blocks-keyboard-hint"
         role="region"
       >
         {blocks.length === 0 ? (

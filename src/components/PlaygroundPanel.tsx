@@ -267,6 +267,8 @@ export function PlaygroundPanel({
           onClick={handleRun}
           disabled={!source.trim() || running || typeChecking}
           title={t('tip_run')}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          aria-describedby="run-shortcut-hint"
         >
           <span aria-hidden="true">▶</span>
           {running ? t('running') : t('runButton')}
@@ -345,6 +347,15 @@ export function PlaygroundPanel({
             </div>
           )}
 
+          <p className="sr-only" role="status" aria-live="polite">
+            {result.ok
+              ? t('srRunDone', { count: formatNumber(displayedOutput.length) })
+              : t('srRunErrors', { count: formatNumber(result.diagnostics.length) })}
+          </p>
+          <p className="sr-only" id="run-shortcut-hint">
+            {t('shortcutRun')}: Ctrl+Enter
+          </p>
+
           <div className="playground-grid">
             <div className="playground-section">
               <h3>{t('outputTitle')}</h3>
@@ -352,6 +363,8 @@ export function PlaygroundPanel({
                 className={`playground-output ${displayedOutput.length === 0 ? 'is-empty' : ''}`}
                 aria-label={t('playgroundOutputAria')}
                 aria-live="polite"
+                aria-atomic="true"
+                role="status"
               >
                 {displayedOutput.length > 0
                   ? displayedOutput.join('\n')

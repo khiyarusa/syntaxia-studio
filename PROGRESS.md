@@ -2920,3 +2920,69 @@ snapshot:
   beyond the instructed snippets.
 - Example gallery entries are bundled starter-language mini programs (14);
   community languages remain in the separate Gallery dialog.
+
+## Stage 28 · Accessibility & Persian/English i18n Deep — ✅ Complete (2026-12-22)
+
+### What shipped
+- **High contrast mode:** Display settings switch toggles
+  `data-contrast="high"` on `<html>` (persisted in
+  `syntaxia.studio.v2.contrast`), with token overrides for light and dark
+  themes (pure black/white surfaces, stronger text/borders, bright focus ring,
+  2px card/button/input borders, 4px focus outline). New
+  `src/design/contrastMode.ts` + unit tests; applied before first render.
+- **Screen-reader labels & live regions:** diagnostic cards are labelled
+  `role="group"` regions with plain headlines, `dir="auto"` mixed text and
+  collapsed technical rows; run output has `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"` plus hidden run summary
+  announcements (`Program finished with N output line(s)` / errors); block
+  canvas is labelled and described by the keyboard hint; Block workshop live
+  status already announces snaps/invalid drops/undo; quest and learn panels
+  expose tabs, statuses, labels and progress.
+- **Keyboard & shortcuts:** `aria-keyshortcuts` on Undo/Redo, Run, Help; Run
+  button described by shortcut hint; Shortcuts dialog now documents block
+  editing shortcuts (Alt+↑/↓ move, Alt+←/→ nest, Ctrl/⌘+Delete delete, Space
+  select) in EN + FA alongside existing undo/redo/save/run/help/close.
+- **Text scaling & mixed direction:** 200% text scale + 360px checks extended
+  to Learn dialog/examples/preferences in EN and FA; `unicode-bidi: plaintext`
+  for messages/cards/banners; code snippets stay `dir="ltr"` while Persian
+  messages use `dir="auto"`; numbers/dates use locale helpers (Persian digits
+  in quest progress/counts, Jalali dates).
+- **i18n CI checks & review:** `src/i18n/i18n.test.ts` now asserts no
+  untranslated EN/FA duplicates (allowlist only intentional placeholders) and
+  exact `{placeholder}` parity for every one of 730+ keys. Added
+  `docs/i18n-review.md` (meaning review, numbers/dates, mixed direction,
+  Persian keywords in blocks) and `docs/accessibility.md` with the full
+  screen-reader checklist and recorded automated results.
+- **E2E coverage:** high-contrast toggle/persistence/axe, skip-link focus ring,
+  shortcuts dialog Escape, block canvas labels/live status, run output live
+  regions, labelled error card with collapsible code, 200% scaling in
+  Learn/Preferences, Persian RTL/digits/dir=auto and axe clean.
+
+### Tests / evidence
+- `npx vitest run` — **30 files, 347 tests passed** (new
+  `accessibilityUi.test.tsx` high contrast/error groups/shortcuts/live output,
+  `contrastMode.test.ts`, expanded i18n placeholder/untranslated checks).
+- `npx playwright test -g "Stage 28"` — **2 passed** (keyboard focus ring,
+  shortcuts, screen-reader live regions, high contrast + reload, 200% text in
+  EN/FA dialogs, Persian digits + mixed direction + axe).
+- `npm run typecheck`, `npm run lint`, `npm run build` — all passed.
+
+### Skills checked
+- **accessibility-checker:** landmarks/headings, labelled controls, focus
+  order/rings, live regions, reduced motion, high contrast, 200% text,
+  dialog focus traps, axe scans across EN/FA/dark/high-contrast.
+- **cute-ux / i18n-rtl-checker:** high-contrast palette remains white-gold
+  brand-adjacent and readable; logical properties/RTL preserved; Persian
+  review by meaning documented; placeholder parity enforced.
+- **bug-hunter / test-engineer:** storage failures handled safely, contrast
+  removed cleanly, run announcements only after results, no hydration/layout
+  break at 200%; QA fixtures and all previous tests still pass.
+- **security-auditor:** preference storage local-only, no network, no new
+  permissions; high contrast only changes CSS custom properties.
+
+### Known limits
+- Automated axe/DOM/live-region checks pass in CI, but a real Windows NVDA /
+  macOS VoiceOver manual session requires owner hardware and is tracked as
+  manual release evidence (no fabricated screen-reader pass claimed).
+- High contrast uses the existing semantic token surface; custom user theme
+  colors are not supported by design (fixed accessible palette).

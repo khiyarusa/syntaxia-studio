@@ -104,6 +104,8 @@ export function HumanErrorCard({
     <article
       className={`human-error human-error--${severity}`}
       data-code={diagnostic.code}
+      role="group"
+      aria-label={title}
     >
       <div className="human-error__head">
         <span className="human-error__icon" aria-hidden="true">
@@ -115,12 +117,12 @@ export function HumanErrorCard({
         )}
       </div>
 
-      <p className="human-error__message">{message}</p>
+      <p className="human-error__message" dir="auto">{message}</p>
       {cause && cause !== message && (
-        <p className="human-error__cause">{cause}</p>
+        <p className="human-error__cause" dir="auto">{cause}</p>
       )}
 
-      <div className="human-error__fix">
+      <div className="human-error__fix" dir="auto">
         <strong>{t('errorWhatToDo')}</strong>{' '}
         <span>{hint || fix}</span>
       </div>

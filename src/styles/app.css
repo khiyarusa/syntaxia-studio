@@ -6555,3 +6555,40 @@ body.embed-page {
   .learn-card,
   .quest-coach { transition: none; }
 }
+
+
+/* ---------- Stage 28: accessibility deep dive ---------- */
+
+:root[data-contrast='high'] .card,
+:root[data-contrast='high'] .btn,
+:root[data-contrast='high'] .icon-button,
+:root[data-contrast='high'] .text-input,
+:root[data-contrast='high'] .banner,
+:root[data-contrast='high'] .human-error,
+:root[data-contrast='high'] .quest-coach,
+:root[data-contrast='high'] .learn-card,
+:root[data-contrast='high'] .switch-row {
+  border-width: 2px;
+}
+
+:root[data-contrast='high'] :focus-visible {
+  outline-width: 4px;
+  outline-offset: var(--focus-offset);
+}
+
+.human-error__message,
+.human-error__cause,
+.human-error__fix,
+.friendly-issue__message,
+.friendly-issue__what,
+.banner__text,
+.learn-card p,
+.quest-coach__body p,
+.quest-hints {
+  unicode-bidi: plaintext;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-coach,
+  .learn-card { transition: none; }
+}

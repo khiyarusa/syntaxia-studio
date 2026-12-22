@@ -30,6 +30,8 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
     reopenWelcome,
     soundEnabled,
     setSoundEnabled,
+    highContrast,
+    setHighContrast,
   } = useI18n();
 
   return (
@@ -84,6 +86,25 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
         <span className="switch-row__text">
           <span className="switch-row__label">{t('numeralsLabel')}</span>
           <span className="field-hint">{t('numeralsHint')}</span>
+        </span>
+      </label>
+
+      <label className="switch-row" htmlFor="preference-high-contrast">
+        <span className="switch">
+          <input
+            id="preference-high-contrast"
+            type="checkbox"
+            checked={highContrast}
+            onChange={(event) => setHighContrast(event.target.checked)}
+            title={t('contrastHint')}
+          />
+          <span className="switch__track" aria-hidden="true">
+            <span className="switch__thumb" />
+          </span>
+        </span>
+        <span className="switch-row__text">
+          <span className="switch-row__label">{t('contrastLabel')}</span>
+          <span className="field-hint">{t('contrastHint')}</span>
         </span>
       </label>
 
