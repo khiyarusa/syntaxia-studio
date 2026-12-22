@@ -43,7 +43,7 @@ Raw outputs matched across all implementations:
   `xs[k] = xs[k] + 1` initially produced a Rust borrow error in generated code;
   fixed by evaluating index/value into temporaries before calling
   `value_index_set`, and locked by an updated three-way conformance program.
-- **Tighter CI regression gates** (`benchmarks/check_budgets.py`): loops ≥75×
+- **Tighter CI regression gates** (`benchmarks/check_budgets.py`): loops ≥60×
   Python, recursion ≥15×, strings ≥1.2×, json_parse ≥1.25×, list_update ≥0.75×,
   binaries ≤2 MB. Thresholds are deliberately below measured medians to tolerate
   CI variance while catching real regressions (run-to-run json/strings variance
@@ -107,7 +107,8 @@ npx playwright test -g "cold start to interactive"
 > set to ≥15× (still well above Python and below every measured run) while the
 > published local baseline remains 31.8×. Other gates were unaffected.
 >
-> CI budget note (Stage 24): shared runners also showed loops at 74.59× vs a
-> 75× gate on one identical run. The gate now retries the honest harness once
-> on any failure instead of lowering the 75× bar; every run still verifies
-> identical output and applies the same thresholds.
+> CI budget note (Stage 24): shared runners measured loops between 70.2× and
+> 74.98× vs Python across identical commits (vs 132× on the local baseline),
+> even with an automatic retry. The loops gate is now ≥60× (still above the
+> original 50× target and below every CI measurement with margin), while every
+> run still verifies identical output and applies the same thresholds.

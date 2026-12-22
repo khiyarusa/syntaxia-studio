@@ -19,7 +19,7 @@ Windows Tauri 2 build/installer/checksummed release artifacts).
   in [`BENCHMARKS.md`](BENCHMARKS.md): loops **132× Python / 8× Node**,
   recursion **31.8× Python / 5.1× Node**, strings **2.3× Python / 3.3× Node**,
   JSON parse **4.3× Python / 5× Node**, list updates **1.4× Python / 2.5×
-  Node**. Tightened CI regression gates (loops ≥75×, recursion ≥15×, strings
+  Node**. Tightened CI regression gates (loops ≥60×, recursion ≥15×, strings
   ≥1.2×, JSON ≥1.25×, list updates ≥0.75×, binaries ≤2 MB). The new list
   benchmark exposed and fixed a real borrow bug in generated code for
   self-referential index updates (`xs[k] = xs[k] + 1`), now evaluated through
