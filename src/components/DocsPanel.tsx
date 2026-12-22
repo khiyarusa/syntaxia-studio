@@ -147,7 +147,7 @@ export function DocsPanel({ bridge, language }: DocsPanelProps) {
   const isBrowser = bridge.mode === 'browser';
 
   return (
-    <section className="card docs-card" aria-labelledby="docs-title">
+    <section data-quest-target="docs" className="card docs-card" aria-labelledby="docs-title">
       <div className="card-heading docs-heading">
         <div>
           <h2 id="docs-title">{t('docsTitle')}</h2>

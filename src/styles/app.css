@@ -6303,3 +6303,255 @@ body.embed-page {
 .docs-function .docs-code {
   margin-top: var(--space-1);
 }
+
+/* ---------- Stage 27: quests, learning dialog and examples gallery ---------- */
+
+.learn-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 920px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.learn-dialog .dialog-heading h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.learn-dialog .dialog-intro {
+  margin: var(--space-half) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.learn-tabs {
+  display: flex;
+  gap: var(--space-half);
+  padding: var(--space-half);
+  border-radius: var(--radius-button);
+  border: 1px solid var(--color-border);
+  background: var(--color-tint);
+  width: fit-content;
+}
+
+.learn-panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.learn-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-2);
+  border-radius: var(--radius-block);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.learn-progress__text {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.learn-progress progress {
+  flex: 1 1 160px;
+  min-width: 120px;
+  accent-color: var(--gold-strong);
+}
+
+.learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-2);
+}
+
+.learn-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.learn-card.is-completed {
+  border-color: color-mix(in srgb, var(--color-success) 38%, var(--color-border));
+  background: color-mix(in srgb, var(--color-success-bg) 45%, var(--color-surface));
+}
+
+.learn-card.is-active {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-warm);
+}
+
+.learn-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.learn-card__head h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  flex: 1;
+}
+
+.learn-card__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-block);
+  background: var(--color-tint);
+  font-size: var(--text-lg);
+}
+
+.learn-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.learn-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.learn-card .btn {
+  align-self: flex-start;
+  margin-top: var(--space-half);
+}
+
+.learn-card__meta {
+  font-size: var(--text-xs) !important;
+  color: var(--color-accent) !important;
+  font-weight: 600;
+}
+
+.example-card .docs-code {
+  margin: 0;
+  max-height: 130px;
+}
+
+.quest-coach {
+  display: grid;
+  gap: var(--space-2);
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--color-border));
+  background:
+    radial-gradient(360px 180px at 100% 0%, color-mix(in srgb, var(--gold-bright) 18%, transparent), transparent 70%),
+    var(--color-surface);
+  box-shadow: var(--shadow-warm);
+}
+
+.quest-coach__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.quest-coach__head h2 {
+  margin: var(--space-half) 0 0;
+  font-size: var(--text-lg);
+}
+
+.quest-coach__body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.quest-coach__body h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.quest-coach__body p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.quest-coach__status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-block);
+  background: var(--color-tint);
+  color: var(--color-accent);
+  font-weight: 600;
+  width: fit-content;
+}
+
+.quest-coach__status.is-done {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.quest-hints {
+  display: grid;
+  gap: var(--space-half);
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-radius: var(--radius-block);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--color-border));
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.quest-coach__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.quest-coach__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.quest-done-banner {
+  border-color: color-mix(in srgb, var(--color-success) 38%, var(--color-border));
+}
+
+.is-quest-target {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+  box-shadow: var(--shadow-warm);
+  animation: questGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes questGlow {
+  0%,
+  100% { outline-color: var(--gold); }
+  50% { outline-color: var(--color-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-quest-target { animation: none; }
+  .learn-card,
+  .quest-coach { transition: none; }
+}

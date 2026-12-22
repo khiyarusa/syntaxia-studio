@@ -59,13 +59,22 @@ import { Confetti } from './components/Confetti';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { AboutDialog } from './components/AboutDialog';
+import { LearnDialog } from './components/LearnDialog';
+import { QuestCoach } from './components/QuestCoach';
+import {
+  findQuest,
+  loadQuestProgress,
+  saveQuestProgress,
+  type QuestProgress,
+} from './quests';
+import { type ExampleEntry } from './exampleGallery';
 import {
   LoadErrorView,
   LoadingView,
   RecoveryBanner,
   SaveErrorBanner,
 } from './components/Banners';
-import { AlertIcon, InfoIcon } from './components/Icons';
+import { AlertIcon, CheckIcon, InfoIcon } from './components/Icons';
 import { FriendlyUserError } from './components/FriendlyIssue';
 import { decodeSharePayload, readShareHash } from './share';
 import {
@@ -120,6 +129,13 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [showCopilot, setShowCopilot] = useState(false);
   const [shareNotice, setShareNotice] = useState(false);
   const [shareError, setShareError] = useState<UserError | null>(null);
+  const [showLearn, setShowLearn] = useState(false);
+  const [questProgress, setQuestProgress] = useState<QuestProgress>(() =>
+    loadQuestProgress(),
+  );
+  const [pendingQuestId, setPendingQuestId] = useState<string | null>(null);
+  const [questNoticeId, setQuestNoticeId] = useState<string | null>(null);
+  const [pendingExample, setPendingExample] = useState<ExampleEntry | null>(null);
 
   const editorHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const focusEditorOnRender = useRef(false);
@@ -140,6 +156,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
   useEffect(() => {
     saveFavoriteCategories(favorites);
   }, [favorites]);
+
+  useEffect(() => {
+    saveQuestProgress(questProgress);
+  }, [questProgress]);
 
   const runBoot = useCallback(async () => {
     const request = ++bootRequest.current;
@@ -365,6 +385,102 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
   const openAbout = useCallback(() => setShowAbout(true), []);
   const closeAbout = useCallback(() => setShowAbout(false), []);
+  const openLearn = useCallback(() => setShowLearn(true), []);
+  const closeLearn = useCallback(() => setShowLearn(false), []);
+
+  const startQuest = useCallback((questId: string) => {
+    setQuestProgress((current) => ({
+      ...current,
+      activeQuestId: questId,
+      stepIndex: 0,
+    }));
+    setShowLearn(false);
+  }, []);
+
+  const handleStartQuest = useCallback(
+    (quest: { id: string; templateId: string }) => {
+      if (project) {
+        startQuest(quest.id);
+      } else {
+        setPendingQuestId(quest.id);
+        setShowLearn(false);
+        void createFromTemplate(quest.templateId);
+      }
+    },
+    [project, startQuest, createFromTemplate],
+  );
+
+  const installExample = useCallback(
+    async (example: ExampleEntry) => {
+      setShowLearn(false);
+      setPendingExample(null);
+      try {
+        const created = await bridge.createProject(example.templateId);
+        dispatch({
+          type: 'load',
+          project: {
+            ...created,
+            workspace: { ...created.workspace, playgroundCode: example.source },
+          },
+        });
+        setRecoveryWarnings(null);
+        setCreateError(null);
+        setPendingImport(null);
+        setShowGuided(false);
+        setSelectedTemplateId(null);
+        setActiveCategory('all');
+        setPendingFocusRole(null);
+        setView('editor');
+        setTemplateNotice(example.title[lang]);
+        focusEditorOnRender.current = true;
+      } catch (error) {
+        setCreateError(normalizeUserError(error));
+        setShowLearn(false);
+        setView('welcome');
+      }
+    },
+    [bridge, lang],
+  );
+
+  const handleOpenExample = useCallback(
+    (example: ExampleEntry) => {
+      if (project) {
+        setShowLearn(false);
+        setPendingExample(example);
+      } else {
+        void installExample(example);
+      }
+    },
+    [project, installExample],
+  );
+
+  const resetQuestProgress = useCallback(() => {
+    setQuestProgress({ completed: [], activeQuestId: null, stepIndex: 0 });
+  }, []);
+
+  const handleQuestFinish = useCallback(() => {
+    const activeId = questProgress.activeQuestId;
+    if (!activeId) return;
+    setQuestProgress((current) => ({
+      completed: [...new Set([...current.completed, activeId])],
+      activeQuestId: null,
+      stepIndex: 0,
+    }));
+    setQuestNoticeId(activeId);
+    setCelebrating(true);
+  }, [questProgress.activeQuestId]);
+
+  const handleQuestSkip = useCallback(() => {
+    setQuestProgress((current) => ({
+      ...current,
+      activeQuestId: null,
+      stepIndex: 0,
+    }));
+  }, []);
+
+  const handleQuestStep = useCallback((index: number) => {
+    setQuestProgress((current) => ({ ...current, stepIndex: index }));
+  }, []);
   const openShare = useCallback(() => setShowShare(true), []);
   const closeShare = useCallback(() => setShowShare(false), []);
   const openGallery = useCallback(() => setShowGallery(true), []);
@@ -408,7 +524,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingTemplateId || pendingImport || pendingGallery || showSettings || showShortcuts || showAbout || showShare || showGallery || showCopilot) return;
+      if (pendingTemplateId || pendingImport || pendingGallery || showSettings || showShortcuts || showAbout || showLearn || pendingExample || showShare || showGallery || showCopilot) return;
       const target = event.target as HTMLElement | null;
       const isTyping =
         target !== null &&
@@ -459,9 +575,22 @@ export function App({ bridge: injectedBridge }: AppProps) {
     showCopilot,
     pendingGallery,
     showAbout,
+    showLearn,
+    pendingExample,
     retrySave,
   ]);
 
+  useEffect(() => {
+    if (pendingQuestId && view === 'editor' && project) {
+      startQuest(pendingQuestId);
+      setPendingQuestId(null);
+    }
+  }, [pendingQuestId, view, project, startQuest]);
+
+  const activeQuest = questProgress.activeQuestId
+    ? findQuest(questProgress.activeQuestId) ?? null
+    : null;
+  const questNotice = questNoticeId ? findQuest(questNoticeId) ?? null : null;
   const pendingTemplate =
     templates.find((template) => template.id === pendingTemplateId) ?? null;
   const isEditor = bootState === 'ready' && view === 'editor' && project !== null;
@@ -484,6 +613,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
         onOpenSettings={openSettings}
         onOpenShortcuts={openShortcuts}
         onOpenAbout={openAbout}
+        onOpenLearn={openLearn}
         onOpenGallery={openGallery}
         onOpenCopilot={openCopilot}
       />
@@ -537,6 +667,13 @@ export function App({ bridge: injectedBridge }: AppProps) {
                     }}
                   >
                     {t('guidedOpenButton')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-big"
+                    onClick={openLearn}
+                  >
+                    {t('exploreQuests')}
                   </button>
                 </div>
                 {bridge.mode === 'browser' && (
@@ -712,6 +849,38 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 </button>
               </div>
             </div>
+
+            {questNotice && (
+              <div className="banner banner--recovery quest-done-banner" role="status">
+                <span className="banner__icon" aria-hidden="true">
+                  <CheckIcon size={18} />
+                </span>
+                <div className="banner__body">
+                  <p className="banner__title">
+                    {t('questFinishedTitle', { name: questNotice.title[lang] })}
+                  </p>
+                  <p className="banner__text">{t('questFinishedBody')}</p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => setQuestNoticeId(null)}
+                >
+                  {t('shareErrorDismiss')}
+                </button>
+              </div>
+            )}
+
+            {activeQuest && project && (
+              <QuestCoach
+                quest={activeQuest}
+                stepIndex={questProgress.stepIndex}
+                project={project}
+                onStepChange={handleQuestStep}
+                onSkip={handleQuestSkip}
+                onFinish={handleQuestFinish}
+              />
+            )}
 
             {diagnostics.length > 0 && (
               <div className="live-warnings" role="status" aria-live="polite">
@@ -963,6 +1132,26 @@ export function App({ bridge: injectedBridge }: AppProps) {
           confirmLabel={t('replaceConfirm', { name: pendingGallery.language.name })}
           onCancel={() => setPendingGallery(null)}
           onConfirm={() => installGalleryEntry(pendingGallery)}
+        />
+      )}
+      {pendingExample && (
+        <ConfirmDialog
+          title={t('replaceTitle', { name: pendingExample.title[lang] })}
+          body={t('templateReplaceBody')}
+          cancelLabel={t('replaceCancel')}
+          confirmLabel={t('replaceConfirm', { name: pendingExample.title[lang] })}
+          onCancel={() => setPendingExample(null)}
+          onConfirm={() => void installExample(pendingExample)}
+        />
+      )}
+      {showLearn && (
+        <LearnDialog
+          bridge={bridge}
+          progress={questProgress}
+          onClose={closeLearn}
+          onStartQuest={handleStartQuest}
+          onOpenExample={handleOpenExample}
+          onResetProgress={resetQuestProgress}
         />
       )}
       {showGallery && (

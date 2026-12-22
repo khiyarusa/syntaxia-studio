@@ -75,6 +75,7 @@ export function IdentityEditor({
 
   return (
     <form
+      data-quest-target="identity"
       className="card identity-card"
       onSubmit={(event) => event.preventDefault()}
       noValidate

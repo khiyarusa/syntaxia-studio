@@ -56,7 +56,7 @@ export function ParserPanel({
   const hasSource = source.trim().length > 0;
 
   return (
-    <section className="card parser-card" aria-labelledby="parser-title">
+    <section data-quest-target="source" className="card parser-card" aria-labelledby="parser-title">
       <div className="card-heading parser-heading">
         <div>
           <h2 id="parser-title">{t('parserTitle')}</h2>

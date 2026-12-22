@@ -786,6 +786,7 @@ export function BlockStudio({
   return (
     <section
       ref={sectionRef}
+      data-quest-target="blocks"
       className="card block-studio"
       aria-labelledby="blocks-title"
       onKeyDown={handleSectionKeyDown}

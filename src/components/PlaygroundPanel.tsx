@@ -255,7 +255,7 @@ export function PlaygroundPanel({
     ) : null;
 
   return (
-    <section id="try-it" className="card playground-card" aria-labelledby="playground-title">
+    <section id="try-it" data-quest-target="playground" className="card playground-card" aria-labelledby="playground-title">
       <div className="card-heading playground-heading">
         <div>
           <h2 id="playground-title">{t('playgroundTitle')}</h2>

@@ -1797,3 +1797,97 @@ test.describe('Stage 26 language completeness & standard library', () => {
     ).toBeChecked();
   });
 });
+
+test.describe('Stage 27 tutorials, quests & examples gallery', () => {
+  test('completes a quest with real block checks, hints, celebration and saved progress', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    await page.getByRole('button', { name: 'Quests', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Learn by doing' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('0 of 12 quests done')).toBeVisible();
+    await expect(dialog.locator('.learn-card').filter({ hasText: 'First words' }).first()).toBeVisible();
+
+    await dialog
+      .locator('.learn-card')
+      .filter({ hasText: 'First words' })
+      .getByRole('button', { name: 'Start quest' })
+      .click();
+    await expect(dialog).toBeHidden();
+    const coach = page.locator('.quest-coach');
+    await expect(coach.getByRole('heading', { name: /First words/ })).toBeVisible();
+    await expect(coach.getByText('Step 1 of 2')).toBeVisible();
+    await expect(page.locator('.block-studio.is-quest-target')).toBeVisible();
+
+    await coach.getByRole('button', { name: /I am stuck/i }).click();
+    await expect(coach.getByText(/Block workshop card/)).toBeVisible();
+    await coach.getByRole('button', { name: /Another hint/i }).click();
+    await expect(coach.locator('.quest-hints li')).toHaveCount(2);
+
+    const blockStudio = page.locator('.block-studio');
+    await blockStudio.locator('.block-palette-button').filter({ hasText: 'Show something' }).click();
+    await expect(coach.getByText('Looks good! You did it.')).toBeVisible();
+    await expectNoAxeViolations(page);
+    await coach.getByRole('button', { name: 'Next step' }).click();
+    await expect(coach.getByText('Step 2 of 2')).toBeVisible();
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('Hello');
+    await expect(coach.getByText('Looks good! You did it.')).toBeVisible();
+    await coach.getByRole('button', { name: 'Finish quest' }).click();
+    await expect(page.getByText(/You finished “First words”!/)).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+
+    // Progress is saved locally and survives reload without an account.
+    const saved = await page.evaluate(() =>
+      window.localStorage.getItem('syntaxia.studio.quests.v1'),
+    );
+    expect(saved).toContain('first-words');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
+    await page.getByRole('button', { name: 'Quests', exact: true }).click();
+    const reloaded = page.getByRole('dialog', { name: 'Learn by doing' });
+    await expect(reloaded.getByText('1 of 12 quests done')).toBeVisible();
+    await expect(
+      reloaded.locator('.learn-card').filter({ hasText: 'First words' }).getByText('Done', { exact: true }),
+    ).toBeVisible();
+    await reloaded.getByRole('button', { name: 'Done' }).click();
+  });
+
+  test('runs an example and opens it to remix; Persian learn dialog is RTL and accessible', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    await page.getByRole('button', { name: 'Quests', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Learn by doing' });
+    await dialog.getByRole('tab', { name: 'Examples' }).click();
+    const example = dialog.locator('.learn-card').filter({ hasText: 'Pixel greeting' });
+    await example.getByRole('button', { name: 'Run example' }).click();
+    await expect(example.locator('.docs-output pre')).toHaveText('Hello, game!');
+    await example.getByRole('button', { name: 'Open & remix' }).click();
+    const confirm = page.getByRole('dialog');
+    await expect(confirm).toContainText(/replaces your current language/i);
+    await confirm.getByRole('button', { name: /Replace with Pixel greeting/ }).click();
+    await expect(page.getByLabel('Language name')).toHaveValue('Pixel');
+    await expect(page.getByLabel('Program source')).toHaveValue('draw("Hello, game!")\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('Hello, game!');
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await page.getByRole('button', { name: 'مأموریت‌ها', exact: true }).click();
+    const faDialog = page.getByRole('dialog', { name: 'یادگیری با ساختن' });
+    await expect(faDialog).toBeVisible();
+    await expect(faDialog.getByRole('tab', { name: 'مأموریت‌ها' })).toBeVisible();
+    await expect(
+      faDialog.locator('.learn-card').filter({ hasText: 'اولین حرف‌ها' }).first(),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
+    await faDialog.getByRole('tab', { name: 'نمونه‌ها' }).click();
+    await expect(faDialog.locator('.learn-card').filter({ hasText: 'سلام پیکسلی' })).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});

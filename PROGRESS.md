@@ -2855,3 +2855,68 @@ snapshot:
   recovering from runtime errors (try/catch) remains future work.
 - In-app helper examples show snippets rather than one-click run cards; the
   cookbook tab still provides runnable examples for core packs.
+
+## Stage 27 · Tutorials, Quests & Examples Gallery — ✅ Complete (2026-12-22)
+
+### What shipped
+- **13 interactive quests (3–7 min)** in `src/quests.ts`, all bilingual EN/FA:
+  First words, Remember a value, Choose a path, Repeat it, Make a helper,
+  Leave a note, Check it!, Lists of things, Tidy up, Text tricks, Lucky roll,
+  Mini story and the guided note flow. Every quest has 2–3 small steps,
+  “Explain” instructions, at least **two graduated hints** per step, and a
+  plain-language summary.
+- **Live check of real blocks/code:** `evaluateQuestCheck` inspects the actual
+  workspace blocks JSON (counts, nested children/else, comments), source
+  snippets, tidy order, or runs the program through the shared interpreter
+  (`runsOk` with output checks). Wrong attempts never punish — only a gentle
+  “not yet” status; **I am stuck** reveals hints one at a time; quests are
+  skippable and replayable.
+- **Step highlighting:** `QuestCoach` highlights the target editor card with a
+  gold outline/glow (Block workshop, Try it, parser, identity, checks, docs)
+  and scrolls it into view; reduced motion disables the animation.
+- **Progress saved locally:** `syntaxia.studio.quests.v1` (completed ids,
+  active quest, step index) with sanitization, reset progress, no account.
+  Completing a quest shows a friendly banner + golden confetti celebration.
+- **Examples gallery:** new Examples tab with 14 runnable mini-programs across
+  all starter languages (Persian/Salam, Pixel, Bolt, DataFlow, Webby, Calc,
+  Chatty, Quest, Parsi, Kiddo, Core), each with **Run example** (live
+  output/errors) and **Open & remix** (loads editable project with sample
+  code, confirmation dialog protects existing work).
+- **Learn dialog** opened from top-bar **Quests** and welcome **Explore
+  quests**, fully keyboard/axe accessible, RTL mirrored; docs in
+  `docs/quests.md`, refreshed visual baselines and screenshots.
+
+### Tests / evidence
+- `npx vitest run` — **28 files, 342 tests passed** (new
+  `src/quests.test.ts` validates 13 quests, bilingual copy, hint tiers, pure
+  block/nested/run/tidy checks, progress normalization/persistence, all 14
+  gallery examples run + type-check; new `src/questsUi.test.tsx` covers full
+  quest start → hints → live block check → next → run → finish → saved progress
+  → skip and examples Run/Open-remix confirm flow).
+- `npx playwright test` — **48 passed (8.3m)** including Stage 27 full quest
+  flow with block highlighting, hints, completion confetti, reload persistence,
+  example run + remix replacing project, and Persian RTL/axe checks; all
+  earlier Stage 00–26 flows and Stage 25 visual baselines updated/passing.
+- `npm run typecheck`, `npm run lint`, `npm run build` — all passed.
+
+### Skills checked
+- **cute-ux / accessibility-checker:** gold spotlight, calm hint cards, big
+  targets, `role=tablist/tab/tabpanel`, live status regions, focus order,
+  Persian RTL, axe scans, reduced-motion handling.
+- **i18n-rtl-checker:** every quest title/summary/step/hint and Learn UI string
+  EN + FA; Persian numerals via `formatNumber`; RTL dialog + highlighted cards
+  logical properties.
+- **bug-hunter / test-engineer:** progress JSON sanitized, unknown ids dropped,
+  step index clamped, skip never marks complete, example code verified runnable
+  + typed, replace confirm protects existing project, autosave remains.
+- **security-auditor:** progress/example code stay local; no network/accounts;
+  no secrets; click handlers only use existing bridge/local interpreter.
+- **performance-optimizer:** quest checks are pure and only run on project
+  changes; examples run on explicit click; no new render loops.
+
+### Known limits
+- Quest checks use block structure/source snippets and interpreter output;
+  they intentionally do not judge code style or require exact variable names
+  beyond the instructed snippets.
+- Example gallery entries are bundled starter-language mini programs (14);
+  community languages remain in the separate Gallery dialog.

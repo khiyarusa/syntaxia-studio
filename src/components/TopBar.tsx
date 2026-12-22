@@ -18,6 +18,7 @@ interface TopBarProps {
   onOpenSettings: () => void;
   onOpenShortcuts: () => void;
   onOpenAbout: () => void;
+  onOpenLearn: () => void;
   onOpenGallery: () => void;
   onOpenCopilot: () => void;
 }
@@ -34,6 +35,7 @@ export function TopBar({
   onOpenSettings,
   onOpenShortcuts,
   onOpenAbout,
+  onOpenLearn,
   onOpenGallery,
   onOpenCopilot,
 }: TopBarProps) {
@@ -112,6 +114,15 @@ export function TopBar({
         <span className="mode-pill" title={bridgeMode === 'browser' ? t('browserNotice') : t('desktopApp')}>
           {bridgeMode === 'browser' ? t('webPreview') : t('desktopApp')}
         </span>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-small top-bar__gallery"
+          onClick={onOpenLearn}
+          title={t('tipQuests')}
+        >
+          {t('questsButton')}
+        </button>
 
         {showEditingControls && (
           <button

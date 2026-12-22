@@ -16,7 +16,7 @@ export function ChecksPanel({ diagnostics, onApplyFix }: ChecksPanelProps) {
   );
 
   return (
-    <aside id="checkup" tabIndex={-1} className="card checks-card" aria-labelledby="checks-heading">
+    <aside id="checkup" tabIndex={-1} data-quest-target="checks" className="card checks-card" aria-labelledby="checks-heading">
       <div className="checks-heading">
         <h2 id="checks-heading">{t('checksTitle')}</h2>
         <div className="checks-badges" role="status" aria-live="polite">
