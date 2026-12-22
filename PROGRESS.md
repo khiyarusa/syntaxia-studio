@@ -2587,3 +2587,63 @@ snapshot:
   action buttons are fully functional alternatives).
 - Very large block trees (500+) render all cards in the DOM; virtualization
   is deferred until profiling shows it is needed on Windows hardware.
+
+## Stage 23 · Guided Creation Flows & Templates — ✅ Complete (2026-12-22)
+
+### What shipped
+- **Five new beginner templates** (11 total) as canonical
+  `examples/templates/*.json`, embedded by Rust and imported by TS: **Calc**
+  (calculator), **Chatty** (chat-bot), **Quest** (game script with braces),
+  **Parsi** (Persian keywords), **Kiddo** (kids' first). All validate with zero
+  errors, have bilingual taglines, run their generated sample immediately, and
+  open as fully editable projects. Template picker colors/glyphs + Rust
+  template tests updated.
+- **Guided wizard** (`GuidedWizard.tsx`, `guided.ts`): 5 reversible steps —
+  name → what it does → words for print/if/loop → live test → done. Live
+  preview panel on every step; automatic sandbox run on the test step with
+  re-run button; back/close at any time. Answers are sanitized/uniquified and
+  remaining validation fixes applied in a loop so **every** answer set yields a
+  valid runnable language (tested across all five bases with invalid/duplicate
+  input).
+- **One-click Try it**: `Try it with {name}` creates the project with a sample
+  program preloaded in *Try it* and scrolls to it; Run program gives output
+  within the ≤3-click target. Editor *Next steps* also jumps there.
+- **Template files**: `Save template file` (welcome picker + editor toolbar)
+  downloads a single `syntaxia-<id>.syntaxia.json`; import by drag-and-drop or
+  file picker accepts full project files and bare IR JSON with validation,
+  bilingual friendly errors, confirm-before-replace, and an “Opened template”
+  banner. Imported projects autosave and run like starter projects.
+- **Docs/bilingual copy**: `docs/guided-creation.md`, all new strings EN +
+  FA; Persian guided wizard RTL/axe flow; internal stage leaks kept out.
+
+### Tests / evidence
+- `src/guided.test.ts` (5 tests): 11 templates validate/run samples EN+FA;
+  guided answers with hostile input always valid+runnable; duplicate words
+  uniquified + names trimmed to 80; guided project preloaded sample runs;
+  template file roundtrip, bare IR import, bad JSON E2101 and invalid template
+  E2102.
+- `src/guidedUi.test.tsx` (4 UI tests): full wizard with live preview/back/test;
+  Try it preload+run for Calc; drag-drop invalid/valid/replace-confirm;
+  download export click + notice.
+- Playwright Stage 23 (4 flows): new template cards + Try it run; guided
+  wizard end-to-end; export download + drop import (invalid then valid);
+  Persian wizard RTL/axe. Full Vitest + CI.
+
+### Skills checked
+- **cute-ux / accessibility-checker:** big cards/steps, live preview, clear
+  focus; axe scans on EN/FA wizard and editor.
+- **i18n-rtl-checker:** new EN/FA keys parity; Persian keywords and UI labels;
+  RTL layout + code inputs mirrored correctly.
+- **architecture-guardian / compiler-parity:** templates are IR JSON embedded
+  identically in Rust/TS; no new codegen path; samples go through shared
+  parser/interpreter fixtures.
+- **bug-hunter / test-engineer:** hostile wizard input cannot break the IR;
+  invalid import leaves current project untouched; replace confirmation keeps
+  backup/autosave semantics; import/export and all templates tested.
+
+### Known limits
+- File export uses browser download on the web preview; in the Windows Tauri
+  window WebView2's download flow applies (documented; no fake desktop-only
+  button).
+- Templates keep the standard packs enabled (consistent with v1 templates and
+  copilot binding tests) so every starter can run all library examples.

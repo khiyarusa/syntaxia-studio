@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { FeatureFlags, LanguageDefinition, TemplateKind } from '../bridge/types';
 import { FEATURE_KEYS, TEMPLATE_KINDS } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
@@ -11,6 +11,9 @@ interface TemplatePickerProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onStart: (id: string) => void;
+  onTryIt: (id: string) => void;
+  onExportTemplate: (template: LanguageDefinition) => boolean;
+  onImportFile: (text: string) => void;
   onBack?: () => void;
   creating: boolean;
 }
@@ -20,11 +23,17 @@ export function TemplatePicker({
   selectedId,
   onSelect,
   onStart,
+  onTryIt,
+  onExportTemplate,
+  onImportFile,
   onBack,
   creating,
 }: TemplatePickerProps) {
   const { t, lang, formatNumber } = useI18n();
   const [kindFilter, setKindFilter] = useState<TemplateKind | 'all'>('all');
+  const [dragActive, setDragActive] = useState(false);
+  const [fileMessage, setFileMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const selected = templates.find((template) => template.id === selectedId) ?? null;
   const visibleTemplates = useMemo(
     () =>
@@ -154,6 +163,14 @@ export function TemplatePicker({
         )}
         <button
           type="button"
+          className="btn btn-secondary"
+          disabled={!selected || creating}
+          onClick={() => selected && onTryIt(selected.id)}
+        >
+          {selected ? t('tryItWith', { name: selected.name }) : t('runButton')}
+        </button>
+        <button
+          type="button"
           className="btn btn-primary"
           disabled={!selected || creating}
           onClick={() => selected && onStart(selected.id)}
@@ -164,6 +181,65 @@ export function TemplatePicker({
               ? t('startWith', { name: selected.name })
               : t('pickTemplateTitle')}
         </button>
+      </div>
+
+      <div
+        className={`template-file-zone ${dragActive ? 'is-dragging' : ''}`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragActive(true);
+        }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragActive(false);
+          const file = event.dataTransfer.files?.[0];
+          if (!file) return;
+          void file.text().then((text) => onImportFile(text));
+        }}
+      >
+        <h3>{t('templateFileTitle')}</h3>
+        <p className="field-hint">{t('templateSaveHint')}</p>
+        <div className="template-file-actions">
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            disabled={!selected}
+            onClick={() => {
+              if (!selected) return;
+              const ok = onExportTemplate(selected);
+              setFileMessage(ok ? t('templateExported') : t('templateFileError'));
+            }}
+          >
+            {t('templateSaveFile')}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t('templateChooseFile')}
+          </button>
+          <input
+            ref={fileInputRef}
+            className="sr-only"
+            type="file"
+            accept=".json,application/json"
+            aria-label={t('templateChooseFile')}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              void file.text().then((text) => onImportFile(text));
+              event.target.value = '';
+            }}
+          />
+        </div>
+        <p className="template-drop-hint">{t('templateDropHint')}</p>
+        {fileMessage && (
+          <p className="field-hint" role="status">
+            {fileMessage}
+          </p>
+        )}
       </div>
     </section>
   );

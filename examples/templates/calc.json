@@ -1,0 +1,102 @@
+{
+  "irVersion": 1,
+  "id": "calc",
+  "version": "0.1.0",
+  "name": "Calc",
+  "description": {
+    "en": "A friendly calculator language for sums, totals and quick number games.",
+    "fa": "یک زبان ماشین‌حساب دوستانه برای جمع‌ها، مجموع‌ها و بازی‌های سریع عددی."
+  },
+  "templateKind": "data",
+  "keywordLanguage": "en",
+  "keywords": {
+    "let": {
+      "en": "let",
+      "fa": "بگذار"
+    },
+    "print": {
+      "en": "show",
+      "fa": "نشان"
+    },
+    "if": {
+      "en": "if",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "else",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "repeat",
+      "fa": "تکرار"
+    },
+    "function": {
+      "en": "sum",
+      "fa": "جمع"
+    },
+    "return": {
+      "en": "return",
+      "fa": "برگرد"
+    },
+    "true": {
+      "en": "true",
+      "fa": "درست"
+    },
+    "false": {
+      "en": "false",
+      "fa": "نادرست"
+    }
+  },
+  "syntaxStyle": "indentation",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
+  },
+  "typing": "dynamic",
+  "features": {
+    "functions": true,
+    "classes": false,
+    "lists": true,
+    "maps": true,
+    "files": false,
+    "network": false,
+    "async": false,
+    "generics": false,
+    "nullSafety": false
+  },
+  "types": {
+    "structs": [
+      {
+        "name": "Total",
+        "fields": [
+          {
+            "name": "label",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "enums": [],
+    "unions": []
+  },
+  "packs": {
+    "core": true,
+    "math": true,
+    "strings": true,
+    "json": true,
+    "dates": true,
+    "files": true,
+    "http": true,
+    "games": true,
+    "ui": true,
+    "automation": false,
+    "sqlite": false,
+    "crypto": true
+  }
+}

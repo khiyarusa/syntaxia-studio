@@ -11,7 +11,7 @@ use syntaxia_ir::{
 #[test]
 fn every_embedded_template_is_valid_and_bilingual() {
     let templates = all_templates().expect("embedded templates parse");
-    assert_eq!(templates.len(), 6);
+    assert_eq!(templates.len(), 11);
 
     let mut ids = BTreeSet::new();
     for template in &templates {
@@ -32,7 +32,10 @@ fn every_embedded_template_is_valid_and_bilingual() {
             diagnostics
         );
     }
-    for expected in ["salam", "bolt", "pixel", "dataflow", "core", "webby"] {
+    for expected in [
+        "salam", "bolt", "pixel", "dataflow", "core", "webby", "calc", "chatty", "quest", "parsi",
+        "kiddo",
+    ] {
         assert!(ids.contains(expected), "missing template {expected}");
     }
 }

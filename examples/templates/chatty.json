@@ -1,0 +1,97 @@
+{
+  "irVersion": 1,
+  "id": "chatty",
+  "version": "0.1.0",
+  "name": "Chatty",
+  "description": {
+    "en": "A chat-bot language with friendly words for messages, replies and simple rules.",
+    "fa": "یک زبان ربات گفت‌وگو با واژه‌های دوستانه برای پیام‌ها، پاسخ‌ها و قانون‌های ساده."
+  },
+  "templateKind": "scripting",
+  "keywordLanguage": "en",
+  "keywords": {
+    "let": {
+      "en": "remember",
+      "fa": "بسپار"
+    },
+    "print": {
+      "en": "say",
+      "fa": "بگو"
+    },
+    "if": {
+      "en": "when",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "otherwise",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "repeat",
+      "fa": "تکرار"
+    },
+    "function": {
+      "en": "chat",
+      "fa": "گفتگو"
+    },
+    "return": {
+      "en": "reply",
+      "fa": "پاسخ"
+    },
+    "true": {
+      "en": "yes",
+      "fa": "بله"
+    },
+    "false": {
+      "en": "no",
+      "fa": "نه"
+    }
+  },
+  "syntaxStyle": "indentation",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
+  },
+  "typing": "dynamic",
+  "features": {
+    "functions": true,
+    "classes": false,
+    "lists": true,
+    "maps": true,
+    "files": false,
+    "network": false,
+    "async": false,
+    "generics": false,
+    "nullSafety": false
+  },
+  "types": {
+    "structs": [],
+    "enums": [
+      {
+        "name": "Mood",
+        "variants": [
+          "Happy",
+          "Calm",
+          "Excited"
+        ]
+      }
+    ],
+    "unions": []
+  },
+  "packs": {
+    "core": true,
+    "math": true,
+    "strings": true,
+    "json": true,
+    "dates": true,
+    "files": true,
+    "http": true,
+    "games": true,
+    "ui": true,
+    "automation": false,
+    "sqlite": false,
+    "crypto": true
+  }
+}

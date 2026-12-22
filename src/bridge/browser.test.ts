@@ -38,7 +38,7 @@ async function savedProject(
 }
 
 describe('browser bridge storage (mirrors Rust crash-safe protocol)', () => {
-  it('reports app info and five starter templates', async () => {
+  it('reports app info and all eleven starter templates', async () => {
     const bridge = createBrowserBridge(new MemoryStorage());
     expect(bridge.mode).toBe('browser');
     const info = await bridge.appInfo();
@@ -52,6 +52,11 @@ describe('browser bridge storage (mirrors Rust crash-safe protocol)', () => {
       'dataflow',
       'core',
       'webby',
+      'calc',
+      'chatty',
+      'quest',
+      'parsi',
+      'kiddo',
     ]);
   });
 

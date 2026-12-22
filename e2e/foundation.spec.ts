@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const SHOTS_DIR = resolve(process.cwd(), 'docs/screenshots');
@@ -1404,6 +1404,129 @@ test.describe('Stage 22 Scratch-true block feel', () => {
       .first()
       .click();
     await expect(page.getByLabel('کد برنامه')).toHaveValue('چاپ("Hello")\n');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
+  });
+});
+
+
+test.describe('Stage 23 guided creation flows & templates', () => {
+  test('shows five new beginner templates and preloads Try it in one flow', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+    for (const name of ['Calc', 'Chatty', 'Quest', 'Parsi', 'Kiddo']) {
+      await expect(page.locator('.template-card').filter({ hasText: name })).toBeVisible();
+    }
+    await page.locator('.template-card').filter({ hasText: 'Calc' }).click();
+    await page.getByRole('button', { name: 'Try it with Calc' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Program source')).toHaveValue(/show\(greeting\)/);
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toContainText('Hello, world!');
+    await expectNoAxeViolations(page);
+  });
+
+  test('guided wizard creates a runnable editable language with live test and back navigation', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Make one with me' }).click();
+    const wizard = page.locator('.guided-wizard');
+    await expect(wizard.getByRole('heading', { name: /make your language together/i })).toBeVisible();
+    await expect(wizard.getByText('Step 1 of 5')).toBeVisible();
+    await wizard.getByLabel('Language name').fill('Moon Code');
+    await expect(wizard.locator('.guided-preview-name')).toContainText('Moon Code');
+    await wizard.getByRole('button', { name: 'Next' }).click();
+    await expect(wizard.getByText('Step 2 of 5')).toBeVisible();
+    await wizard.getByRole('button', { name: /A game script/ }).click();
+    await wizard.getByRole('button', { name: 'Next' }).click();
+    await expect(wizard.getByText('Step 3 of 5')).toBeVisible();
+    const printWord = wizard.getByLabel('Word for Print');
+    await expect(printWord).toHaveValue('show');
+    await printWord.fill('announce');
+    await expect(wizard.locator('.guided-wizard__preview pre')).toContainText('announce(greeting)');
+    await wizard.getByRole('button', { name: 'Back' }).click();
+    await expect(wizard.getByText('Step 2 of 5')).toBeVisible();
+    await wizard.getByRole('button', { name: 'Next' }).click();
+    await expect(wizard.getByLabel('Word for Print')).toHaveValue('announce');
+    await wizard.getByRole('button', { name: 'Next' }).click();
+    await expect(wizard.getByText('Step 4 of 5')).toBeVisible();
+    await expect(wizard.locator('.guided-test-output')).toContainText('Hello, world!');
+    await wizard.getByRole('button', { name: 'Next' }).click();
+    await expect(wizard.getByRole('heading', { name: 'Your language is ready!' })).toBeVisible();
+    await wizard.getByRole('button', { name: 'Open my language' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Language name')).toHaveValue('Moon Code');
+    await expect(page.getByLabel('Program source')).toHaveValue(/announce\(greeting\)/);
+    await expect(page.getByRole('button', { name: 'A game script' })).toHaveCount(0);
+    await expect(page.locator('.save-status')).toContainText(/Saved/);
+    await expectNoAxeViolations(page);
+  });
+
+  test('exports a template file and imports it by drag-and-drop', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Save template file' }).click(),
+    ]);
+    const filePath = await download.path();
+    const raw = readFileSync(filePath as string, 'utf8');
+    expect(raw).toContain('"id": "salam"');
+    await expect(page.getByText('Template file saved.')).toBeVisible();
+
+    // Drop an invalid file first: friendly error, no navigation.
+    await page.evaluate(() => {
+      const zone = document.querySelector('.template-file-zone');
+      const dt = new DataTransfer();
+      dt.items.add(new File(['{bad'], 'bad.json', { type: 'application/json' }));
+      zone?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    });
+    await expect(page.getByRole('alert')).toContainText(/not a Syntaxia template/i);
+
+    // Drop the exported file: opens as an editable project.
+    await page.evaluate((content) => {
+      const zone = document.querySelector('.template-file-zone');
+      if (!zone) throw new Error('missing template drop zone');
+      const dt = new DataTransfer();
+      dt.items.add(new File([content], 'salam.syntaxia.json', { type: 'application/json' }));
+      zone.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      zone.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    }, raw);
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.getByText(/Opened template/)).toBeVisible();
+    await expect(page.getByLabel('Language name')).toHaveValue('Salam');
+    await expect(page.getByLabel('Program source')).toHaveValue(/بگذار/);
+  });
+
+  test('Persian guided wizard labels, RTL and accessibility', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await page.getByRole('button', { name: 'با هم بسازیم' }).click();
+    const wizard = page.locator('.guided-wizard');
+    await expect(wizard.getByRole('heading', { name: 'بیا با هم زبانت را بسازیم' })).toBeVisible();
+    await expect(wizard.getByText('گام ۱ از ۵')).toBeVisible();
+    await wizard.getByRole('button', { name: 'بعدی' }).click();
+    await wizard.getByRole('button', { name: 'بعدی' }).click();
+    await expect(wizard.getByLabel('واژهٔ چاپ')).toBeVisible();
+    await wizard.getByRole('button', { name: 'بعدی' }).click();
+    await expect(wizard.getByText('گام ۴ از ۵')).toBeVisible();
+    await expect(wizard.locator('.guided-test-output')).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

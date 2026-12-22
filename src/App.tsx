@@ -12,6 +12,7 @@ import type {
   Diagnostic,
   LanguageDefinition,
   ProjectBridge,
+  ProjectFile,
   UserError,
 } from './bridge/types';
 import { normalizeUserError } from './bridge/types';
@@ -49,6 +50,7 @@ import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaletteSidebar } from './components/PaletteSidebar';
 import { FirstRunWizard } from './components/FirstRunWizard';
+import { GuidedWizard } from './components/GuidedWizard';
 import { BlockStudio } from './components/BlockStudio';
 import { NextSteps } from './components/NextSteps';
 import { buildSampleSource } from './components/SamplePreview';
@@ -64,6 +66,12 @@ import {
 } from './components/Banners';
 import { AlertIcon, InfoIcon } from './components/Icons';
 import { decodeSharePayload, readShareHash } from './share';
+import {
+  downloadTextFile,
+  parseTemplateFile,
+  serializeTemplateFile,
+  templateFileName,
+} from './templateFile';
 
 type BootState = 'loading' | 'ready' | 'error';
 type View = 'welcome' | 'editor';
@@ -87,6 +95,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [recoveryWarnings, setRecoveryWarnings] = useState<Diagnostic[] | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [pendingTemplateId, setPendingTemplateId] = useState<string | null>(null);
+  const [pendingTryIt, setPendingTryIt] = useState(false);
+  const [pendingImport, setPendingImport] = useState<ProjectFile | null>(null);
+  const [showGuided, setShowGuided] = useState(false);
+  const [templateNotice, setTemplateNotice] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<UserError | null>(null);
 
@@ -108,6 +120,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   const editorHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const focusEditorOnRender = useRef(false);
+  const scrollToTryOnRender = useRef(false);
   const bootRequest = useRef(0);
 
   const project = history.project;
@@ -189,13 +202,34 @@ export function App({ bridge: injectedBridge }: AppProps) {
     };
   }, [runBoot]);
 
+  const celebrateFirstLanguage = useCallback(() => {
+    try {
+      if (window.localStorage.getItem(CELEBRATED_KEY) !== 'true') {
+        window.localStorage.setItem(CELEBRATED_KEY, 'true');
+        setCelebrating(true);
+      }
+    } catch {
+      // Celebration is optional; autosave does not depend on it.
+    }
+  }, []);
+
   const createFromTemplate = useCallback(
-    async (templateId: string) => {
+    async (templateId: string, tryIt = false) => {
       setPendingTemplateId(null);
+      setPendingTryIt(false);
       setCreating(true);
       setCreateError(null);
       try {
-        const nextProject = await bridge.createProject(templateId);
+        const created = await bridge.createProject(templateId);
+        const nextProject = tryIt
+          ? {
+              ...created,
+              workspace: {
+                ...created.workspace,
+                playgroundCode: buildSampleSource(created.language, lang),
+              },
+            }
+          : created;
         dispatch({ type: 'load', project: nextProject });
         setRecoveryWarnings(null);
         setActiveCategory('all');
@@ -203,21 +237,15 @@ export function App({ bridge: injectedBridge }: AppProps) {
         setView('editor');
         setSelectedTemplateId(null);
         focusEditorOnRender.current = true;
-        try {
-          if (window.localStorage.getItem(CELEBRATED_KEY) !== 'true') {
-            window.localStorage.setItem(CELEBRATED_KEY, 'true');
-            setCelebrating(true);
-          }
-        } catch {
-          // Celebration is optional; autosave does not depend on it.
-        }
+        if (tryIt) scrollToTryOnRender.current = true;
+        celebrateFirstLanguage();
       } catch (error) {
         setCreateError(normalizeUserError(error));
       } finally {
         setCreating(false);
       }
     },
-    [bridge],
+    [bridge, celebrateFirstLanguage, lang],
   );
 
   useEffect(() => {
@@ -226,6 +254,12 @@ export function App({ bridge: injectedBridge }: AppProps) {
       editorHeadingRef.current?.focus({ preventScroll: true });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
+      if (scrollToTryOnRender.current) {
+        scrollToTryOnRender.current = false;
+        window.setTimeout(() => {
+          document.getElementById('try-it')?.scrollIntoView?.({ block: 'start' });
+        }, 0);
+      }
     }
   }, [view, project]);
 
@@ -239,14 +273,55 @@ export function App({ bridge: injectedBridge }: AppProps) {
   }, [view, project]);
 
   const handleStartRequest = useCallback(
-    (templateId: string) => {
+    (templateId: string, tryIt = false) => {
       if (project) {
         setPendingTemplateId(templateId);
+        setPendingTryIt(tryIt);
       } else {
-        void createFromTemplate(templateId);
+        void createFromTemplate(templateId, tryIt);
       }
     },
     [project, createFromTemplate],
+  );
+
+  const installImportedProject = useCallback((imported: ProjectFile) => {
+    dispatch({ type: 'load', project: imported });
+    setRecoveryWarnings(null);
+    setCreateError(null);
+    setPendingImport(null);
+    setShowGuided(false);
+    setSelectedTemplateId(null);
+    setActiveCategory('all');
+    setPendingFocusRole(null);
+    setView('editor');
+    setTemplateNotice(imported.language.name);
+    focusEditorOnRender.current = true;
+  }, []);
+
+  const handleImportFile = useCallback(
+    (text: string) => {
+      const result = parseTemplateFile(text);
+      if (!result.ok) {
+        setCreateError(result.error);
+        return;
+      }
+      setCreateError(null);
+      if (project) {
+        setPendingImport(result.project);
+      } else {
+        installImportedProject(result.project);
+      }
+    },
+    [project, installImportedProject],
+  );
+
+  const handleExportTemplate = useCallback(
+    (template: LanguageDefinition) =>
+      downloadTextFile(
+        templateFileName(template),
+        serializeTemplateFile(template, lang),
+      ),
+    [lang],
   );
 
   const handleStartFresh = useCallback(async () => {
@@ -263,6 +338,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
       setRecoveryWarnings(null);
       setCreateError(null);
       setSelectedTemplateId(null);
+      setPendingImport(null);
+      setShowGuided(false);
       setActiveCategory('all');
       setPendingFocusRole(null);
       setView('welcome');
@@ -273,7 +350,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
     }
   }, [bridge]);
 
-  const cancelPending = useCallback(() => setPendingTemplateId(null), []);
+  const cancelPending = useCallback(() => {
+    setPendingTemplateId(null);
+    setPendingTryIt(false);
+  }, []);
   const endCelebration = useCallback(() => setCelebrating(false), []);
   const clearPendingFocus = useCallback(() => setPendingFocusRole(null), []);
   const openSettings = useCallback(() => setShowSettings(true), []);
@@ -323,7 +403,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingTemplateId || pendingGallery || showSettings || showShortcuts || showShare || showGallery || showCopilot) return;
+      if (pendingTemplateId || pendingImport || pendingGallery || showSettings || showShortcuts || showShare || showGallery || showCopilot) return;
       const target = event.target as HTMLElement | null;
       const isTyping =
         target !== null &&
@@ -366,6 +446,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
     view,
     project,
     pendingTemplateId,
+    pendingImport,
     showSettings,
     showShortcuts,
     showShare,
@@ -441,6 +522,18 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 <p className="eyebrow">{t('stageBadge')}</p>
                 <h1 id="hero-title">{t('heroTitle')}</h1>
                 <p className="hero-subtitle">{t('heroSubtitle')}</p>
+                <div className="hero-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-big"
+                    onClick={() => {
+                      setShowGuided(true);
+                      setCreateError(null);
+                    }}
+                  >
+                    {t('guidedOpenButton')}
+                  </button>
+                </div>
                 {bridge.mode === 'browser' && (
                   <p className="browser-notice">
                     <InfoIcon size={18} />
@@ -472,19 +565,44 @@ export function App({ bridge: injectedBridge }: AppProps) {
               </div>
             )}
 
-            {!advanced && <FirstRunWizard />}
-
-            {templates.length === 0 ? (
-              <p className="card state-view__message">{t('templatesError')}</p>
-            ) : (
-              <TemplatePicker
+            {showGuided ? (
+              <GuidedWizard
                 templates={templates}
-                selectedId={selectedTemplateId}
-                onSelect={setSelectedTemplateId}
-                onStart={handleStartRequest}
-                onBack={project ? () => setView('editor') : undefined}
-                creating={creating}
+                bridge={bridge}
+                onCancel={() => setShowGuided(false)}
+                onComplete={(guidedProject) => {
+                  dispatch({ type: 'load', project: guidedProject });
+                  setRecoveryWarnings(null);
+                  setActiveCategory('all');
+                  setPendingFocusRole(null);
+                  setView('editor');
+                  setShowGuided(false);
+                  setSelectedTemplateId(null);
+                  focusEditorOnRender.current = true;
+                  scrollToTryOnRender.current = true;
+                  celebrateFirstLanguage();
+                }}
               />
+            ) : (
+              <>
+                {!advanced && <FirstRunWizard />}
+
+                {templates.length === 0 ? (
+                  <p className="card state-view__message">{t('templatesError')}</p>
+                ) : (
+                  <TemplatePicker
+                    templates={templates}
+                    selectedId={selectedTemplateId}
+                    onSelect={setSelectedTemplateId}
+                    onStart={handleStartRequest}
+                    onTryIt={(id) => handleStartRequest(id, true)}
+                    onExportTemplate={handleExportTemplate}
+                    onImportFile={handleImportFile}
+                    onBack={project ? () => setView('editor') : undefined}
+                    creating={creating}
+                  />
+                )}
+              </>
             )}
           </section>
         )}
@@ -503,6 +621,25 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   type="button"
                   className="btn btn-secondary btn-small"
                   onClick={() => setShareNotice(false)}
+                >
+                  {t('shareErrorDismiss')}
+                </button>
+              </div>
+            )}
+            {templateNotice && (
+              <div className="banner banner--info" role="status">
+                <span className="banner__icon" aria-hidden="true">
+                  <InfoIcon size={20} />
+                </span>
+                <div className="banner__body">
+                  <p className="banner__text">
+                    {t('templateImportNotice', { name: templateNotice })}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => setTemplateNotice(null)}
                 >
                   {t('shareErrorDismiss')}
                 </button>
@@ -551,6 +688,13 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onClick={openShare}
                 >
                   {t('shareButton')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => handleExportTemplate(project.language)}
+                >
+                  {t('templateSaveFile')}
                 </button>
                 <button
                   type="button"
@@ -768,10 +912,20 @@ export function App({ bridge: injectedBridge }: AppProps) {
           cancelLabel={t('replaceCancel')}
           confirmLabel={t('replaceConfirm', { name: pendingTemplate.name })}
           onCancel={cancelPending}
-          onConfirm={() => void createFromTemplate(pendingTemplate.id)}
+          onConfirm={() => void createFromTemplate(pendingTemplate.id, pendingTryIt)}
         />
       )}
 
+      {pendingImport && (
+        <ConfirmDialog
+          title={t('replaceTitle', { name: pendingImport.language.name })}
+          body={t('templateReplaceBody')}
+          cancelLabel={t('replaceCancel')}
+          confirmLabel={t('templateImportConfirm', { name: pendingImport.language.name })}
+          onCancel={() => setPendingImport(null)}
+          onConfirm={() => installImportedProject(pendingImport)}
+        />
+      )}
       {pendingGallery && (
         <ConfirmDialog
           title={t('replaceTitle', { name: pendingGallery.language.name })}

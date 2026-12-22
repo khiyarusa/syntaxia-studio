@@ -1,0 +1,88 @@
+{
+  "irVersion": 1,
+  "id": "kiddo",
+  "version": "0.1.0",
+  "name": "Kiddo",
+  "description": {
+    "en": "A super-simple first language for kids: boxes, saying things and loops.",
+    "fa": "یک زبان بسیار سادهٔ اولیه برای بچه‌ها: جعبه‌ها، گفتن چیزها و تکرار."
+  },
+  "templateKind": "education",
+  "keywordLanguage": "en",
+  "keywords": {
+    "let": {
+      "en": "box",
+      "fa": "جعبه"
+    },
+    "print": {
+      "en": "say",
+      "fa": "بگو"
+    },
+    "if": {
+      "en": "if",
+      "fa": "اگر"
+    },
+    "else": {
+      "en": "else",
+      "fa": "وگرنه"
+    },
+    "while": {
+      "en": "loop",
+      "fa": "تکرار"
+    },
+    "function": {
+      "en": "helper",
+      "fa": "کمک"
+    },
+    "return": {
+      "en": "give",
+      "fa": "بده"
+    },
+    "true": {
+      "en": "yes",
+      "fa": "بله"
+    },
+    "false": {
+      "en": "no",
+      "fa": "نه"
+    }
+  },
+  "syntaxStyle": "indentation",
+  "operators": {
+    "arithmetic": true,
+    "comparison": true,
+    "logical": true,
+    "assignment": true
+  },
+  "typing": "dynamic",
+  "features": {
+    "functions": true,
+    "classes": false,
+    "lists": true,
+    "maps": true,
+    "files": false,
+    "network": false,
+    "async": false,
+    "generics": false,
+    "nullSafety": false
+  },
+  "types": {
+    "structs": [],
+    "enums": [],
+    "unions": []
+  },
+  "packs": {
+    "core": true,
+    "math": true,
+    "strings": true,
+    "json": true,
+    "dates": true,
+    "files": true,
+    "http": true,
+    "games": true,
+    "ui": true,
+    "automation": false,
+    "sqlite": false,
+    "crypto": true
+  }
+}
