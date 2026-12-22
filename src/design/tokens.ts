@@ -27,7 +27,56 @@ export const palette = {
   darkDanger: '#FF8A8A',
   border: '#EADFC0',
   primaryHover: '#F7D566',
+  jewelRose: '#C2417A',
+  jewelBlue: '#2F7FB8',
+  jewelViolet: '#6B5BD2',
+  jewelTeal: '#0F8B8D',
+  jewelAmber: '#D97706',
+  codeString: '#B7E4C7',
+  codeType: '#A8C7FA',
+  codeRose: '#E58B7A',
 } as const;
+
+/** 8px spacing grid; 4px half-step only for tight icon/label pairs. */
+export const spacing = {
+  half: '4px',
+  1: '8px',
+  2: '16px',
+  3: '24px',
+  4: '32px',
+  5: '40px',
+  6: '48px',
+  7: '56px',
+  8: '64px',
+} as const;
+
+/** Single typography scale shared by every screen (rem-based for 200% text scaling). */
+export const typography = {
+  xs: '0.75rem',
+  sm: '0.875rem',
+  md: '1rem',
+  lg: '1.125rem',
+  xl: '1.25rem',
+  '2xl': '1.5rem',
+  '3xl': '2rem',
+  display: 'clamp(2rem, 4vw, 3rem)',
+} as const;
+
+/** Predictable icon sizes instead of one-off pixel numbers. */
+export const iconSizes = {
+  xs: 14,
+  sm: 16,
+  md: 18,
+  lg: 22,
+  xl: 30,
+} as const;
+
+export const focusRing = {
+  width: '3px',
+  offset: '2px',
+} as const;
+
+export type IconSize = (typeof iconSizes)[keyof typeof iconSizes];
 
 export interface ContrastPair {
   name: string;

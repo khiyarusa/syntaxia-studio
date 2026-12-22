@@ -1,4 +1,5 @@
 import type { MessageKey } from './i18n/translations';
+import { palette } from './design/tokens';
 
 export type CategoryId =
   | 'basics'
@@ -19,35 +20,35 @@ export const KEYWORD_CATEGORIES: KeywordCategory[] = [
   {
     id: 'basics',
     roles: ['let', 'print'],
-    color: '#2E9E5B',
+    color: palette.success,
     glyph: 'Aa',
     labelKey: 'category_basics',
   },
   {
     id: 'logic',
     roles: ['if', 'else'],
-    color: '#C2417A',
+    color: palette.jewelRose,
     glyph: '?',
     labelKey: 'category_logic',
   },
   {
     id: 'loops',
     roles: ['while'],
-    color: '#2F7FB8',
+    color: palette.jewelBlue,
     glyph: '↻',
     labelKey: 'category_loops',
   },
   {
     id: 'functions',
     roles: ['function', 'return'],
-    color: '#6B5BD2',
+    color: palette.jewelViolet,
     glyph: 'ƒ',
     labelKey: 'category_functions',
   },
   {
     id: 'values',
     roles: ['true', 'false'],
-    color: '#D97706',
+    color: palette.jewelAmber,
     glyph: '◆',
     labelKey: 'category_values',
   },

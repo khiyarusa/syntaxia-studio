@@ -178,7 +178,7 @@ export function CopilotDialog({
       </div>
       <p className="copilot-intro">{t('copilotIntro')}</p>
       <p className="copilot-privacy">
-        <InfoIcon size={15} />
+        <InfoIcon size={16} />
         <span>{t('copilotPrivacy')}</span>
       </p>
 

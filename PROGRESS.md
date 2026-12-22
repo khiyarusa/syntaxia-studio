@@ -2717,3 +2717,68 @@ snapshot:
 - Technical details are still in the DOM inside collapsed `<details>` for
   screen-reader/keyboard access, so automated text queries must target
   visible cards or use `.first()`; the technical code is hidden by default.
+
+## Stage 25 · Visual Polish & Design System Consistency — ✅ Complete (2026-12-22)
+
+### What shipped
+- **Single token source:** expanded `src/styles/tokens.css` and
+  `src/design/tokens.ts` with an 8px spacing grid (`--space-1`…`--space-8`,
+  4px half-step for tight icon pairs), a rem typography scale
+  (`--text-xs`…`--text-3xl` + hero display), predictable icon sizes
+  (`14/16/18/22/30px`, enforced by `IconSize`), focus ring tokens and the
+  remaining jewel/code colors. `app.css` now contains **zero raw hex/rgb
+  colors**, every `font-size` uses a typography token, and every
+  gap/padding/margin uses spacing tokens (negative optical nudges excepted).
+- **Cleaner rhythm everywhere:** normalized ~260 font sizes, ~469 spacing
+  token uses, aligned cards/panels/dialogs/buttons/forms, calm splash/About
+  empty states, and a single consistent focus ring. Category jewel colors in
+  `keywordCategories.ts` now import the palette instead of duplicating hex.
+- **Micro-interactions:** consistent hover lift, pressed scale, border/shadow
+  transitions and focus rings for icon buttons, language toggle, segmented
+  controls, docs tabs, gallery stars, history/undo, switches, pack cards and
+  shortcut rows; all transforms/animations disabled under reduced motion.
+- **Light + dark polish:** both themes verified by axe, overflow and visual
+  regression baselines (welcome/editor EN, FA RTL, dark editor).
+- **Screenshot regression tests:** Playwright `toHaveScreenshot` baselines
+  under `e2e/foundation.spec.ts-snapshots/stage25-*.png` with frozen UTC clock
+  for deterministic autosave/date text; plus a 360px/200% text scaling
+  overflow test in EN and FA (welcome + editor).
+- **Refreshed brand:** shared `BrandMark` fox SVG (header, splash, About),
+  new `public/app-icon.svg` source, regenerated `public/icon.png` (512px),
+  `src-tauri/icons/32x32.png`, `128x128.png`, `128x128@2x.png` (256px) and
+  Windows `icon.ico` (6 sizes). Branded boot splash replaces the plain loading
+  card; new top-bar **About** dialog shows version, platform, file format,
+  license, offline/no-account/bilingual/Windows highlights in EN + FA.
+- Updated `docs/design-system.md` and `docs/23-white-gold-design-tokens.md`.
+
+### Tests / evidence
+- `npx vitest run` — **25 files, 322 tests passed** (new token discipline
+  tests enforce CSS color/typography/spacing tokens and icon sizes; new
+  `src/visual.test.tsx` checks About EN/FA, splash, icon dimensions/ICO).
+- `npx playwright test` — **45 passed (7.3m)** including Stage 25 About/axe,
+  small-window/200% overflow and 5 visual regression baselines, plus refreshed
+  `docs/screenshots/stage-16-*.png` evidence.
+- `npm run typecheck`, `npm run lint`, `npm run build` — all passed.
+- Stage 24 CI green on `abd2c79` (Ubuntu web/accessibility + Windows Tauri
+  build both successful; loops gate stabilized to ≥60× after shared-runner
+  measurements 70–75×, documented in `BENCHMARKS.md`).
+
+### Skills checked
+- **cute-ux / accessibility-checker:** consistent white-gold tokens, calm
+  spacing, focus rings on every control, reduced-motion fallbacks, axe scans
+  EN/FA/dark/About, 360px + 200% text overflow checks.
+- **i18n-rtl-checker:** all new copy EN + FA, RTL About/splash verified,
+  logical properties preserved through token refactor, Persian digits in
+  About file version.
+- **architecture-guardian / test-engineer:** tokens mirrored in TS/CSS with
+  sync tests; CSS discipline assertions prevent one-off regressions; visual
+  baselines deterministic via frozen clock/timezone.
+- **security-auditor:** no new network/file calls, CSP unchanged, icons are
+  local assets, About contains no secrets/external links.
+
+### Known limits
+- Visual regression baselines are captured on the CI Chromium/Linux renderer;
+  Windows WebView2 anti-aliasing can differ slightly (functional/a11y/overflow
+  checks still run on Windows desktop).
+- Responsive display headings now use the shared scale tokens rather than
+  separate viewport clamps, keeping type consistent across screens.

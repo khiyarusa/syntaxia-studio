@@ -297,7 +297,7 @@ export function PlaygroundPanel({
           {pendingPermission && (
             <div className="permission-card" role="alert">
               <span className="permission-card__icon" aria-hidden="true">
-                <AlertIcon size={20} />
+                <AlertIcon size={22} />
               </span>
               <div className="permission-card__body">
                 <h3>

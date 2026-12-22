@@ -1607,3 +1607,127 @@ test.describe('Stage 24 human error messages & fix-it buttons', () => {
     await expectNoAxeViolations(page);
   });
 });
+
+test.describe('Stage 25 visual polish & design system', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  test('opens the refreshed About screen from the top bar in EN and FA with axe clean', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    await page.getByRole('button', { name: 'About Syntaxia Studio' }).click();
+    const dialog = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Version', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('0.1.0', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('100% offline', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('English + فارسی', { exact: true })).toBeVisible();
+    await expect(dialog.getByText(/Nothing is uploaded/i)).toBeVisible();
+    await expectNoAxeViolations(page);
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await page.getByRole('button', { name: 'دربارهٔ سینتاکسیا استودیو' }).click();
+    const faDialog = page.getByRole('dialog', { name: 'دربارهٔ سینتاکسیا استودیو' });
+    await expect(faDialog).toBeVisible();
+    await expect(faDialog.getByText('کاملاً آفلاین', { exact: true })).toBeVisible();
+    await expect(faDialog.getByText('بدون نیاز به حساب کاربری', { exact: true })).toBeVisible();
+    await expectNoAxeViolations(page);
+    await faDialog.getByRole('button', { name: 'تمام' }).click();
+  });
+
+  test('has no horizontal overflow on small windows or 200% text in EN and FA', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+    const overflowAt = async () =>
+      page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(await overflowAt()).toBeLessThanOrEqual(1);
+
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    await expect(page.locator('body')).toBeVisible();
+    expect(await overflowAt()).toBeLessThanOrEqual(1);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '';
+    });
+
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.setViewportSize({ width: 360, height: 760 });
+    expect(await overflowAt()).toBeLessThanOrEqual(1);
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+
+    // Editor at small width and 200% text scale.
+    await startWithSalam(page);
+    await page.setViewportSize({ width: 360, height: 760 });
+    await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
+    expect(await overflowAt()).toBeLessThanOrEqual(1);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    expect(await overflowAt()).toBeLessThanOrEqual(1);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '';
+    });
+    await expectNoAxeViolations(page);
+  });
+
+  test('matches visual regression baselines for main screens in EN, FA and dark mode', async ({
+    page,
+  }) => {
+    const shot = async (name: string) => {
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      await page.waitForTimeout(200);
+      await expect(page).toHaveScreenshot(`${name}.png`, {
+        animations: 'disabled',
+        fullPage: false,
+        maxDiffPixelRatio: 0.01,
+      });
+    };
+
+    await page.clock.install({ time: new Date('2026-12-22T12:00:00Z') });
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+    await shot('stage25-welcome-en');
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await shot('stage25-welcome-fa');
+
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'About your language' }),
+    ).toBeVisible();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot('stage25-editor-en');
+
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' })).toBeVisible();
+    await shot('stage25-editor-fa');
+
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await dialog.getByRole('radio', { name: /Dark/ }).check();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await shot('stage25-editor-dark-en');
+  });
+});

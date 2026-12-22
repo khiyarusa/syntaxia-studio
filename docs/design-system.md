@@ -348,3 +348,41 @@ code-word language, nine words) and **Design choices**:
 3. Verify reduced motion and keyboard-only flow.
 4. Run `npm test`, `npm run test:e2e` (axe runs automatically) and update
    screenshots via the Playwright screenshot test.
+
+## Visual polish & design tokens (Stage 25)
+
+`src/styles/tokens.css` is the single source of truth for all visual values and
+`src/design/tokens.ts` mirrors it; unit tests lock the two in sync and reject
+one-off values in `src/styles/app.css`.
+
+- **Spacing:** 8px grid tokens `--space-1` (8px) through `--space-8` (64px),
+  with `--space-half` (4px) only for tight icon/label pairs. Every `gap`,
+  `padding` and `margin` in `app.css` uses these tokens (negative optical
+  nudges are the only exception).
+- **Typography:** one rem-based scale `--text-xs` (0.75rem), `--text-sm`
+  (0.875rem), `--text-md` (1rem), `--text-lg` (1.125rem), `--text-xl`
+  (1.25rem), `--text-2xl` (1.5rem), `--text-3xl` (2rem) plus `--text-display`
+  for the hero. Every `font-size` in `app.css` uses a scale token so 200% text
+  scaling works without breakage.
+- **Icons:** `--icon-xs/sm/md/lg/xl` = 14/16/18/22/30px, mirrored in
+  `iconSizes` and enforced by the `IconSize` TypeScript union. No one-off icon
+  sizes remain; brand/mascot illustrations stay intentionally larger.
+- **Colors:** `app.css` contains no raw hex or rgb colors — palette values live
+  in `tokens.css` (`--jewel-*`, `--code-*`, semantic pairs) and derive dark-mode
+  values from `:root[data-theme='dark']`.
+- **Focus & micro-interactions:** one `--focus-ring` / `--focus-offset` token
+  drives the global `:focus-visible` ring; buttons, icon buttons, tabs, cards,
+  switches, segmented controls and gallery stars share hover lift, pressed
+  scale and `prefers-reduced-motion` fallbacks.
+- **Brand:** shared `BrandMark` fox SVG powers the header, splash and About
+  screen; `public/app-icon.svg` is the source for refreshed
+  `public/icon.png`, `src-tauri/icons/*` and the Windows `.ico` (6 sizes).
+- **Splash & About:** the boot screen shows the branded white-gold splash with
+  mascot/logo, tagline and localized status. The top-bar About button opens a
+  bilingual accessible `AboutDialog` with version, platform, file format,
+  license and offline/bilingual highlights.
+- **Screenshot regression:** Playwright `toHaveScreenshot` baselines cover
+  welcome and editor in English, Persian RTL, and dark mode
+  (`e2e/foundation.spec.ts-snapshots/stage25-*`), with frozen clock/timezone
+  for deterministic autosave/date text. A separate test asserts no horizontal
+  overflow at 360px width and 200% root text size in both languages.

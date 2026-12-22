@@ -3,7 +3,8 @@ import { formatTime } from '../i18n/format';
 import type { ProjectBridge } from '../bridge/types';
 import type { AutosaveStatus } from '../state/useAutosave';
 import { LanguageToggle } from './LanguageToggle';
-import { HelpIcon, SettingsIcon } from './Icons';
+import { BrandMark } from './BrandMark';
+import { HelpIcon, InfoIcon, SettingsIcon } from './Icons';
 
 interface TopBarProps {
   bridgeMode: ProjectBridge['mode'];
@@ -16,6 +17,7 @@ interface TopBarProps {
   onRetrySave: () => void;
   onOpenSettings: () => void;
   onOpenShortcuts: () => void;
+  onOpenAbout: () => void;
   onOpenGallery: () => void;
   onOpenCopilot: () => void;
 }
@@ -31,6 +33,7 @@ export function TopBar({
   onRetrySave,
   onOpenSettings,
   onOpenShortcuts,
+  onOpenAbout,
   onOpenGallery,
   onOpenCopilot,
 }: TopBarProps) {
@@ -50,16 +53,7 @@ export function TopBar({
     <header className="top-bar">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="38" height="38" focusable="false">
-            <rect x="2" y="2" width="44" height="44" rx="14" fill="#F2C94C" />
-            <path d="M13 20 17 8l9 8Z" fill="#FFF8E9" />
-            <path d="M35 20 31 8l-9 8Z" fill="#FFF8E9" />
-            <ellipse cx="24" cy="27" rx="14" ry="12" fill="#F8D879" />
-            <ellipse cx="24" cy="31" rx="8" ry="6" fill="#FFFDF7" />
-            <circle cx="19" cy="25" r="1.8" fill="#2B2620" />
-            <circle cx="29" cy="25" r="1.8" fill="#2B2620" />
-            <path d="M22 31q2 2 4 0" stroke="#2B2620" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          </svg>
+          <BrandMark size={38} />
         </span>
         <div className="brand-text">
           <span className="brand-name">{t('brand')}</span>
@@ -157,6 +151,15 @@ export function TopBar({
             title={t('tip_shortcuts')}
           >
             <HelpIcon size={18} />
+          </button>
+          <button
+            type="button"
+            className="icon-button icon-button--top"
+            onClick={onOpenAbout}
+            aria-label={t('aboutTitle')}
+            title={t('tip_about')}
+          >
+            <InfoIcon size={18} />
           </button>
         </div>
 

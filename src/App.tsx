@@ -58,6 +58,7 @@ import { SamplePreview } from './components/SamplePreview';
 import { Confetti } from './components/Confetti';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
+import { AboutDialog } from './components/AboutDialog';
 import {
   LoadErrorView,
   LoadingView,
@@ -112,6 +113,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [celebrating, setCelebrating] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [pendingGallery, setPendingGallery] = useState<GalleryEntry | null>(null);
@@ -361,6 +363,8 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const closeSettings = useCallback(() => setShowSettings(false), []);
   const openShortcuts = useCallback(() => setShowShortcuts(true), []);
   const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
+  const openAbout = useCallback(() => setShowAbout(true), []);
+  const closeAbout = useCallback(() => setShowAbout(false), []);
   const openShare = useCallback(() => setShowShare(true), []);
   const closeShare = useCallback(() => setShowShare(false), []);
   const openGallery = useCallback(() => setShowGallery(true), []);
@@ -404,7 +408,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingTemplateId || pendingImport || pendingGallery || showSettings || showShortcuts || showShare || showGallery || showCopilot) return;
+      if (pendingTemplateId || pendingImport || pendingGallery || showSettings || showShortcuts || showAbout || showShare || showGallery || showCopilot) return;
       const target = event.target as HTMLElement | null;
       const isTyping =
         target !== null &&
@@ -454,6 +458,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
     showGallery,
     showCopilot,
     pendingGallery,
+    showAbout,
     retrySave,
   ]);
 
@@ -478,6 +483,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
         onRetrySave={retrySave}
         onOpenSettings={openSettings}
         onOpenShortcuts={openShortcuts}
+        onOpenAbout={openAbout}
         onOpenGallery={openGallery}
         onOpenCopilot={openCopilot}
       />
@@ -609,7 +615,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
             {shareNotice && (
               <div className="banner banner--info share-opened-banner" role="status">
                 <span className="banner__icon" aria-hidden="true">
-                  <InfoIcon size={20} />
+                  <InfoIcon size={22} />
                 </span>
                 <div className="banner__body">
                   <p className="banner__text">{t('shareOpenedNotice')}</p>
@@ -626,7 +632,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
             {templateNotice && (
               <div className="banner banner--info" role="status">
                 <span className="banner__icon" aria-hidden="true">
-                  <InfoIcon size={20} />
+                  <InfoIcon size={22} />
                 </span>
                 <div className="banner__body">
                   <p className="banner__text">
@@ -992,6 +998,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
         />
       )}
       {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
+      {showAbout && <AboutDialog info={appInfo} onClose={closeAbout} />}
       {showShare && project && (
         <ShareDialog project={project} onClose={closeShare} />
       )}

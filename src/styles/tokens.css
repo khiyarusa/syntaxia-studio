@@ -25,6 +25,48 @@
   --dark-danger: #ff8a8a;
   --border: #eadfc0;
   --primary-hover: #f7d566;
+  --jewel-rose: #c2417a;
+  --jewel-blue: #2f7fb8;
+  --jewel-violet: #6b5bd2;
+  --jewel-teal: #0f8b8d;
+  --jewel-amber: #d97706;
+  --code-string: #b7e4c7;
+  --code-type: #a8c7fa;
+  --code-rose: #e58b7a;
+
+  /* Spacing — 8px grid; 4px half-step only for tight icon/label pairs */
+  --space-half: 4px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-7: 56px;
+  --space-8: 64px;
+
+  /* Typography scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-display: clamp(2rem, 4vw, 3rem);
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+
+  /* Predictable icon sizes and focus ring */
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 22px;
+  --icon-xl: 30px;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+  --control-height: 44px;
+  --control-height-sm: 36px;
 
   /* Semantic tokens (light) */
   --color-bg: var(--ivory);

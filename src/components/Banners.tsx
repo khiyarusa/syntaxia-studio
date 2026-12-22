@@ -2,6 +2,7 @@ import type { Diagnostic, UserError } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { catalogEntry } from '../errorCatalog';
 import { sanitizeUserFacingText } from '../errors';
+import { BrandMark } from './BrandMark';
 import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from './Icons';
 import { FriendlyUserError } from './FriendlyIssue';
 
@@ -105,11 +106,16 @@ export function LoadErrorView({
 export function LoadingView() {
   const { t } = useI18n();
   return (
-    <section className="state-view card" aria-live="polite">
+    <section className="state-view splash-view" aria-live="polite" aria-busy="true">
+      <span className="splash-view__mark">
+        <BrandMark size={82} />
+      </span>
+      <h1 className="splash-view__name">{t('brand')}</h1>
+      <p className="splash-view__tagline">{t('tagline')}</p>
       <span className="state-view__icon state-view__icon--loading" aria-hidden="true">
         <span className="spinner" />
       </span>
-      <p className="state-view__message">{t('loading')}</p>
+      <p className="state-view__message splash-view__status">{t('splashReadying')}</p>
     </section>
   );
 }

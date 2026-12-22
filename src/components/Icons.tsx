@@ -1,6 +1,7 @@
 import type { SVGProps } from 'react';
+import type { IconSize } from '../design/tokens';
 
-type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+type IconProps = SVGProps<SVGSVGElement> & { size?: IconSize };
 
 function baseProps({ size = 18, ...props }: IconProps) {
   return {

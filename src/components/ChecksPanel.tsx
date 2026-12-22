@@ -45,13 +45,13 @@ export function ChecksPanel({ diagnostics, onApplyFix }: ChecksPanelProps) {
       {diagnostics.length === 0 ? (
         <div className="checks-empty">
           <span className="checks-empty__icon" aria-hidden="true">
-            <CheckIcon size={26} />
+            <CheckIcon size={22} />
           </span>
           <div>
             <h3>{t('checksAllGoodTitle')}</h3>
             <p>{t('checksAllGoodBody')}</p>
           </div>
-          <SparkleIcon className="checks-empty__sparkle" size={20} />
+          <SparkleIcon className="checks-empty__sparkle" size={22} />
         </div>
       ) : (
         <div className="diagnostic-list">
