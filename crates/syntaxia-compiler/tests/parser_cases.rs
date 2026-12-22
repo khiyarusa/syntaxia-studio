@@ -248,3 +248,23 @@ fn parse_result_serializes_to_stable_camel_case_shape() {
     let roundtrip: ParseResult = serde_json::from_str(&json).unwrap();
     assert_eq!(roundtrip, result);
 }
+
+#[test]
+fn deep_nesting_reports_diagnostic_without_overflowing() {
+    let salam = find_template("salam").unwrap().unwrap();
+    let deep_parens = format!("چاپ({}1{})\n", "(".repeat(2000), ")".repeat(2000));
+    let result = parse_program(&salam, &deep_parens);
+    assert!(!result.ok);
+    assert!(result.diagnostics.iter().any(|item| item.code == "E5013"));
+
+    let core = find_template("core").unwrap().unwrap();
+    let deep_blocks = format!(
+        "{}print(1)\n{}",
+        "if true {\n".repeat(500),
+        "}\n".repeat(500)
+    );
+    let result = parse_program(&core, &deep_blocks);
+    assert!(!result.ok);
+    assert!(result.diagnostics.iter().any(|item| item.code == "E5013"));
+    assert!(result.diagnostics.len() <= 100);
+}

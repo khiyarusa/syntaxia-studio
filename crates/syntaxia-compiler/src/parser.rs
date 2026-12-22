@@ -15,6 +15,8 @@ pub fn parse_program(language: &LanguageDefinition, source: &str) -> ParseResult
         pos: 0,
         diagnostics: Vec::new(),
         function_depth: 0,
+        nesting: 0,
+        block_nesting: 0,
     };
     let statements = parser.parse_statements_top();
     diagnostics.extend(parser.diagnostics);
@@ -33,9 +35,40 @@ struct Parser<'a> {
     pos: usize,
     diagnostics: Vec<ParseDiagnostic>,
     function_depth: usize,
+    nesting: usize,
+    block_nesting: usize,
 }
 
+const MAX_NESTING: usize = 201;
+const MAX_BLOCK_NESTING: usize = 64;
+
 impl<'a> Parser<'a> {
+    /// Guards recursion so deeply nested input yields a diagnostic instead of
+    /// overflowing the stack (a panic is always a bug).
+    fn enter_nesting(&mut self) -> bool {
+        if self.nesting >= MAX_NESTING {
+            let token = self.peek().clone();
+            self.error(
+                "E5013",
+                &token,
+                "This part is nested too deeply. Split it into smaller lines or names to make it easier to read."
+                    .to_string(),
+                "این بخش بیش از حد تو در تو است. آن را به خط‌ها یا نام‌های کوچک‌تر تقسیم کن تا خواناتر شود."
+                    .to_string(),
+                Some((
+                    "Simplify deeply nested brackets, blocks or expressions.".to_string(),
+                    "پرانتزها، بلاک‌ها یا عبارت‌های خیلی تو در تو را ساده کن.".to_string(),
+                )),
+            );
+            if !matches!(token.kind, TokenKind::Eof) {
+                self.advance();
+            }
+            return false;
+        }
+        self.nesting += 1;
+        true
+    }
+
     fn peek(&self) -> &Token {
         self.tokens
             .get(self.pos.min(self.tokens.len().saturating_sub(1)))
@@ -100,6 +133,9 @@ impl<'a> Parser<'a> {
         fa: String,
         hint: Option<(String, String)>,
     ) {
+        if self.diagnostics.len() >= 100 {
+            return;
+        }
         self.diagnostics
             .push(diagnostic(code, token.line, token.column, en, fa, hint));
     }
@@ -690,11 +726,40 @@ impl<'a> Parser<'a> {
         }
     }
 
+    fn enter_block_nesting(&mut self) -> bool {
+        if self.block_nesting >= MAX_BLOCK_NESTING {
+            let token = self.peek().clone();
+            self.error(
+                "E5013",
+                &token,
+                "This part is nested too deeply. Split it into smaller lines or names to make it easier to read."
+                    .to_string(),
+                "این بخش بیش از حد تو در تو است. آن را به خط‌ها یا نام‌های کوچک‌تر تقسیم کن تا خواناتر شود."
+                    .to_string(),
+                Some((
+                    "Simplify deeply nested brackets, blocks or expressions.".to_string(),
+                    "پرانتزها، بلاک‌ها یا عبارت‌های خیلی تو در تو را ساده کن.".to_string(),
+                )),
+            );
+            if !matches!(token.kind, TokenKind::Eof) {
+                self.advance();
+            }
+            return false;
+        }
+        self.block_nesting += 1;
+        true
+    }
+
     fn parse_block(&mut self) -> Vec<Statement> {
-        match self.language.syntax_style {
+        if !self.enter_block_nesting() {
+            return Vec::new();
+        }
+        let result = match self.language.syntax_style {
             SyntaxStyle::Braces => self.parse_braces_block(),
             SyntaxStyle::Indentation => self.parse_indent_block(),
-        }
+        };
+        self.block_nesting -= 1;
+        result
     }
 
     fn parse_braces_block(&mut self) -> Vec<Statement> {
@@ -808,11 +873,18 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_type(&mut self) -> TypeExpr {
+        if !self.enter_nesting() {
+            return TypeExpr::Named {
+                name: "any".to_string(),
+                args: Vec::new(),
+            };
+        }
         let mut options = vec![self.parse_postfix_type()];
         while matches!(self.peek().kind, TokenKind::Pipe) {
             self.advance();
             options.push(self.parse_postfix_type());
         }
+        self.nesting -= 1;
         if options.len() == 1 {
             options.pop().unwrap_or(TypeExpr::Named {
                 name: "any".to_string(),
@@ -1020,7 +1092,10 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_unary(&mut self) -> Expr {
-        match self.peek().kind {
+        if !self.enter_nesting() {
+            return Expr::Error;
+        }
+        let result = match self.peek().kind {
             TokenKind::Minus => {
                 let token = self.advance();
                 if !self.language.operators.arithmetic {
@@ -1044,7 +1119,9 @@ impl<'a> Parser<'a> {
                 }
             }
             _ => self.parse_primary(),
-        }
+        };
+        self.nesting -= 1;
+        result
     }
 
     fn parse_arguments(&mut self) -> Vec<Expr> {

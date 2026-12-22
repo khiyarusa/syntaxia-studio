@@ -2415,3 +2415,55 @@ snapshot:
 - **Docs entry points:** README.md / README.fa.md, docs/10-roadmap.md,
   docs/capability-matrix.md, BENCHMARKS.md, docs/RELEASE-CHECKLIST.md,
   docs/security.md, docs/advanced-features.md, stage reports in PROGRESS.md.
+
+---
+
+# Syntaxia Studio v2 — Stages 20–29
+
+## Stage 20 · Deep Audit & Simplification Inventory — ✅ Complete (2026-12-22)
+
+### What shipped
+- `docs/audit-v2.md`: baseline metrics (286 tests / 18 files, build 4.08 s Vite,
+  `dist/` 2.7 MB, main JS 289.22 kB / 77.74 kB gzip, cold start < 1.5 s gate),
+  screen-by-screen walkthrough (EN/FA, RTL, light/dark), jargon/dead-end log,
+  full block/word/feature inventory, error-message technical-wording audit,
+  baseline clicks-to-first-running-language (4 clicks + 2 scrolls) and the
+  stage-23 target (≤3 clicks), and the simplification backlog mapped to stages
+  21–29. No feature is silently dropped; expert controls move behind Advanced.
+- **Critical crash fix (parser):** deep nesting (`((((…`, nested blocks, deep
+  types) could overflow the stack in the Rust compiler (SIGABRT) and recurse
+  unbounded in the TypeScript mirror. Both parsers now emit a friendly
+  bilingual `E5013` diagnostic at the nesting limit (expression/type and
+  separate block limits) and cap diagnostics at 100 so malformed input can
+  never hang or blow up memory. The 200-deep valid input from stage 15 still
+  parses cleanly.
+- **Audit verification of data safety:** browser and desktop autosave use
+  backup → journal → atomic project → journal cleanup; backup copies are kept
+  and corrupt copies preserved. No data-loss bug found; no storage change
+  needed.
+- Backward compatibility untouched: IR format, project format, six starter
+  templates, all 286 existing tests and E2E selectors preserved.
+
+### Tests / evidence
+- New TS test: `src/parser.test.ts` "reports deep nesting cleanly instead of
+  crashing" (2000 nested parens + 500 nested blocks → `E5013`, no throw).
+- New Rust test: `crates/syntaxia-compiler/tests/parser_cases.rs`
+  `deep_nesting_reports_diagnostic_without_overflowing` (+ ≤100 diagnostics).
+- `cargo test -p syntaxia-compiler` green (unit + fixtures + properties + new
+  tests); `npx vitest run src/parser.test.ts` 28/28 green.
+
+### Skills checked
+- **stage-runner / bug-hunter:** audited every screen and storage path; found
+  and fixed stack-overflow crash + unbounded diagnostics; verified autosave
+  backup/journal/atomic protocol.
+- **compiler-guardian / codegen-parity:** depth guard added identically to Rust
+  and TS parser mirrors; shared fixtures and property tests remain green.
+- **cute-ux / i18n-rtl:** walkthrough covered EN/FA RTL and light/dark; new
+  `E5013` message/hint provided in natural EN + FA; no UI layout change.
+- **docs-examples-writer / test-engineer:** audit document and regression tests
+  added; baseline metrics measured locally.
+
+### Known limits
+- Baseline Windows hardware timings still belong to clean-VM owner evidence
+  (`docs/RELEASE-CHECKLIST.md`); bundle size is the Linux Vite build.
+- Simplification fixes themselves ship in stages 21–29 per the backlog.

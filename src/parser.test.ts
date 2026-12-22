@@ -104,4 +104,18 @@ describe('parser local behaviour', () => {
     );
     expect(english.ok).toBe(false);
   });
+
+  it('reports deep nesting cleanly instead of crashing', () => {
+    const salam = baseTemplate('salam');
+    const deepParens = `چاپ(${'('.repeat(2000)}1${')'.repeat(2000)})\n`;
+    const parenResult = parseProgramLocal(salam, deepParens);
+    expect(parenResult.ok).toBe(false);
+    expect(parenResult.diagnostics.some((item) => item.code === 'E5013')).toBe(true);
+
+    const core = baseTemplate('core');
+    const deepBlocks = `${'if true {\n'.repeat(500)}print(1)\n${'}\n'.repeat(500)}`;
+    const blockResult = parseProgramLocal(core, deepBlocks);
+    expect(blockResult.ok).toBe(false);
+    expect(blockResult.diagnostics.some((item) => item.code === 'E5013')).toBe(true);
+  });
 });

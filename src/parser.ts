@@ -495,6 +495,8 @@ function lex(language: LanguageDefinition, source: string): LexResult {
 }
 
 const STARTER_ROLES = new Set(['let', 'print', 'if', 'while', 'function', 'return']);
+const MAX_NESTING = 201;
+const MAX_BLOCK_NESTING = 64;
 
 class Parser {
   private language: LanguageDefinition;
@@ -502,10 +504,33 @@ class Parser {
   private pos = 0;
   private diagnostics: ParseDiagnostic[] = [];
   private functionDepth = 0;
+  private nesting = 0;
+  private blockNesting = 0;
 
   constructor(language: LanguageDefinition, tokens: Token[]) {
     this.language = language;
     this.tokens = tokens;
+  }
+
+  /** Guards recursion so hostile/accidental nesting yields a diagnostic, never a crash. */
+  private enterNesting(): boolean {
+    if (this.nesting >= MAX_NESTING) {
+      const token = this.peek();
+      this.error(
+        'E5013',
+        token,
+        'This part is nested too deeply. Split it into smaller lines or names to make it easier to read.',
+        'این بخش بیش از حد تو در تو است. آن را به خط‌ها یا نام‌های کوچک‌تر تقسیم کن تا خواناتر شود.',
+        [
+          'Simplify deeply nested brackets, blocks or expressions.',
+          'پرانتزها، بلاک‌ها یا عبارت‌های خیلی تو در تو را ساده کن.',
+        ],
+      );
+      if (token.kind !== 'eof') this.advance();
+      return false;
+    }
+    this.nesting += 1;
+    return true;
   }
 
   private peek(): Token {
@@ -555,6 +580,7 @@ class Parser {
     fa: string,
     hint?: [string, string],
   ) {
+    if (this.diagnostics.length >= 100) return;
     this.diagnostics.push(
       diagnostic(code, token.line, token.column, en, fa, hint),
     );
@@ -1074,10 +1100,35 @@ class Parser {
     };
   }
 
+  private enterBlockNesting(): boolean {
+    if (this.blockNesting >= MAX_BLOCK_NESTING) {
+      const token = this.peek();
+      this.error(
+        'E5013',
+        token,
+        'This part is nested too deeply. Split it into smaller lines or names to make it easier to read.',
+        'این بخش بیش از حد تو در تو است. آن را به خط‌ها یا نام‌های کوچک‌تر تقسیم کن تا خواناتر شود.',
+        [
+          'Simplify deeply nested brackets, blocks or expressions.',
+          'پرانتزها، بلاک‌ها یا عبارت‌های خیلی تو در تو را ساده کن.',
+        ],
+      );
+      if (token.kind !== 'eof') this.advance();
+      return false;
+    }
+    this.blockNesting += 1;
+    return true;
+  }
+
   private parseBlock(): AstStatement[] {
-    return this.language.syntaxStyle === 'braces'
-      ? this.parseBracesBlock()
-      : this.parseIndentBlock();
+    if (!this.enterBlockNesting()) return [];
+    try {
+      return this.language.syntaxStyle === 'braces'
+        ? this.parseBracesBlock()
+        : this.parseIndentBlock();
+    } finally {
+      this.blockNesting -= 1;
+    }
   }
 
   private parseBracesBlock(): AstStatement[] {
@@ -1180,6 +1231,15 @@ class Parser {
   }
 
   private parseType(): TypeExpr {
+    if (!this.enterNesting()) return { kind: 'named', name: 'any' };
+    try {
+      return this.parseTypeInner();
+    } finally {
+      this.nesting -= 1;
+    }
+  }
+
+  private parseTypeInner(): TypeExpr {
     const options = [this.parsePostfixType()];
     while (this.peek().kind === 'pipe') {
       this.advance();
@@ -1353,6 +1413,15 @@ class Parser {
   }
 
   private parseUnary(): AstExpr {
+    if (!this.enterNesting()) return { kind: 'error' };
+    try {
+      return this.parseUnaryInner();
+    } finally {
+      this.nesting -= 1;
+    }
+  }
+
+  private parseUnaryInner(): AstExpr {
     const kind = this.peek().kind;
     if (kind === 'minus') {
       const token = this.advance();
