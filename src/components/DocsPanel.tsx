@@ -13,6 +13,7 @@ import {
 } from '../docs';
 import { PACKS } from '../packs';
 import { CheckIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface DocsPanelProps {
   bridge: ProjectBridge;
@@ -23,7 +24,6 @@ type DocsTab = 'guide' | 'reference' | 'cookbook';
 
 function ExampleOutput({
   result,
-  lang,
   labels,
 }: {
   result: RunResult;
@@ -32,13 +32,14 @@ function ExampleOutput({
 }) {
   if (!result.ok) {
     return (
-      <ul className="docs-output docs-output--error">
+      <div className="docs-output docs-output--error">
         {result.diagnostics.map((diagnostic, index) => (
-          <li key={`${diagnostic.code}-${index}`}>
-            <code>{diagnostic.code}</code> {diagnostic.message[lang]}
-          </li>
+          <HumanErrorCard
+            key={`${diagnostic.code}-${index}`}
+            diagnostic={diagnostic}
+          />
         ))}
-      </ul>
+      </div>
     );
   }
   return (
@@ -167,18 +168,14 @@ export function DocsPanel({ bridge, language }: DocsPanelProps) {
 
       {exportResult && exportResult.diagnostics.length > 0 && (
         <div className="parser-feedback">
-          <ul className="parser-issue-list">
+          <div className="parser-issue-list friendly-issue-list">
             {exportResult.diagnostics.map((diagnostic, index) => (
-              <li className="parser-issue" key={`${diagnostic.code}-${index}`}>
-                <div className="diagnostic__top">
-                  <span className="diagnostic__dot" aria-hidden="true" />
-                  <code className="diagnostic__code">{diagnostic.code}</code>
-                  <span className="parser-issue__loc">{diagnostic.path}</span>
-                </div>
-                <p className="diagnostic__message">{diagnostic.message[lang]}</p>
-              </li>
+              <HumanErrorCard
+                key={`${diagnostic.code}-${index}`}
+                diagnostic={diagnostic}
+              />
             ))}
-          </ul>
+          </div>
         </div>
       )}
 

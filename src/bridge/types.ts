@@ -210,6 +210,8 @@ export type FixAction =
   | { type: 'setKeyword'; role: string; lang: KeywordLanguage; value: string }
   | { type: 'addKeyword'; role: string; en: string; fa: string }
   | { type: 'setFeature'; feature: string; value: boolean }
+  | { type: 'setOperator'; operator: string; value: boolean }
+  | { type: 'setPack'; pack: string; value: boolean }
   | { type: 'setTyping'; value: TypingMode }
   | { type: 'setTypes'; types: TypeDefinitions };
 

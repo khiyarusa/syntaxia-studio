@@ -15,6 +15,7 @@ import {
 } from '../gallery';
 import { Modal } from './Modal';
 import { CloseIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface GalleryDialogProps {
   bridge: ProjectBridge;
@@ -304,13 +305,14 @@ export function GalleryDialog({ bridge, onClose, onUse }: GalleryDialogProps) {
                                   : t('docsNoOutput')}
                               </pre>
                             ) : (
-                              <ul>
+                              <div className="friendly-issue-list">
                                 {output.diagnostics.map((diagnostic, index) => (
-                                  <li key={`${diagnostic.code}-${index}`}>
-                                    <code>{diagnostic.code}</code> {diagnostic.message[lang]}
-                                  </li>
+                                  <HumanErrorCard
+                                    key={`${diagnostic.code}-${index}`}
+                                    diagnostic={diagnostic}
+                                  />
                                 ))}
-                              </ul>
+                              </div>
                             )}
                           </div>
                         )}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LanguageDefinition, ProjectBridge, VscodeExportResult } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { CheckIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface VscodePanelProps {
   bridge: ProjectBridge;
@@ -9,7 +10,7 @@ interface VscodePanelProps {
 }
 
 export function VscodePanel({ bridge, language }: VscodePanelProps) {
-  const { t, lang, formatNumber } = useI18n();
+  const { t, formatNumber } = useI18n();
   const [result, setResult] = useState<VscodeExportResult | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -56,21 +57,14 @@ export function VscodePanel({ bridge, language }: VscodePanelProps) {
 
           {result && result.diagnostics.length > 0 && (
             <div className="parser-feedback">
-              <ul className="parser-issue-list">
+              <div className="parser-issue-list friendly-issue-list">
                 {result.diagnostics.map((diagnostic, index) => (
-                  <li
-                    className="parser-issue"
+                  <HumanErrorCard
                     key={`${diagnostic.code}-${diagnostic.path}-${index}`}
-                  >
-                    <div className="diagnostic__top">
-                      <span className="diagnostic__dot" aria-hidden="true" />
-                      <code className="diagnostic__code">{diagnostic.code}</code>
-                      <span className="parser-issue__loc">{diagnostic.path}</span>
-                    </div>
-                    <p className="diagnostic__message">{diagnostic.message[lang]}</p>
-                  </li>
+                    diagnostic={diagnostic}
+                  />
                 ))}
-              </ul>
+              </div>
             </div>
           )}
 

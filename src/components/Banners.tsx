@@ -1,6 +1,9 @@
 import type { Diagnostic, UserError } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { catalogEntry } from '../errorCatalog';
+import { sanitizeUserFacingText } from '../errors';
 import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from './Icons';
+import { FriendlyUserError } from './FriendlyIssue';
 
 export function RecoveryBanner({
   warnings,
@@ -24,7 +27,10 @@ export function RecoveryBanner({
             <ul>
               {warnings.map((warning, index) => (
                 <li key={`${warning.code}-${warning.path}-${index}`}>
-                  {warning.message[lang]}
+                  {sanitizeUserFacingText(
+                    warning.message[lang] || warning.message.en,
+                    catalogEntry(warning.code).title[lang],
+                  )}
                 </li>
               ))}
             </ul>
@@ -45,7 +51,7 @@ export function SaveErrorBanner({
   error: UserError;
   onRetry: () => void;
 }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="banner banner--error" role="alert">
       <span className="banner__icon" aria-hidden="true">
@@ -53,9 +59,7 @@ export function SaveErrorBanner({
       </span>
       <div className="banner__body">
         <p className="banner__title">{t('saveErrorTitle')}</p>
-        <p className="banner__text">
-          {lang === 'fa' ? error.messageFa : error.messageEn}
-        </p>
+        <FriendlyUserError error={error} />
       </div>
       <button type="button" className="btn btn-primary btn-small" onClick={onRetry}>
         {t('retry')}
@@ -73,16 +77,16 @@ export function LoadErrorView({
   onRetry: () => void;
   onStartFresh: () => void;
 }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <section className="state-view card" role="alert">
       <span className="state-view__icon state-view__icon--error" aria-hidden="true">
         <AlertIcon size={30} />
       </span>
       <h1>{t('loadErrorTitle')}</h1>
-      <p className="state-view__message">
-        {lang === 'fa' ? error.messageFa : error.messageEn}
-      </p>
+      <div className="state-view__message">
+        <FriendlyUserError error={error} />
+      </div>
       <div className="state-view__actions">
         <button type="button" className="btn btn-primary" onClick={onRetry}>
           {t('retry')}

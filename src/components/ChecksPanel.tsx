@@ -1,6 +1,7 @@
 import type { Diagnostic, FixAction } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
-import { CheckIcon, SparkleIcon, WandIcon } from './Icons';
+import { CheckIcon, SparkleIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface ChecksPanelProps {
   diagnostics: Diagnostic[];
@@ -8,14 +9,14 @@ interface ChecksPanelProps {
 }
 
 export function ChecksPanel({ diagnostics, onApplyFix }: ChecksPanelProps) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const errors = diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
   const warnings = diagnostics.filter(
     (diagnostic) => diagnostic.severity === 'warning',
   );
 
   return (
-    <aside className="card checks-card" aria-labelledby="checks-heading">
+    <aside id="checkup" tabIndex={-1} className="card checks-card" aria-labelledby="checks-heading">
       <div className="checks-heading">
         <h2 id="checks-heading">{t('checksTitle')}</h2>
         <div className="checks-badges" role="status" aria-live="polite">
@@ -39,6 +40,8 @@ export function ChecksPanel({ diagnostics, onApplyFix }: ChecksPanelProps) {
         </div>
       </div>
 
+      <p className="field-hint checks-save-note">{t('checksSaveSafeNote')}</p>
+
       {diagnostics.length === 0 ? (
         <div className="checks-empty">
           <span className="checks-empty__icon" aria-hidden="true">
@@ -51,35 +54,15 @@ export function ChecksPanel({ diagnostics, onApplyFix }: ChecksPanelProps) {
           <SparkleIcon className="checks-empty__sparkle" size={20} />
         </div>
       ) : (
-        <ul className="diagnostic-list">
+        <div className="diagnostic-list">
           {diagnostics.map((diagnostic, index) => (
-            <li
+            <HumanErrorCard
               key={`${diagnostic.code}-${diagnostic.path}-${index}`}
-              className={`diagnostic diagnostic--${diagnostic.severity}`}
-            >
-              <div className="diagnostic__top">
-                <span className="diagnostic__dot" aria-hidden="true" />
-                <code className="diagnostic__code">{diagnostic.code}</code>
-                <span className="diagnostic__path" dir="ltr">
-                  {diagnostic.path}
-                </span>
-              </div>
-              <p className="diagnostic__message">{diagnostic.message[lang]}</p>
-              {diagnostic.fix && (
-                <button
-                  type="button"
-                  className="btn btn-fix"
-                  onClick={() => onApplyFix(diagnostic.fix!.action)}
-                >
-                  <WandIcon size={16} />
-                  <span>
-                    {t('fixButton', { label: diagnostic.fix.label[lang] })}
-                  </span>
-                </button>
-              )}
-            </li>
+              diagnostic={diagnostic}
+              onApplyLanguageFix={onApplyFix}
+            />
           ))}
-        </ul>
+        </div>
       )}
     </aside>
   );

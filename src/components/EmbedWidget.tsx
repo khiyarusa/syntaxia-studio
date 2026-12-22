@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { runProgramLocal } from '../interpreter';
 import type { ProjectFile } from '../bridge/types';
 import { decodeSharePayload, readShareHash } from '../share';
+import { catalogEntry } from '../errorCatalog';
+import { sanitizeUserFacingText } from '../errors';
 
 const LABELS = {
   en: {
@@ -38,8 +40,14 @@ function decodeFromLocation(): DecodeState {
   if (!result.ok) {
     return {
       state: 'error',
-      en: result.error.messageEn,
-      fa: result.error.messageFa,
+      en: sanitizeUserFacingText(
+        result.error.messageEn,
+        catalogEntry(result.error.code).title.en,
+      ),
+      fa: sanitizeUserFacingText(
+        result.error.messageFa,
+        catalogEntry(result.error.code).title.fa,
+      ),
     };
   }
   return { state: 'ok', project: result.project };
@@ -77,7 +85,15 @@ export function EmbedWidget() {
     try {
       const result = runProgramLocal(language, sourceState);
       setOutput(result.output);
-      setErrors(result.diagnostics.map((item) => item.message[isFa ? 'fa' : 'en']));
+      setErrors(
+        result.diagnostics.map((item) => {
+          const l = isFa ? 'fa' : 'en';
+          return sanitizeUserFacingText(
+            item.message[l],
+            catalogEntry(item.code).title[l],
+          );
+        }),
+      );
       setHasRun(true);
     } finally {
       setRunning(false);

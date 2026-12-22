@@ -7,6 +7,7 @@ import type {
 import { useI18n } from '../i18n/I18nProvider';
 import { buildSampleSource } from './SamplePreview';
 import { CheckIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface ParserPanelProps {
   bridge: ProjectBridge;
@@ -137,34 +138,17 @@ export function ParserPanel({
                   { count: formatNumber(result.diagnostics.length) },
                 )}
               </p>
-              <ul className="parser-issue-list">
+              <div className="parser-issue-list friendly-issue-list">
                 {result.diagnostics.map((diagnostic, index) => (
-                  <li
-                    className="parser-issue"
+                  <HumanErrorCard
                     key={`${diagnostic.code}-${diagnostic.line}-${diagnostic.column}-${index}`}
-                  >
-                    <div className="diagnostic__top">
-                      <span className="diagnostic__dot" aria-hidden="true" />
-                      <code className="diagnostic__code">{diagnostic.code}</code>
-                      <span className="parser-issue__loc">
-                        {t('parserIssueLocation', {
-                          line: formatNumber(diagnostic.line),
-                          column: formatNumber(diagnostic.column),
-                        })}
-                      </span>
-                    </div>
-                    <p className="diagnostic__message">
-                      {diagnostic.message[lang]}
-                    </p>
-                    {diagnostic.hint && (
-                      <p className="parser-issue__hint">
-                        <strong>{t('parserHintPrefix')}</strong>{' '}
-                        {diagnostic.hint[lang]}
-                      </p>
-                    )}
-                  </li>
+                    diagnostic={diagnostic}
+                    source={source}
+                    language={language}
+                    onApplySourceFix={onSourceChange}
+                  />
                 ))}
-              </ul>
+              </div>
             </div>
           )}
 

@@ -79,7 +79,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
 
     const variableEnglish = page.getByLabel('Variable — English word');
     await variableEnglish.fill('if');
-    await expect(page.getByText('E1005')).toBeVisible();
+    await expect(page.getByText('Two words look the same').first()).toBeVisible();
     await expect(page.getByText(/already used for “condition”/).first()).toBeVisible();
     await page.getByRole('button', { name: /Fix: Use “if_let” instead/i }).click();
     await expect(variableEnglish).toHaveValue('if_let');
@@ -490,7 +490,7 @@ test.describe('Stage 03 grammar & parser', () => {
     await expectNoAxeViolations(page);
 
     await editor.fill('بگذار x = 1 $');
-    await expect(page.getByText('E5001')).toBeVisible();
+    await expect(page.getByText('A symbol does not belong here').first()).toBeVisible();
     await expect(page.getByText(/Line 1, column 13/)).toBeVisible();
     await expect(page.getByText(/don't recognise the character/)).toBeVisible();
     await expectNoAxeViolations(page);
@@ -503,7 +503,7 @@ test.describe('Stage 03 grammar & parser', () => {
     ).toBeVisible();
     await expect(page.getByLabel('Program source')).toHaveValue('بگذار x = 1 $');
     await expect(page.getByLabel('Program source')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByText('E5001')).toBeVisible();
+    await expect(page.getByText('A symbol does not belong here').first()).toBeVisible();
 
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'کدت را بررسی کن' })).toBeVisible();
@@ -571,7 +571,7 @@ test.describe('Stage 04 interpreter playground', () => {
     await editor.fill('چاپ(readFile("note.txt"))');
     await page.getByRole('button', { name: /Run program/ }).click();
 
-    await expect(page.getByText('E6010')).toBeVisible();
+    await expect(page.getByText('The program asked for permission').first()).toBeVisible();
     await expect(
       page.getByRole('heading', { name: /Allow this program to read a file/i }),
     ).toBeVisible();
@@ -581,12 +581,12 @@ test.describe('Stage 04 interpreter playground', () => {
     await expect(
       page.getByRole('heading', { name: /Allow this program/i }),
     ).toHaveCount(0);
-    await expect(page.getByText('E6010')).toBeVisible();
+    await expect(page.getByText('The program asked for permission').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Run program/ }).click();
     await page.getByRole('heading', { name: /Allow this program to read a file/i }).waitFor();
     await page.getByRole('button', { name: 'Allow once' }).click();
-    await expect(page.getByText('E6011')).toBeVisible();
+    await expect(page.getByText('Files are only available in the Windows app').first()).toBeVisible();
     await expect(
       page.getByText(/File access is only available in the Windows app/),
     ).toBeVisible();
@@ -597,7 +597,7 @@ test.describe('Stage 04 interpreter playground', () => {
     const editor = page.getByLabel('Program source');
     await editor.fill('بگذار x = "a" + 1');
     await page.getByRole('button', { name: /Run program/ }).click();
-    await expect(page.getByText('E6002')).toBeVisible();
+    await expect(page.getByText('These values do not fit together').first()).toBeVisible();
     await expect(page.getByText(/Line 1, column 1/)).toBeVisible();
   });
 });
@@ -622,7 +622,7 @@ test.describe('Stage 05 type system', () => {
     await expectNoAxeViolations(page);
 
     await editor.fill('let x: number = null');
-    await expect(page.getByText('E7010')).toBeVisible();
+    await expect(page.getByText('An empty value is not allowed here').first()).toBeVisible();
     await expect(page.getByText(/Make the type nullable/)).toBeVisible();
     await expect(page.getByText(/Example:/)).toBeVisible();
     await page.getByRole('button', { name: /Run program/ }).click();
@@ -630,7 +630,7 @@ test.describe('Stage 05 type system', () => {
     await expectNoAxeViolations(page);
 
     await editor.fill('let x = 1');
-    await expect(page.getByText('E7001')).toBeVisible();
+    await expect(page.getByText('A value needs its type written down').first()).toBeVisible();
     await expect(page.getByText(/Strict mode needs a type/)).toBeVisible();
   });
 
@@ -659,10 +659,10 @@ test.describe('Stage 05 type system', () => {
     const nameInput = page.getByLabel(/Type name — Struct 2/);
     await nameInput.fill('Node');
     await page.getByLabel(/Field type — Node #1/).fill('Node');
-    await expect(page.getByText('E1012')).toBeVisible();
+    await expect(page.getByText('A shape is pointing back to itself').first()).toBeVisible();
     await expect(page.getByText(/refers to itself through/)).toBeVisible();
     await page.getByRole('button', { name: /Fix: Use “any” to break the cycle/i }).click();
-    await expect(page.getByText('E1012')).toHaveCount(0);
+    await expect(page.getByText('A shape is pointing back to itself')).toHaveCount(0);
     await page.reload();
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
@@ -829,7 +829,7 @@ test.describe('Stage 08 standard library packs', () => {
 
     await math.uncheck();
     await page.getByRole('button', { name: /Run program/ }).click();
-    await expect(page.getByText('E6020')).toBeVisible();
+    await expect(page.getByText('A helper group is switched off').first()).toBeVisible();
     await expect(page.getByText(/The Math pack is turned off in this language/i)).toBeVisible();
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await expectNoAxeViolations(page);
@@ -994,7 +994,7 @@ test.describe('Stage 11 package manager', () => {
     await polish.getByRole('button', { name: 'Install', exact: true }).click();
     await expect(polish.getByText('Installed', { exact: true })).toBeVisible();
     await greetings.getByRole('button', { name: 'Uninstall' }).click();
-    await expect(greetings.getByText('E1105')).toBeVisible();
+    await expect(greetings.getByText('This helper is still needed by another one').first()).toBeVisible();
 
     await page.reload();
     await expect(page.locator('.packages-card').getByText('Shared helpers')).toBeVisible();
@@ -1027,7 +1027,7 @@ test.describe('Stage 11 package manager', () => {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const net = page.locator('.packages-card .package-card').filter({ hasText: 'Pixel Net' });
     await net.getByRole('button', { name: 'Install', exact: true }).click();
-    await expect(net.locator('.diagnostic__code').filter({ hasText: 'W1101' })).toBeVisible();
+    await expect(net.getByText('This helper can touch files or the network').first()).toBeVisible();
     await net.getByRole('checkbox', { name: /allow file and network helpers/i }).check();
     await net.getByRole('button', { name: 'Install', exact: true }).click();
     await expect(net.getByText('Installed', { exact: true })).toBeVisible();
@@ -1129,7 +1129,7 @@ test.describe('Stage 13 games and UI packs', () => {
 
     await games.uncheck();
     await page.getByRole('button', { name: /Run program/ }).click();
-    await expect(page.getByText('E6020')).toBeVisible();
+    await expect(page.getByText('A helper group is switched off').first()).toBeVisible();
     await expect(page.getByText(/The Games 2D pack is turned off in this language/i)).toBeVisible();
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await games.check();
@@ -1527,6 +1527,79 @@ test.describe('Stage 23 guided creation flows & templates', () => {
     await wizard.getByRole('button', { name: 'بعدی' }).click();
     await expect(wizard.getByText('گام ۴ از ۵')).toBeVisible();
     await expect(wizard.locator('.guided-test-output')).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
+  });
+});
+
+
+test.describe('Stage 24 human error messages & fix-it buttons', () => {
+  test('friendly validation, ELI5, undoable fix, live warning, parser fix and closest-name fix', async ({
+    page,
+  }) => {
+    await startWithSalam(page);
+    const variableEnglish = page.getByLabel('Variable — English word');
+    await variableEnglish.fill('if');
+    const firstCard = page.locator('.checks-card .human-error').first();
+    await expect(firstCard.getByText('Two words look the same')).toBeVisible();
+    await expect(firstCard.getByText('Explain like I’m five')).toBeVisible();
+    // Technical code is collapsed below, not visible in the default UI.
+    await expect(firstCard.locator('.diagnostic__code')).toBeHidden();
+    await firstCard.getByText('Explain like I’m five').click();
+    await expect(firstCard.getByText(/two jobs|same name/i)).toBeVisible();
+    const liveWarning = page.locator('.live-warnings');
+    await expect(liveWarning).toBeVisible();
+    await expect(liveWarning).toContainText(/keeps saving/i);
+    await expect(page.locator('.save-status')).toContainText(/Saved/);
+    await page.getByRole('button', { name: /Fix: Use “if_let” instead/i }).click();
+    await expect(variableEnglish).toHaveValue('if_let');
+    await page.getByRole('button', { name: /^Undo/ }).click();
+    await expect(variableEnglish).toHaveValue('if');
+
+    // Parser closing-quote fix, undoable.
+    const editor = page.getByLabel('Program source');
+    await editor.fill('بگذار x = "سلام');
+    const parserCard = page.locator('.parser-card');
+    await expect(parserCard.getByText('A text string is not closed')).toBeVisible();
+    await parserCard.getByRole('button', { name: /Fix:/i }).click();
+    await expect(editor).toHaveValue('بگذار x = "سلام"');
+    await page.getByRole('button', { name: /^Undo/ }).click();
+    await expect(editor).toHaveValue('بگذار x = "سلام');
+
+    // Runtime closest-name fix.
+    await editor.fill('بگذار شمارش = 1\nچاپ(شمرش)\n');
+    await page.getByRole('button', { name: /Run program/ }).click();
+    const playgroundCard = page.locator('.playground-card');
+    await expect(playgroundCard.getByText('A name was not introduced yet')).toBeVisible();
+    await playgroundCard.getByRole('button', { name: /Fix:/i }).click();
+    await expect(editor).toHaveValue(/چاپ\(شمارش\)/);
+    await page.getByRole('button', { name: /Run program/ }).click();
+    await expect(page.getByLabel('Program output')).toHaveText('1');
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toMatch(/TypeError|at .*:\d+:\d+|panicked at/i);
+    await expectNoAxeViolations(page);
+  });
+
+  test('Persian friendly errors, strict type fix and no raw codes in default view', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .locator('.template-card')
+      .filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) })
+      .click();
+    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
+    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    const editor = page.getByLabel('کد برنامه');
+    await editor.fill('let x = 1\nprint(x)\n');
+    const card = page.locator('.playground-card .human-error').first();
+    await expect(card.getByText('یک مقدار باید نوعش نوشته شود')).toBeVisible();
+    await expect(card.locator('.diagnostic__code')).toBeHidden();
+    await card.getByRole('button', { name: /اصلاح:/ }).click();
+    await expect(page.getByText(/نوع‌ها درست هستند/)).toBeVisible();
+    await expect(editor).toHaveValue(/let x: (number|any) = 1/);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

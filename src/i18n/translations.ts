@@ -230,6 +230,24 @@ const en = {
   parserIssuesMany: '{count} grammar issues',
   parserIssueLocation: 'Line {line}, column {column}',
   parserHintPrefix: 'Suggestion:',
+  errorGenericTitle: 'Something needs a quick look',
+  errorGenericBody: 'Something in this part needs a small adjustment. Your work is safe.',
+  errorGenericFix: 'Try a small change, or open the details below.',
+  errorGenericEli5:
+    'Think of it like a puzzle piece that is upside down. Turn it around and it will fit again.',
+  errorGentleTip: 'Gentle tip',
+  errorWhatToDo: 'What to do:',
+  errorSnippetAria: 'The line in your code that needs attention',
+  errorFixApplied: 'Applied — you can undo this change.',
+  errorEli5: 'Explain like I’m five',
+  errorTechnical: 'Technical details',
+  errorTechnicalCode: 'Code',
+  errorTechnicalArea: 'Area',
+  errorTechnicalPath: 'Where in the language file',
+  errorTechnicalPosition: 'Line and column',
+  errorTechnicalPermission: 'Permission',
+  errorTechnicalEngine: 'Original engine message',
+  checksSaveSafeNote: 'You can keep editing — your work saves automatically even while something needs a fix.',
   parserAstSummary: 'For experts: Parsed syntax tree',
   parserTokensSummary: 'Tokens',
   parserMoreTokens: '+{count} more',
@@ -717,6 +735,9 @@ const en = {
   templateReplaceBody:
     'This replaces your current language with the opened template. A backup of your previous version is kept automatically.',
   templateImportConfirm: 'Open {name}',
+  liveIssuesTitle: 'A few things to tidy up',
+  liveIssuesBody: 'Nothing is lost — your work keeps saving. Open the checkup to fix them.',
+  liveIssuesAction: 'See what to fix',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -953,6 +974,24 @@ export const fa: Record<MessageKey, string> = {
   parserIssuesMany: '{count} مشکل نحوی',
   parserIssueLocation: 'خط {line}، ستون {column}',
   parserHintPrefix: 'پیشنهاد:',
+  errorGenericTitle: 'یک چیز کوچک نیاز به نگاه دارد',
+  errorGenericBody: 'یک بخش کوچک نیاز به اصلاح دارد. کار شما محفوظ است.',
+  errorGenericFix: 'یک تغییر کوچک بدهید، یا جزئیات پایین را باز کنید.',
+  errorGenericEli5:
+    'مثل یک قطعهٔ پازل است که برعکس گذاشته شده. برگردانیدش تا دوباره جا بیفتد.',
+  errorGentleTip: 'نکتهٔ مهربان',
+  errorWhatToDo: 'چه کار کنیم:',
+  errorSnippetAria: 'خطی از کد شما که نیاز به توجه دارد',
+  errorFixApplied: 'اعمال شد — می‌توانید این تغییر را برگردانید.',
+  errorEli5: 'مثل بچه‌های پنج‌ساله توضیح بده',
+  errorTechnical: 'جزئیات فنی',
+  errorTechnicalCode: 'کد',
+  errorTechnicalArea: 'بخش',
+  errorTechnicalPath: 'جای آن در فایل زبان',
+  errorTechnicalPosition: 'خط و ستون',
+  errorTechnicalPermission: 'اجازه',
+  errorTechnicalEngine: 'پیام اصلی موتور',
+  checksSaveSafeNote: 'می‌توانید به ویرایش ادامه دهید — کار شما حتی وقتی چیزی نیاز به اصلاح دارد خودکار ذخیره می‌شود.',
   parserAstSummary: 'برای متخصص‌ها: درخت نحو تجزیه‌شده',
   parserTokensSummary: 'توکن‌ها',
   parserMoreTokens: '+{count} مورد دیگر',
@@ -1439,6 +1478,9 @@ export const fa: Record<MessageKey, string> = {
   templateReplaceBody:
     'این کار زبان فعلی را با قالب بازشده جایگزین می‌کند. یک نسخهٔ پشتیبان از نسخهٔ قبلی خودکار نگه داشته می‌شود.',
   templateImportConfirm: 'باز کردن {name}',
+  liveIssuesTitle: 'چند مورد برای مرتب کردن',
+  liveIssuesBody: 'چیزی از دست نرفته — کارت ذخیره می‌شود. برای اصلاح، بررسی را باز کن.',
+  liveIssuesAction: 'ببین چه چیزی را درست کنی',
 };
 
 export const dictionaries: Record<'en' | 'fa', Record<MessageKey, string>> = {

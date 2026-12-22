@@ -3,6 +3,8 @@ import type { Diagnostic, KeywordLanguage, LanguageDefinition } from '../bridge/
 import { KEYWORD_ROLES } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
+import { catalogEntry } from '../errorCatalog';
+import { sanitizeUserFacingText } from '../errors';
 import {
   categoryById,
   categoryForRole,
@@ -104,7 +106,10 @@ export function IdentityEditor({
         />
         {nameError && (
           <p id="language-name-error" className="field-error">
-            {nameError.message[lang]}
+            {sanitizeUserFacingText(
+              nameError.message[lang] || nameError.message.en,
+              catalogEntry(nameError.code).title[lang],
+            )}
           </p>
         )}
       </div>
@@ -271,7 +276,10 @@ export function IdentityEditor({
                       </div>
                       {error && (
                         <p id={errorId} className="field-error keyword-error">
-                          {error.message[lang]}
+                          {sanitizeUserFacingText(
+                            error.message[lang] || error.message.en,
+                            catalogEntry(error.code).title[lang],
+                          )}
                         </p>
                       )}
                     </div>

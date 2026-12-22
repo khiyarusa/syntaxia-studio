@@ -6,6 +6,7 @@ import type {
 } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { CheckIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface WebExportPanelProps {
   bridge: ProjectBridge;
@@ -14,7 +15,7 @@ interface WebExportPanelProps {
 }
 
 export function WebExportPanel({ bridge, language, source }: WebExportPanelProps) {
-  const { t, lang, formatNumber } = useI18n();
+  const { t, formatNumber } = useI18n();
   const [result, setResult] = useState<WebExportResult | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -66,31 +67,16 @@ export function WebExportPanel({ bridge, language, source }: WebExportPanelProps
 
           {result && result.diagnostics.length > 0 && (
             <div className="parser-feedback">
-              <ul className="parser-issue-list">
+              <div className="parser-issue-list friendly-issue-list">
                 {result.diagnostics.map((diagnostic, index) => (
-                  <li
-                    className="parser-issue"
+                  <HumanErrorCard
                     key={`${diagnostic.code}-${diagnostic.line}-${diagnostic.column}-${index}`}
-                  >
-                    <div className="diagnostic__top">
-                      <span className="diagnostic__dot" aria-hidden="true" />
-                      <code className="diagnostic__code">{diagnostic.code}</code>
-                      <span className="parser-issue__loc">
-                        {t('parserIssueLocation', {
-                          line: formatNumber(diagnostic.line),
-                          column: formatNumber(diagnostic.column),
-                        })}
-                      </span>
-                    </div>
-                    <p className="diagnostic__message">{diagnostic.message[lang]}</p>
-                    {diagnostic.hint && (
-                      <p className="parser-issue__hint">
-                        <strong>{t('parserHintPrefix')}</strong> {diagnostic.hint[lang]}
-                      </p>
-                    )}
-                  </li>
+                    diagnostic={diagnostic}
+                    source={source}
+                    language={language}
+                  />
                 ))}
-              </ul>
+              </div>
             </div>
           )}
 

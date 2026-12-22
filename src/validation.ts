@@ -939,6 +939,22 @@ export function applyFixAction(language: LanguageDefinition, action: FixAction):
         },
       };
     }
+    case 'setOperator': {
+      const operator = action.operator as keyof LanguageDefinition['operators'];
+      if (!(operator in language.operators)) return language;
+      return {
+        ...language,
+        operators: { ...language.operators, [operator]: action.value },
+      };
+    }
+    case 'setPack': {
+      const pack = action.pack as keyof LanguageDefinition['packs'];
+      if (!(pack in language.packs)) return language;
+      return {
+        ...language,
+        packs: { ...language.packs, [pack]: action.value },
+      };
+    }
     case 'setTyping':
       return { ...language, typing: action.value };
     case 'setTypes':

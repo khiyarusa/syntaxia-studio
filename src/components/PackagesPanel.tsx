@@ -9,6 +9,7 @@ import {
   type PackageManifest,
   type LockEntry,
 } from '../packages';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface PackagesPanelProps {
   bridge: ProjectBridge;
@@ -183,13 +184,19 @@ export function PackagesPanel({ bridge, language, onInsertCode }: PackagesPanelP
                 {warnings.length > 0 && !installedNow && (
                   <div className="package-security" role="note">
                     <strong>{t('packageDiagnostics')}:</strong>
-                    <ul>
+                    <div className="friendly-issue-list">
                       {warnings.map((finding, index) => (
-                        <li key={`${finding.code}-${index}`}>
-                          <code>{finding.code}</code> {finding.message[lang]}
-                        </li>
+                        <HumanErrorCard
+                          key={`${finding.code}-${index}`}
+                          diagnostic={{
+                            code: finding.code,
+                            severity: finding.severity,
+                            message: finding.message,
+                          }}
+                          hideFixButton
+                        />
                       ))}
-                    </ul>
+                    </div>
                     {warnings.some(
                       (finding) => finding.code === 'W1101' || finding.code === 'W1103',
                     ) && (
@@ -265,17 +272,19 @@ export function PackagesPanel({ bridge, language, onInsertCode }: PackagesPanelP
 
                 {report && report.diagnostics.length > 0 && !report.ok && (
                   <div className="parser-feedback">
-                    <ul className="parser-issue-list">
+                    <div className="parser-issue-list friendly-issue-list">
                       {report.diagnostics.map((diagnostic, index) => (
-                        <li className="parser-issue" key={`${diagnostic.code}-${index}`}>
-                          <div className="diagnostic__top">
-                            <span className="diagnostic__dot" aria-hidden="true" />
-                            <code className="diagnostic__code">{diagnostic.code}</code>
-                          </div>
-                          <p className="diagnostic__message">{diagnostic.message[lang]}</p>
-                        </li>
+                        <HumanErrorCard
+                          key={`${diagnostic.code}-${index}`}
+                          diagnostic={{
+                            code: diagnostic.code,
+                            severity: diagnostic.severity,
+                            message: diagnostic.message,
+                          }}
+                          hideFixButton
+                        />
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 )}
 
@@ -295,13 +304,14 @@ export function PackagesPanel({ bridge, language, onInsertCode }: PackagesPanelP
                           : t('docsNoOutput')}
                       </pre>
                     ) : (
-                      <ul>
+                      <div className="friendly-issue-list">
                         {output.diagnostics.map((diagnostic, index) => (
-                          <li key={`${diagnostic.code}-${index}`}>
-                            <code>{diagnostic.code}</code> {diagnostic.message[lang]}
-                          </li>
+                          <HumanErrorCard
+                            key={`${diagnostic.code}-${index}`}
+                            diagnostic={diagnostic}
+                          />
                         ))}
-                      </ul>
+                      </div>
                     )}
                   </div>
                 )}

@@ -65,6 +65,7 @@ import {
   SaveErrorBanner,
 } from './components/Banners';
 import { AlertIcon, InfoIcon } from './components/Icons';
+import { FriendlyUserError } from './components/FriendlyIssue';
 import { decodeSharePayload, readShareHash } from './share';
 import {
   downloadTextFile,
@@ -488,9 +489,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
               <AlertIcon size={22} />
             </span>
             <div className="banner__body">
-              <p className="banner__text">
-                {lang === 'fa' ? shareError.messageFa : shareError.messageEn}
-              </p>
+              <FriendlyUserError error={shareError} />
             </div>
             <button
               type="button"
@@ -549,9 +548,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   <AlertIcon size={22} />
                 </span>
                 <div className="banner__body">
-                  <p className="banner__text">
-                    {lang === 'fa' ? createError.messageFa : createError.messageEn}
-                  </p>
+                  <FriendlyUserError error={createError} />
                 </div>
                 {selectedTemplateId && (
                   <button
@@ -710,6 +707,29 @@ export function App({ bridge: injectedBridge }: AppProps) {
               </div>
             </div>
 
+            {diagnostics.length > 0 && (
+              <div className="live-warnings" role="status" aria-live="polite">
+                <span className="live-warnings__icon" aria-hidden="true">
+                  <InfoIcon size={18} />
+                </span>
+                <div className="live-warnings__body">
+                  <p className="live-warnings__title">{t('liveIssuesTitle')}</p>
+                  <p>{t('liveIssuesBody')}</p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => {
+                    const target = document.getElementById('checkup');
+                    target?.scrollIntoView?.({ block: 'center' });
+                    target?.focus();
+                  }}
+                >
+                  {t('liveIssuesAction')}
+                </button>
+              </div>
+            )}
+
             <NextSteps
               onJumpWords={() => {
                 const input = document.getElementById('language-name');
@@ -833,6 +853,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   language={project.language}
                   source={project.workspace.playgroundCode}
                   advanced={advanced}
+                  onSourceChange={(value) =>
+                    dispatch({ type: 'setPlaygroundCode', value })
+                  }
                   onInsertSample={() =>
                     dispatch({
                       type: 'setPlaygroundCode',

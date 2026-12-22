@@ -2647,3 +2647,73 @@ snapshot:
   button).
 - Templates keep the standard packs enabled (consistent with v1 templates and
   copilot binding tests) so every starter can run all library examples.
+
+## Stage 24 · Human Error Messages & Fix-It Buttons — ✅ Complete (2026-12-22)
+
+### What shipped
+- **Friendly error cards (`HumanErrorCard`) everywhere:** checks, parser,
+  playground/type checker, native/web/VS Code export, docs, packages, gallery
+  and copilot all render a plain headline → what happened → what to do →
+  highlighted source line → one-click fix, with a collapsed **Explain like
+  I’m five** note and collapsed **Technical details** (code, area, path,
+  line/column, permission). Thin/compact spots (field errors, recovery
+  banner, embedded widget, guided test output) run through the same
+  sanitizer.
+- **Error catalog** (`src/errorCatalog.ts`, `docs/error-catalog.md`): every
+  diagnostic code in `src/` and `crates/` has bilingual title/cause/fix/ELI5
+  plus family fallbacks; the catalog doc lists every code, cause and repair.
+- **Safe undoable fixes** (`src/errorFix.ts`): missing closing quote/brace,
+  missing `)`/`]`/`}`/`=`/`:`/`{`, indentation alignment, stray symbols,
+  unknown word → closest keyword/type/variable/helper, strict type
+  annotation, nullable `?`, wrong simple annotation, disabled feature /
+  operator / tool pack. Every source fix dispatches through the ordinary
+  reducer so Undo/Redo restores it; language fixes use two new verified
+  `FixAction`s (`setOperator`, `setPack`).
+- **Live gentle warnings:** the editor shows a non-modal “A few things to
+  tidy up” banner with a jump-to-checkup button; saving continues normally
+  while issues exist. No error blocks autosave or corrupts the project.
+- **Raw engine/stack-trace guard:** `looksLikeRawTechnical` /
+  `sanitizeUserFacingText` strip stack traces before display; the collapsed
+  technical row never repeats the friendly message, and raw engine text is
+  shown only when it differs and is sanitized.
+- **Bilingual copy + RTL:** all new strings EN + FA, Persian error cards,
+  fix buttons and ELI5 flow verified in RTL.
+
+### Tests / evidence
+- `npx vitest run` — **24 files, 317 tests passed** (uses new
+  `src/errors.test.ts` catalog/stack-trace/fix tests and
+  `src/errorsUi.test.tsx` UI flows: headline, collapsed code/ELI5, undoable
+  validation + parser + type + runtime fixes, live warning, autosave while
+  invalid, sanitized user-error banners).
+- `npx playwright test -g "Stage 24"` — **2 passed** (EN flow: validation fix
+  + undo, ELI5, live warning, parser quote fix + undo, runtime closest-name
+  fix + run; FA RTL flow: strict type fix, hidden code, no overflow, axe
+  clean; no raw stack-trace text in body).
+- Full Playwright `e2e/foundation.spec.ts` — **42 passed (7.6m)** including
+  refreshed EN/FA/dark screenshots.
+- `npm run typecheck`, `npm run lint`, `npm run build` — all passed.
+
+### Skills checked
+- **cute-ux / accessibility-checker:** calm cards, visible focus, labelled
+  buttons, collapsed `<details>` summaries, axe scans EN/FA RTL, reduced
+  motion respected.
+- **i18n-rtl-checker:** EN/FA key parity, PST persistence, Persian numerals
+  for line/column, logical CSS properties, RTL overflow check.
+- **architecture-guardian / compiler-guardian / codegen-parity:** fixes are
+  pure suggestions over shared Diagnostic shape; all code paths still flow
+  through the IR/parser/interpreter/type checker, Rust/TS diagnostics codes
+  covered by catalog test.
+- **bug-hunter / test-engineer:** invalid/hostile code cannot crash; undo
+  restores exact source; fixing language features is validated by reducer;
+  no raw stack trace reaches UI (unit + E2E); malformed/large inputs not
+  auto-edited when unsafe.
+- **security-auditor:** no new file/network calls, no secrets, source fixes
+  only produce text through reducer, no `eval`.
+
+### Known limits
+- Auto-fix intentionally skips ambiguous cases (deep nesting, complex type
+  mismatches, codegen-specific shape errors); these still show the friendly
+  card and explanation.
+- Technical details are still in the DOM inside collapsed `<details>` for
+  screen-reader/keyboard access, so automated text queries must target
+  visible cards or use `.first()`; the technical code is hidden by default.

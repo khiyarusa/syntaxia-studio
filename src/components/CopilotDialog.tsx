@@ -21,6 +21,7 @@ import {
 } from '../copilot';
 import { Modal } from './Modal';
 import { CloseIcon, InfoIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 interface CopilotDialogProps {
   bridge: ProjectBridge;
@@ -58,7 +59,7 @@ export function CopilotDialog({
   onReplaceCode,
   onApplyFix,
 }: CopilotDialogProps) {
-  const { t, lang, formatNumber } = useI18n();
+  const { t, lang } = useI18n();
   const language = project.language;
   const source = project.workspace.playgroundCode;
   const [action, setAction] = useState<CopilotAction | null>(null);
@@ -284,56 +285,44 @@ export function CopilotDialog({
               </p>
             )}
             {!problemBusy && problems && problems.length > 0 && (
-              <ul className="parser-issue-list">
+              <div className="parser-issue-list friendly-issue-list">
                 {problems.map((problem, index) => (
-                  <li className="parser-issue copilot-problem" key={`${problem.code}-${index}`}>
-                    <div className="diagnostic__top">
-                      <span className="diagnostic__dot" aria-hidden="true" />
-                      <code className="diagnostic__code">{problem.code}</code>
-                      <span className="parser-issue__loc">{problemArea(problem.code)[lang]}</span>
-                      {problem.line !== undefined && (
-                        <span className="parser-issue__loc">
-                          {t('parserIssueLocation', {
-                            line: formatNumber(problem.line),
-                            column: formatNumber(problem.column ?? 1),
-                          })}
-                        </span>
-                      )}
-                      {problem.path && (
-                        <span className="parser-issue__loc">{problem.path}</span>
-                      )}
-                    </div>
-                    <p className="diagnostic__message">{problem.message[lang]}</p>
-                    {problem.hint && (
-                      <p className="parser-issue__hint">
-                        <strong>{t('parserHintPrefix')}</strong> {problem.hint[lang]}
-                      </p>
-                    )}
-                    {problem.example && (
-                      <div className="type-example">
-                        <span>{t('typeExampleLabel')}</span>
-                        <code dir="ltr">{problem.example}</code>
-                      </div>
-                    )}
+                  <div className="copilot-problem" key={`${problem.code}-${index}`}>
+                    <p className="parser-issue__loc">{problemArea(problem.code)[lang]}</p>
+                    <HumanErrorCard
+                      diagnostic={{
+                        code: problem.code,
+                        message: problem.message,
+                        hint: problem.hint,
+                        example: problem.example,
+                        line: problem.line,
+                        column: problem.column,
+                        path: problem.path,
+                        fix:
+                          problem.fix && problem.fixLabel
+                            ? { label: problem.fixLabel, action: problem.fix }
+                            : undefined,
+                      }}
+                      source={source}
+                      language={language}
+                      onApplySourceFix={(next) => {
+                        onReplaceCode(next);
+                        markApplied();
+                        void loadProblems();
+                      }}
+                      onApplyLanguageFix={(fix) => {
+                        onApplyFix(fix);
+                        markApplied();
+                        void loadProblems();
+                      }}
+                    />
                     <p className="parser-issue__hint">
-                      <strong>{t('copilotNextStep')}:</strong> {nextStepAdvice(problem.code)[lang]}
+                      <strong>{t('copilotNextStep')}:</strong>{' '}
+                      {nextStepAdvice(problem.code)[lang]}
                     </p>
-                    {problem.fix && (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-small"
-                        onClick={() => {
-                          if (problem.fix) onApplyFix(problem.fix);
-                          markApplied();
-                          void loadProblems();
-                        }}
-                      >
-                        {problem.fixLabel ? problem.fixLabel[lang] : t('copilotApplyFix')}
-                      </button>
-                    )}
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
         )}
@@ -420,13 +409,14 @@ export function CopilotDialog({
                               : t('docsNoOutput')}
                           </pre>
                         ) : (
-                          <ul>
+                          <div className="friendly-issue-list">
                             {output.diagnostics.map((diagnostic, index) => (
-                              <li key={`${diagnostic.code}-${index}`}>
-                                <code>{diagnostic.code}</code> {diagnostic.message[lang]}
-                              </li>
+                              <HumanErrorCard
+                                key={`${diagnostic.code}-${index}`}
+                                diagnostic={diagnostic}
+                              />
                             ))}
-                          </ul>
+                          </div>
                         )}
                       </div>
                     )}

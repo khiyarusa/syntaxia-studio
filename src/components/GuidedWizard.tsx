@@ -16,6 +16,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
 import { buildSampleSource } from './SamplePreview';
 import { CheckIcon } from './Icons';
+import { HumanErrorCard } from './HumanErrorCard';
 
 const STEP_COUNT = 5;
 
@@ -267,11 +268,14 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
                       </code>
                     </pre>
                   ) : (
-                    <ul>
+                    <div className="friendly-issue-list">
                       {testResult.diagnostics.map((diagnostic, index) => (
-                        <li key={`${diagnostic.code}-${index}`}>{diagnostic.message[lang]}</li>
+                        <HumanErrorCard
+                          key={`${diagnostic.code}-${index}`}
+                          diagnostic={diagnostic}
+                        />
                       ))}
-                    </ul>
+                    </div>
                   )}
                 </div>
               )}
