@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
@@ -28,10 +28,20 @@ if (!container) {
   throw new Error('Root element #root was not found');
 }
 
+// Internal token/component sheet, lazy-loaded only for ?kit=1 (never in first paint).
+const KitPage = lazy(() => import('./v6/KitPage'));
+const showKit = new URLSearchParams(window.location.search).get('kit') === '1';
+
 createRoot(container).render(
   <StrictMode>
     <I18nProvider>
-      <App />
+      {showKit ? (
+        <Suspense fallback={<p className="v5-sr-only" role="status">Loading…</p>}>
+          <KitPage />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </I18nProvider>
   </StrictMode>,
 );

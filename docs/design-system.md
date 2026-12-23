@@ -432,3 +432,47 @@ one-off values in `src/styles/app.css`.
 - **Accessibility/i18n:** help buttons have explicit “What is this? About …”
   accessible names and `aria-expanded`; notes use `role="note"`; all strings
   pass EN/FA parity, Persian-letter and banned-jargon guards.
+
+## v6 Stage 61 — Design System 4.0 (spacious, calm, white-and-gold)
+
+The v5/v6 surfaces (`.v5-app`) now use one token-driven system 4.0 defined in
+`src/styles/tokens.css`, mirrored in `src/design/tokens.ts` and enforced by
+`src/design/tokens.test.ts` + `npm run lint:tokens`:
+
+- **Colour:** surfaces (`surface`, `surface-raised`, `surface-sunken`), inks
+  (`ink`, `ink-soft`, `ink-faint`), gold (`gold`, `gold-ink`, `gold-soft`),
+  state colours (`success`, `warning`, `danger` each with ink-safe variants and
+  dark mirrors), focus ring, and **8 colour-blind-checked block category
+  colours** (Okabe-Ito family: say/ask/remember/if/repeat/math/game/comment).
+  Contrast unit tests require WCAG AA (≥4.5:1) for every semantic pair in
+  light and dark; the block palette passes pairwise distance ≥30 under normal,
+  protanopia, deuteranopia and tritanopia simulation.
+- **Spacing:** 4/8/12/16/24/32/48 only, generous panel padding (24), card
+  padding (24), home card gap (24). `scripts/design_tokens_check.mjs` rejects
+  magic px spacing/radius/font-size values in `v5.css` and `v6/kit.css`.
+- **Radius:** one family 12/16/20/28 + pill; inputs 16, blocks/cards 20,
+  panels 28, buttons pill.
+- **Elevation:** exactly three — resting, floating panel, dragged block;
+  warm-tinted in light; dark theme uses border + lighter shadow instead of
+  heavy black shadows.
+- **Type:** 12/14/16/20/28/40; Inter (en), Vazirmatn + IBM Plex Sans Arabic
+  (fa), JetBrains Mono only in Advanced/code; line-height 1.5+ for fa body.
+- **Motion tokens:** micro 120 ms, standard 200 ms, expressive 320 ms, spring
+  family — consumed by stage 63; reduced-motion override verified.
+- **Components (kit):** `src/v6/kit.tsx` + `src/v6/kit.css` ship tokenized,
+  animated, a11y-complete primitives: buttons (primary/ghost/quiet/danger),
+  cards, panel shell, toggle, segmented control, slider, text input, select,
+  list row, empty state, skeleton, toast, progress whisper, celebration,
+  error banner and golden fox mascot (idle/celebrate). The internal sheet
+  `/?kit=1` is lazy-loaded (`KitPage` chunk, never in first paint) and is
+  screenshot-tested in en/fa × light/dark with axe clean and gold ≤5%.
+- **Gold restraint:** measured saturated-gold pixels are **0.1–0.9%** of home,
+  studio and kit screenshots (limit ≤5%).
+- **Spaciousness evidence:** no floating panel scrolls on first open at
+  1024×640 (palette/advanced/all blocks/run checked: scrollHeight = clientHeight).
+- **Compatibility decision:** the canonical 4.0 scale is scoped to `.v5-app`
+  so the stored legacy v4 expert workspace keeps its 3.0 tokens and existing
+  snapshot baselines stay stable (DECISIONS D-0054). Main JS delta +3.5 KB
+  (KitPage lazy chunk 9.8 KB JS / 11.1 KB CSS); budgets still green.
+- **Screenshots:** `docs/screenshots/v6/stage61-{home,studio}-{en,fa}-{light,dark}-{1280x800,1024x640}.png`
+  (16) and `kit-{en,fa}-{light,dark}.png` (4), captured by `e2e/v6-design.spec.ts`.

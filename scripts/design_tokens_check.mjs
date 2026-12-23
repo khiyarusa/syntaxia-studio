@@ -24,9 +24,9 @@ const palette = new Set(
 );
 
 const tokensCss = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
-const localProps = new Set(['--confetti-color', '--duration', '--delay', '--drift', '--rotate', '--v5-topbar-h']);
+const localProps = new Set(['--confetti-color', '--duration', '--delay', '--drift', '--rotate', '--v5-topbar-h', '--seg-index', '--piece']);
 const css = readFileSync(join(root, 'src/styles/app.css'), 'utf8');
-for (const cssFile of ['src/styles/app.css', 'src/styles/v5.css']) {
+for (const cssFile of ['src/styles/app.css', 'src/styles/v5.css', 'src/v6/kit.css']) {
   const cssSource = readFileSync(join(root, cssFile), 'utf8');
   const cssColors = cssSource.match(/(?:#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/g) ?? [];
   if (cssColors.length > 0) {
@@ -44,6 +44,24 @@ const offTokenVars = [...css.matchAll(/var\((--[a-z0-9-]+)\)/g)]
   .filter((name) => !tokensSource.includes(name.slice(2)) && !tokensCss.includes(name) && !localProps.has(name));
 if (offTokenVars.length > 0) {
   fail(`src/styles/app.css references undefined tokens: ${[...new Set(offTokenVars)].slice(0, 8).join(', ')}`);
+}
+
+// Stage 61 v6 design-system 4.0 guard: v5/v6 default surfaces may not use
+// magic spacing/radius/font-size values outside the token scale.
+for (const cssFile of ['src/styles/v5.css', 'src/v6/kit.css']) {
+  const cssSource = readFileSync(join(root, cssFile), 'utf8');
+  const lines = cssSource.split('\n');
+  lines.forEach((line, index) => {
+    if (line.trim().startsWith('--') || line.trim().startsWith('/*')) return;
+    if (line.includes('sr-only') || line.includes('clip:')) return;
+    const prop = line.match(/^\s*(gap|row-gap|column-gap|border-radius|font-size|font-family|padding|padding-[a-z]+|margin|margin-[a-z]+)\s*:\s*([^;]+);/);
+    if (!prop) return;
+    const value = prop[2];
+    if (prop[1].startsWith('margin') && /^-1px$/.test(value.trim())) return;
+    if (/\d+(?:\.\d+)?px/.test(value) && !/var\(--/.test(value) && !/^0$/.test(value.trim())) {
+      fail(`${cssFile}:${index + 1} magic ${prop[1]} value: ${value}`);
+    }
+  });
 }
 
 function walk(dir) {

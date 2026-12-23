@@ -9,6 +9,22 @@
   --gold-tint: #fbf3d9;
   --gold-ink: #6b4e00;
   --gold-strong: #8a6508;
+  --sunken: #f6efe0;
+  --ink-faint: #6f6455;
+  --warning: #b26a00;
+  --warning-ink: #7a4a00;
+  --warning-bg: #fdf1d6;
+  --dark-warning: #f5b94a;
+  --dark-warning-bg: #3a2b12;
+  --dark-ink-faint: #a89a86;
+  --block-say: #0072b2;
+  --block-ask: #cc79a7;
+  --block-remember: #e69f00;
+  --block-if: #009e73;
+  --block-repeat: #56b4e9;
+  --block-math: #d55e00;
+  --block-game: #999933;
+  --block-comment: #4d4d4d;
   --charcoal: #2b2620;
   --charcoal-soft: #5b5147;
   --success: #2e9e5b;
@@ -86,6 +102,28 @@
   --color-success-bg: #e7f5ec;
   --color-danger: var(--danger-ink);
   --color-danger-bg: #fbeaea;
+  --color-surface-sunken: var(--sunken);
+  --color-ink-soft: var(--charcoal-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-soft: var(--gold-tint);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-bg: var(--warning-bg);
+  --color-success-fill: var(--success);
+  --color-danger-fill: var(--danger);
+  --color-block-say: var(--block-say);
+  --color-block-ask: var(--block-ask);
+  --color-block-remember: var(--block-remember);
+  --color-block-if: var(--block-if);
+  --color-block-repeat: var(--block-repeat);
+  --color-block-math: var(--block-math);
+  --color-block-game: var(--block-game);
+  --color-block-comment: var(--block-comment);
+  --shadow-rest: 0 8px 22px rgba(139, 101, 8, 0.1), 0 1px 3px rgba(139, 101, 8, 0.08);
+  --shadow-panel: 0 22px 60px rgba(139, 101, 8, 0.18);
+  --shadow-drag: 0 26px 46px rgba(139, 101, 8, 0.24), 0 4px 12px rgba(139, 101, 8, 0.16);
   --color-focus: var(--charcoal);
   --color-overlay: rgba(43, 38, 32, 0.45);
   --shadow-warm: 0 18px 48px rgba(139, 101, 8, 0.14), 0 3px 10px rgba(139, 101, 8, 0.08);
@@ -124,6 +162,25 @@
   --color-success-bg: #1d3328;
   --color-danger: var(--dark-danger);
   --color-danger-bg: #3a2222;
+  --color-surface-sunken: #191512;
+  --color-ink-soft: var(--cream-muted);
+  --color-ink-faint: var(--dark-ink-faint);
+  --color-gold: var(--gold-bright);
+  --color-gold-ink: var(--gold-bright);
+  --color-gold-soft: #2e2517;
+  --color-warning: var(--dark-warning);
+  --color-warning-ink: var(--dark-warning);
+  --color-warning-bg: var(--dark-warning-bg);
+  --color-success-fill: var(--dark-success);
+  --color-danger-fill: var(--dark-danger);
+  --color-block-say: #56b4e9;
+  --color-block-ask: #e39ac0;
+  --color-block-remember: #f2b84b;
+  --color-block-if: #45c79d;
+  --color-block-repeat: #88ccf0;
+  --color-block-math: #ee8a4d;
+  --color-block-game: #c7c75a;
+  --color-block-comment: #9c9c9c;
   --color-focus: var(--cream);
   --color-overlay: rgba(0, 0, 0, 0.62);
   --shadow-warm: 0 18px 48px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -195,4 +252,54 @@
   --space-6: 32px;
   --space-7: 40px;
   --space-8: 48px;
+}
+
+
+/* v6 Design System 4.0 — canonical scale for v5/v6 surfaces.
+   Legacy v4 surfaces keep the v3.0 root values so old projects/snapshots stay stable. */
+.v5-app {
+  --space-half: 4px;
+  --space-1: 8px;
+  --space-1-5: 12px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 48px;
+  --space-7: 48px;
+  --space-8: 48px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+  --text-display: 2.5rem;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --radius-small: 12px;
+  --radius-input: 16px;
+  --radius-card: 20px;
+  --radius-block: 20px;
+  --radius-card-lg: 28px;
+  --radius-button: 999px;
+  --shadow-rest: 0 8px 22px rgba(139, 101, 8, 0.1), 0 1px 3px rgba(139, 101, 8, 0.08);
+  --shadow-panel: 0 22px 60px rgba(139, 101, 8, 0.18);
+  --shadow-drag: 0 26px 46px rgba(139, 101, 8, 0.24), 0 4px 12px rgba(139, 101, 8, 0.16);
+  --shadow-soft: var(--shadow-rest);
+  --shadow-warm: var(--shadow-rest);
+  --shadow-float: var(--shadow-panel);
+  --motion-micro: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-standard: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-expressive: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-spring-soft: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-quick: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme='dark'] .v5-app {
+  --shadow-rest: 0 0 0 1px var(--dark-border), 0 6px 18px rgba(0, 0, 0, 0.28);
+  --shadow-panel: 0 0 0 1px var(--dark-border), 0 18px 44px rgba(0, 0, 0, 0.45);
+  --shadow-drag: 0 0 0 1px var(--gold-bright), 0 20px 44px rgba(0, 0, 0, 0.5);
 }

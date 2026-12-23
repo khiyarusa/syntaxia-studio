@@ -35,31 +35,77 @@ export const palette = {
   codeString: '#B7E4C7',
   codeType: '#A8C7FA',
   codeRose: '#E58B7A',
+  sunken: '#F6EFE0',
+  inkFaint: '#6F6455',
+  warning: '#B26A00',
+  warningInk: '#7A4A00',
+  warningBg: '#FDF1D6',
+  darkWarning: '#F5B94A',
+  darkWarningBg: '#3A2B12',
+  darkInkFaint: '#A89A86',
+  blockSay: '#0072B2',
+  blockAsk: '#CC79A7',
+  blockRemember: '#E69F00',
+  blockIf: '#009E73',
+  blockRepeat: '#56B4E9',
+  blockMath: '#D55E00',
+  blockGame: '#999933',
+  blockComment: '#4D4D4D',
 } as const;
 
-/** 8px spacing grid; 4px half-step only for tight icon/label pairs. */
+/** v6 spacing scale: 4/8/12/16/24/32/48 only. */
 export const spacing = {
   half: '4px',
   1: '8px',
+  '1-5': '12px',
   2: '16px',
   3: '24px',
   4: '32px',
-  5: '40px',
+  5: '48px',
   6: '48px',
-  7: '56px',
-  8: '64px',
+  7: '48px',
+  8: '48px',
 } as const;
 
-/** Single typography scale shared by every screen (rem-based for 200% text scaling). */
+/** v6 typography scale: 12/14/16/20/28/40 (rem-based for 200% text scaling). */
 export const typography = {
   xs: '0.75rem',
   sm: '0.875rem',
   md: '1rem',
-  lg: '1.125rem',
-  xl: '1.25rem',
-  '2xl': '1.5rem',
-  '3xl': '2rem',
-  display: 'clamp(2rem, 4vw, 3rem)',
+  lg: '1.25rem',
+  xl: '1.75rem',
+  '2xl': '1.75rem',
+  '3xl': '2.5rem',
+  display: '2.5rem',
+} as const;
+
+/** One radius family (12/16/20/28 + pill), blocks rounder than inputs, panels roundest. */
+export const radius = {
+  small: '12px',
+  input: '16px',
+  card: '20px',
+  block: '20px',
+  panel: '28px',
+  pill: '999px',
+} as const;
+
+/** Exactly three elevations: resting, floating panel, dragged block. */
+export const elevation = {
+  resting: '0 8px 22px rgba(139, 101, 8, 0.1), 0 1px 3px rgba(139, 101, 8, 0.08)',
+  panel: '0 22px 60px rgba(139, 101, 8, 0.18)',
+  drag: '0 26px 46px rgba(139, 101, 8, 0.24), 0 4px 12px rgba(139, 101, 8, 0.16)',
+} as const;
+
+/** 8 colour-blind-checked block category colours (Okabe-Ito family). */
+export const blockCategories = {
+  say: palette.blockSay,
+  ask: palette.blockAsk,
+  remember: palette.blockRemember,
+  if: palette.blockIf,
+  repeat: palette.blockRepeat,
+  math: palette.blockMath,
+  game: palette.blockGame,
+  comment: palette.blockComment,
 } as const;
 
 /** Predictable icon sizes instead of one-off pixel numbers. */
@@ -77,10 +123,13 @@ export const focusRing = {
 } as const;
 
 export const motion = {
+  micro: '120ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+  standard: '200ms cubic-bezier(0.22, 1, 0.36, 1)',
+  expressive: '320ms cubic-bezier(0.22, 1, 0.36, 1)',
   spring: '220ms cubic-bezier(0.34, 1.56, 0.64, 1)',
   springSoft: '320ms cubic-bezier(0.22, 1, 0.36, 1)',
-  quick: '160ms ease',
-  enter: '240ms cubic-bezier(0.22, 1, 0.36, 1)',
+  quick: '120ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+  enter: '200ms cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 
 export const densityModes = {
@@ -98,6 +147,17 @@ export interface ContrastPair {
 }
 
 export const contrastPairs: ContrastPair[] = [
+  { name: 'ink faint on white', foreground: palette.inkFaint, background: palette.white, minimum: 4.5 },
+  { name: 'ink faint on gold tint', foreground: palette.inkFaint, background: palette.goldTint, minimum: 4.5 },
+  { name: 'ink faint on sunken', foreground: palette.inkFaint, background: palette.sunken, minimum: 4.5 },
+  { name: 'warning ink on white', foreground: palette.warningInk, background: palette.white, minimum: 4.5 },
+  { name: 'warning ink on warning bg', foreground: palette.warningInk, background: palette.warningBg, minimum: 4.5 },
+  { name: 'dark warning on dark surface', foreground: palette.darkWarning, background: palette.espressoSurface, minimum: 4.5 },
+  { name: 'dark warning on dark raised', foreground: palette.darkWarning, background: palette.espressoRaised, minimum: 4.5 },
+  { name: 'dark warning on warning bg', foreground: palette.darkWarning, background: palette.darkWarningBg, minimum: 4.5 },
+  { name: 'dark ink faint on dark surface', foreground: palette.darkInkFaint, background: palette.espressoSurface, minimum: 4.5 },
+  { name: 'dark ink faint on dark raised', foreground: palette.darkInkFaint, background: palette.espressoRaised, minimum: 4.5 },
+  { name: 'charcoal on sunken', foreground: palette.charcoal, background: palette.sunken, minimum: 4.5 },
   { name: 'charcoal on ivory', foreground: palette.charcoal, background: palette.ivory, minimum: 4.5 },
   { name: 'charcoal on white', foreground: palette.charcoal, background: palette.white, minimum: 4.5 },
   { name: 'charcoal on gold tint', foreground: palette.charcoal, background: palette.goldTint, minimum: 4.5 },

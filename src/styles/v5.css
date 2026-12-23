@@ -107,8 +107,8 @@
 .v5-lang-pick {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
+  gap: 0;
+  padding: var(--space-half);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-button);
   background: var(--color-bg);
@@ -119,8 +119,8 @@
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--text-sm);
-  padding: 4px 10px;
-  min-height: 32px;
+  padding: var(--space-half) var(--space-1);
+  min-height: var(--control-height-sm);
   border-radius: var(--radius-button);
   cursor: pointer;
   transition: background var(--motion-quick);
@@ -200,7 +200,7 @@
 .v5-home-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: min(920px, 100%);
 }
 .v5-home-card {
@@ -241,7 +241,7 @@
   font-size: var(--text-lg);
 }
 .v5-home-card strong {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   line-height: 1.3;
 }
 .v5-home-card__hint {
@@ -303,7 +303,7 @@
   border-radius: var(--radius-button);
   background: transparent;
   color: var(--color-text-muted);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   line-height: 1;
   cursor: pointer;
   transition: background var(--motion-quick);
@@ -489,7 +489,7 @@
 .v5-big-run {
   min-height: 56px;
   padding: 0 var(--space-4);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   border-radius: var(--radius-button);
 }
@@ -654,7 +654,7 @@
   padding: var(--space-1-5) var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-inline-start: 6px solid var(--jewel-teal);
+  border-inline-start: 6px solid var(--color-block-say);
   border-radius: var(--radius-block);
   box-shadow: var(--shadow-soft);
   color: var(--color-text);
@@ -668,22 +668,27 @@
   transform: translateY(-1px);
 }
 .v5-block--let,
-.v5-block--assign,
+.v5-block--assign {
+  border-inline-start-color: var(--color-block-remember);
+}
 .v5-block--return {
-  border-inline-start-color: var(--jewel-amber);
+  border-inline-start-color: var(--color-block-math);
 }
 .v5-block--if,
 .v5-block--function {
-  border-inline-start-color: var(--jewel-violet);
+  border-inline-start-color: var(--color-block-if);
 }
 .v5-block--while {
-  border-inline-start-color: var(--jewel-blue);
+  border-inline-start-color: var(--color-block-repeat);
 }
 .v5-block--comment {
-  border-inline-start-color: var(--color-text-muted);
+  border-inline-start-color: var(--color-block-comment);
 }
 .v5-block--assert {
-  border-inline-start-color: var(--color-success);
+  border-inline-start-color: var(--color-block-if);
+}
+.v5-block--raw {
+  border-inline-start-color: var(--color-block-game);
 }
 .v5-block__dot {
   color: var(--color-accent);
@@ -741,7 +746,7 @@
   width: min(720px, calc(100% - 32px));
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-half);
   padding: var(--space-1-5) var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -778,16 +783,16 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  gap: 6px;
+  gap: var(--space-1);
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding-bottom: var(--space-half);
 }
 .v5-tray-block {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
+  gap: 0;
   min-height: 48px;
   padding: var(--space-1) var(--space-1-5);
   border: 1px solid var(--color-border);
@@ -836,7 +841,7 @@
   transform: translateX(-50%);
   z-index: 7;
   margin: 0;
-  padding: 2px var(--space-1);
+  padding: var(--space-half) var(--space-1);
   border-radius: var(--radius-button);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -874,7 +879,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--space-half);
   padding: var(--space-1-5);
   text-align: start;
   background: var(--color-bg);
@@ -963,7 +968,7 @@
   align-items: flex-start;
   gap: var(--space-1);
   min-height: 180px;
-  padding: var(--space-2);
+  padding: var(--space-3);
   text-align: start;
   background: var(--color-bg);
   color: var(--color-text);
@@ -1068,7 +1073,7 @@
   background: var(--color-bg);
 }
 .v5-starter-row p {
-  margin: 2px 0 0;
+  margin: var(--space-half) 0 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -1142,7 +1147,7 @@
 .v5-check-row small {
   display: block;
   color: var(--color-text-muted);
-  margin-top: 2px;
+  margin-top: var(--space-half);
 }
 .v5-panel-actions {
   display: flex;
@@ -1264,4 +1269,11 @@
 }
 .v5-confirm-panel .v5-panel-actions {
   gap: var(--space-1);
+}
+
+/* Stage 61: guided celebration with the golden fox mascot */
+.v5-guide-celebrate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }

@@ -1291,3 +1291,49 @@ consequences, and how to revisit it.
   by v5 shell strings/UI while total initial payload still dropped ~69 KB vs v4.
 - **Revisit:** Windows Tauri WebView2 process RAM on clean Windows 10/11 VM;
   replace browser PSS proxy with task-manager/ETW measurement on owner hardware.
+
+## D-0054 — Design System 4.0 token scale scoped to v5/v6 surfaces (Stage 61)
+
+- **Context:** v6 requires one spacious scale (spacing 4/8/12/16/24/32/48,
+  type 12/14/16/20/28/40, radius 12/16/20/28+pill, 3 elevations, new semantic
+  colours and 8 colour-blind-checked block colours). Changing the root
+  `--text-*` / `--radius-*` / `--space-*` values would also restyle the stored
+  legacy v4 expert workspace and invalidate 32+ committed Playwright visual
+  snapshots unrelated to v6.
+- **Options:** (a) change root tokens and regenerate all v4 snapshots
+  (risk of hiding legacy regressions, large noisy diff); (b) duplicate all v5
+  CSS in a new stylesheet (maintenance debt); (c) keep legacy root values for
+  the lazily reachable legacy surface and declare the canonical 4.0 scale
+  inside `.v5-app`, keeping one source of truth in `tokens.css`/`tokens.ts`
+  with lint/test coverage.
+- **Decision:** (c). New semantic colours are additive at `:root`; canonical
+  spacing/type/radius/shadow/motion tokens are declared in the `.v5-app` block
+  in `tokens.css` and validated by `tokens.test.ts` + token lint. v5/v6
+  components and the lazy `/?kit=1` sheet consume only those tokens.
+- **Consequences:** legacy v4 visual baselines stay green; v6 surfaces adopt
+  the spacious scale; lint rejects magic spacing/radius/font-size values in
+  `v5.css` and `v6/kit.css`. Main JS +3.5 KB for the lazy kit import wiring
+  (KitPage is a separate 9.8 KB JS / 11.1 KB CSS chunk), still well inside
+  bundle budgets.
+- **Revisit:** when the legacy flag/workspace is retired (post-v6), collapse
+  the `.v5-app` override into `:root` and delete the legacy scale.
+
+## D-0055 — v6 stage 60 baseline budgets locked with honest failing proxies (Stage 60)
+
+- **Context:** v6 plan §6 introduces new gates (canvas ≥88%, ≤3 primary
+  actions, home→studio <300 ms, search <16 ms/keystroke, drag frame p95
+  ≤16.7 ms under 4× throttle). Stage 60 measured v5: canvas 90.6–92.5%,
+  primary max 3, cold start 119 ms median, run 278 ms, but home→studio 500 ms,
+  palette DOM proxy 27.3 ms and frame p95 61–100 ms failed.
+- **Options:** (a) hide failing proxies until stage 67; (b) lock tight gates
+  immediately and leave main red; (c) lock measurable passing gates now
+  (canvas ≥88%, primary ≤3, jargon 0, cold start <1.5 s, bundle budgets,
+  search pure-function <16 ms) and record failing proxies honestly in
+  `docs/perf-budgets.json`/`docs/112-v6-audit.md` as stage 62/63/67 work.
+- **Decision:** (c). `e2e/v6-census.spec.ts` gates canvas/primary/jargon/panel
+  invariants; `v6Bench.test.ts` gates search function latency; failing
+  browser DOM/frame proxies stay recorded with owners (stage 62/63/67), not
+  weakened or fabricated.
+- **Consequences:** main stays green; later stages diff against truth.
+- **Revisit:** tighten home→studio/search/frame gates in CI once stages 62/63/67
+  land their fixes.
