@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LanguageDefinition, ProjectBridge, RunResult } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import {
   BUILTIN_PACKAGES,
   combinedExampleSource,
@@ -122,6 +123,7 @@ export function PackagesPanel({ bridge, language, onInsertCode }: PackagesPanelP
         <div>
           <h2 id="packages-title">{t('packagesTitle')}</h2>
           <p>{t('packagesIntro')}</p>
+          <HelpTip helpId="panel_packages" />
         </div>
       </div>
 

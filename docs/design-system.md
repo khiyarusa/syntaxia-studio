@@ -410,3 +410,25 @@ one-off values in `src/styles/app.css`.
   screenshots: home, canvas, playground and settings × fa/en × light/dark ×
   comfortable/compact. Baselines were reviewed for contrast, RTL mirroring and
   density differences before commit.
+
+## v4 Stage 45 — Learning system
+
+- **Contextual help:** `CONTEXT_HELP` provides one plain paragraph + one
+  example (EN/FA) for every panel (14), every block family (9) and the five
+  plan templates (calculator, chatty, quest, Persian chat commands, data flow).
+  A small `?` **What is this?** control (`HelpTip`) sits on the main panels and
+  each block card and opens an inline note with the example.
+- **Help search:** the Learn dialog has a third **Help** tab with live search
+  across English and Persian titles/summaries/examples (e.g. “calculator”,
+  “بلاک”) and a count of shown topics.
+- **Certificate of skill:** completing all 12 quests shows a white-and-gold
+  certificate card in the Learn dialog with the quest count and localized date.
+- **Tutorials & quest path:** existing quests highlight real `data-quest-target`
+  controls, check real blocks/code, save/resume/skip, and are covered by a new
+  scripted EN zero-knowledge UI test completing quests 1–3 unaided.
+- **Templates:** calculator, chatty, quest, parsi and dataflow templates each
+  have a runnable example asserted green and a block-by-block plain explanation
+  in contextual help; all 11 starter languages remain validated.
+- **Accessibility/i18n:** help buttons have explicit “What is this? About …”
+  accessible names and `aria-expanded`; notes use `role="note"`; all strings
+  pass EN/FA parity, Persian-letter and banned-jargon guards.

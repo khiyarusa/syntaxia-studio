@@ -1,5 +1,6 @@
 import type { LanguageDefinition, PackKey } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import { PACKS } from '../packs';
 
 interface PacksPanelProps {
@@ -16,6 +17,7 @@ export function PacksPanel({ language, onPackChange }: PacksPanelProps) {
         <div>
           <h2 id="packs-title">{t('packsTitle')}</h2>
           <p>{t('packsIntro')}</p>
+          <HelpTip helpId="panel_packs" />
         </div>
       </div>
       <div className="packs-grid">

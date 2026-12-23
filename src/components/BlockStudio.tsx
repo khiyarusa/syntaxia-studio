@@ -44,6 +44,7 @@ import type { MessageKey } from '../i18n/translations';
 import { playSoftTone } from '../sound';
 import { ChevronIcon } from './Icons';
 import { EmptyState } from './EmptyState';
+import { HelpTip } from './HelpTip';
 
 const RECENT_KEY = 'syntaxia.studio.blocks.recent';
 const FAVORITES_KEY = 'syntaxia.studio.blocks.favorites';
@@ -322,6 +323,7 @@ function BlockItem(props: BlockItemProps) {
             </span>
           </label>
           <span className="block-card__kind">{label}</span>
+          <HelpTip helpId={`block_${block.kind}`} />
           {block.name && block.kind !== 'comment' && (
             <code className="block-card__peek" dir="ltr">
               {block.name}
@@ -1052,6 +1054,7 @@ export function BlockStudio({
         <div>
           <h2 id="blocks-title">{t('blocksTitle')}</h2>
           <p>{t('blocksIntro')}</p>
+          <HelpTip helpId="panel_blocks" />
         </div>
         <div className="blocks-toolbar">
           <button

@@ -1,5 +1,6 @@
 import type { Diagnostic, FixAction } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import { CheckIcon, SparkleIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
 
@@ -19,6 +20,7 @@ export function ChecksPanel({ diagnostics, onApplyFix }: ChecksPanelProps) {
     <aside id="checkup" tabIndex={-1} data-quest-target="checks" className="card checks-card" aria-labelledby="checks-heading">
       <div className="checks-heading">
         <h2 id="checks-heading">{t('checksTitle')}</h2>
+        <HelpTip helpId="panel_checks" />
         <div className="checks-badges" role="status" aria-live="polite">
           {errors.length > 0 && (
             <span className="badge badge--error">

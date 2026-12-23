@@ -2,6 +2,7 @@ import { useEffect, type CSSProperties, type RefObject } from 'react';
 import type { Diagnostic, KeywordLanguage, LanguageDefinition } from '../bridge/types';
 import { KEYWORD_ROLES } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import type { MessageKey } from '../i18n/translations';
 import { catalogEntry } from '../errorCatalog';
 import { sanitizeUserFacingText } from '../errors';
@@ -85,6 +86,7 @@ export function IdentityEditor({
           {t('editorTitle')}
         </h1>
         <p>{t('editorIntro')}</p>
+        <HelpTip helpId="panel_identity" />
       </div>
 
       <div className="field">

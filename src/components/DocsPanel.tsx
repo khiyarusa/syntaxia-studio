@@ -6,6 +6,7 @@ import type {
   RunResult,
 } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import type { MessageKey } from '../i18n/translations';
 import {
   buildCookbookExamples,
@@ -152,6 +153,7 @@ export function DocsPanel({ bridge, language }: DocsPanelProps) {
         <div>
           <h2 id="docs-title">{t('docsTitle')}</h2>
           <p>{t('docsIntro')}</p>
+          <HelpTip helpId="panel_docs" />
         </div>
         {!isBrowser && (
           <button

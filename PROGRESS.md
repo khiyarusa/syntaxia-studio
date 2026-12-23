@@ -3392,3 +3392,24 @@ tag/release with the CI artifacts and notes.
   `i18n`/`plainLanguage` 10/10; Rust `cargo test -p syntaxia-interpreter`
   green (callStack serialization unaffected).
 - Docs: `docs/06-interpreter-playground.md` v4 section, README/FA, CHANGELOG.
+
+---
+
+## v4 Stage 45 · Learning system — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- Contextual help registry `src/contextHelp.ts` covers **14 panels, 9 block
+  families and 5 plan templates** with one plain paragraph + one example in EN
+  and FA; `HelpTip` “What is this?” button with `aria-expanded` note added to
+  every main panel and each block card.
+- Learn dialog: new searchable **Help** tab (fa/en search, count, empty state)
+  and **Certificate of skill** visible after all 12 quests with localized date.
+- Scripted zero-knowledge test (`v4Learn.test.tsx`) completes quests **1–3**
+  unaided through the real app UI and verifies persisted quest progress.
+- Template suite: calc, chatty, quest, parsi and dataflow examples all run with
+  non-empty output; context-help entries explain each block by block.
+- Local verification: `npm run typecheck`, lint, token lint clean;
+  `v4Learn.test.tsx` 6/6 pass (including 13 s scripted quest scenario);
+  i18n/plain-language guards green.
+- Docs: `docs/design-system.md` v4 stage 45 section, README/FA, CHANGELOG.

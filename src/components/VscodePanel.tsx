@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { LanguageDefinition, ProjectBridge, VscodeExportResult } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import { CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
 
@@ -37,6 +38,7 @@ export function VscodePanel({ bridge, language }: VscodePanelProps) {
         <div>
           <h2 id="vscode-title">{t('vscodeTitle')}</h2>
           <p>{t('vscodeIntro')}</p>
+          <HelpTip helpId="panel_vscode" />
         </div>
       </div>
 

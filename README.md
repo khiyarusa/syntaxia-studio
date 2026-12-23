@@ -25,6 +25,13 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
 - **Live playground & debugger (stage 44):** “Run as I type” debounced runs,
   pause at lines, Step over/out, changed-value watch highlights and a plain
   “where you are” call stack.
+- **Learning system (stage 45):** “What is this?” help on panels and blocks,
+  searchable Help tab in English/Persian, a certificate after all quests, and
+  tested template examples explained block by block.
+- **Sharing ecosystem (stage 46):** bring BNF-like grammar text into blocks
+  with a review screen (unsupported lines kept as marked raw blocks), offline
+  gallery queue + rating anti-spam + version history, and one-click package
+  updates with a plain-language diff.
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and

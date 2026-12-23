@@ -8,6 +8,7 @@ import type {
   ProjectBridge,
 } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import type { MessageKey } from '../i18n/translations';
 import { CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
@@ -72,6 +73,7 @@ export function NativePanel({ bridge, language, source }: NativePanelProps) {
         <div>
           <h2 id="native-title">{t('nativeTitle')}</h2>
           <p>{t('nativeIntro')}</p>
+          <HelpTip helpId="panel_native" />
         </div>
       </div>
 

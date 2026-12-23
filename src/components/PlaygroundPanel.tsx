@@ -11,6 +11,7 @@ import type { MessageKey } from '../i18n/translations';
 import { AlertIcon, CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
 import { EmptyState } from './EmptyState';
+import { HelpTip } from './HelpTip';
 
 interface PlaygroundPanelProps {
   bridge: ProjectBridge;
@@ -311,6 +312,7 @@ export function PlaygroundPanel({
         <div>
           <h2 id="playground-title">{t('playgroundTitle')}</h2>
           <p>{t('playgroundIntro')}</p>
+          <HelpTip helpId="panel_playground" />
         </div>
         <button
           type="button"

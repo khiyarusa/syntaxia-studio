@@ -5,6 +5,7 @@ import type {
   WebExportResult,
 } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import { CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
 
@@ -43,6 +44,7 @@ export function WebExportPanel({ bridge, language, source }: WebExportPanelProps
         <div>
           <h2 id="web-title">{t('webTitle')}</h2>
           <p>{t('webIntro')}</p>
+          <HelpTip helpId="panel_web" />
         </div>
       </div>
 

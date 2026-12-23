@@ -7190,3 +7190,73 @@ body.embed-page {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
+/* ---------- Stage 45: learning system contextual help & certificate ---------- */
+
+.help-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.help-tip__button {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-tint);
+  color: var(--color-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.help-tip__button:hover {
+  background: var(--color-accent-bg);
+  color: var(--color-accent-text);
+}
+
+.help-tip__card {
+  position: absolute;
+  top: calc(100% + var(--space-half));
+  inset-inline-end: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-half);
+  width: min(320px, 78vw);
+  padding: var(--space-2);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-sm);
+}
+
+.help-tip__summary {
+  color: var(--color-text-muted);
+}
+
+.help-tip__example code {
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}
+
+.certificate-card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--gold);
+  background: var(--color-tint);
+  text-align: center;
+}
+
+.certificate-card h3 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.help-search {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}

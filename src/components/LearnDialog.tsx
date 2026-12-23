@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ProjectBridge, RunResult } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { EXAMPLE_GALLERY, type ExampleEntry } from '../exampleGallery';
 import { QUESTS, type Quest, type QuestProgress } from '../quests';
 import { findTemplate } from '../templates';
 import { CloseIcon, CheckIcon } from './Icons';
+import { searchHelp } from '../contextHelp';
+import { formatDate } from '../i18n/format';
 import { Modal } from './Modal';
 import { HumanErrorCard } from './HumanErrorCard';
 
@@ -28,7 +30,9 @@ export function LearnDialog({
   onOpenGallery,
 }: LearnDialogProps) {
   const { t, lang, formatNumber } = useI18n();
-  const [tab, setTab] = useState<'quests' | 'examples'>('quests');
+  const [tab, setTab] = useState<'quests' | 'examples' | 'help'>('quests');
+  const [helpQuery, setHelpQuery] = useState('');
+  const helpResults = useMemo(() => searchHelp(helpQuery, lang), [helpQuery, lang]);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, RunResult>>({});
 
@@ -91,6 +95,15 @@ export function LearnDialog({
         >
           {t('learnTabExamples')}
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'help'}
+          className={`docs-tab ${tab === 'help' ? 'is-active' : ''}`}
+          onClick={() => setTab('help')}
+        >
+          {t('learnTabHelp')}
+        </button>
       </div>
 
       {tab === 'quests' && (
@@ -109,6 +122,19 @@ export function LearnDialog({
               </button>
             )}
           </div>
+          {doneCount === QUESTS.length && (
+            <section className="certificate-card" aria-label={t('certificateTitle')}>
+              <h3>{t('certificateTitle')}</h3>
+              <p>
+                {t('certificateBody', { count: formatNumber(QUESTS.length) })}
+              </p>
+              <p>
+                {t('certificateAwarded', {
+                  date: formatDate(new Date(), lang),
+                })}
+              </p>
+            </section>
+          )}
           <div className="learn-grid">
             {QUESTS.map((quest) => {
               const completed = progress.completed.includes(quest.id);
@@ -204,6 +230,46 @@ export function LearnDialog({
               );
             })}
           </div>
+        </div>
+      )}
+
+      {tab === 'help' && (
+        <div role="tabpanel" className="learn-panel">
+          <div className="help-search">
+            <label htmlFor="learn-help-search" className="field-label">
+              {t('helpSearchLabel')}
+            </label>
+            <input
+              id="learn-help-search"
+              type="search"
+              className="text-input text-input--search"
+              value={helpQuery}
+              onChange={(event) => setHelpQuery(event.target.value)}
+              placeholder={t('helpSearchPlaceholder')}
+              autoComplete="off"
+              dir="auto"
+            />
+            <p className="field-hint">
+              {t('helpCountShown', { count: formatNumber(helpResults.length) })}
+            </p>
+          </div>
+          {helpResults.length === 0 ? (
+            <p className="playground-empty">{t('helpEmpty')}</p>
+          ) : (
+            <div className="learn-grid">
+              {helpResults.map((item) => (
+                <article className="learn-card" key={item.id}>
+                  <div className="learn-card__head">
+                    <h3>{item.title[lang]}</h3>
+                  </div>
+                  <p>{item.summary[lang]}</p>
+                  <pre className="docs-code" dir="auto" tabIndex={0}>
+                    <code>{t('helpExampleLabel')}: {item.example[lang]}</code>
+                  </pre>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

@@ -5,6 +5,7 @@ import type {
   ProjectBridge,
 } from '../bridge/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpTip } from './HelpTip';
 import { buildSampleSource } from './SamplePreview';
 import { CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
@@ -61,6 +62,7 @@ export function ParserPanel({
         <div>
           <h2 id="parser-title">{t('parserTitle')}</h2>
           <p>{t('parserIntro')}</p>
+          <HelpTip helpId="panel_parser" />
         </div>
         <label className="parser-rtl-toggle" htmlFor="parser-rtl-code">
           <input

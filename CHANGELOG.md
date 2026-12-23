@@ -5,6 +5,10 @@
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
   inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
   orphan `FirstRunWizard.tsx`, dependency audit 0 vulnerabilities.
+- **Stage 45 learning system:** “What is this?” contextual help on every
+  main panel and block card (one plain paragraph + example), searchable Help
+  tab in fa/en, certificate of skill after all quests, tested plan templates
+  and a scripted unaided quests 1–3 UI test.
 - **Stage 44 live playground & debugger:** run-as-you-type debounced live
   mode, per-line breakpoints that pause the trace, Step over/out controls,
   watch filter with changed-value highlights, and plain-language call stacks
