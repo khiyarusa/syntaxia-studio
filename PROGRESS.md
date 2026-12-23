@@ -3208,3 +3208,15 @@ tag/release with the CI artifacts and notes.
   RTL, recovery, settings, shortcuts, parser, Webby, share en/fa, packs,
   packages, cold start, beginner en/fa, guided fa, stage 26, accessibility,
   200% scaling, fresh install; 52 flows).
+
+### Stage 38 · Beginner usability scenarios — ✅ Complete (2026-12-23)
+- Added `e2e/v3-usability.spec.ts`: scripted unaided EN + FA RTL scenarios
+  covering all 5 acceptance items with committed screenshots
+  (`v3-38-en-01..08`, `v3-38-fa-01..08`) and timing annotations.
+- Results: home interactive **676 ms EN / 608 ms FA** (<10 s); guided creation
+  to first run **5.0 s EN / 5.6 s FA** (<5 min); home exactly 3 choices;
+  guided step 1 filled primary; zero banned jargon/stack traces; break → read
+  → Show me where / Fix it for me → run again green; language file download
+  checked.
+- Report with evidence and confusion log in `docs/82-usability-report.md`.
+- Test run: `npx playwright test e2e/v3-usability.spec.ts` → 2 passed (19.5 s).
