@@ -3311,4 +3311,30 @@ tag/release with the CI artifacts and notes.
   8/8 (32 snapshots) pass; `npm run build` main JS 357.53 kB / 100.95 kB gzip
   (+0.5 kB gzip vs stage 40 baseline).
 - Docs: `docs/design-system.md` v4 section, README/README.fa, CHANGELOG.
-- **Stage 41 CI evidence:** commit `6706fba` (stage 41 + stabilized lazy-panel test) pushed; GitHub Actions run [`51312801073`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51312801073) **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app (Tauri 2)*.
+
+---
+
+## v4 Stage 42 · Block canvas mega — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- Canvas-first workspace (`70vh+` stage) with floating, collapsible,
+  draggable **Block list** and **Live preview** panels; open state, positions
+  and zoom persist per language in `syntaxia.studio.v4.canvas.<id>`; big-canvas
+  mode covers ≥75% of the 1440×960 window (asserted in Playwright).
+- Block editing: copy/paste/duplicate selected subtrees (toolbar + Ctrl/Cmd
+  C/V/D) with fresh ids, history panel jump, existing multi-select/drag/
+  keyboard paths preserved. Navigation: minimap, fa/en find with prev/next and
+  highlights, breadcrumbs for nested blocks, where-used counts, zoom −/+/Fit,
+  live generated-code preview beside blocks.
+- Large projects: root lists above 120 blocks window to 80 cards with
+  Earlier/More controls and full-count status. Helper traversal of 2,000 blocks
+  < 100 ms (unit test); 120-step undo/redo fuzz green; Playwright measured
+  **~38–50 fps** headless for 500 and 2,000 blocks.
+- Local tests: `src/v4blocks.test.ts` 3/3, `src/v4CanvasUi.test.tsx` 3/3,
+  existing `blocksUi.test.tsx` 3/3, design-token lint clean; Playwright
+  `e2e/v4-canvas.spec.ts` 2/2 pass; refreshed 32-shot design matrix baselines
+  for the new canvas layout (visual diff note in commit body).
+- Build: main JS 372.33 kB / 105.01 kB gzip (block canvas code grew main bundle;
+  stage 47 budgets will account/tighten). Docs: `docs/block-studio.md`,
+  README/FA, CHANGELOG.

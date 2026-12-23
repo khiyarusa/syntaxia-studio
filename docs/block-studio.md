@@ -46,3 +46,32 @@ added block always produces runnable code.
 Block operations use small immutable trees with O(n) cloning and no layout
 measurement during drag (highlighting is CSS only). The 500-block benchmark
 is covered by the shared validation/reducer performance budget.
+
+## v4 Stage 42 — Block canvas mega
+
+- **Canvas workspace:** the block studio is now a canvas-first stage (`70vh`
+  minimum) with floating collapsible, draggable panels: **Block list** (palette,
+  search, favorites/recents) and **Live preview** (generated program code,
+  selected-block breadcrumb, usage counts, history jump). Panel open state,
+  positions and zoom persist per project/language in
+  `syntaxia.studio.v4.canvas.<languageId>`.
+- **Big canvas mode:** one click opens the canvas over the whole window
+  (`is-canvas-focus`); the stage and canvas cover at least 75% of the viewport,
+  and “Back to page” returns to the page.
+- **Block feel and editing:** copy/paste/duplicate selected subtrees
+  (Ctrl/Cmd+C/V/D), multi-select, existing drag/drop magnetic hints, ghost and
+  invalid-drop bounce, keyboard-only reordering, and a history panel to jump
+  back to an earlier step. Clipboard copies recieve fresh ids and nested copies
+  never alias.
+- **Navigation:** minimap chips (first 60 blocks, indented by depth) jump to
+  blocks; breadcrumbs show the path to the selected nested block; find-in-blocks
+  searches labels/values/conditions/comments in English and Persian with
+  next/previous navigation; zoom −/+/Fit persists; “Where blocks are used”
+  shows real counts per kind.
+- **Large projects:** root lists above 120 blocks render a window of 80 cards
+  with Earlier/More controls and full-count status (2,000-block helper traversal
+  < 100 ms in unit tests; Playwright measured ~38–50 fps headless for 500 and
+  2,000 blocks). Undo/redo history remains bounded at 40 frames and is covered
+  by a randomized 120-step fuzz test.
+- **Live preview:** generated code updates immediately beside the canvas on
+  every edit/drag, alongside the existing generated-code disclosure.

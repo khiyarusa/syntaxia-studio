@@ -14,6 +14,10 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
   (respects reduced motion) and teaching empty states. Screen colors are
   token-only and enforced by CI.
 
+- **Block canvas mega (stage 42):** a canvas-first block workshop with
+  floating block-list and live-preview panels, big-canvas mode, copy/paste,
+  find, minimap, breadcrumbs, zoom, history jump and smooth 2,000-block
+  virtualized rendering.
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and

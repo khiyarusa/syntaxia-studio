@@ -5,6 +5,11 @@
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
   inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
   orphan `FirstRunWizard.tsx`, dependency audit 0 vulnerabilities.
+- **Stage 42 block canvas mega:** canvas-first block studio with floating
+  draggable/collapsible palette + live preview panels persisted per language,
+  big-canvas mode (≥75% window), copy/paste/duplicate, find with fa/en search,
+  minimap, breadcrumbs, where-used counts, history jump, zoom, and windowed
+  rendering for 500/2,000-block projects (measured 38–50 fps headless).
 - **Stage 41 design system 2.0:** comfortable/compact density modes persisted
   and switchable in one click, spring motion tokens with reduced-motion
   respect, shared teaching `EmptyState`, design-token lint in CI, and a
