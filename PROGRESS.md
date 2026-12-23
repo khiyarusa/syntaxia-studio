@@ -3493,3 +3493,55 @@ tag/release with the CI artifacts and notes.
 - Report pushed: `docs/83-v4-scenario-report.md`; zero known open P0/P1 bugs.
 - Local: typecheck/lint/token lint clean; targeted Vitest suites green.
 - Docs: README/FA, CHANGELOG, scenario report.
+
+---
+
+## v4 Stage 49 · Release 4.0.0 — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- Version **4.0.0** aligned across `package.json`, `package-lock.json`,
+  `Cargo.toml`, `Cargo.lock` workspace crates, `src-tauri/tauri.conf.json`,
+  browser app info, CI release manifest command and About/visual tests.
+- Release notes pushed in plain English and Persian:
+  `docs/releases/4.0.0.en.md` and `docs/releases/4.0.0.fa.md` (what is new,
+  what changed honestly, what to try first, migration/rollback notes, final
+  metrics vs stage 40 baselines, unsigned artifact statement).
+- Migration/rollback: real v3 fixture `examples/fixtures/v3-project-ir1.json`
+  opens unchanged as IR v2 with plain summary; release test asserts fixture and
+  version coherence (`src/release.test.ts` 3/3, `src/visual.test.tsx` 3/3).
+- CI builds Windows exe + NSIS installer + `SHA256SUMS.txt` +
+  `release-manifest.json` with version 4.0.0 through the existing pipeline;
+  installer/artifacts upload as `windows-app` (unsigned; owner signing and
+  clean-VM walkthrough remain owner checklist items).
+- Final verification: full Ubuntu + Windows CI green on release commit (run
+  recorded below), v4 perf/size budget script green, full Vitest + Playwright
+  suites green.
+- Docs: `docs/releases/4.0.0.{en,fa}.md`, `docs/20-deployment-release.md`,
+  `docs/RELEASE-CHECKLIST.md`, README/FA, CHANGELOG.
+
+### v4 CI evidence lines (stages 43–48)
+
+- **Stage 43 CI evidence:** commits `8553933` + `8de9910` (clippy/version
+  fixes), verified green on `93521b5`; GitHub Actions run
+  [`51322763699`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51322763699)
+  **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app
+  (Tauri 2)* (the follow-up commit aligned e2e version text/snapshots with IR
+  v2). Later stage 43 tests also re-run green in runs below.
+- **Stage 44 CI evidence:** commit `93521b5` (stage 44 + e2e version fix);
+  run [`51322763699`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51322763699)
+  **success** on Ubuntu and Windows.
+- **Stage 45 CI evidence:** commit `fcc3ad1` pushed; run
+  [`51327255886`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51327255886)
+  **success** on Ubuntu and Windows.
+- **Stage 46 CI evidence:** commits `47ae1e4` + `5047fc0` (with design-matrix
+  playground viewport snapshot stabilization); run
+  [`51332148366`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51332148366)
+  **success** on Ubuntu and Windows.
+- **Stage 47 CI evidence:** commits `61ce03a` + `2b75b13` (blocks `c570b59`,
+  radio label collision fix, settings dialog scroll + CI heap budget); run
+  [`51338750044`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51338750044)
+  **success** on Ubuntu and Windows.
+- **Stage 48 CI evidence:** commit `12dec1f` pushed; run
+  [`51340611689`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51340611689)
+  **success** on Ubuntu and Windows.

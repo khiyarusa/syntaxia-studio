@@ -2808,7 +2808,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-codegen"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "proptest",
  "serde",
@@ -2822,7 +2822,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-compiler"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "proptest",
  "serde",
@@ -2833,7 +2833,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-docs"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2845,7 +2845,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-interpreter"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "proptest",
  "serde",
@@ -2857,7 +2857,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-ir"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "proptest",
  "serde",
@@ -2868,7 +2868,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-packages"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2879,7 +2879,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-studio"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2898,7 +2898,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-types"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "proptest",
  "serde",
@@ -2909,7 +2909,7 @@ dependencies = [
 
 [[package]]
 name = "syntaxia-vscode"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "serde",
  "serde_json",

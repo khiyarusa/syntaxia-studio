@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.0.0 — v4 mega update (Stages 40–49, in progress)
+## 4.0.0 — v4 mega update (Stages 40–49)
 
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
   inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
@@ -10,7 +10,10 @@
   adversarial tests for huge projects, rapid undo/redo, corrupt recovery,
   interrupted exports, offline gallery, RTL mixing, long Persian identifiers and
   emoji keywords; scenario report `docs/83-v4-scenario-report.md`.
-- **Stage 47 performance & size:** CI-enforced v4 budgets (`docs/perf-budgets.md`,
+- **Stage 49 release 4.0.0:** version 4.0.0 everywhere, plain fa/en release
+  notes, migration/rollback notes, final metrics vs stage 40 baselines,
+  unsigned artifact honesty, local tag/release after green CI.
+- **Stage 48 bug sweep & usability:** CI-enforced v4 budgets (`docs/perf-budgets.md`,
   `scripts/check_v4_perf.mjs`, `e2e/v4-perf.spec.ts`), lazy-loaded grammar
   panels, adaptive quality auto/low with persisted manual override, and plain
   prerequisite readiness progress panel.
