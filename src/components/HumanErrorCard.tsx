@@ -45,6 +45,7 @@ export function HumanErrorCard({
 }: HumanErrorCardProps) {
   const { t, lang, formatNumber } = useI18n();
   const [justFixed, setJustFixed] = useState(false);
+  const [showWhere, setShowWhere] = useState(false);
   const entry = catalogEntry(diagnostic.code);
   const severity = diagnostic.severity ?? 'error';
 
@@ -95,6 +96,42 @@ export function HumanErrorCard({
     setJustFixed(true);
   };
 
+  const focusLine = () => {
+    if (diagnostic.line !== undefined && source) {
+      const lines = source.split('\n');
+      let start = 0;
+      for (let index = 0; index < diagnostic.line - 1; index += 1) {
+        start += (lines[index]?.length ?? 0) + 1;
+      }
+      const lineLength = lines[diagnostic.line - 1]?.length ?? 0;
+      const textarea = document.getElementById('parser-source') as HTMLTextAreaElement | null;
+      if (textarea) {
+        textarea.focus({ preventScroll: true });
+        try {
+          textarea.setSelectionRange(start, start + lineLength);
+        } catch {
+          // Selection is a progressive enhancement.
+        }
+        textarea.scrollIntoView?.({ block: 'center' });
+      } else {
+        document.getElementById('try-it')?.scrollIntoView?.({ block: 'center' });
+      }
+    }
+    if (diagnostic.path) {
+      const id = diagnostic.path.startsWith('keywords.')
+        ? `keyword-${diagnostic.path.split('.')[1]}-${diagnostic.path.split('.')[2] ?? ''}`
+        : diagnostic.path === 'name'
+          ? 'language-name'
+          : diagnostic.path.startsWith('description')
+            ? `tagline-${diagnostic.path.split('.')[1] ?? 'en'}`
+            : '';
+      const field = id ? document.getElementById(id) : null;
+      field?.scrollIntoView?.({ block: 'center' });
+      (field as HTMLElement | null)?.focus?.({ preventScroll: true });
+    }
+    setShowWhere(true);
+  };
+
   const title = entry ? entry.title[lang] : t('errorGenericTitle');
   const cause = entry ? entry.cause[lang] : '';
   const fix = entry ? entry.fix[lang] : t('errorGenericFix');
@@ -142,14 +179,19 @@ export function HumanErrorCard({
               column: formatNumber(diagnostic.column ?? 1),
             })}
           </span>
-          <pre className="error-snippet" dir="ltr" aria-label={t('errorSnippetAria')}>
+          <pre className={`error-snippet ${showWhere ? 'is-highlighted' : ''}`} dir="ltr" aria-label={t('errorSnippetAria')}>
             {`${sourceLine}\n${' '.repeat(Math.max(0, (diagnostic.column ?? 1) - 1))}^`}
           </pre>
         </div>
       )}
 
-      {(showSourceFix || showLanguageFix || showActionFix) && (
+      {(showSourceFix || showLanguageFix || showActionFix || diagnostic.line !== undefined || diagnostic.path) && (
         <div className="human-error__actions">
+          {(diagnostic.line !== undefined || diagnostic.path) && (
+            <button type="button" className="btn btn-secondary btn-small" onClick={focusLine}>
+              {t('errorShowWhere')}
+            </button>
+          )}
           {showSourceFix && sourceFix && (
             <button
               type="button"
@@ -192,6 +234,12 @@ export function HumanErrorCard({
       {justFixed && (
         <p className="human-error__applied" role="status">
           <CheckIcon size={14} /> {t('errorFixApplied')}
+        </p>
+      )}
+
+      {showWhere && (
+        <p className="human-error__applied" role="status">
+          <InfoIcon size={14} /> {t('errorShowWhereApplied')}
         </p>
       )}
 

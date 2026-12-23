@@ -6788,3 +6788,14 @@ body.embed-page {
     animation: none;
   }
 }
+
+/* Stage 35: show-me-where highlight */
+.error-snippet.is-highlighted {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  background: var(--color-tint);
+}
+
+.human-error__actions {
+  flex-wrap: wrap;
+}

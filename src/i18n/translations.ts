@@ -110,7 +110,9 @@ const en = {
   checksErrorsMany: '{count} things to fix',
   checksWarningsOne: '1 friendly tip',
   checksWarningsMany: '{count} friendly tips',
-  fixButton: 'Fix: {label}',
+  fixButton: 'Fix it for me: {label}',
+  errorShowWhere: 'Show me where',
+  errorShowWhereApplied: 'This is the spot that needs attention.',
   expertSummary: 'For experts: the language file',
   expertHint:
     'This file is the one source of truth for your language. Generated code is never edited by hand.',
@@ -940,7 +942,9 @@ export const fa: Record<MessageKey, string> = {
   checksErrorsMany: '{count} مورد برای اصلاح',
   checksWarningsOne: '۱ نکتهٔ دوستانه',
   checksWarningsMany: '{count} نکتهٔ دوستانه',
-  fixButton: 'اصلاح: {label}',
+  fixButton: 'خودت درستش کن: {label}',
+  errorShowWhere: 'نشانم بده کجاست',
+  errorShowWhereApplied: 'این همان جایی است که باید نگاه کنی.',
   expertSummary: 'برای متخصص‌ها: فایل زبان',
   expertHint:
     'این فایل تنها منبع حقیقت زبان توست. کد تولیدشده هرگز دستی ویرایش نمی‌شود.',

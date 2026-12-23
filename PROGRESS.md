@@ -3162,3 +3162,17 @@ tag/release with the CI artifacts and notes.
   Double-click to run it."), web widget and VS Code package hints in fa/en.
 - Gates: plain-language + i18n tests pass; `App.test` 49/49; typecheck, lint,
   build green.
+
+### Stage 35 · Debugging stronger, human errors — ✅ Complete (2026-12-23)
+- Error cards now offer plain **Show me where**: focuses the program box,
+  selects the exact broken line, highlights the snippet, or focuses the
+  matching language field; fix button renamed to **Fix it for me: …** (still
+  one-click and undoable). Technical details remain collapsed; raw engine
+  stack traces are sanitized away.
+- Added 32-case real-fixture corpus `src/errorCorpus.ts` +
+  `src/errorCorpus.test.ts` (validation, parse, runtime, types, template
+  import) asserting expected code + bilingual human what/why/fix messages with
+  zero jargon. Summary in `docs/85-error-corpus.md`.
+- Tests: corpus 2/2, errors UI 6/6 (incl. show-me-where line selection),
+  App.test 49/49; typecheck, lint, build green.
+- Next: Stage 36 optimization/lightness.

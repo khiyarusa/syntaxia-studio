@@ -163,7 +163,7 @@ describe('Syntaxia Studio Stage 00 foundation flow', () => {
     expect(englishVariable).toHaveAttribute('aria-invalid', 'true');
 
     const fixButton = screen.getByRole('button', {
-      name: /Fix: Use “if_let” instead/i,
+      name: /Fix it for me: Use “if_let” instead/i,
     });
     await user.click(fixButton);
     expect(englishVariable).toHaveValue('if_let');
@@ -555,7 +555,7 @@ describe('Syntaxia Studio Stage 05 type system', () => {
     expect(await screen.findByText('E1012')).toBeInTheDocument();
     expect(screen.getByText(/refers to itself through/i)).toBeInTheDocument();
     await user.click(
-      screen.getByRole('button', { name: /Fix: Use “any” to break the cycle/i }),
+      screen.getByRole('button', { name: /Fix it for me: Use “any” to break the cycle/i }),
     );
     await waitFor(() => expect(screen.queryByText('E1012')).not.toBeInTheDocument());
     expect(screen.getByLabelText(/Field type — Node #1/)).toHaveValue('any');
@@ -858,7 +858,7 @@ describe('Syntaxia Studio Stage 02 language designer core', () => {
     await user.click(screen.getByRole('checkbox', { name: /^async/i }));
     expect(await screen.findByText('W1004')).toBeInTheDocument();
     expect(screen.getByText(/Async work needs functions/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Fix: Turn on functions/i }));
+    await user.click(screen.getByRole('button', { name: /Fix it for me: Turn on functions/i }));
     expect(screen.getByRole('checkbox', { name: /^functions/i })).toBeChecked();
     expect(screen.queryByText('W1004')).not.toBeInTheDocument();
     expect(sample).toHaveTextContent('کار');
@@ -866,7 +866,7 @@ describe('Syntaxia Studio Stage 02 language designer core', () => {
     await user.click(screen.getByRole('checkbox', { name: /^null safety/i }));
     expect(await screen.findByText('W1005')).toBeInTheDocument();
     await user.click(
-      screen.getByRole('button', { name: /Fix: Switch typing to Inferred/i }),
+      screen.getByRole('button', { name: /Fix it for me: Switch typing to Inferred/i }),
     );
     expect(screen.queryByText('W1005')).not.toBeInTheDocument();
     expect(

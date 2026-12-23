@@ -84,7 +84,7 @@ describe('stage 24 human error UI', () => {
     await waitForSaved();
 
     // Fix is applied and undoable.
-    await user.click(within(card).getByRole('button', { name: /Fix: Use “if_let” instead/i }));
+    await user.click(within(card).getByRole('button', { name: /Fix it for me: Use “if_let” instead/i }));
     await waitFor(() => {
       expect(variableEnglish).toHaveValue('if_let');
     });
@@ -105,7 +105,7 @@ describe('stage 24 human error UI', () => {
     });
     const parserCard = document.querySelector('.parser-card') as HTMLElement;
     expect(within(parserCard).getByText('A text string is not closed')).toBeInTheDocument();
-    const fixButton = within(parserCard).getByRole('button', { name: /Fix:/i });
+    const fixButton = within(parserCard).getByRole('button', { name: /Fix it for me:/i });
     await user.click(fixButton);
     expect(editor).toHaveValue('بگذار x = "سلام"');
     await waitFor(() => {
@@ -126,7 +126,7 @@ describe('stage 24 human error UI', () => {
     });
     const card = document.querySelector('.playground-card .human-error') as HTMLElement;
     expect(within(card).getByText('A value needs its type written down')).toBeInTheDocument();
-    const fix = within(card).getByRole('button', { name: /Fix:/i });
+    const fix = within(card).getByRole('button', { name: /Fix it for me:/i });
     await user.click(fix);
     await waitFor(() => {
       expect((editor as HTMLTextAreaElement).value).toMatch(/let x: (number|any) = 1/);
@@ -151,7 +151,7 @@ describe('stage 24 human error UI', () => {
     });
     const card = document.querySelector('.playground-card .human-error') as HTMLElement;
     expect(within(card).getByText('A name was not introduced yet')).toBeInTheDocument();
-    const fix = within(card).getByRole('button', { name: /Fix:/i });
+    const fix = within(card).getByRole('button', { name: /Fix it for me:/i });
     await user.click(fix);
     expect((editor as HTMLTextAreaElement).value).toContain('چاپ(شمارش)');
     await user.click(screen.getByRole('button', { name: /Run program/i }));
@@ -173,5 +173,29 @@ describe('stage 24 human error UI', () => {
     );
     expect(screen.queryByText(/TypeError/)).not.toBeInTheDocument();
     expect(screen.getAllByText('Something unexpected happened').length).toBeGreaterThan(0);
+  });
+});
+
+
+describe('Stage 35 show me where', () => {
+  it('highlights the exact source line and focuses the program box without any stack trace', async () => {
+    const { user } = setup();
+    await startWith(user, 'Core');
+    const editor = screen.getByLabelText('Program source') as HTMLTextAreaElement;
+    await user.click(editor);
+    await user.paste('let a = 1\nlet b = "open');
+    await waitFor(() => {
+      expect(document.querySelector('.parser-card .human-error')).not.toBeNull();
+    });
+    const card = document.querySelector('.parser-card .human-error') as HTMLElement;
+    const showButton = within(card).getByRole('button', { name: 'Show me where' });
+    await user.click(showButton);
+    expect(editor).toHaveFocus();
+    const lineTwoStart = 'let a = 1\n'.length;
+    expect(editor.selectionStart).toBe(lineTwoStart);
+    expect(editor.selectionEnd).toBe(lineTwoStart + 'let b = "open'.length);
+    expect(within(card).getByText('This is the spot that needs attention.')).toBeInTheDocument();
+    expect(card.querySelector('.error-snippet.is-highlighted')).not.toBeNull();
+    expect(looksLikeRawTechnical(document.body.textContent ?? '')).toBe(false);
   });
 });

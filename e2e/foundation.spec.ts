@@ -81,7 +81,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await variableEnglish.fill('if');
     await expect(page.getByText('Two words look the same').first()).toBeVisible();
     await expect(page.getByText(/already used for “condition”/).first()).toBeVisible();
-    await page.getByRole('button', { name: /Fix: Use “if_let” instead/i }).click();
+    await page.getByRole('button', { name: /Fix it for me: Use “if_let” instead/i }).click();
     await expect(variableEnglish).toHaveValue('if_let');
     await expect(page.getByText('Everything looks good!')).toBeVisible();
     await expect(page.locator('.save-status')).toContainText(/Saved/);
@@ -432,7 +432,7 @@ test.describe('Stage 02 language designer core', () => {
     await expect(sample).not.toContainText('کار');
     await page.getByRole('checkbox', { name: /^async/i }).check();
     await expect(page.getByText(/Async work needs functions/)).toBeVisible();
-    await page.getByRole('button', { name: /Fix: Turn on functions/i }).click();
+    await page.getByRole('button', { name: /Fix it for me: Turn on functions/i }).click();
     await expect(page.getByRole('checkbox', { name: /^functions/i })).toBeChecked();
     await expect(sample).toContainText('کار');
 
@@ -443,7 +443,7 @@ test.describe('Stage 02 language designer core', () => {
     await expect(slider).toHaveAttribute('aria-valuetext', 'Dynamic');
     await page.getByRole('checkbox', { name: /^null safety/i }).check();
     await expect(page.getByText(/Null safety works best with inferred or strict typing/)).toBeVisible();
-    await page.getByRole('button', { name: /Fix: Switch typing to Inferred/i }).click();
+    await page.getByRole('button', { name: /Fix it for me: Switch typing to Inferred/i }).click();
     await expect(slider).toHaveAttribute('aria-valuetext', 'Inferred');
     await expect(page.getByText(/Null safety works best/)).toHaveCount(0);
 
@@ -661,7 +661,7 @@ test.describe('Stage 05 type system', () => {
     await page.getByLabel(/Field type — Node #1/).fill('Node');
     await expect(page.getByText('A shape is pointing back to itself').first()).toBeVisible();
     await expect(page.getByText(/refers to itself through/)).toBeVisible();
-    await page.getByRole('button', { name: /Fix: Use “any” to break the cycle/i }).click();
+    await page.getByRole('button', { name: /Fix it for me: Use “any” to break the cycle/i }).click();
     await expect(page.getByText('A shape is pointing back to itself')).toHaveCount(0);
     await page.reload();
     await expect(
@@ -1554,7 +1554,7 @@ test.describe('Stage 24 human error messages & fix-it buttons', () => {
     await expect(liveWarning).toBeVisible();
     await expect(liveWarning).toContainText(/keeps saving/i);
     await expect(page.locator('.save-status')).toContainText(/Saved/);
-    await page.getByRole('button', { name: /Fix: Use “if_let” instead/i }).click();
+    await page.getByRole('button', { name: /Fix it for me: Use “if_let” instead/i }).click();
     await expect(variableEnglish).toHaveValue('if_let');
     await page.getByRole('button', { name: /^Undo/ }).click();
     await expect(variableEnglish).toHaveValue('if');
@@ -1564,7 +1564,7 @@ test.describe('Stage 24 human error messages & fix-it buttons', () => {
     await editor.fill('بگذار x = "سلام');
     const parserCard = page.locator('.parser-card');
     await expect(parserCard.getByText('A text string is not closed')).toBeVisible();
-    await parserCard.getByRole('button', { name: /Fix:/i }).click();
+    await parserCard.getByRole('button', { name: /Fix it for me:/i }).click();
     await expect(editor).toHaveValue('بگذار x = "سلام"');
     await page.getByRole('button', { name: /^Undo/ }).click();
     await expect(editor).toHaveValue('بگذار x = "سلام');
@@ -1574,7 +1574,7 @@ test.describe('Stage 24 human error messages & fix-it buttons', () => {
     await page.getByRole('button', { name: /Run program/ }).click();
     const playgroundCard = page.locator('.playground-card');
     await expect(playgroundCard.getByText('A name was not introduced yet')).toBeVisible();
-    await playgroundCard.getByRole('button', { name: /Fix:/i }).click();
+    await playgroundCard.getByRole('button', { name: /Fix it for me:/i }).click();
     await expect(editor).toHaveValue(/چاپ\(شمارش\)/);
     await page.getByRole('button', { name: /Run program/ }).click();
     await expect(page.getByLabel('Program output')).toHaveText('1');
