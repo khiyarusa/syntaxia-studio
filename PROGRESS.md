@@ -3192,3 +3192,19 @@ tag/release with the CI artifacts and notes.
   lowers bundle size).
 - Tests: App 49/49; UI/quests/a11y/guided/errors/home 22/22; blocks/perf/
   plainLanguage 10/10; typecheck + lint green.
+
+### Stage 37 · Bug sweep — ✅ Complete (2026-12-23)
+- Fresh sweep fixes: removed duplicate Display settings button from the editor
+  More options panel; added plain Suspense loading label; fixed scrollable
+  variables list accessibility (`tabIndex` + aria-label, resolves axe
+  `scrollable-region-focusable`); made upload/save/empty/reduced-motion/keyboard
+  paths verified in fa/en.
+- Added `src/sweep37.test.tsx`: fa RTL home → create → guided → home no dead
+  ends; single Display settings control with More options open; reduced-motion
+  CSS rules; loading splash + skip link before boot resolves.
+- Updated the full Playwright foundation suite for the v3 home flow, More
+  options, More settings, lazy dialogs, guided resume/skip, and refreshed the
+  EN/FA visual baselines. All previously failing e2e flows fixed (home,
+  RTL, recovery, settings, shortcuts, parser, Webby, share en/fa, packs,
+  packages, cold start, beginner en/fa, guided fa, stage 26, accessibility,
+  200% scaling, fresh install; 52 flows).

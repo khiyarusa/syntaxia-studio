@@ -379,7 +379,7 @@ export function PlaygroundPanel({
                   {t('variablesEmpty')}
                 </p>
               ) : (
-                <dl className="variables-grid">
+                <dl className="variables-grid" tabIndex={0} aria-label={t('variablesTitle')}>
                   {variableEntries.map(([name, value]) => (
                     <div className="variable-row" key={name}>
                       <dt>

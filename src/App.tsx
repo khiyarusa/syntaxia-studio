@@ -993,9 +993,6 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   <button type="button" className="btn btn-secondary btn-small" onClick={openAbout}>
                     {t('aboutTitle')}
                   </button>
-                  <button type="button" className="btn btn-secondary btn-small" onClick={openSettings}>
-                    {t('settingsButton')}
-                  </button>
                 </div>
                 <label className="switch-row editor-more__advanced" htmlFor="editor-advanced-tools">
                   <span className="switch">
@@ -1341,7 +1338,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
           onConfirm={() => void installExample(pendingExample)}
         />
       )}
-      <Suspense fallback={<p className="sr-only" role="status">{t('loading')}</p>}>
+      <Suspense fallback={<p className="sr-only" role="status">{t('loadingInline')}</p>}>
         {showLearn && (
           <LearnDialog
             bridge={bridge}

@@ -37,14 +37,51 @@ async function startWithSalam(page: Page, options?: { waitForConfetti?: boolean 
   await expect(
     page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
   ).toBeVisible();
-  await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-  await page.getByRole('button', { name: 'Start with Salam' }).click();
+  await startTemplate(page, 'Salam');
   await expect(
     page.getByRole('heading', { level: 1, name: 'About your language' }),
   ).toBeVisible();
   if (options?.waitForConfetti !== false) {
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
   }
+}
+
+async function openMore(page: Page) {
+  const more = page.getByRole('button', { name: /More options|گزینه‌های بیشتر/ });
+  if ((await more.count()) > 0 && (await more.getAttribute('aria-expanded')) !== 'true') {
+    await more.click();
+  }
+}
+
+async function openCreate(page: Page) {
+  const make = page.getByRole('button', { name: /Make a new language|ساختن زبان تازه/i });
+  if ((await make.count()) > 0) await make.click();
+}
+
+async function startTemplate(page: Page, name: string) {
+  await openCreate(page);
+  await page.locator('.template-card').filter({ hasText: name }).first().click();
+  await page.getByRole('button', { name: `Start with ${name}` }).click();
+}
+
+async function tryTemplate(page: Page, name: string) {
+  await openCreate(page);
+  await page.locator('.template-card').filter({ hasText: name }).first().click();
+  await page.getByRole('button', { name: `Try it with ${name}` }).click();
+}
+
+async function showMoreSettings(dialog: ReturnType<Page['getByRole']>) {
+  const details = dialog.locator('details.settings-more');
+  await details.first().waitFor({ state: 'attached', timeout: 5000 }).catch(() => undefined);
+  if ((await details.count()) > 0) {
+    const isOpen = await details.evaluate((el) => (el as HTMLDetailsElement).open);
+    if (!isOpen) await details.locator('summary').click();
+  }
+}
+
+async function continueSaved(page: Page) {
+  const cont = page.getByRole('button', { name: /Continue my language|ادامهٔ زبان من/i });
+  if ((await cont.count()) > 0 && (await cont.isEnabled())) await cont.click();
 }
 
 test.describe('Stage 00 foundation — browser preview', () => {
@@ -58,11 +95,10 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: /Pick a starting language/i })).toBeDisabled();
+    await expect(page.locator('.home-choice')).toHaveCount(3);
     await expectNoAxeViolations(page);
 
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await startTemplate(page, 'Salam');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
 
     const nameInput = page.getByLabel('Language name');
@@ -72,6 +108,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await nameInput.fill('My Salam');
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -119,7 +156,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
 
     // Welcome screen in Persian must also mirror and pass axe.
     await page.getByRole('button', { name: 'امتحان شروع‌کنندهٔ دیگر' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'زبان برنامه‌نویسی خودت را بساز' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'چطور شروع کنیم؟' })).toBeVisible();
     await expectNoAxeViolations(page);
 
     await page.getByRole('button', { name: 'ادامهٔ ویرایش' }).click();
@@ -155,6 +192,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     }, JSON.stringify(draft));
 
     await page.reload();
+    await continueSaved(page);
     await expect(page.getByText('We restored your latest draft')).toBeVisible();
     await expect(page.getByLabel('Language name')).toHaveValue('Journal Draft');
     await page.getByRole('button', { name: 'Got it' }).click();
@@ -176,8 +214,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     ).toBeVisible();
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Start a new language' }).click();
-    await page.locator('.template-card').filter({ hasText: 'Bolt' }).click();
-    await page.getByRole('button', { name: 'Start with Bolt' }).click();
+    await startTemplate(page, 'Bolt');
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -197,8 +234,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await expect(page.locator('.save-status')).toContainText(/Saved/);
 
     await page.getByRole('button', { name: 'Try another starter' }).click();
-    await page.locator('.template-card').filter({ hasText: 'Pixel' }).click();
-    await page.getByRole('button', { name: 'Start with Pixel' }).click();
+    await startTemplate(page, 'Pixel');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Keep editing' }).click();
@@ -230,6 +266,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     // Pin a category; it persists after reload.
     await page.getByRole('button', { name: 'Pin Logic' }).click();
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -249,6 +286,7 @@ test.describe('Stage 01 cute shell — design system', () => {
 
     await page.getByRole('button', { name: 'Display settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await showMoreSettings(dialog);
     await expect(dialog).toBeVisible();
     await dialog.getByRole('radio', { name: /Dark/ }).check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -260,6 +298,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await expectNoAxeViolations(page);
 
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -269,6 +308,7 @@ test.describe('Stage 01 cute shell — design system', () => {
 
     await page.getByRole('button', { name: 'Display settings' }).click();
     const dialogAgain = page.getByRole('dialog', { name: 'Display settings' });
+    await showMoreSettings(dialogAgain);
     await dialogAgain.getByRole('radio', { name: /Light/ }).check();
     await dialogAgain.getByRole('checkbox', { name: /Persian numerals/ }).uncheck();
     await dialogAgain.getByRole('button', { name: 'Done' }).click();
@@ -289,24 +329,22 @@ test.describe('Stage 01 cute shell — design system', () => {
     await page.keyboard.press('Escape');
     await expect(shortcuts).toBeHidden();
 
-    await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
-    await expect(shortcuts).toBeVisible();
-    await shortcuts.getByRole('button', { name: 'Done' }).click();
-    await expect(shortcuts).toBeHidden();
-
     // First language gets golden confetti + mascot dance.
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await startTemplate(page, 'Salam');
     await expect(page.locator('.confetti')).toBeVisible();
     await expect(page.locator('.mascot--dance')).toBeVisible();
     await expect(page.getByText(/Golden confetti for your first language/i)).toBeVisible();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator('.mascot--dance')).toHaveCount(0);
+    await openMore(page);
+    await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+    await expect(shortcuts).toBeVisible();
+    await shortcuts.getByRole('button', { name: 'Done' }).click();
+    await expect(shortcuts).toBeHidden();
 
     // Replacing with another starter does not replay the first-run celebration.
     await page.getByRole('button', { name: 'Try another starter' }).click();
-    await page.locator('.template-card').filter({ hasText: 'Bolt' }).click();
-    await page.getByRole('button', { name: 'Start with Bolt' }).click();
+    await startTemplate(page, 'Bolt');
     await page.getByRole('dialog').getByRole('button', { name: 'Replace with Bolt' }).click();
     await expect(page.getByLabel('Language name')).toHaveValue('Bolt');
     await expect(page.locator('.confetti')).toHaveCount(0);
@@ -335,8 +373,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     });
 
     await page.getByRole('button', { name: 'English', exact: true }).click();
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await startTemplate(page, 'Salam');
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -360,6 +397,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await page.getByRole('button', { name: 'English', exact: true }).click();
     await page.getByRole('button', { name: 'Display settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await showMoreSettings(dialog);
     await dialog.getByRole('radio', { name: /Dark/ }).check();
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -378,15 +416,14 @@ test.describe('Stage 02 language designer core', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
-
+    await openCreate(page);
     await page.getByRole('button', { name: 'Game', exact: true }).click();
     await expect(page.locator('.template-card').filter({ hasText: 'Pixel' })).toBeVisible();
     await expect(page.locator('.template-card').filter({ hasText: 'Salam' })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Web', exact: true }).click();
     await expect(page.locator('.template-card').filter({ hasText: 'Webby' })).toBeVisible();
-    await page.locator('.template-card').filter({ hasText: 'Webby' }).click();
-    await page.getByRole('button', { name: 'Start with Webby' }).click();
+    await startTemplate(page, 'Webby');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(page.getByLabel('Language name')).toHaveValue('Webby');
     await expect(page.getByRole('radio', { name: /Braces/ })).toBeChecked();
@@ -454,6 +491,7 @@ test.describe('Stage 02 language designer core', () => {
 
     // Everything persists across reload.
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -481,7 +519,7 @@ test.describe('Stage 03 grammar & parser', () => {
     await page.getByRole('button', { name: 'Put a sample program here' }).click();
     await expect(editor).toHaveValue(/بگذار/);
     await expect(page.getByText('Your code looks good!')).toBeVisible();
-    await expect(page.getByText(/Statements: 5/)).toBeVisible();
+    await expect(page.getByText(/Steps: 5/)).toBeVisible();
 
     await page.getByText('For experts: how the program is put together').click();
     await expect(page.locator('.parser-ast')).toContainText('"kind": "if"');
@@ -498,6 +536,7 @@ test.describe('Stage 03 grammar & parser', () => {
     await page.getByRole('checkbox', { name: 'Show code right-to-left' }).check();
     await expect(editor).toHaveAttribute('dir', 'rtl');
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -517,9 +556,9 @@ test.describe('Stage 03 grammar & parser', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
+    await openCreate(page);
     await page.getByRole('button', { name: 'Web', exact: true }).click();
-    await page.locator('.template-card').filter({ hasText: 'Webby' }).click();
-    await page.getByRole('button', { name: 'Start with Webby' }).click();
+    await startTemplate(page, 'Webby');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await page.getByRole('button', { name: 'Put a sample program here' }).click();
     await expect(page.getByText('Your code looks good!')).toBeVisible();
@@ -607,8 +646,7 @@ test.describe('Stage 05 type system', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) }).click();
-    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await startTemplate(page, 'Core');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const editor = page.getByLabel('Program source');
 
@@ -636,8 +674,7 @@ test.describe('Stage 05 type system', () => {
 
   test('inferred mode infers types and runs generic functions', async ({ page }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) }).click();
-    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await startTemplate(page, 'Core');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const slider = page.getByLabel(/How strictly should the language check types/i);
     await slider.fill('1');
@@ -664,6 +701,7 @@ test.describe('Stage 05 type system', () => {
     await page.getByRole('button', { name: /Fix it for me: Use “any” to break the cycle/i }).click();
     await expect(page.getByText('A shape is pointing back to itself')).toHaveCount(0);
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -674,8 +712,7 @@ test.describe('Stage 05 type system', () => {
 
   test('strict sample program has annotations and Persian type feedback', async ({ page }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) }).click();
-    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await startTemplate(page, 'Core');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await page.getByRole('button', { name: 'Put a sample program here' }).click();
     const editor = page.getByLabel('Program source');
@@ -730,10 +767,11 @@ test.describe('Stage 07 WASM and web export', () => {
     await page.getByLabel('Program source').fill(source);
     await expect(page.getByRole('heading', { name: 'Put it on a web page' })).toBeVisible();
     await expect(
-      page.getByText(/WebAssembly export is compiled in the Windows desktop app/i),
+      page.getByText(/Web widget files are made in the Windows desktop app/i),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: /^Export web widget$/ })).toHaveCount(0);
 
+    await openMore(page);
     await page.getByRole('button', { name: 'Share', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this language' });
     await expect(dialog).toBeVisible();
@@ -797,6 +835,7 @@ test.describe('Stage 07 WASM and web export', () => {
   test('Persian share dialog and web export notice are accessible', async ({ page }) => {
     await startWithSalam(page);
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await openMore(page);
     await page.getByRole('button', { name: 'اشتراک‌گذاری', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'اشتراک‌گذاری این زبان' });
     await expect(dialog).toBeVisible();
@@ -806,7 +845,7 @@ test.describe('Stage 07 WASM and web export', () => {
 
     await expect(page.getByRole('heading', { name: 'قرار دادن در یک صفحهٔ وب' })).toBeVisible();
     await expect(
-      page.getByText(/خروجی WebAssembly در برنامهٔ دسکتاپ ویندوز کامپایل می‌شود/),
+      page.getByText(/فایل ویجت وب در برنامهٔ دسکتاپ ویندوز ساخته می‌شود/),
     ).toBeVisible();
     await expectNoAxeViolations(page);
   });
@@ -856,6 +895,7 @@ test.describe('Stage 08 standard library packs', () => {
 
     // Reload keeps the pack choice through autosave.
     await page.reload();
+    await continueSaved(page);
     await expect(page.getByRole('heading', { name: 'ابزارهای اضافه' })).toBeVisible();
     await expect(
       page.getByRole('checkbox', { name: 'بستهٔ ریاضی را روشن یا خاموش کن' }),
@@ -997,6 +1037,7 @@ test.describe('Stage 11 package manager', () => {
     await expect(greetings.getByText('This helper is still needed by another one').first()).toBeVisible();
 
     await page.reload();
+    await continueSaved(page);
     await expect(page.locator('.packages-card').getByText('Shared helpers')).toBeVisible();
     const reloadedPolish = page
       .locator('.packages-card .package-card')
@@ -1021,8 +1062,7 @@ test.describe('Stage 11 package manager', () => {
 
   test('sensitive Pixel package needs explicit opt-in before install', async ({ page }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ hasText: 'Pixel' }).click();
-    await page.getByRole('button', { name: 'Start with Pixel' }).click();
+    await startTemplate(page, 'Pixel');
     await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     const net = page.locator('.packages-card .package-card').filter({ hasText: 'Pixel Net' });
@@ -1043,6 +1083,7 @@ test.describe('Stage 12 community gallery', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
+    await page.getByRole('button', { name: /See examples/i }).click();
     await page.getByRole('button', { name: 'Gallery', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Community gallery' });
     await expect(dialog).toBeVisible();
@@ -1075,6 +1116,7 @@ test.describe('Stage 12 community gallery', () => {
     await expect(page.getByLabel('Program source')).toHaveValue(/Hello from Nava!/);
     await expect(page.locator('.save-status')).toContainText(/Saved/);
 
+    await openMore(page);
     await page.getByRole('button', { name: 'Gallery', exact: true }).click();
     const reopened = page.getByRole('dialog', { name: 'Community gallery' });
     await reopened.getByLabel('Search languages').fill('Nava');
@@ -1152,6 +1194,7 @@ test.describe('Stage 14 offline copilot', () => {
     page,
   }) => {
     await startWithSalam(page);
+    await openMore(page);
     await page.getByRole('button', { name: 'Copilot', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Offline copilot' });
     await expect(dialog).toBeVisible();
@@ -1165,6 +1208,7 @@ test.describe('Stage 14 offline copilot', () => {
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByLabel(/Variable — Persian word/)).toHaveValue('بساز');
 
+    await openMore(page);
     await page.getByRole('button', { name: 'Copilot', exact: true }).click();
     const second = page.getByRole('dialog', { name: 'Offline copilot' });
     await second.getByRole('button', { name: 'Generate example' }).click();
@@ -1212,7 +1256,7 @@ test.describe('Stage 15 performance budgets', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
-    expect(await page.getByRole('button', { name: /Salam/ }).isVisible()).toBe(true);
+    expect(await page.getByRole('button', { name: /Make a new language/i }).isVisible()).toBe(true);
     const elapsed = Date.now() - started;
     test.info().annotations.push({ type: 'cold-start-ms', description: String(elapsed) });
     expect(elapsed).toBeLessThan(1500);
@@ -1220,42 +1264,26 @@ test.describe('Stage 15 performance budgets', () => {
 });
 
 
-test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
-  test('first-run tour, beginner labels, advanced toggle and persistence in EN', async ({
+test.describe('Stage 21 & 31 beginner home, plain labels and progressive disclosure', () => {
+  test('quiet three-choice home, beginner editor, More options and remembered advanced tools (EN)', async ({
     page,
   }) => {
     await page.goto('/');
     await page.evaluate(() => {
       window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
-      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
     });
     await page.reload();
-
-    const tour = page.getByRole('region', { name: 'Welcome tour' });
-    await expect(tour).toBeVisible();
-    await expect(tour.getByText('Step 1 of 3')).toBeVisible();
-    await expect(tour.getByText('You can build your own language')).toBeVisible();
-    await tour.getByRole('button', { name: 'Next' }).click();
-    await expect(tour.getByText('Step 2 of 3')).toBeVisible();
-    await tour.getByRole('button', { name: 'Back' }).click();
-    await expect(tour.getByText('Step 1 of 3')).toBeVisible();
-    await tour.getByRole('button', { name: 'Next' }).click();
-    await tour.getByRole('button', { name: 'Next' }).click();
-    await expect(tour.getByText('Step 3 of 3')).toBeVisible();
-    await tour.getByRole('button', { name: 'Skip' }).click();
-    await expect(tour).toHaveCount(0);
-    await expectNoAxeViolations(page);
-
-    // Tour never returns after reload.
-    await page.reload();
-    await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
+    await expect(page.locator('.home-choice')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: /Make a new language/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Continue my language/i })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /See examples/i })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
+    await expectNoAxeViolations(page);
 
-    // Beginner editor: plain labels, no technical panels, tooltips present.
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await startTemplate(page, 'Salam');
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -1268,6 +1296,7 @@ test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
     await expect(page.getByText(/Custom types/i)).toHaveCount(0);
     await expect(page.getByText(/For experts:/i)).toHaveCount(0);
     await expect(page.locator('.keyword-role__id')).toHaveCount(0);
+    await expect(page.locator('.palette-sidebar')).toHaveCount(0);
     await expect(page.getByText('What to do next')).toBeVisible();
     await expect(page.getByLabel(/Variable — English word/i)).toHaveAttribute(
       'title',
@@ -1279,46 +1308,58 @@ test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
     await expect(page.getByLabel('Program output')).toContainText('Hello, world!');
     await expectNoAxeViolations(page);
 
-    // Enable advanced tools in settings; expert controls appear and persist.
-    await page.getByRole('button', { name: 'Display settings' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Display settings' });
-    await dialog.getByRole('checkbox', { name: /Show advanced tools/i }).check();
-    await dialog.getByRole('button', { name: 'Done' }).click();
+    // More options reveals advanced tools in two clicks and remembers it.
+    await page.getByRole('button', { name: /More options/i }).click();
+    await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
+    await page.getByRole('checkbox', { name: /Show advanced tools/i }).check();
     await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
     await expect(page.getByText(/For experts: the language file/i)).toBeVisible();
     await expect(page.getByText(/Typing strictness/i)).toBeVisible();
-    await expect(page.locator('.keyword-role__id').first()).toBeVisible();
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
+    await expectNoAxeViolations(page);
   });
 
-  test('Persian plain labels, RTL tour and advanced setting work', async ({ page }) => {
+  test('settings split Simple and More settings with theme persistence (EN)', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Display settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await expect(dialog.getByRole('radio', { name: /Dark/i })).toBeVisible();
+    await expect(dialog.getByRole('checkbox', { name: /Persian numerals/i })).toBeHidden();
+    await showMoreSettings(dialog);
+    await expect(dialog.getByRole('checkbox', { name: /Persian numerals/i })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expectNoAxeViolations(page);
+  });
+
+  test('Persian home, RTL, guided labels and plain beginner editor', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => {
       window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
-      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
       window.localStorage.setItem('syntaxia.studio.lang', 'fa');
     });
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    const tour = page.getByRole('region', { name: 'تور خوش‌آمدگویی' });
-    await expect(tour).toBeVisible();
-    await expect(tour.getByText('گام ۱ از ۳')).toBeVisible();
-    await tour.getByRole('button', { name: 'بعدی' }).click();
-    await tour.getByRole('button', { name: 'بعدی' }).click();
-    await tour.getByRole('button', { name: 'شروع کنیم!' }).click();
-    await expect(tour).toHaveCount(0);
-
-    await page.getByRole('button', { name: 'فارسی', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(
       page.getByRole('heading', { level: 1, name: 'زبان برنامه‌نویسی خودت را بساز' }),
     ).toBeVisible();
-    await expect(page.getByText('مرحلهٔ ۱۴')).toHaveCount(0);
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await expect(page.locator('.home-choice')).toHaveCount(3);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: /ساختن زبان تازه/ }).click();
+    await page.getByRole('button', { name: /با هم بسازیم/ }).click();
+    const wizard = page.locator('.guided-wizard');
+    await expect(wizard.getByText('گام ۱ از ۵')).toBeVisible();
+    await wizard.getByRole('button', { name: 'بستن' }).click();
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).first().click();
     await page.getByRole('button', { name: 'شروع با Salam' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' }),
@@ -1327,10 +1368,10 @@ test.describe('Stage 21 zero-knowledge onboarding & plain language', () => {
     await expect(page.getByRole('heading', { name: 'کدت را بررسی کن' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'امتحانش کن' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'ابزارهای اضافه' })).toHaveCount(0);
-    const overflow = await page.evaluate(
+    const overflow2 = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
-    expect(overflow).toBeLessThanOrEqual(1);
+    expect(overflow2).toBeLessThanOrEqual(1);
     await expectNoAxeViolations(page);
   });
 });
@@ -1373,6 +1414,7 @@ test.describe('Stage 22 Scratch-true block feel', () => {
     // Reload: blocks + undo history survive autosave.
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.reload();
+    await continueSaved(page);
     await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
     await expect(page.getByLabel('Program source')).toHaveValue(/^بگذار x = 1\nچاپ\("Salam"\)/);
     await expect(page.locator('.block-canvas .block-card')).toHaveCount(2);
@@ -1419,11 +1461,11 @@ test.describe('Stage 23 guided creation flows & templates', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
     ).toBeVisible();
+    await openCreate(page);
     for (const name of ['Calc', 'Chatty', 'Quest', 'Parsi', 'Kiddo']) {
       await expect(page.locator('.template-card').filter({ hasText: name })).toBeVisible();
     }
-    await page.locator('.template-card').filter({ hasText: 'Calc' }).click();
-    await page.getByRole('button', { name: 'Try it with Calc' }).click();
+    await tryTemplate(page, 'Calc');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
@@ -1438,6 +1480,7 @@ test.describe('Stage 23 guided creation flows & templates', () => {
     page,
   }) => {
     await page.goto('/');
+    await openCreate(page);
     await page.getByRole('button', { name: 'Make one with me' }).click();
     const wizard = page.locator('.guided-wizard');
     await expect(wizard.getByRole('heading', { name: /make your language together/i })).toBeVisible();
@@ -1446,11 +1489,11 @@ test.describe('Stage 23 guided creation flows & templates', () => {
     await expect(wizard.locator('.guided-preview-name')).toContainText('Moon Code');
     await wizard.getByRole('button', { name: 'Next' }).click();
     await expect(wizard.getByText('Step 2 of 5')).toBeVisible();
-    await wizard.getByRole('button', { name: /A game script/ }).click();
+    await wizard.getByRole('button', { name: /A chat bot/ }).click();
     await wizard.getByRole('button', { name: 'Next' }).click();
     await expect(wizard.getByText('Step 3 of 5')).toBeVisible();
     const printWord = wizard.getByLabel('Word for Print');
-    await expect(printWord).toHaveValue('show');
+    await expect(printWord).toHaveValue('say');
     await printWord.fill('announce');
     await expect(wizard.locator('.guided-wizard__preview pre')).toContainText('announce(greeting)');
     await wizard.getByRole('button', { name: 'Back' }).click();
@@ -1469,14 +1512,16 @@ test.describe('Stage 23 guided creation flows & templates', () => {
     ).toBeVisible();
     await expect(page.getByLabel('Language name')).toHaveValue('Moon Code');
     await expect(page.getByLabel('Program source')).toHaveValue(/announce\(greeting\)/);
-    await expect(page.getByRole('button', { name: 'A game script' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'A chat bot' })).toHaveCount(0);
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await expectNoAxeViolations(page);
   });
 
   test('exports a template file and imports it by drag-and-drop', async ({ page }) => {
     await page.goto('/');
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
+    await openCreate(page);
+    await page.locator('.template-card').filter({ hasText: 'Salam' }).first().click();
+    await page.locator('.template-more summary').click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Save template file' }).click(),
@@ -1517,6 +1562,7 @@ test.describe('Stage 23 guided creation flows & templates', () => {
   test('Persian guided wizard labels, RTL and accessibility', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
+    await openCreate(page);
     await page.getByRole('button', { name: 'با هم بسازیم' }).click();
     const wizard = page.locator('.guided-wizard');
     await expect(wizard.getByRole('heading', { name: 'بیا با هم زبانت را بسازیم' })).toBeVisible();
@@ -1585,11 +1631,7 @@ test.describe('Stage 24 human error messages & fix-it buttons', () => {
 
   test('Persian friendly errors, strict type fix and no raw codes in default view', async ({ page }) => {
     await page.goto('/');
-    await page
-      .locator('.template-card')
-      .filter({ has: page.locator('.template-name', { hasText: /^Core$/ }) })
-      .click();
-    await page.getByRole('button', { name: 'Start with Core' }).click();
+    await startTemplate(page, 'Core');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await page.getByRole('button', { name: 'فارسی', exact: true }).click();
     const editor = page.getByLabel('کد برنامه');
@@ -1597,7 +1639,7 @@ test.describe('Stage 24 human error messages & fix-it buttons', () => {
     const card = page.locator('.playground-card .human-error').first();
     await expect(card.getByText('یک مقدار باید نوعش نوشته شود')).toBeVisible();
     await expect(card.locator('.diagnostic__code')).toBeHidden();
-    await card.getByRole('button', { name: /اصلاح:/ }).click();
+    await card.getByRole('button', { name: /خودت درستش کن:/ }).click();
     await expect(page.getByText(/نوع‌ها درست هستند/)).toBeVisible();
     await expect(editor).toHaveValue(/let x: (number|any) = 1/);
     const overflow = await page.evaluate(
@@ -1615,6 +1657,7 @@ test.describe('Stage 25 visual polish & design system', () => {
     page,
   }) => {
     await startWithSalam(page);
+    await openMore(page);
     await page.getByRole('button', { name: 'About Syntaxia Studio' }).click();
     const dialog = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
     await expect(dialog).toBeVisible();
@@ -1709,8 +1752,7 @@ test.describe('Stage 25 visual polish & design system', () => {
     await shot('stage25-welcome-fa');
 
     await page.getByRole('button', { name: 'English', exact: true }).click();
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Start with Salam' }).click();
+    await startTemplate(page, 'Salam');
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
@@ -1725,6 +1767,7 @@ test.describe('Stage 25 visual polish & design system', () => {
     await page.getByRole('button', { name: 'English', exact: true }).click();
     await page.getByRole('button', { name: 'Display settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Display settings' });
+    await showMoreSettings(dialog);
     await dialog.getByRole('radio', { name: /Dark/ }).check();
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -1790,6 +1833,7 @@ test.describe('Stage 26 language completeness & standard library', () => {
 
     // The new pack persists and old projects get it safely (default on).
     await page.reload();
+    await continueSaved(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.getByRole('button', { name: 'English', exact: true }).click();
     await expect(
@@ -1803,6 +1847,7 @@ test.describe('Stage 27 tutorials, quests & examples gallery', () => {
     page,
   }) => {
     await startWithSalam(page);
+    await openMore(page);
     await page.getByRole('button', { name: 'Quests', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Learn by doing' });
     await expect(dialog).toBeVisible();
@@ -1844,7 +1889,9 @@ test.describe('Stage 27 tutorials, quests & examples gallery', () => {
     );
     expect(saved).toContain('first-words');
     await page.reload();
+    await continueSaved(page);
     await expect(page.getByRole('heading', { level: 1, name: 'About your language' })).toBeVisible();
+    await openMore(page);
     await page.getByRole('button', { name: 'Quests', exact: true }).click();
     const reloaded = page.getByRole('dialog', { name: 'Learn by doing' });
     await expect(reloaded.getByText('1 of 12 quests done')).toBeVisible();
@@ -1858,6 +1905,7 @@ test.describe('Stage 27 tutorials, quests & examples gallery', () => {
     page,
   }) => {
     await startWithSalam(page);
+    await openMore(page);
     await page.getByRole('button', { name: 'Quests', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Learn by doing' });
     await dialog.getByRole('tab', { name: 'Examples' }).click();
@@ -1900,13 +1948,14 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
 
     // Keyboard: first Tab after a fresh load reaches the skip link with a visible focus ring.
     await page.reload();
+    await page.keyboard.press('Tab');
+    const activeClass = await page.evaluate(() => document.activeElement?.className ?? '');
+    expect(activeClass).toContain('skip-link');
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
-    await page.keyboard.press('Tab');
-    const activeClass = await page.evaluate(() => document.activeElement?.className ?? '');
-    expect(activeClass).toContain('skip-link');
     const outlineWidth = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       return el ? getComputedStyle(el).outlineWidth : '';
@@ -1945,6 +1994,7 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
     // High contrast mode toggles, changes palette tokens and persists.
     await page.getByRole('button', { name: 'Display settings' }).click();
     const settings = page.getByRole('dialog', { name: 'Display settings' });
+    await showMoreSettings(settings);
     await expect(settings.getByText(/High contrast/i).first()).toBeVisible();
     await settings.getByRole('checkbox', { name: /High contrast/i }).check();
     await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
@@ -1970,6 +2020,7 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
     const overflow = async () =>
       page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(await overflow()).toBeLessThanOrEqual(1);
+    await openMore(page);
     await page.getByRole('button', { name: 'Quests', exact: true }).click();
     const learn = page.getByRole('dialog', { name: 'Learn by doing' });
     await expect(learn).toBeVisible();
@@ -1990,6 +2041,7 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
     const faCard = page.locator('.playground-card .human-error').first();
     await expect(faCard.locator('.human-error__message')).toHaveAttribute('dir', 'auto');
     await expect(faCard.locator('.error-snippet')).toHaveAttribute('dir', 'ltr');
+    await openMore(page);
     await page.getByRole('button', { name: 'مأموریت‌ها', exact: true }).click();
     const faLearn = page.getByRole('dialog', { name: 'یادگیری با ساختن' });
     await expect(faLearn.getByText(/[۰-۹]+ از [۰-۹]+ مأموریت/)).toBeVisible();
@@ -1999,34 +2051,31 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
     await faLearn.getByRole('button', { name: 'تمام' }).click();
     await page.getByRole('button', { name: 'تنظیمات نمایش' }).click();
     const faSettings = page.getByRole('dialog');
+    await showMoreSettings(faSettings);
     await expect(faSettings.getByText(/کنتراست بالا/).first()).toBeVisible();
     await expectNoAxeViolations(page);
   });
 });
 
-test.describe('Stage 29 Release 2.0 final QA', () => {
-  test('fresh install: first-run tour, template Try it and timed template-to-running flow', async ({
+test.describe('Stage 29 & 33 final QA — beginner home and timed flow', () => {
+  test('fresh install: quiet home, template Try it and timed template-to-running flow', async ({
     page,
   }) => {
     await page.goto('/');
     await page.evaluate(() => {
       window.localStorage.clear();
       window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
-      window.localStorage.setItem('syntaxia.studio.v2.welcome', 'false');
     });
     await page.reload();
-    const tour = page.getByRole('region', { name: 'Welcome tour' });
-    await expect(tour).toBeVisible();
-    await expect(tour.getByText('Step 1 of 3')).toBeVisible();
-    await tour.getByRole('button', { name: 'Next' }).click();
-    await tour.getByRole('button', { name: 'Next' }).click();
-    await expect(tour.getByText('Step 3 of 3')).toBeVisible();
-    await tour.getByRole('button', { name: /Let.s start!/i }).click();
-    await expect(tour).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+    ).toBeVisible();
+    await expect(page.locator('.home-choice')).toHaveCount(3);
+    await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
+    await expectNoAxeViolations(page);
 
     const started = Date.now();
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).click();
-    await page.getByRole('button', { name: 'Try it with Salam' }).click();
+    await tryTemplate(page, 'Salam');
     await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
@@ -2038,16 +2087,15 @@ test.describe('Stage 29 Release 2.0 final QA', () => {
     expect(templateToRunningMs).toBeLessThan(10000);
     await expectNoAxeViolations(page);
 
-    // About shows the 2.0.0 version and offline guarantees.
+    await openMore(page);
     await page.getByRole('button', { name: 'About Syntaxia Studio' }).click();
     const about = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
-    await expect(about.getByText('2.0.0', { exact: true })).toBeVisible();
     await expect(about.getByText('100% offline', { exact: true })).toBeVisible();
     await about.getByRole('button', { name: 'Done' }).click();
 
-    // Fresh project autosaved and the welcome tour never returns.
     await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.reload();
+    await continueSaved(page);
     await expect(
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
