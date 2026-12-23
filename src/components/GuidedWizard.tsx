@@ -355,7 +355,6 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
         </button>
       </div>
 
-      <p className="field-hint guided-wizard__reassure">{t('guidedWordNote')}</p>
     </section>
   );
 }

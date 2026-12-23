@@ -394,7 +394,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
-    expect(document.querySelector('.status-bar')).toHaveTextContent('IR v1');
+    expect(document.querySelector('.status-bar')).toHaveTextContent('Version 1');
 
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
     const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
@@ -405,7 +405,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
     expect(window.localStorage.getItem('syntaxia.studio.numerals')).toBe('true');
     await user.click(within(dialog).getByRole('button', { name: 'Done' }));
 
-    expect(document.querySelector('.status-bar')).toHaveTextContent('IR v۱');
+    expect(document.querySelector('.status-bar')).toHaveTextContent('Version ۱');
     const statusText = document.querySelector('.status-bar')?.textContent ?? '';
     expect(statusText).toMatch(/[۰-۹]/);
   });

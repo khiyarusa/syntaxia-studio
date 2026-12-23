@@ -1,13 +1,11 @@
 import { useI18n } from '../i18n/I18nProvider';
 import { formatTime } from '../i18n/format';
-import type { ProjectBridge } from '../bridge/types';
 import type { AutosaveStatus } from '../state/useAutosave';
 import { LanguageToggle } from './LanguageToggle';
 import { BrandMark } from './BrandMark';
 import { HelpIcon, InfoIcon, SettingsIcon } from './Icons';
 
 interface TopBarProps {
-  bridgeMode: ProjectBridge['mode'];
   showEditingControls: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -24,7 +22,6 @@ interface TopBarProps {
 }
 
 export function TopBar({
-  bridgeMode,
   showEditingControls,
   canUndo,
   canRedo,
@@ -112,10 +109,6 @@ export function TopBar({
             )}
           </div>
         )}
-
-        <span className="mode-pill" title={bridgeMode === 'browser' ? t('browserNotice') : t('desktopApp')}>
-          {bridgeMode === 'browser' ? t('webPreview') : t('desktopApp')}
-        </span>
 
         <button
           type="button"

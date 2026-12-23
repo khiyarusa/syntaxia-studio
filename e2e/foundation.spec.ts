@@ -256,7 +256,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(dialog).toBeHidden();
 
-    await expect(page.locator('.status-bar')).toContainText('IR v۱');
+    await expect(page.locator('.status-bar')).toContainText('Version ۱');
     await expectNoAxeViolations(page);
 
     await page.reload();
@@ -264,7 +264,7 @@ test.describe('Stage 01 cute shell — design system', () => {
       page.getByRole('heading', { level: 1, name: 'About your language' }),
     ).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('.status-bar')).toContainText('IR v۱');
+    await expect(page.locator('.status-bar')).toContainText('Version ۱');
     await expectNoAxeViolations(page);
 
     await page.getByRole('button', { name: 'Display settings' }).click();
@@ -273,7 +273,7 @@ test.describe('Stage 01 cute shell — design system', () => {
     await dialogAgain.getByRole('checkbox', { name: /Persian numerals/ }).uncheck();
     await dialogAgain.getByRole('button', { name: 'Done' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('.status-bar')).toContainText('IR v1');
+    await expect(page.locator('.status-bar')).toContainText('Version 1');
   });
 
   test('keyboard shortcuts dialog and first-run celebration', async ({ page }) => {

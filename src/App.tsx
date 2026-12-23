@@ -602,7 +602,6 @@ export function App({ bridge: injectedBridge }: AppProps) {
       </a>
 
       <TopBar
-        bridgeMode={bridge.mode}
         showEditingControls={isEditor}
         canUndo={history.past.length > 0}
         canRedo={history.future.length > 0}
@@ -654,7 +653,6 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 <Mascot mood="happy" label={t('mascotAlt')} size={176} />
               </div>
               <div className="hero-copy">
-                <p className="eyebrow">{t('stageBadge')}</p>
                 <h1 id="hero-title">{t('heroTitle')}</h1>
                 <p className="hero-subtitle">{t('heroSubtitle')}</p>
                 <div className="hero-actions">
@@ -1099,7 +1097,11 @@ export function App({ bridge: injectedBridge }: AppProps) {
         <span className="status-bar__meta">
           <span>{formatDate(new Date(), lang, persianDigits)}</span>
           <span aria-hidden="true">·</span>
-          <span dir="ltr">IR v{formatNumber(appInfo?.irVersion ?? 1)}</span>
+          <span dir="ltr">
+            {t('versionLabel', {
+              version: formatNumber(appInfo?.irVersion ?? 1),
+            })}
+          </span>
         </span>
       </footer>
 

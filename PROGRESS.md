@@ -3080,3 +3080,19 @@ tag/release with the CI artifacts and notes.
 - Cloud LLM, live 2D canvas/window rendering, Persian builtin aliases,
   class/async runtime objects, SQLite/automation packs remain future work
   (docs/capability-matrix.md).
+
+---
+
+## Syntaxia Studio v3 — Stages 30–39
+
+### Stage 30 · UX audit / remove clutter — ✅ Complete (2026-12-23)
+- Added `docs/81-ux-audit.md`: full screen/control inventory with
+  keep / merge / hide-in-advanced / delete decisions, destinations for every
+  hidden control, and before/after metrics targets.
+- Safe removals landed: decorative home badge removed, duplicate top-bar
+  browser/desktop mode pill deleted, footer jargon (`IR v1`) replaced with plain
+  `Version 1` in fa/en, duplicate word-note in guided wizard removed.
+- Before metrics recorded: v2 home ~44 visible controls; beginner editor 9
+  stacked cards; 348 tests / 30 files; main JS 436.99 kB (121.60 kB gzip).
+- Gates: `npm run typecheck`, `npm run lint`, `npm run build` green.
+- Next: Stage 31 one-screen beginner home with max 3 choices.
