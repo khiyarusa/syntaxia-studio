@@ -46,6 +46,7 @@ describe('stage 23 guided creation and template files UI', () => {
   it('walks the guided wizard with live preview, test, back and done', async () => {
     const { user } = setup();
     await screen.findByRole('heading', { level: 1, name: /Make your own programming language/i });
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
     await user.click(screen.getByRole('button', { name: 'Make one with me' }));
 
     const wizard = document.querySelector('.guided-wizard') as HTMLElement;
@@ -98,6 +99,7 @@ describe('stage 23 guided creation and template files UI', () => {
   it('Try it preloads and runs a sample for a new starter template in one flow', async () => {
     const { user } = setup();
     await screen.findByRole('heading', { level: 1 });
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
     const card = document.querySelectorAll('.template-card');
     expect(card.length).toBeGreaterThanOrEqual(11);
     await user.click(screen.getByRole('button', { name: /Calc/ }));
@@ -115,6 +117,7 @@ describe('stage 23 guided creation and template files UI', () => {
   it('imports a template by drag-and-drop with error and replace handling', async () => {
     const { user } = setup();
     await screen.findByRole('heading', { level: 1 });
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
     const zone = document.querySelector('.template-file-zone') as HTMLElement;
 
     // Invalid file shows a friendly error, nothing is replaced.
@@ -159,6 +162,7 @@ describe('stage 23 guided creation and template files UI', () => {
     try {
       const { user } = setup();
       await screen.findByRole('heading', { level: 1 });
+      await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
       await user.click(screen.getByRole('button', { name: /Salam/ }));
       await user.click(screen.getByRole('button', { name: 'Save template file' }));
       expect(createObjectURL).toHaveBeenCalled();

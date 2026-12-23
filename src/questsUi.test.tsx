@@ -40,6 +40,7 @@ function setup() {
 
 async function startWith(user: ReturnType<typeof userEvent.setup>, name: string) {
   await screen.findByRole('heading', { level: 1 });
+  await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
   await user.click(screen.getByRole('button', { name: new RegExp(name) }));
   await user.click(screen.getByRole('button', { name: new RegExp(`Start with ${name}`) }));
   await screen.findByRole('heading', { level: 1, name: /About your language/i });

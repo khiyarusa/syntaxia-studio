@@ -19,6 +19,16 @@ const en = {
   heroTitle: 'Make your own programming language',
   heroSubtitle:
     'Pick a ready-made language or answer a few simple questions. You do not need to know anything about coding.',
+  homeNewTitle: 'Make a new language',
+  homeNewBody: 'Answer a few simple questions and watch it work.',
+  homeContinueTitle: 'Continue my language',
+  homeContinueBody: 'Open “{name}” and keep building.',
+  homeContinueEmpty: 'Nothing saved yet. Start with a new language.',
+  homeExamplesTitle: 'See examples',
+  homeExamplesBody: 'Look at small ready-made languages and try one.',
+  homeBack: 'Back to home',
+  createTitle: 'How do you want to start?',
+  createHint: 'Make one with a friendly guide, or pick a ready-made language.',
   pickTemplateTitle: 'Pick a starting language',
   pickTemplateHint:
     'Pick one to start playing. You can change every word later.',
@@ -827,6 +837,16 @@ export const fa: Record<MessageKey, string> = {
   heroTitle: 'زبان برنامه‌نویسی خودت را بساز',
   heroSubtitle:
     'یک زبان آماده انتخاب کن یا به چند سؤال ساده جواب بده. لازم نیست چیزی از برنامه‌نویسی بدانی.',
+  homeNewTitle: 'ساختن زبان تازه',
+  homeNewBody: 'به چند سؤال ساده جواب بده و ببین چطور کار می‌کند.',
+  homeContinueTitle: 'ادامهٔ زبان من',
+  homeContinueBody: 'باز کردن «{name}» و ادامهٔ ساختن.',
+  homeContinueEmpty: 'هنوز چیزی ذخیره نشده. با یک زبان تازه شروع کن.',
+  homeExamplesTitle: 'دیدن نمونه‌ها',
+  homeExamplesBody: 'چند زبان کوچک آماده را ببین و یکی را امتحان کن.',
+  homeBack: 'بازگشت به خانه',
+  createTitle: 'چطور شروع کنیم؟',
+  createHint: 'با راهنمای دوستانه بساز، یا یک زبان آماده انتخاب کن.',
   pickTemplateTitle: 'یک زبان شروع انتخاب کن',
   pickTemplateHint:
     'یکی را انتخاب کن تا شروع کنیم. بعداً می‌توانی هر واژه‌اش را عوض کنی.',

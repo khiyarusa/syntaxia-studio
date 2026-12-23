@@ -49,7 +49,6 @@ import { ChecksPanel } from './components/ChecksPanel';
 import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaletteSidebar } from './components/PaletteSidebar';
-import { FirstRunWizard } from './components/FirstRunWizard';
 import { GuidedWizard } from './components/GuidedWizard';
 import { BlockStudio } from './components/BlockStudio';
 import { NextSteps } from './components/NextSteps';
@@ -85,7 +84,7 @@ import {
 } from './templateFile';
 
 type BootState = 'loading' | 'ready' | 'error';
-type View = 'welcome' | 'editor';
+type View = 'home' | 'create' | 'editor';
 
 const CELEBRATED_KEY = 'syntaxia.studio.celebrated';
 
@@ -101,7 +100,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
   const [bootError, setBootError] = useState<UserError | null>(null);
   const [templates, setTemplates] = useState<LanguageDefinition[]>([]);
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
-  const [view, setView] = useState<View>('welcome');
+  const [view, setView] = useState<View>('home');
   const [history, dispatch] = useReducer(projectReducer, initialProjectHistory);
   const [recoveryWarnings, setRecoveryWarnings] = useState<Diagnostic[] | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
@@ -203,11 +202,11 @@ export function App({ bridge: injectedBridge }: AppProps) {
         if (loaded) {
           dispatch({ type: 'load', project: loaded.project });
           setRecoveryWarnings(loaded.recovered ? loaded.warnings : null);
-          setView('editor');
+          setView('home');
         } else {
           dispatch({ type: 'reset' });
           setRecoveryWarnings(null);
-          setView('welcome');
+          setView('home');
         }
       }
       setBootState('ready');
@@ -287,7 +286,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
   }, [view, project]);
 
   useEffect(() => {
-    if (view === 'welcome') {
+    if (view === 'home' || view === 'create') {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     } else if (!project) {
@@ -365,7 +364,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
       setShowGuided(false);
       setActiveCategory('all');
       setPendingFocusRole(null);
-      setView('welcome');
+      setView('home');
       setBootState('ready');
     } catch (error) {
       setBootError(normalizeUserError(error));
@@ -436,7 +435,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
       } catch (error) {
         setCreateError(normalizeUserError(error));
         setShowLearn(false);
-        setView('welcome');
+        setView('home');
       }
     },
     [bridge, lang],
@@ -645,42 +644,95 @@ export function App({ bridge: injectedBridge }: AppProps) {
           />
         )}
 
-        {bootState === 'ready' && view === 'welcome' && (
-          <section className="welcome" aria-labelledby="hero-title">
-            <div className="hero">
-              <div className="hero-mascot">
-                <div className="speech-bubble">{t('mascotTipWelcome')}</div>
-                <Mascot mood="happy" label={t('mascotAlt')} size={176} />
-              </div>
-              <div className="hero-copy">
+        {bootState === 'ready' && view === 'home' && (
+          <section className="home" aria-labelledby="hero-title">
+            <div className="home-hero">
+              <Mascot mood="happy" label={t('mascotAlt')} size={132} />
+              <div className="home-hero__copy">
                 <h1 id="hero-title">{t('heroTitle')}</h1>
                 <p className="hero-subtitle">{t('heroSubtitle')}</p>
-                <div className="hero-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-big"
-                    onClick={() => {
-                      setShowGuided(true);
-                      setCreateError(null);
-                    }}
-                  >
-                    {t('guidedOpenButton')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-big"
-                    onClick={openLearn}
-                  >
-                    {t('exploreQuests')}
-                  </button>
-                </div>
-                {bridge.mode === 'browser' && (
-                  <p className="browser-notice">
-                    <InfoIcon size={18} />
-                    <span>{t('browserNotice')}</span>
-                  </p>
-                )}
               </div>
+            </div>
+
+            {bridge.mode === 'browser' && (
+              <p className="browser-notice">
+                <InfoIcon size={18} />
+                <span>{t('browserNotice')}</span>
+              </p>
+            )}
+
+            {createError && (
+              <div className="banner banner--error" role="alert">
+                <span className="banner__icon" aria-hidden="true">
+                  <AlertIcon size={22} />
+                </span>
+                <div className="banner__body">
+                  <FriendlyUserError error={createError} />
+                </div>
+              </div>
+            )}
+
+            <div className="home-choices">
+              <button
+                type="button"
+                className="home-choice home-choice--primary"
+                onClick={() => {
+                  setShowGuided(false);
+                  setCreateError(null);
+                  setView('create');
+                }}
+              >
+                <span className="home-choice__title">{t('homeNewTitle')}</span>
+                <span className="home-choice__body">{t('homeNewBody')}</span>
+              </button>
+              <button
+                type="button"
+                className="home-choice"
+                disabled={!project}
+                onClick={() => {
+                  setShowGuided(false);
+                  setView('editor');
+                  focusEditorOnRender.current = true;
+                }}
+              >
+                <span className="home-choice__title">{t('homeContinueTitle')}</span>
+                <span className="home-choice__body">
+                  {project
+                    ? t('homeContinueBody', {
+                        name: project.language.name.trim() || t('namePlaceholder'),
+                      })
+                    : t('homeContinueEmpty')}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="home-choice"
+                onClick={openLearn}
+              >
+                <span className="home-choice__title">{t('homeExamplesTitle')}</span>
+                <span className="home-choice__body">{t('homeExamplesBody')}</span>
+              </button>
+            </div>
+          </section>
+        )}
+
+        {bootState === 'ready' && view === 'create' && (
+          <section className="create-screen" aria-labelledby="create-title">
+            <div className="create-screen__head">
+              <div>
+                <h1 id="create-title">{t('createTitle')}</h1>
+                <p className="hero-subtitle">{t('createHint')}</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setShowGuided(false);
+                  setView('home');
+                }}
+              >
+                {t('homeBack')}
+              </button>
             </div>
 
             {createError && (
@@ -723,8 +775,18 @@ export function App({ bridge: injectedBridge }: AppProps) {
               />
             ) : (
               <>
-                {!advanced && <FirstRunWizard />}
-
+                <div className="create-screen__guided">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-big"
+                    onClick={() => {
+                      setShowGuided(true);
+                      setCreateError(null);
+                    }}
+                  >
+                    {t('guidedOpenButton')}
+                  </button>
+                </div>
                 {templates.length === 0 ? (
                   <p className="card state-view__message">{t('templatesError')}</p>
                 ) : (
@@ -838,9 +900,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => {
+                    setShowGuided(false);
                     setSelectedTemplateId(null);
                     setCreateError(null);
-                    setView('welcome');
+                    setView('create');
                   }}
                 >
                   {t('changeTemplate')}
@@ -1154,6 +1217,10 @@ export function App({ bridge: injectedBridge }: AppProps) {
           onStartQuest={handleStartQuest}
           onOpenExample={handleOpenExample}
           onResetProgress={resetQuestProgress}
+          onOpenGallery={() => {
+            setShowLearn(false);
+            setShowGallery(true);
+          }}
         />
       )}
       {showGallery && (
@@ -1184,7 +1251,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
             setShowSettings(false);
             setSelectedTemplateId(null);
             setCreateError(null);
-            setView('welcome');
+            setView('home');
           }}
         />
       )}

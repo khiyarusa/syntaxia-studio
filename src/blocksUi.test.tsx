@@ -37,6 +37,7 @@ function setup(storage = new MemoryStorage()) {
 
 async function startSalam(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole('heading', { level: 1 });
+  await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
   await user.click(screen.getByRole('button', { name: /Salam/ }));
   await user.click(screen.getByRole('button', { name: /Start with Salam/ }));
   await screen.findByRole('heading', { level: 1, name: /About your language/i });
@@ -141,6 +142,7 @@ describe('block workshop UI (stage 22)', () => {
     // History survives save/reload.
     first.unmount();
     const second = setup(storage);
+    await second.user.click(await screen.findByRole('button', { name: /Continue my language/i }));
     await screen.findByRole('heading', { level: 1, name: /About your language/i });
     expect(screen.getByLabelText('Program source')).toHaveValue(
       'بگذار x = 1\nچاپ("Salam")\n',

@@ -95,6 +95,7 @@ describe('stage 28 accessibility and i18n deep UI', () => {
   it('announces run output and program state in live regions', async () => {
     const { user } = setup();
     await screen.findByRole('heading', { level: 1 });
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
     await user.click(screen.getByRole('button', { name: /Salam/ }));
     await user.click(screen.getByRole('button', { name: /Start with Salam/ }));
     await screen.findByRole('heading', { level: 1, name: /About your language/i });

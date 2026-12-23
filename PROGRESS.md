@@ -3096,3 +3096,18 @@ tag/release with the CI artifacts and notes.
   stacked cards; 348 tests / 30 files; main JS 436.99 kB (121.60 kB gzip).
 - Gates: `npm run typecheck`, `npm run lint`, `npm run build` green.
 - Next: Stage 31 one-screen beginner home with max 3 choices.
+
+### Stage 31 · One-screen beginner home (max 3 choices) — ✅ Complete (2026-12-23)
+- Replaced the crowded welcome with a quiet home: exactly **3 big choices**
+  (`Make a new language`, `Continue my language`, `See examples`) plus small
+  settings and fa/en toggle in the top bar. Recent project opens in one tap
+  via Continue; empty state explains there is nothing saved yet.
+- Removed the blocking 3-step first-run tour from the beginner path (logged in
+  `docs/81-ux-audit.md`). Ready-made templates + guided starter now live behind
+  `Make a new language` (`How do you want to start?`).
+- Brown/gold home styling added, RTL mirrored, reduced-motion respected.
+- Tests: new `src/homeUi.test.tsx` (3 choices, keyboard navigation, fa RTL,
+  back/home). Updated App/guided/error/block/quest/a11y helpers for home flow:
+  `App.test` + `blocksUi` 52 tests pass; guided/error/quest/a11y targeted green.
+- Gates: typecheck, lint, build green.
+- Next: Stage 32 progressive disclosure on editor/create/settings.

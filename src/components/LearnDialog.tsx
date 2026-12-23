@@ -15,6 +15,7 @@ interface LearnDialogProps {
   onStartQuest: (quest: Quest) => void;
   onOpenExample: (example: ExampleEntry) => void;
   onResetProgress: () => void;
+  onOpenGallery: () => void;
 }
 
 export function LearnDialog({
@@ -24,6 +25,7 @@ export function LearnDialog({
   onStartQuest,
   onOpenExample,
   onResetProgress,
+  onOpenGallery,
 }: LearnDialogProps) {
   const { t, lang, formatNumber } = useI18n();
   const [tab, setTab] = useState<'quests' | 'examples'>('quests');
@@ -51,14 +53,23 @@ export function LearnDialog({
           <h2 id="learn-title">{t('learnTitle')}</h2>
           <p className="dialog-intro">{t('learnIntro')}</p>
         </div>
-        <button
-          type="button"
-          className="icon-button icon-button--small"
-          onClick={onClose}
-          aria-label={t('shortcutsClose')}
-        >
-          <CloseIcon size={18} />
-        </button>
+        <div className="dialog-heading__actions">
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            onClick={onOpenGallery}
+          >
+            {t('galleryButton')}
+          </button>
+          <button
+            type="button"
+            className="icon-button icon-button--small"
+            onClick={onClose}
+            aria-label={t('shortcutsClose')}
+          >
+            <CloseIcon size={18} />
+          </button>
+        </div>
       </div>
 
       <div className="learn-tabs" role="tablist" aria-label={t('learnTitle')}>

@@ -6592,3 +6592,108 @@ body.embed-page {
   .quest-coach,
   .learn-card { transition: none; }
 }
+
+/* ---------- Stage 31: one-screen beginner home ---------- */
+.home {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-3) var(--space-8);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.home-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  text-align: start;
+  flex-wrap: wrap;
+}
+
+.home-hero__copy h1 {
+  font-size: var(--text-display);
+  line-height: var(--leading-tight);
+  margin: 0 0 var(--space-1);
+}
+
+.home-choices {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.home-choice {
+  display: grid;
+  gap: var(--space-half);
+  text-align: start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  min-height: var(--control-height);
+  transition: transform var(--motion-quick), box-shadow var(--motion-quick);
+}
+
+.home-choice:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-warm);
+}
+
+.home-choice:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.home-choice--primary {
+  background: var(--color-accent-bg);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.home-choice__title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.home-choice__body {
+  font-size: var(--text-md);
+  color: inherit;
+  opacity: 0.85;
+}
+
+.create-screen {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-8);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.create-screen__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.create-screen__guided {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .home-hero {
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-choice {
+    transition: none;
+  }
+}
