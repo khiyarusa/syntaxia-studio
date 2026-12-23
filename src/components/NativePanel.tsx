@@ -151,10 +151,13 @@ export function NativePanel({ bridge, language, source }: NativePanelProps) {
               <div>
                 <p className="parser-success__title">{t('nativeSuccessTitle')}</p>
                 {build.executablePath && (
-                  <p className="native-path">
-                    <strong>{t('nativeExecutableLabel')}:</strong>{' '}
-                    <code dir="ltr">{build.executablePath}</code>
-                  </p>
+                  <div className="native-path">
+                    <p>
+                      <strong>{t('nativeExecutableLabel')}:</strong>{' '}
+                      <code dir="ltr">{build.executablePath}</code>
+                    </p>
+                    <p className="field-hint">{t('nativeExecutableHint')}</p>
+                  </div>
                 )}
                 {build.sourcePath && (
                   <p className="native-path">

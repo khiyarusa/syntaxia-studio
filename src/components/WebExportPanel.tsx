@@ -88,10 +88,13 @@ export function WebExportPanel({ bridge, language, source }: WebExportPanelProps
               <div>
                 <p className="parser-success__title">{t('webSuccessTitle')}</p>
                 {result.widgetPath && (
-                  <p className="native-path">
-                    <strong>{t('webWidgetLabel')}:</strong>{' '}
-                    <code dir="ltr">{result.widgetPath}</code>
-                  </p>
+                  <div className="native-path">
+                    <p>
+                      <strong>{t('webWidgetLabel')}:</strong>{' '}
+                      <code dir="ltr">{result.widgetPath}</code>
+                    </p>
+                    <p className="field-hint">{t('webWidgetHint')}</p>
+                  </div>
                 )}
                 {result.wasmPath && (
                   <p className="native-path">

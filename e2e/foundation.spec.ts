@@ -93,7 +93,7 @@ test.describe('Stage 00 foundation — browser preview', () => {
     await expect(variableEnglish).toHaveValue('if_let');
 
     // Expert IR view shows the same source of truth that is saved.
-    await page.getByText('For experts: the language file (JSON)').click();
+    await page.getByText('For experts: the language file').click();
     await expect(page.locator('.ir-preview')).toContainText('"if_let"');
 
     expect(pageErrors).toEqual([]);
@@ -483,9 +483,9 @@ test.describe('Stage 03 grammar & parser', () => {
     await expect(page.getByText('Your code looks good!')).toBeVisible();
     await expect(page.getByText(/Statements: 5/)).toBeVisible();
 
-    await page.getByText('For experts: Parsed syntax tree').click();
+    await page.getByText('For experts: how the program is put together').click();
     await expect(page.locator('.parser-ast')).toContainText('"kind": "if"');
-    await page.locator('.parser-card summary').filter({ hasText: 'Tokens' }).click();
+    await page.locator('.parser-card summary').filter({ hasText: 'Pieces' }).click();
     await expect(page.locator('.token-chip--keyword').first()).toBeVisible();
     await expectNoAxeViolations(page);
 

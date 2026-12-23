@@ -92,8 +92,8 @@ export function parseGalleryBundle(raw: string): GalleryBundleResult {
     parsed = JSON.parse(raw);
   } catch {
     return invalidBundle(
-      'This shared language bundle is not valid JSON. Nothing was imported.',
-      'این بستهٔ زبان اشتراکی JSON معتبری نیست. چیزی وارد نشد.',
+      'This shared language bundle could not be read. Nothing was imported.',
+      'این بستهٔ زبان اشتراکی خوانده نشد. چیزی وارد نشد.',
     );
   }
   if (typeof parsed !== 'object' || parsed === null) {

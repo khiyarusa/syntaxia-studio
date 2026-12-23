@@ -46,9 +46,9 @@ export function parseTemplateFile(raw: string): TemplateFileResult {
       error: {
         code: 'E2101',
         messageEn:
-          "This file is not a Syntaxia template. Pick the JSON file you saved from Syntaxia Studio.",
+          "This file is not a Syntaxia template. Pick the file you saved from Syntaxia Studio.",
         messageFa:
-          'این فایل یک قالب سینتاکسیا نیست. همان فایل JSON را انتخاب کن که از سینتاکسیا استودیو ذخیره کرده‌ای.',
+          'این فایل یک قالب سینتاکسیا نیست. همان فایلی را انتخاب کن که از سینتاکسیا استودیو ذخیره کرده‌ای.',
       },
     };
   }

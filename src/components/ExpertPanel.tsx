@@ -11,7 +11,7 @@ export function ExpertPanel({ project }: { project: ProjectFile }) {
         <ChevronIcon className="expert-card__chevron" size={18} />
       </summary>
       <p className="expert-card__hint">{t('expertHint')}</p>
-      <pre className="ir-preview" dir="ltr" tabIndex={0} aria-label="Language Definition IR JSON">
+      <pre className="ir-preview" dir="ltr" tabIndex={0} aria-label={t('expertSummary')}>
         {JSON.stringify(project, null, 2)}
       </pre>
     </details>

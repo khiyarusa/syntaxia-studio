@@ -732,15 +732,15 @@ describe('Syntaxia Studio Stage 03 grammar & parser', () => {
     await user.click(screen.getByRole('button', { name: /Put a sample program here/i }));
     expect((editor as HTMLTextAreaElement).value).toContain('بگذار');
     expect(await screen.findByText('Your code looks good!')).toBeInTheDocument();
-    expect(screen.getByText(/Statements:/)).toHaveTextContent(/Statements: 5/);
+    expect(screen.getByText(/Steps:/)).toHaveTextContent(/Steps: 5/);
 
     // Syntax tree and tokens are available to experts.
-    await user.click(screen.getByText(/For experts: Parsed syntax tree/i));
-    expect(screen.getByLabelText(/For experts: Parsed syntax tree/i)).toHaveTextContent(
+    await user.click(screen.getByText(/For experts: how the program is put together/i));
+    expect(screen.getByLabelText(/For experts: how the program is put together/i)).toHaveTextContent(
       '"kind": "if"',
     );
     const tokensSummary = screen
-      .getAllByText(/^Tokens/)
+      .getAllByText(/^Pieces/)
       .find((element) => element.tagName.toLowerCase() === 'summary');
     expect(tokensSummary).toBeDefined();
     await user.click(tokensSummary as HTMLElement);
@@ -949,7 +949,7 @@ describe('Syntaxia Studio Stage 07 WASM and web export', () => {
     await createFromTemplate(first.user, 'Salam');
     expect(screen.getByRole('heading', { name: 'Put it on a web page' })).toBeInTheDocument();
     expect(
-      screen.getByText(/WebAssembly export is compiled in the Windows desktop app/i),
+      screen.getByText(/Web widget files are made in the Windows desktop app/i),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Export web widget/i })).not.toBeInTheDocument();
     first.unmount();
@@ -1283,11 +1283,11 @@ describe('Syntaxia Studio Stage 12 community gallery', () => {
     await first.user.click(await screen.findByRole('button', { name: /See examples/i }));
     await first.user.click(await screen.findByRole('button', { name: 'Gallery' }));
     await first.user.click(screen.getByText('Share or import a language bundle'));
-    const bundleField = await screen.findByLabelText('Language bundle JSON');
+    const bundleField = await screen.findByLabelText('Language bundle text (advanced)');
     await first.user.click(bundleField);
     await first.user.paste('not json');
     await first.user.click(screen.getByRole('button', { name: 'Import language' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/not valid JSON/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not be read/i);
 
     await first.user.clear(bundleField);
     await first.user.click(bundleField);

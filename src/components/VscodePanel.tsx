@@ -76,13 +76,16 @@ export function VscodePanel({ bridge, language }: VscodePanelProps) {
               <div>
                 <p className="parser-success__title">{t('vscodeSuccessTitle')}</p>
                 {result.vsixPath && (
-                  <p className="native-path">
-                    <strong>{t('vscodeVsixLabel')}:</strong>{' '}
-                    <code dir="ltr">{result.vsixPath}</code>{' '}
-                    <span className="parser-success__meta">
-                      ({t('webWasmSize', { kb: formatNumber(vsixKb) })})
-                    </span>
-                  </p>
+                  <div className="native-path">
+                    <p>
+                      <strong>{t('vscodeVsixLabel')}:</strong>{' '}
+                      <code dir="ltr">{result.vsixPath}</code>{' '}
+                      <span className="parser-success__meta">
+                        ({t('webWasmSize', { kb: formatNumber(vsixKb) })})
+                      </span>
+                    </p>
+                    <p className="field-hint">{t('vscodeInstallHint')}</p>
+                  </div>
                 )}
                 {result.folderPath && (
                   <p className="native-path">

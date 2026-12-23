@@ -3147,3 +3147,18 @@ tag/release with the CI artifacts and notes.
 - Test: scripted guided walkthrough + resume/skip/exit/completion in
   `src/guidedUi.test.tsx`, full run ~1.8s (well under 5 min budget).
 - Gates: typecheck, lint green; guided UI 5 tests pass.
+
+### Stage 34 · Plain language fa/en, no jargon — ✅ Complete (2026-12-23)
+- Added banned-jargon CI guard `src/plainLanguage.ts` +
+  `src/plainLanguage.test.ts`: scans EN/FA dictionaries, human error catalog
+  and hardcoded JSX text/attributes for IR, lexer, parser, AST, transpiler,
+  runtime, toolchain, artifact, schema, compile target, compiler, JSON, token
+  and Persian equivalents. Zero hits.
+- Rewrote all offending UI copy in both languages (about, features hint, code
+  checker labels, expert panel, native build messages, web export notice,
+  gallery bundle, VS Code note, file errors). Full table in
+  `docs/84-plain-language.md`.
+- Outputs now explain themselves: executable ("This file is your program.
+  Double-click to run it."), web widget and VS Code package hints in fa/en.
+- Gates: plain-language + i18n tests pass; `App.test` 49/49; typecheck, lint,
+  build green.

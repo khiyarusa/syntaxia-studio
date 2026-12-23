@@ -92,8 +92,8 @@ export const ERROR_HELP: Record<string, ErrorHelp> = {
   E1007: help(
     'This language file is from another version',
     'این فایل زبان از نسخهٔ دیگری است',
-    'The file uses a different IR version than this app understands.',
-    'فایل از نسخهٔ IR دیگری استفاده می‌کند که این برنامه نمی‌شناسد.',
+    'This language file was made for a different version of the app.',
+    'این فایل زبان برای نسخهٔ دیگری از برنامه ساخته شده است.',
     'Update Syntaxia Studio or start from a starter language.',
     'سینتاکسیا استودیو را به‌روزرسانی کن یا با یک زبان شروع‌کننده آغاز کن.',
     'This book was written in a newer alphabet than we know. Update the app to read it.',
@@ -442,8 +442,8 @@ export const ERROR_HELP: Record<string, ErrorHelp> = {
   E2101: help(
     'This file is not a template',
     'این فایل یک قالب نیست',
-    'The chosen file is not valid JSON from Syntaxia Studio.',
-    'فایل انتخاب‌شده JSON معتبر از سینتاکسیا استودیو نیست.',
+    'The chosen file is not a valid Syntaxia Studio file.',
+    'فایل انتخاب‌شده یک فایل معتبر سینتاکسیا استودیو نیست.',
     'Choose a file saved with “Save template file”.',
     'فایلی را انتخاب کن که با «ذخیرهٔ فایل قالب» ذخیره شده است.',
     'This is not a language recipe card. Pick the right file.',
