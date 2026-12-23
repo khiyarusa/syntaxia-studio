@@ -3252,3 +3252,29 @@ tag/release with the CI artifacts and notes.
 | Unit/component tests | 348 / 30 files | **367 / 36 files** |
 | Playwright | 51 flows | 52 foundation + 2 scripted usability + visual baselines |
 | Docs | v2 audit | `81-ux-audit`, `82-usability-report`, `84-plain-language`, `85-error-corpus`, `86-performance`, release notes 3.0.0 fa/en |
+
+---
+
+## v4 Stage 40 · Truth audit & v4 foundation — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- Audit pushed: `docs/audits/v4-stage40-audit.md`; raw baseline metrics in
+  `docs/audits/v4-stage40-baselines.json`.
+- Re-verified v3: release commit `65c3eb2` CI run
+  [`51274100321`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51274100321)
+  green (Ubuntu + Windows); plan commit `15d99a1` run
+  [`51305721798`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51305721798)
+  green; Windows artifact `windows-app` = 8,317,004 B.
+- Local verification: `npm run typecheck`, `npm run lint` clean; full Vitest
+  **36 files / 367 tests passed** (303.28 s jsdom); `npm audit` (all deps)
+  **0 vulnerabilities**; dead `src/components/FirstRunWizard.tsx` removed
+  (orphan import scan verified).
+- Baseline metrics captured (Linux headless Chromium preview): cold start warm
+  **678–717 ms**, idle heap **3.5 MB**, loaded heap **~6.9 MB**, 500-block render
+  **2.75–3.23 s / ~50 fps**, playground interpreter <100 ms budget, main bundle
+  355.92 kB / 100.45 kB gzip, 17 lazy chunks.
+- Inventory statuses recorded (solid/shallow/broken/confusing) with shallow
+  work scheduled to stages 42/44/45/46/43.
+- Known limits kept honest: Windows Tauri cold-start/RAM not measured on
+  physical Windows hardware; signed/auto-update remains owner secret work.

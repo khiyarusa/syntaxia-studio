@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-23",
+  "commit": "15d99a1",
+  "environment": "Linux x86_64 2 vCPU, headless Chromium 1260, vite preview production dist, 1440x960",
+  "coldStartMsWarm": [678, 717],
+  "editorOpenMs": [1229, 1393],
+  "playgroundRunClickToOutputMs": [373, 602],
+  "playgroundInterpreterMedianMsBudget": 100,
+  "canvas500BlocksRenderMs": [3232, 2750],
+  "canvas500BlocksFps": [52, 49],
+  "jsHeapIdleMB": 3.5,
+  "jsHeapLoadedMB": 6.9,
+  "jsHeap500BlocksMB": 12.0,
+  "windowsInstallerArtifactBytes": 8317004,
+  "mainJsRawBytes": 355920,
+  "mainJsGzipBytes": 100450,
+  "lazyChunks": 17,
+  "npmAuditVulnerabilities": 0
+}
