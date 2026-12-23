@@ -1,0 +1,3551 @@
+{
+  "generatedAt": "2026-12-23T23:31:54.870Z",
+  "version": "5.0.0 baseline",
+  "url": "http://127.0.0.1:4176",
+  "method": {
+    "matrix": "8 combos (en/fa × light/dark × 1280x800/1024x640) × 13 default/panel states, production preview build, Playwright Chromium headless",
+    "canvas": "visible intersection of .v5-canvas with viewport / viewport area",
+    "jargon": "visible text + aria-label/title/placeholder/alt, extended plan §7.3 word list; Advanced panel scanned separately as allowed",
+    "frameTrace": "requestAnimationFrame intervals + PerformanceObserver longtask under CDP Emulation.setCPUThrottlingRate=4 (4× throttle), 1280x800 en light",
+    "search": "input event dispatch -> React DOM commit + next task tick, 5 samples (DOM commit proxy)",
+    "coldStart": "about:blank -> goto production preview -> .v5-home-card visible, 5 runs"
+  },
+  "summary": {
+    "stateCount": 104,
+    "failures": [],
+    "minCanvasPct": 90.6,
+    "maxPrimaryCount": 3,
+    "totalJargonHits": 0,
+    "maxDialogsOpen": 1,
+    "totalOverflowStates": 0,
+    "measuredAt": "2026-12-23T23:31:54.897Z"
+  },
+  "states": [
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-home.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-examples.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-guided-1.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-guided-2.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-guided-3.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-guided-4.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-guided-5.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Open my language"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-studio.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-intent.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 6,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Say something",
+        "button:Ask a question",
+        "button:Game move",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-palette.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!",
+        "button:Make a new language",
+        "button:Start from an example",
+        "button:Go to home",
+        "button:Run the program",
+        "button:Save now",
+        "button:Undo",
+        "button:Redo",
+        "button:Focus mode"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-advanced.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-allblocks.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1280x800-run.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-home.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-examples.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-guided-1.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-guided-2.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-guided-3.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-guided-4.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-guided-5.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Open my language"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-studio.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-intent.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 6,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Say something",
+        "button:Ask a question",
+        "button:Game move",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-palette.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!",
+        "button:Make a new language",
+        "button:Start from an example",
+        "button:Go to home",
+        "button:Run the program",
+        "button:Save now",
+        "button:Undo",
+        "button:Redo",
+        "button:Focus mode"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-advanced.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-allblocks.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/en-light-1024x640-run.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-home.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-examples.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-guided-1.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-guided-2.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-guided-3.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-guided-4.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-guided-5.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "Open my language"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-studio.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-intent.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 6,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Say something",
+        "button:Ask a question",
+        "button:Game move",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-palette.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!",
+        "button:Make a new language",
+        "button:Start from an example",
+        "button:Go to home",
+        "button:Run the program",
+        "button:Save now",
+        "button:Undo",
+        "button:Redo",
+        "button:Focus mode"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-advanced.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-allblocks.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1280x800-run.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-home.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-examples.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦Make a new languageThree tiny steps. We stay with you.",
+        "▶Start from an exampleOpen a little program and press Run.",
+        "◇Open my projectChoose a saved language file."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-guided-1.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-guided-2.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-guided-3.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Next"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-guided-4.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-guided-5.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "Open my language"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:Close panel"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-studio.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-intent.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 6,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Say something",
+        "button:Ask a question",
+        "button:Game move",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-palette.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!",
+        "button:Make a new language",
+        "button:Start from an example",
+        "button:Go to home",
+        "button:Run the program",
+        "button:Save now",
+        "button:Undo",
+        "button:Redo",
+        "button:Focus mode"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-advanced.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-allblocks.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/en-dark-1024x640-run.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ Run"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:What should your language do?",
+        "button:Remove block — Say: Hello!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-home.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-examples.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-guided-1.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-guided-2.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-guided-3.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-guided-4.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-guided-5.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "زبانم را باز کن"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-studio.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-intent.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 17,
+      "interactiveCount": 20,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 4,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:تکرار کن",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-palette.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!",
+        "button:زبان جدید بساز",
+        "button:از نمونه شروع کن",
+        "button:رفتن به خانه",
+        "button:برنامه را اجرا کن",
+        "button:همین حالا ذخیره کن",
+        "button:واگرد",
+        "button:از نو",
+        "button:حالت تمرکز"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-advanced.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-allblocks.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1280x800-run.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-home.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-examples.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-guided-1.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-guided-2.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-guided-3.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-guided-4.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-guided-5.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "زبانم را باز کن"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-studio.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-intent.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 17,
+      "interactiveCount": 20,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 4,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:تکرار کن",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-palette.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!",
+        "button:زبان جدید بساز",
+        "button:از نمونه شروع کن",
+        "button:رفتن به خانه",
+        "button:برنامه را اجرا کن",
+        "button:همین حالا ذخیره کن",
+        "button:واگرد",
+        "button:از نو",
+        "button:حالت تمرکز"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-advanced.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-allblocks.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/fa-light-1024x640-run.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-home.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-examples.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-guided-1.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-guided-2.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-guided-3.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-guided-4.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-guided-5.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "زبانم را باز کن"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-studio.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-intent.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 17,
+      "interactiveCount": 20,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 4,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:تکرار کن",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-palette.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!",
+        "button:زبان جدید بساز",
+        "button:از نمونه شروع کن",
+        "button:رفتن به خانه",
+        "button:برنامه را اجرا کن",
+        "button:همین حالا ذخیره کن",
+        "button:واگرد",
+        "button:از نو",
+        "button:حالت تمرکز"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-advanced.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-allblocks.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1280x800-run.png",
+      "canvasPct": 92.5,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 800
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "home",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-home.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 5,
+      "interactiveCount": 7,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "examples",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-examples.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+        "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا کن.",
+        "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب کن."
+      ],
+      "primaryCount": 3,
+      "visibleButtons": 9,
+      "interactiveCount": 11,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-examples-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 10,
+      "staticControlCount": 1,
+      "staticControlSamples": [
+        "input:"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-1",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-guided-1.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 5,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-2",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-guided-2.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-3",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-guided-3.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "بعدی"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 7,
+      "interactiveCount": 9,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 7,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-4",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-guided-4.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 6,
+      "interactiveCount": 8,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 6,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "guided-5",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-guided-5.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "زبانم را باز کن"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 4,
+      "interactiveCount": 6,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-guide-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 4,
+      "staticControlCount": 2,
+      "staticControlSamples": [
+        "input:",
+        "button:بستن پنل"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "studio",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-studio.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 16,
+      "interactiveCount": 19,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "intent",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-intent.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 17,
+      "interactiveCount": 20,
+      "visibleDialogs": 0,
+      "dialogLabels": [],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 16,
+      "staticControlCount": 4,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:تکرار کن",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "palette",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-palette.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 25,
+      "interactiveCount": 29,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-palette-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 18,
+      "staticControlCount": 11,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!",
+        "button:زبان جدید بساز",
+        "button:از نمونه شروع کن",
+        "button:رفتن به خانه",
+        "button:برنامه را اجرا کن",
+        "button:همین حالا ذخیره کن",
+        "button:واگرد",
+        "button:از نو",
+        "button:حالت تمرکز"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "advanced",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-advanced.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 42,
+      "interactiveCount": 45,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-advanced-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 42,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "allblocks",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-allblocks.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 31,
+      "interactiveCount": 35,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-allblocks-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 32,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "state": "run",
+      "screenshot": "docs/screenshots/v6-baseline/fa-dark-1024x640-run.png",
+      "canvasPct": 90.6,
+      "primaryActions": [
+        "▶ اجرا"
+      ],
+      "primaryCount": 1,
+      "visibleButtons": 19,
+      "interactiveCount": 22,
+      "visibleDialogs": 1,
+      "dialogLabels": [
+        "v5-run-title"
+      ],
+      "jargonHits": [],
+      "advancedAllowedJargon": [],
+      "animatedCount": 19,
+      "staticControlCount": 3,
+      "staticControlSamples": [
+        "input:",
+        "input:می‌خوای زبانت چیکار کنه؟",
+        "button:برداشتن بلاک — بگو: سلام!"
+      ],
+      "iconOnlyWithoutPlainLabel": [],
+      "horizontalOverflow": 0,
+      "bodyScrollHeight": 640
+    }
+  ],
+  "reducedMotion": {
+    "contextMatches": true,
+    "cardTransitionDuration": "1e-05s",
+    "cardAnimationDuration": "1e-05s"
+  },
+  "animationCensus": {
+    "declaredAnimations": 15,
+    "layoutAffectingDeclarations": [],
+    "paintHeavyDeclarations": [
+      {
+        "line": 126,
+        "property": "transition",
+        "value": "background var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 221,
+        "property": "transition",
+        "value": "transform var(--motion-enter), box-shadow var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 309,
+        "property": "transition",
+        "value": "background var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 348,
+        "property": "transition",
+        "value": "border-color var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 450,
+        "property": "transition",
+        "value": "background var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 665,
+        "property": "transition",
+        "value": "transform var(--motion-enter), box-shadow var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 802,
+        "property": "transition",
+        "value": "transform var(--motion-enter), box-shadow var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 886,
+        "property": "transition",
+        "value": "transform var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 975,
+        "property": "transition",
+        "value": "transform var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 1025,
+        "property": "transition",
+        "value": "border-color var(--motion-quick), background var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      }
+    ],
+    "motionSafeDeclarations": [],
+    "keyframes": [
+      {
+        "name": "v5-fade-in",
+        "line": 1184,
+        "properties": [
+          "transform"
+        ],
+        "layoutAffecting": false,
+        "motionSafe": true
+      },
+      {
+        "name": "v5-nudge",
+        "line": 1192,
+        "properties": [
+          "transform"
+        ],
+        "layoutAffecting": false,
+        "motionSafe": true
+      },
+      {
+        "name": "v5-squash",
+        "line": 1200,
+        "properties": [
+          "transform"
+        ],
+        "layoutAffecting": false,
+        "motionSafe": true
+      },
+      {
+        "name": "v5-shake",
+        "line": 1211,
+        "properties": [
+          "transform"
+        ],
+        "layoutAffecting": false,
+        "motionSafe": true
+      }
+    ],
+    "reducedMotionRulePresent": true,
+    "declared": [
+      {
+        "line": 126,
+        "property": "transition",
+        "value": "background var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 221,
+        "property": "transition",
+        "value": "transform var(--motion-enter), box-shadow var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 283,
+        "property": "animation",
+        "value": "v5-fade-in 180ms ease-out",
+        "classified": [
+          "keyframes"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 309,
+        "property": "transition",
+        "value": "background var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 348,
+        "property": "transition",
+        "value": "border-color var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 436,
+        "property": "animation",
+        "value": "v5-nudge 1.3s ease-in-out infinite",
+        "classified": [
+          "keyframes"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 450,
+        "property": "transition",
+        "value": "background var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 665,
+        "property": "transition",
+        "value": "transform var(--motion-enter), box-shadow var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 717,
+        "property": "animation",
+        "value": "v5-shake 220ms ease-out",
+        "classified": [
+          "keyframes"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 720,
+        "property": "animation",
+        "value": "v5-squash 220ms ease-out",
+        "classified": [
+          "keyframes"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 802,
+        "property": "transition",
+        "value": "transform var(--motion-enter), box-shadow var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 822,
+        "property": "animation",
+        "value": "v5-shake 260ms ease-out",
+        "classified": [
+          "keyframes"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 886,
+        "property": "transition",
+        "value": "transform var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 975,
+        "property": "transition",
+        "value": "transform var(--motion-enter), border-color var(--motion-enter)",
+        "classified": [
+          "motion-safe",
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      },
+      {
+        "line": 1025,
+        "property": "transition",
+        "value": "border-color var(--motion-quick), background var(--motion-quick)",
+        "classified": [
+          "paint-heavy"
+        ],
+        "layoutAffecting": false
+      }
+    ]
+  },
+  "timerAudit": {
+    "files": [
+      {
+        "file": "src/v5/V5App.tsx",
+        "setTimeoutCalls": 4,
+        "setIntervalCalls": 0,
+        "visibilityPause": false
+      },
+      {
+        "file": "src/v5/V5Editor.tsx",
+        "setTimeoutCalls": 7,
+        "setIntervalCalls": 0,
+        "visibilityPause": false
+      },
+      {
+        "file": "src/v5/V5Guided.tsx",
+        "setTimeoutCalls": 1,
+        "setIntervalCalls": 0,
+        "visibilityPause": false
+      },
+      {
+        "file": "src/v5/V5Advanced.tsx",
+        "setTimeoutCalls": 0,
+        "setIntervalCalls": 0,
+        "visibilityPause": false
+      }
+    ],
+    "legacyMascotHasTimer": false
+  },
+  "frameTraces": {
+    "guidedTransition": {
+      "frames": 12,
+      "p95FrameMs": 66.6,
+      "maxFrameMs": 66.6,
+      "longTasks": 1,
+      "maxLongTaskMs": 64
+    },
+    "panelOpen": {
+      "frames": 1,
+      "p95FrameMs": 61,
+      "maxFrameMs": 61,
+      "longTasks": 0,
+      "maxLongTaskMs": 0
+    },
+    "drag": {
+      "frames": 24,
+      "p95FrameMs": 100,
+      "maxFrameMs": 112,
+      "longTasks": 0,
+      "maxLongTaskMs": 0
+    },
+    "run": {
+      "frames": 4,
+      "p95FrameMs": 100.1,
+      "maxFrameMs": 100.1,
+      "longTasks": 1,
+      "maxLongTaskMs": 82
+    }
+  },
+  "performance": {
+    "coldStartMs": {
+      "samples": [
+        278,
+        129,
+        113,
+        107,
+        119
+      ],
+      "median": 119,
+      "max": 278,
+      "budget": 1500
+    },
+    "homeToStudioMs": {
+      "samples": [
+        444,
+        500,
+        646
+      ],
+      "median": 500,
+      "budget": 300
+    },
+    "runToOutputMs": {
+      "samples": [
+        371,
+        278,
+        274
+      ],
+      "median": 278,
+      "budget": 900
+    },
+    "searchMs": {
+      "palette": {
+        "samples": [
+          6.1,
+          25.3,
+          32.6,
+          46.8,
+          27.3
+        ],
+        "median": 27.3,
+        "budget": 16
+      },
+      "intent": {
+        "samples": [
+          42.2,
+          4.2,
+          1.9,
+          2,
+          5.1
+        ],
+        "median": 4.2,
+        "budget": 16
+      }
+    },
+    "idleHeapMb": 19.6,
+    "bundle": {
+      "mainJsRawBytes": 305136,
+      "mainJsGzipBytes": 88332,
+      "mainCssRawBytes": 49612,
+      "mainCssGzipBytes": 17236,
+      "jsChunks": 22,
+      "lazyJsChunks": 21
+    },
+    "installerBaselineBytes": 3944068,
+    "installerBaselineSource": "v5.0.0 NSIS installer from PROGRESS stage 59"
+  }
+}

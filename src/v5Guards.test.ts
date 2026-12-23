@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   countPrimaryActions,
   findV5Jargon,
+  findV5JargonInElement,
   measureCanvasCoverage,
 } from './v5Guards';
 
@@ -13,6 +14,25 @@ describe('Stage 50 v5 UI guards', () => {
     expect(hits.length).toBeGreaterThanOrEqual(12);
     expect(findV5Jargon('Make a new language. First it says hello.')).toEqual([]);
     expect(findV5Jargon('یک زبان تازه بساز. اول سلام می‌گه.')).toEqual([]);
+  });
+
+  it('stage 60 guard also scans tooltips, placeholders and aria labels in fa+en', () => {
+    expect(findV5Jargon('bytecode opcode compile compiler stack trace TypeError')).toEqual(
+      expect.arrayContaining(['bytecode', 'opcode', 'compile', 'compiler', 'stack trace', 'typeerror']),
+    );
+    expect(findV5Jargon('بایت‌کد آپ‌کد')).toHaveLength(2);
+    const root = document.createElement('div');
+    root.innerHTML = `
+      <button title="Compile it">Run</button>
+      <input placeholder="Grammar here" />
+      <button aria-label="Parser help">?</button>
+      <span alt="AST view">ok</span>`;
+    expect(findV5JargonInElement(root)).toEqual(
+      expect.arrayContaining(['compile', 'grammar', 'parser', 'ast']),
+    );
+    const clean = document.createElement('div');
+    clean.innerHTML = '<button title="Run the program">Run</button><input placeholder="Find anything" />';
+    expect(findV5JargonInElement(clean)).toEqual([]);
   });
 
   it('counts at most three primary actions on a fixture screen', () => {

@@ -11,5 +11,22 @@
   "mainJsGzipBytes": 128000,
   "windowsInstallerBytes": 11534336,
   "homeIdleHeapV5Note": "v5 measured renderer heap 11.1 MB; 16 MB leaves CI margin (docs/103-v5-perf.md)",
-  "coldStartV5Note": "v5 plan budget <1.5s; measured median 144ms worst 318ms local (docs/103-v5-perf.md)"
+  "coldStartV5Note": "v5 plan budget <1.5s; measured median 144ms worst 318ms local (docs/103-v5-perf.md)",
+  "v6": {
+    "canvasTargetPercent": 88,
+    "canvasFloorPercent": 80,
+    "maxPrimaryActions": 3,
+    "coldStartMs": 1500,
+    "homeToStudioMs": 300,
+    "runToOutputMs": 900,
+    "searchPerKeystrokeMs": 16,
+    "idleRamMb": 250,
+    "mainJsRawBytes": 430080,
+    "mainJsGzipBytes": 128000,
+    "installerGrowthMaxPercent": 10,
+    "installerBaselineBytes": 3944068,
+    "dragFrameP95Ms": 16.7,
+    "dragFrameThrottle": "4x CPU throttle, CI proxy baseline recorded stage 60 (see docs/112-v6-audit.md)",
+    "notes": "Stage 60 baseline: canvas min 90.6%, primary max 3, jargon 0, cold start median 119ms, home->studio median 500ms (over budget, stage 67), run median 278ms, palette DOM proxy 27.3ms (over, stage 62/67), intent 4.2ms, frame p95 over 16.7ms under 4x throttle (stage 63/67 target)."
+  }
 }

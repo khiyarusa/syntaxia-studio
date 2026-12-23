@@ -1,12 +1,12 @@
 /**
- * Stage 50 v5 rule guards. Shared by unit tests and the stage 58 acceptance
- * suite so "clean UI" is measured, never eyeballed.
+ * Stage 50/60 v5/v6 rule guards. Shared by unit tests, the stage 60 audit and
+ * the acceptance suite so "clean UI" is measured, never eyeballed.
  */
 export const V5_BANNED_JARGON: Array<{ word: RegExp; plain: string }> = [
   { word: /\bAST\b/i, plain: 'program structure' },
   { word: /\bIR\b/i, plain: 'language file' },
   { word: /\bcodegen\b/i, plain: 'code maker' },
-  { word: /\btranspiler\b/i, plain: 'converter' },
+  { word: /\btranspil(?:er|e|es|ed|ing)\b/i, plain: 'converter' },
   { word: /\blexer\b/i, plain: 'word reader' },
   { word: /\bparser\b/i, plain: 'code checker' },
   { word: /\btokens?\b/i, plain: 'pieces' },
@@ -14,16 +14,54 @@ export const V5_BANNED_JARGON: Array<{ word: RegExp; plain: string }> = [
   { word: /\bstdlib\b/i, plain: 'built-in helpers' },
   { word: /\bgrammar\b/i, plain: 'word rules' },
   { word: /\bruntime\b/i, plain: 'when it runs' },
-  { word: /پارسر|کامپایلر?|ترنسپایلر|توکن(‌ها)?|درخت نحو|زمان اجرا|گرامر|استاندارد ?لایبرری/i, plain: 'زبان ساده' },
+  { word: /\bbytecode\b/i, plain: 'made program' },
+  { word: /\bopcodes?\b/i, plain: 'made program' },
+  { word: /\bcompil(?:e|er|ers|ing|ed)\b/i, plain: 'make it' },
+  { word: /\bstack ?trace\b/i, plain: 'plain message' },
+  { word: /\b(?:TypeError|SyntaxError|ReferenceError|RangeError|NullPointerException)\b/i, plain: 'plain message' },
+  {
+    word: /پارسر|کامپایل(?:ر|گر)?|ترنسپایلر|توکن(‌ها|ها)?|درخت نحو|زمان اجرا|گرامر|استاندارد ?لایبرری|بایت[\s\u200c]?کد|آپ[\s\u200c]?کد|ردپای پشته/gi,
+    plain: 'زبان ساده',
+  },
 ];
 
 export function findV5Jargon(text: string): string[] {
   const hits: string[] = [];
   for (const rule of V5_BANNED_JARGON) {
-    const match = text.match(rule.word);
-    if (match) hits.push(match[0]);
+    const flags = rule.word.flags.includes('g') ? rule.word.flags : `${rule.word.flags}g`;
+    for (const match of text.matchAll(new RegExp(rule.word.source, flags))) {
+      if (match[0]) hits.push(match[0]);
+    }
   }
   return [...new Set(hits.map((hit) => hit.toLowerCase()))];
+}
+
+const JARGON_ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'alt'] as const;
+
+/**
+ * Stage 60: scan visible text plus attributes a beginner can meet — plain
+ * labels, tooltips, placeholders and aria labels — in one pass.
+ */
+export function findV5JargonInElement(
+  root: ParentNode & { textContent?: string | null },
+): string[] {
+  const parts: string[] = [];
+  if (root.textContent) parts.push(root.textContent);
+  const nodes: Element[] = [];
+  if (
+    'matches' in root &&
+    (root as Element).matches('*[aria-label],*[title],*[placeholder],*[alt]')
+  ) {
+    nodes.push(root as Element);
+  }
+  nodes.push(...Array.from(root.querySelectorAll('*')));
+  for (const node of nodes) {
+    for (const attribute of JARGON_ATTRIBUTES) {
+      const value = node.getAttribute(attribute);
+      if (value) parts.push(value);
+    }
+  }
+  return findV5Jargon(parts.join(' \n '));
 }
 
 export interface V5PrimaryAction {
