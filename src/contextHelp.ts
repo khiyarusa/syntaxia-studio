@@ -247,6 +247,16 @@ export const CONTEXT_HELP: Record<string, HelpEntry> = {
     'Write a note: "start here"',
     'یادداشت: «از اینجا شروع کن»',
   ),
+  block_raw: entry(
+    'block_raw',
+    'block',
+    'Raw line (kept safe)',
+    'خط خام (محفوظ)',
+    'A line brought in from outside text that cannot become a normal block yet. Its words stay safe so you can edit or copy them.',
+    'خطی از متن بیرونی که هنوز نمی‌تواند بلاک معمولی شود. واژه‌هایش محفوظ می‌مانند تا ویرایش یا کپی کنی.',
+    'rule = "x" { y } ; → kept as raw line',
+    'rule = "x" { y } ; ← به‌صورت خط خام نگه داشته می‌شود',
+  ),
   block_assert: entry(
     'block_assert',
     'block',

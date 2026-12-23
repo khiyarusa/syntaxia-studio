@@ -5,9 +5,11 @@ import { useI18n } from '../i18n/I18nProvider';
 import {
   addImportedEntry,
   allGalleryEntries,
+  applyRating,
   displayedRating,
   emptyGalleryState,
   exportGalleryBundle,
+  galleryVersions,
   parseGalleryBundle,
   type GalleryEntry,
   type GalleryExample,
@@ -38,6 +40,7 @@ export function GalleryDialog({ bridge, onClose, onUse }: GalleryDialogProps) {
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [ratingError, setRatingError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,10 +95,13 @@ export function GalleryDialog({ bridge, onClose, onUse }: GalleryDialogProps) {
   }, [search, sort, state]);
 
   const rate = (entryId: string, stars: number) => {
-    const ratings = { ...state.ratings };
-    if (ratings[entryId] === stars) delete ratings[entryId];
-    else ratings[entryId] = stars;
-    void persist({ ...state, ratings });
+    const rated = applyRating(state, entryId, stars);
+    if (!rated.ok) {
+      setRatingError(rated.error ? (lang === 'fa' ? rated.error.fa : rated.error.en) : '');
+      return;
+    }
+    setRatingError(null);
+    void persist(rated.state);
   };
 
   const runExample = async (entry: GalleryEntry, example: GalleryExample) => {
@@ -189,6 +195,16 @@ export function GalleryDialog({ bridge, onClose, onUse }: GalleryDialogProps) {
           {t('gallerySaveError')} {saveError}
         </p>
       )}
+      {ratingError && (
+        <p className="parser-issue__hint" role="alert">
+          {ratingError}
+        </p>
+      )}
+      {(state.queue?.length ?? 0) > 0 && (
+        <p className="field-hint">
+          {t('galleryQueuePending', { count: formatNumber(state.queue?.length ?? 0) })}
+        </p>
+      )}
 
       <div className="gallery-list">
         {entries.length === 0 ? (
@@ -206,7 +222,10 @@ export function GalleryDialog({ bridge, onClose, onUse }: GalleryDialogProps) {
                   <div>
                     <h3>{entry.language.name}</h3>
                     <p className="gallery-card__meta">
-                      {t('galleryBy', { author: entry.author })} · {entry.license}
+                      {t('galleryBy', { author: entry.author })} · {entry.license} ·{' '}
+                      {t('galleryVersionLabel', {
+                        versions: formatNumber(galleryVersions(state, entry).length),
+                      })}
                       {isImported && (
                         <span className="package-badge">{t('galleryImportedBadge')}</span>
                       )}

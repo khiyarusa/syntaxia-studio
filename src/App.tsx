@@ -36,6 +36,8 @@ import { TemplatePicker } from './components/TemplatePicker';
 import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
 import { GrammarPanel } from './components/GrammarPanel';
+import { GrammarImportPanel } from './components/GrammarImportPanel';
+import { parseBlockList, serializeBlocks, type BlockNode } from './blocks';
 import { ParserPanel } from './components/ParserPanel';
 import { PlaygroundPanel } from './components/PlaygroundPanel';
 import { buildProjectFromGalleryEntry, type GalleryEntry } from './gallery';
@@ -570,6 +572,29 @@ export function App({ bridge: injectedBridge }: AppProps) {
         : [...current, categoryId],
     );
   }, []);
+
+  const handleGrammarImport = useCallback(
+    (imported: BlockNode[]) => {
+      if (!project) return;
+      const existing = parseBlockList(project.workspace.blocksJson);
+      const merged = [...existing, ...imported];
+      let past: unknown[] = [];
+      try {
+        const parsedPast = JSON.parse(project.workspace.blockPastJson ?? '[]');
+        if (Array.isArray(parsedPast)) past = parsedPast;
+      } catch {
+        past = [];
+      }
+      dispatch({
+        type: 'applyBlockState',
+        blocksJson: JSON.stringify(merged),
+        blockPastJson: JSON.stringify([...past, existing].slice(-40)),
+        blockFutureJson: '[]',
+        source: serializeBlocks(project.language, merged),
+      });
+    },
+    [project],
+  );
 
   const handlePaletteFocusRole = useCallback((role: string) => {
     setActiveCategory('all');
@@ -1204,6 +1229,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                   advanced={advanced || showMore}
                 />
+                {advanced && (
+                  <GrammarImportPanel onImport={handleGrammarImport} />
+                )}
                 <PlaygroundPanel
                   bridge={bridge}
                   language={project.language}

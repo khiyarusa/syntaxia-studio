@@ -7260,3 +7260,61 @@ body.embed-page {
   gap: var(--space-1);
   margin-bottom: var(--space-2);
 }
+
+/* ---------- Stage 46: grammar import review ---------- */
+
+.grammar-import-card {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.grammar-import-card textarea {
+  width: 100%;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  padding: var(--space-1);
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.grammar-import-preview {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.grammar-import-preview h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.grammar-import-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-half);
+}
+
+.grammar-import-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-block);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.grammar-import-item.is-raw {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.grammar-import-item code {
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  word-break: break-word;
+}

@@ -3413,3 +3413,28 @@ tag/release with the CI artifacts and notes.
   `v4Learn.test.tsx` 6/6 pass (including 13 s scripted quest scenario);
   i18n/plain-language guards green.
 - Docs: `docs/design-system.md` v4 stage 45 section, README/FA, CHANGELOG.
+
+---
+
+## v4 Stage 46 · Sharing ecosystem — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Grammar text import:** `src/grammarImport.ts` parses BNF-like rule text;
+  readable rules map to blocks, comments stay notes, unsupported lines become
+  clearly marked `raw` blocks with original text preserved; lossless round-trip
+  corpus test green. `GrammarImportPanel` review screen added to advanced
+  editor with counts + “Add blocks” (undoable block-history update).
+- **Exports:** `docs/export-matrix.md` maps all five targets (native exe, WASM
+  widget, VS Code extension, docs site, example pack) to plain fa/en
+  explanations and existing CI smoke tests; no silent target drops.
+- **Gallery:** anti-spam rating cooldown (`RATING_COOLDOWN_MS`, bilingual
+  friendly error), offline change queue persisted locally with
+  `flushGalleryQueue` mocked-network test (fail keeps queue, success clears),
+  version history per entry, queued-change hint in the dialog.
+- **Packages:** `planPackageUpdates` plain-language diff (`+`/`-`/`~`) and
+  `applyPackageUpdates` one-click update verified in `v4Sharing.test.tsx`.
+- Local: `npm run typecheck`, lint, token lint clean; `v4Sharing.test.tsx`
+  5/5; `gallery.test.ts` 4/4, `packages.test.ts` 4/4, `v4Learn.test.tsx` 6/6,
+  i18n/plain-language guards green.
+- Docs: `docs/export-matrix.md`, README/FA, CHANGELOG.

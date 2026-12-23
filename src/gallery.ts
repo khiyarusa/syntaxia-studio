@@ -25,10 +25,23 @@ export interface GalleryEntry {
   examples: GalleryExample[];
 }
 
+export interface GalleryQueueItem {
+  id: string;
+  kind: 'rating' | 'import';
+  entryId: string;
+  value?: number;
+  at: number;
+}
+
 export interface GalleryState {
   ratings: Record<string, number>;
   imported: GalleryEntry[];
+  ratingTimes?: Record<string, number>;
+  queue?: GalleryQueueItem[];
+  versionHistory?: Record<string, string[]>;
 }
+
+export const RATING_COOLDOWN_MS = 1200;
 
 export type GalleryBundleResult =
   | { ok: true; entry: GalleryEntry }
@@ -42,7 +55,13 @@ export function emptyGalleryState(): GalleryState {
 
 export function normalizeGalleryState(raw: unknown): GalleryState {
   if (typeof raw !== 'object' || raw === null) return emptyGalleryState();
-  const value = raw as { ratings?: unknown; imported?: unknown };
+  const value = raw as {
+    ratings?: unknown;
+    imported?: unknown;
+    ratingTimes?: unknown;
+    queue?: unknown;
+    versionHistory?: unknown;
+  };
   const ratings: Record<string, number> = {};
   if (typeof value.ratings === 'object' && value.ratings !== null) {
     for (const [id, rating] of Object.entries(value.ratings as Record<string, unknown>)) {
@@ -60,7 +79,144 @@ export function normalizeGalleryState(raw: unknown): GalleryState {
       if (result.ok) imported.push(result.entry);
     }
   }
-  return { ratings, imported };
+  const state: GalleryState = { ratings, imported };
+  if (typeof value.ratingTimes === 'object' && value.ratingTimes !== null) {
+    const times: Record<string, number> = {};
+    for (const [id, at] of Object.entries(value.ratingTimes as Record<string, unknown>)) {
+      if (typeof at === 'number' && Number.isFinite(at)) times[id] = at;
+    }
+    if (Object.keys(times).length > 0) state.ratingTimes = times;
+  }
+  if (Array.isArray(value.queue)) {
+    const queue: GalleryQueueItem[] = [];
+    for (const rawItem of value.queue) {
+      if (typeof rawItem !== 'object' || rawItem === null) continue;
+      const item = rawItem as Partial<GalleryQueueItem>;
+      if (
+        typeof item.id === 'string' &&
+        (item.kind === 'rating' || item.kind === 'import') &&
+        typeof item.entryId === 'string' &&
+        typeof item.at === 'number' &&
+        Number.isFinite(item.at)
+      ) {
+        queue.push(item as GalleryQueueItem);
+      }
+    }
+    if (queue.length > 0) state.queue = queue.slice(-50);
+  }
+  if (typeof value.versionHistory === 'object' && value.versionHistory !== null) {
+    const history: Record<string, string[]> = {};
+    for (const [id, versions] of Object.entries(
+      value.versionHistory as Record<string, unknown>,
+    )) {
+      if (Array.isArray(versions)) {
+        const clean = versions.filter((item): item is string => typeof item === 'string');
+        if (clean.length > 0) history[id] = clean.slice(-20);
+      }
+    }
+    if (Object.keys(history).length > 0) state.versionHistory = history;
+  }
+  return state;
+}
+
+/** Anti-spam rating update: one change per language per cooldown window. */
+export function applyRating(
+  state: GalleryState,
+  entryId: string,
+  stars: number,
+  nowMs = Date.now(),
+): { ok: boolean; state: GalleryState; error?: LocalizedText } {
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    return {
+      ok: false,
+      state,
+      error: {
+        en: 'Pick a whole star count from 1 to 5.',
+        fa: 'یک عدد ستارهٔ صحیح از ۱ تا ۵ انتخاب کن.',
+      },
+    };
+  }
+  const last = state.ratingTimes?.[entryId];
+  if (last !== undefined && nowMs - last < RATING_COOLDOWN_MS) {
+    return {
+      ok: false,
+      state,
+      error: {
+        en: 'Please wait a moment before changing your rating again.',
+        fa: 'لطفاً کمی صبر کن و بعد امتیازت را دوباره عوض کن.',
+      },
+    };
+  }
+  const ratings = { ...state.ratings };
+  if (ratings[entryId] === stars) delete ratings[entryId];
+  else ratings[entryId] = stars;
+  const queueItem: GalleryQueueItem = {
+    id: `rating-${entryId}-${nowMs}`,
+    kind: 'rating',
+    entryId,
+    value: ratings[entryId],
+    at: nowMs,
+  };
+  return {
+    ok: true,
+    state: {
+      ...state,
+      ratings,
+      ratingTimes: { ...(state.ratingTimes ?? {}), [entryId]: nowMs },
+      queue: [...(state.queue ?? []), queueItem].slice(-50),
+    },
+  };
+}
+
+/** Queues an offline change for later sync; browsing never needs an account. */
+export function queueGalleryChange(
+  state: GalleryState,
+  item: Omit<GalleryQueueItem, 'id' | 'at'>,
+  nowMs = Date.now(),
+): GalleryState {
+  const queued: GalleryQueueItem = {
+    ...item,
+    id: `${item.kind}-${item.entryId}-${nowMs}`,
+    at: nowMs,
+  };
+  return { ...state, queue: [...(state.queue ?? []), queued].slice(-50) };
+}
+
+/** Flush queued offline changes with a mocked/injected network sender. */
+export async function flushGalleryQueue(
+  state: GalleryState,
+  sender: (item: GalleryQueueItem) => Promise<boolean>,
+): Promise<{ state: GalleryState; sent: number; remaining: number }> {
+  const queue = [...(state.queue ?? [])];
+  const remaining: GalleryQueueItem[] = [];
+  let sent = 0;
+  for (const item of queue) {
+    try {
+      const ok = await sender(item);
+      if (ok) sent += 1;
+      else remaining.push(item);
+    } catch {
+      remaining.push(item);
+    }
+  }
+  const nextState: GalleryState = { ...state };
+  if (remaining.length > 0) nextState.queue = remaining;
+  else delete nextState.queue;
+  return { state: nextState, sent, remaining: remaining.length };
+}
+
+export function recordGalleryVersion(state: GalleryState, entry: GalleryEntry): GalleryState {
+  const existing = state.versionHistory?.[entry.id] ?? [];
+  const next = [...existing.filter((item) => item !== entry.language.version), entry.language.version].slice(-20);
+  return {
+    ...state,
+    versionHistory: { ...(state.versionHistory ?? {}), [entry.id]: next },
+  };
+}
+
+export function galleryVersions(state: GalleryState, entry: GalleryEntry): string[] {
+  const recorded = state.versionHistory?.[entry.id] ?? [];
+  return recorded.length > 0 ? recorded : [entry.language.version];
 }
 
 export function allGalleryEntries(state: GalleryState): GalleryEntry[] {

@@ -9,7 +9,8 @@ export type BlockKind =
   | 'function'
   | 'return'
   | 'comment'
-  | 'assert';
+  | 'assert'
+  | 'raw';
 
 export interface BlockNode {
   id: string;
@@ -35,7 +36,8 @@ export interface BlockKindInfo {
     | 'block_function'
     | 'block_return'
     | 'block_comment'
-    | 'block_assert';
+    | 'block_assert'
+    | 'block_raw';
   descKey:
     | 'blockDesc_let'
     | 'blockDesc_assign'
@@ -45,7 +47,8 @@ export interface BlockKindInfo {
     | 'blockDesc_function'
     | 'blockDesc_return'
     | 'blockDesc_comment'
-    | 'blockDesc_assert';
+    | 'blockDesc_assert'
+    | 'blockDesc_raw';
   container: boolean;
   synonyms: { en: string[]; fa: string[] };
 }
@@ -141,6 +144,16 @@ export const BLOCK_KINDS: BlockKindInfo[] = [
       fa: ['بررسی', 'مطمئن شو', 'تضمین', 'باید', 'کنترل'],
     },
   },
+  {
+    kind: 'raw',
+    labelKey: 'block_raw',
+    descKey: 'blockDesc_raw',
+    container: false,
+    synonyms: {
+      en: ['raw', 'unreadable', 'kept', 'line', 'text'],
+      fa: ['خام', 'ناخوانا', 'نگه‌داشته', 'خط', 'متن'],
+    },
+  },
 ];
 
 export function kindInfo(kind: BlockKind): BlockKindInfo {
@@ -180,6 +193,8 @@ export function createBlock(kind: BlockKind, language?: LanguageDefinition): Blo
       return { id, kind, comment: 'Note' };
     case 'assert':
       return { id, kind, condition: 'true', value: '"Everything is okay"' };
+    case 'raw':
+      return { id, kind, comment: 'raw line' };
   }
 }
 
@@ -244,6 +259,11 @@ export function serializeBlocks(language: LanguageDefinition, blocks: BlockNode[
         case 'comment': {
           const text = (block.comment ?? '').trim();
           lines.push(`${pad}# ${text || 'Note'}`);
+          break;
+        }
+        case 'raw': {
+          const text = (block.comment ?? '').trim();
+          lines.push(`${pad}# raw: ${text || 'kept safe'}`);
           break;
         }
         case 'assert': {
@@ -561,6 +581,7 @@ export function tidyBlocks(blocks: BlockNode[]): BlockNode[] {
     while: 6,
     return: 7,
     assert: 8,
+    raw: 9,
   };
   return [...blocks]
     .map((block) => ({

@@ -518,3 +518,88 @@ export function combinedExampleSource(
   parts.push(target.example.trimEnd());
   return `${parts.join('\n')}\n`;
 }
+
+export interface PackageUpdate {
+  id: string;
+  from: string;
+  to: string;
+  changes: string[];
+  summary: LocalizedText;
+}
+
+/** Plans one-click updates for installed packages that have a newer catalog version. */
+export function planPackageUpdates(
+  catalog: PackageManifest[],
+  installed: LockEntry[],
+): PackageUpdate[] {
+  const updates: PackageUpdate[] = [];
+  for (const entry of installed) {
+    const options = catalog
+      .filter((pkg) => pkg.id === entry.id && compareVersions(pkg.version, entry.version) > 0)
+      .sort((a, b) => compareVersions(b.version, a.version));
+    const latest = options[0];
+    if (!latest) continue;
+    const before = catalog.find(
+      (pkg) => pkg.id === entry.id && pkg.version === entry.version,
+    );
+    const changes: string[] = [];
+    if (before) {
+      const oldFns = new Set(before.functions.map((fn) => fn.name));
+      const newFns = new Set(latest.functions.map((fn) => fn.name));
+      for (const name of newFns) if (!oldFns.has(name)) changes.push(`+ ${name}`);
+      for (const name of oldFns) if (!newFns.has(name)) changes.push(`- ${name}`);
+      if (before.description.en !== latest.description.en) changes.push('~ description');
+      if (before.dependencies.length !== latest.dependencies.length) {
+        changes.push('~ dependencies');
+      }
+    }
+    if (changes.length === 0) changes.push(`${entry.version} → ${latest.version}`);
+    updates.push({
+      id: entry.id,
+      from: entry.version,
+      to: latest.version,
+      changes,
+      summary: local(
+        `Update “${latest.name.en}” from ${entry.version} to ${latest.version}: ${changes.join(', ')}`,
+        `به‌روزرسانی «${latest.name.fa}» از ${entry.version} به ${latest.version}: ${changes.join('، ')}`,
+      ),
+    });
+  }
+  return updates.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Applies all planned updates in one click (idempotent lockfile result). */
+export function applyPackageUpdates(
+  catalog: PackageManifest[],
+  installed: LockEntry[],
+): PackageActionResult {
+  const updates = planPackageUpdates(catalog, installed);
+  if (updates.length === 0) {
+    return { ok: true, installed, added: [], diagnostics: [] };
+  }
+  let next = [...installed];
+  const added: LockEntry[] = [];
+  const diagnostics: PackageDiagnostic[] = [];
+  for (const update of updates) {
+    const latest = catalog.find(
+      (pkg) => pkg.id === update.id && pkg.version === update.to,
+    );
+    const updateCatalog = latest
+      ? catalog.filter((pkg) => pkg.id !== update.id || pkg.version === update.to)
+      : catalog;
+    const withoutOld = next.filter((entry) => entry.id !== update.id);
+    const result = resolveInstall(updateCatalog, withoutOld, update.id, true);
+    if (!result.ok) {
+      diagnostics.push(...result.diagnostics);
+      continue;
+    }
+    next = result.installed;
+    added.push({ id: update.id, version: update.to });
+  }
+  return {
+    ok: diagnostics.length === 0,
+    installed: next,
+    added,
+    diagnostics,
+  };
+}
