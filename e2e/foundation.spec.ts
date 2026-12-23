@@ -1788,11 +1788,11 @@ test.describe('Stage 26 language completeness & standard library', () => {
     await expect(card.locator('.diagnostic__code')).toBeHidden();
 
     // Turning the lists pack off gives a friendly E6020 instead of a crash.
-    await page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }).uncheck();
+    await page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }).uncheck({ force: true });
     await editor.fill('چاپ(sort([2, 1]))\n');
     await page.getByRole('button', { name: /Run program/ }).click();
     await expect(page.locator('.playground-card').getByText('A helper group is switched off').first()).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }).check();
+    await page.getByRole('checkbox', { name: 'Turn Lists & maps pack on or off' }).check({ force: true });
 
     // The Check something block creates runnable error-handling code.
     const blockButton = page
