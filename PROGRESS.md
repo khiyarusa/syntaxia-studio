@@ -3176,3 +3176,19 @@ tag/release with the CI artifacts and notes.
 - Tests: corpus 2/2, errors UI 6/6 (incl. show-me-where line selection),
   App.test 49/49; typecheck, lint, build green.
 - Next: Stage 36 optimization/lightness.
+
+### Stage 36 · Optimization / lightness — ✅ Complete (2026-12-23)
+- Lazy-loaded advanced dialogs (Learn, Gallery, Copilot, Share, Preferences,
+  Shortcuts, About) and advanced editor panels (Docs, Native, Web export,
+  VS Code, Packages, Packs, Palette toolbox, Sample preview, Expert file) via
+  `React.lazy` + `Suspense`, with no feature loss.
+- Main JS dropped from **444.71 kB / 123.51 kB gzip** → **355.91 kB / 100.43
+  kB gzip** (-19.9% raw / -18.7% gzip); 17 on-demand chunks (~90 kB raw).
+- Measured local prod preview (Playwright/Chromium): cold start **619 ms**,
+  warm home ↔ create transitions ~**88–111 ms**. Unit guard
+  `src/optimization.test.tsx` (250 ms jsdom dev threshold) green.
+- Full numbers + budgets table in `docs/86-performance.md` (idle RAM /
+  installer size honestly marked CI/Windows items, main JS reduction directly
+  lowers bundle size).
+- Tests: App 49/49; UI/quests/a11y/guided/errors/home 22/22; blocks/perf/
+  plainLanguage 10/10; typecheck + lint green.

@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -35,30 +37,14 @@ import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
 import { ParserPanel } from './components/ParserPanel';
 import { PlaygroundPanel } from './components/PlaygroundPanel';
-import { NativePanel } from './components/NativePanel';
-import { WebExportPanel } from './components/WebExportPanel';
-import { ShareDialog } from './components/ShareDialog';
-import { PacksPanel } from './components/PacksPanel';
-import { VscodePanel } from './components/VscodePanel';
-import { DocsPanel } from './components/DocsPanel';
-import { PackagesPanel } from './components/PackagesPanel';
-import { GalleryDialog } from './components/GalleryDialog';
-import { CopilotDialog } from './components/CopilotDialog';
 import { buildProjectFromGalleryEntry, type GalleryEntry } from './gallery';
 import { ChecksPanel } from './components/ChecksPanel';
-import { ExpertPanel } from './components/ExpertPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
-import { PaletteSidebar } from './components/PaletteSidebar';
 import { GuidedWizard } from './components/GuidedWizard';
 import { BlockStudio } from './components/BlockStudio';
 import { NextSteps } from './components/NextSteps';
 import { buildSampleSource } from './components/SamplePreview';
-import { SamplePreview } from './components/SamplePreview';
 import { Confetti } from './components/Confetti';
-import { PreferencesDialog } from './components/PreferencesDialog';
-import { ShortcutsDialog } from './components/ShortcutsDialog';
-import { AboutDialog } from './components/AboutDialog';
-import { LearnDialog } from './components/LearnDialog';
 import { QuestCoach } from './components/QuestCoach';
 import {
   findQuest,
@@ -82,6 +68,56 @@ import {
   serializeTemplateFile,
   templateFileName,
 } from './templateFile';
+
+// Stage 36: advanced dialogs load on demand so the beginner path stays light.
+const LearnDialog = lazy(() =>
+  import('./components/LearnDialog').then((mod) => ({ default: mod.LearnDialog })),
+);
+const GalleryDialog = lazy(() =>
+  import('./components/GalleryDialog').then((mod) => ({ default: mod.GalleryDialog })),
+);
+const CopilotDialog = lazy(() =>
+  import('./components/CopilotDialog').then((mod) => ({ default: mod.CopilotDialog })),
+);
+const ShareDialog = lazy(() =>
+  import('./components/ShareDialog').then((mod) => ({ default: mod.ShareDialog })),
+);
+const PreferencesDialog = lazy(() =>
+  import('./components/PreferencesDialog').then((mod) => ({ default: mod.PreferencesDialog })),
+);
+const ShortcutsDialog = lazy(() =>
+  import('./components/ShortcutsDialog').then((mod) => ({ default: mod.ShortcutsDialog })),
+);
+const AboutDialog = lazy(() =>
+  import('./components/AboutDialog').then((mod) => ({ default: mod.AboutDialog })),
+);
+const DocsPanel = lazy(() =>
+  import('./components/DocsPanel').then((mod) => ({ default: mod.DocsPanel })),
+);
+const NativePanel = lazy(() =>
+  import('./components/NativePanel').then((mod) => ({ default: mod.NativePanel })),
+);
+const WebExportPanel = lazy(() =>
+  import('./components/WebExportPanel').then((mod) => ({ default: mod.WebExportPanel })),
+);
+const VscodePanel = lazy(() =>
+  import('./components/VscodePanel').then((mod) => ({ default: mod.VscodePanel })),
+);
+const PackagesPanel = lazy(() =>
+  import('./components/PackagesPanel').then((mod) => ({ default: mod.PackagesPanel })),
+);
+const PacksPanel = lazy(() =>
+  import('./components/PacksPanel').then((mod) => ({ default: mod.PacksPanel })),
+);
+const PaletteSidebar = lazy(() =>
+  import('./components/PaletteSidebar').then((mod) => ({ default: mod.PaletteSidebar })),
+);
+const ExpertPanel = lazy(() =>
+  import('./components/ExpertPanel').then((mod) => ({ default: mod.ExpertPanel })),
+);
+const SamplePreview = lazy(() =>
+  import('./components/SamplePreview').then((mod) => ({ default: mod.SamplePreview })),
+);
 
 type BootState = 'loading' | 'ready' | 'error';
 type View = 'home' | 'create' | 'editor';
@@ -1051,6 +1087,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
 
             <div className="editor-workspace">
               {(advanced || showMore) && (
+              <Suspense fallback={null}>
               <PaletteSidebar
                 language={project.language}
                 activeCategory={activeCategory}
@@ -1062,6 +1099,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 onToggleFavorite={toggleFavorite}
                 onFocusRole={handlePaletteFocusRole}
               />
+              </Suspense>
               )}
 
               <div className="editor-canvas">
@@ -1109,24 +1147,28 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   advanced={advanced}
                 />
                 {advanced && (
-                  <PacksPanel
-                    language={project.language}
-                    onPackChange={(pack, value) =>
-                      dispatch({ type: 'setPack', pack, value })
-                    }
-                  />
+                  <Suspense fallback={null}>
+                    <PacksPanel
+                      language={project.language}
+                      onPackChange={(pack, value) =>
+                        dispatch({ type: 'setPack', pack, value })
+                      }
+                    />
+                  </Suspense>
                 )}
                 {advanced && (
-                <PackagesPanel
-                  bridge={bridge}
-                  language={project.language}
-                  onInsertCode={(code) =>
-                    dispatch({
-                      type: 'setPlaygroundCode',
-                      value: `${code}\n${project.workspace.playgroundCode}`,
-                    })
-                  }
-                />
+                  <Suspense fallback={null}>
+                    <PackagesPanel
+                      bridge={bridge}
+                      language={project.language}
+                      onInsertCode={(code) =>
+                        dispatch({
+                          type: 'setPlaygroundCode',
+                          value: `${code}\n${project.workspace.playgroundCode}`,
+                        })
+                      }
+                    />
+                  </Suspense>
                 )}
                 <BlockStudio
                   language={project.language}
@@ -1172,24 +1214,32 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                 />
                 {advanced && (
-                <NativePanel
-                  bridge={bridge}
-                  language={project.language}
-                  source={project.workspace.playgroundCode}
-                />
+                  <Suspense fallback={null}>
+                    <NativePanel
+                      bridge={bridge}
+                      language={project.language}
+                      source={project.workspace.playgroundCode}
+                    />
+                  </Suspense>
                 )}
                 {advanced && (
-                <WebExportPanel
-                  bridge={bridge}
-                  language={project.language}
-                  source={project.workspace.playgroundCode}
-                />
+                  <Suspense fallback={null}>
+                    <WebExportPanel
+                      bridge={bridge}
+                      language={project.language}
+                      source={project.workspace.playgroundCode}
+                    />
+                  </Suspense>
                 )}
                 {advanced && (
-                  <VscodePanel bridge={bridge} language={project.language} />
+                  <Suspense fallback={null}>
+                    <VscodePanel bridge={bridge} language={project.language} />
+                  </Suspense>
                 )}
                 {(advanced || showMore) && (
-                  <DocsPanel bridge={bridge} language={project.language} />
+                  <Suspense fallback={null}>
+                    <DocsPanel bridge={bridge} language={project.language} />
+                  </Suspense>
                 )}
               </div>
 
@@ -1215,14 +1265,22 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   </p>
                 </div>
 
-                {(advanced || showMore) && <SamplePreview language={project.language} />}
+                {(advanced || showMore) && (
+                  <Suspense fallback={null}>
+                    <SamplePreview language={project.language} />
+                  </Suspense>
+                )}
 
                 <ChecksPanel
                   diagnostics={diagnostics}
                   onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
                 />
 
-                {advanced && <ExpertPanel project={project} />}
+                {advanced && (
+                  <Suspense fallback={null}>
+                    <ExpertPanel project={project} />
+                  </Suspense>
+                )}
               </div>
             </div>
           </section>
@@ -1283,57 +1341,60 @@ export function App({ bridge: injectedBridge }: AppProps) {
           onConfirm={() => void installExample(pendingExample)}
         />
       )}
-      {showLearn && (
-        <LearnDialog
-          bridge={bridge}
-          progress={questProgress}
-          onClose={closeLearn}
-          onStartQuest={handleStartQuest}
-          onOpenExample={handleOpenExample}
-          onResetProgress={resetQuestProgress}
-          onOpenGallery={() => {
-            setShowLearn(false);
-            setShowGallery(true);
-          }}
-        />
-      )}
-      {showGallery && (
-        <GalleryDialog
-          bridge={bridge}
-          onClose={closeGallery}
-          onUse={handleGalleryUse}
-        />
-      )}
-      {showCopilot && project && (
-        <CopilotDialog
-          bridge={bridge}
-          project={project}
-          onClose={closeCopilot}
-          onApplyKeyword={(role, keywordLang, value) =>
-            dispatch({ type: 'setKeyword', role, lang: keywordLang, value })
-          }
-          onReplaceCode={(value) =>
-            dispatch({ type: 'setPlaygroundCode', value })
-          }
-          onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
-        />
-      )}
-      {showSettings && (
-        <PreferencesDialog
-          onClose={closeSettings}
-          onReplayWelcome={() => {
-            setShowSettings(false);
-            setSelectedTemplateId(null);
-            setCreateError(null);
-            setView('home');
-          }}
-        />
-      )}
-      {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
-      {showAbout && <AboutDialog info={appInfo} onClose={closeAbout} />}
-      {showShare && project && (
-        <ShareDialog project={project} onClose={closeShare} />
-      )}
+      <Suspense fallback={<p className="sr-only" role="status">{t('loading')}</p>}>
+        {showLearn && (
+          <LearnDialog
+            bridge={bridge}
+            progress={questProgress}
+            onClose={closeLearn}
+            onStartQuest={handleStartQuest}
+            onOpenExample={handleOpenExample}
+            onResetProgress={resetQuestProgress}
+            onOpenGallery={() => {
+              setShowLearn(false);
+              setShowGallery(true);
+            }}
+          />
+        )}
+        {showGallery && (
+          <GalleryDialog
+            bridge={bridge}
+            onClose={closeGallery}
+            onUse={handleGalleryUse}
+          />
+        )}
+        {showCopilot && project && (
+          <CopilotDialog
+            bridge={bridge}
+            project={project}
+            onClose={closeCopilot}
+            onApplyKeyword={(role, keywordLang, value) =>
+              dispatch({ type: 'setKeyword', role, lang: keywordLang, value })
+            }
+            onReplaceCode={(value) =>
+              dispatch({ type: 'setPlaygroundCode', value })
+            }
+            onApplyFix={(fix) => dispatch({ type: 'applyFix', fix })}
+          />
+        )}
+        {showSettings && (
+          <PreferencesDialog
+            onClose={closeSettings}
+            onReplayWelcome={() => {
+              setShowSettings(false);
+              setSelectedTemplateId(null);
+              setCreateError(null);
+              setView('home');
+            }}
+          />
+        )}
+        {showShortcuts && <ShortcutsDialog onClose={closeShortcuts} />}
+        {showAbout && <AboutDialog info={appInfo} onClose={closeAbout} />}
+        {showShare && project && (
+          <ShareDialog project={project} onClose={closeShare} />
+        )}
+      </Suspense>
+
       <Confetti active={celebrating} onDone={endCelebration} />
     </div>
   );

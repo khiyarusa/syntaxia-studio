@@ -52,7 +52,7 @@ describe('stage 27 quests and examples gallery UI', () => {
     const { user } = setup();
     await startWith(user, 'Salam');
     await user.click(screen.getByRole('button', { name: /^Quests$/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Learn by doing' });
+    const dialog = await screen.findByRole('dialog', { name: 'Learn by doing' });
     expect(within(dialog).getAllByRole('article').length).toBeGreaterThanOrEqual(12);
     expect(within(dialog).getByText(/0 of 12 quests done/)).toBeInTheDocument();
     const firstCard = within(dialog)
@@ -98,14 +98,14 @@ describe('stage 27 quests and examples gallery UI', () => {
       expect(window.localStorage.getItem(QUEST_STORAGE_KEY)).toContain('first-words');
     });
     await user.click(screen.getByRole('button', { name: /^Quests$/ }));
-    const again = screen.getByRole('dialog', { name: 'Learn by doing' });
+    const again = await screen.findByRole('dialog', { name: 'Learn by doing' });
     expect(within(again).getByText(/1 of 12 quests done/)).toBeInTheDocument();
     expect(within(again).getByText('Reset progress')).toBeInTheDocument();
     await user.click(within(again).getByRole('button', { name: 'Done' }));
 
     // Skip a quest without being marked complete.
     await user.click(screen.getByRole('button', { name: /^Quests$/ }));
-    const secondDialog = screen.getByRole('dialog', { name: 'Learn by doing' });
+    const secondDialog = await screen.findByRole('dialog', { name: 'Learn by doing' });
     const secondCard = within(secondDialog)
       .getAllByRole('article')
       .find((card) => card.textContent?.includes('Leave a note'))!;
@@ -119,7 +119,7 @@ describe('stage 27 quests and examples gallery UI', () => {
     const { user } = setup();
     await startWith(user, 'Salam');
     await user.click(screen.getByRole('button', { name: /^Quests$/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Learn by doing' });
+    const dialog = await screen.findByRole('dialog', { name: 'Learn by doing' });
     await user.click(within(dialog).getByRole('tab', { name: 'Examples' }));
     const cards = within(dialog).getAllByRole('article');
     expect(cards.length).toBeGreaterThanOrEqual(10);

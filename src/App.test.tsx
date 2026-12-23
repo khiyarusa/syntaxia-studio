@@ -903,7 +903,7 @@ describe('Syntaxia Studio Stage 07 WASM and web export', () => {
     await user.click(await screen.findByRole('button', { name: /More options/i }));
     await user.click(screen.getByRole('button', { name: /^Share$/ }));
 
-    const linkField = await screen.findByLabelText('Share link URL');
+    const linkField = await screen.findByLabelText('Share link URL', {}, { timeout: 5000 });
     expect((linkField as HTMLTextAreaElement).value).toContain('#share=');
     const embedField = screen.getByLabelText('Embed iframe code');
     expect((embedField as HTMLTextAreaElement).value).toContain('embed.html#share=');
