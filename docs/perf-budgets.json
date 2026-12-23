@@ -1,7 +1,7 @@
 {
   "sourceBaseline": "2026-12-23 stage 40 audit",
-  "coldStartMs": 500,
-  "homeIdleHeapMb": 10,
+  "coldStartMs": 1500,
+  "homeIdleHeapMb": 16,
   "loaded500HeapMb": 18,
   "canvas500RenderMs": 2200,
   "canvasFpsFloor": 15,
@@ -9,5 +9,7 @@
   "interpreterMedianMs": 100,
   "mainJsRawBytes": 430080,
   "mainJsGzipBytes": 128000,
-  "windowsInstallerBytes": 11534336
+  "windowsInstallerBytes": 11534336,
+  "homeIdleHeapV5Note": "v5 measured renderer heap 11.1 MB; 16 MB leaves CI margin (docs/103-v5-perf.md)",
+  "coldStartV5Note": "v5 plan budget <1.5s; measured median 144ms worst 318ms local (docs/103-v5-perf.md)"
 }

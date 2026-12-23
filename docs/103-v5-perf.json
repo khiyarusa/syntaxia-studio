@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-23T21:39:25.169Z",
+  "method": {
+    "url": "http://127.0.0.1:4176",
+    "browser": "Playwright Chromium headless, 1280x800, no throttling",
+    "coldStart": "about:blank -> goto production preview -> .v5-home-card visible (interactive canvas), 5 runs",
+    "idleHeap": "CDP Performance.getMetrics JSHeapUsedSize after cold load (renderer heap, not full OS RAM)",
+    "processMemory": "Chromium process-tree PSS (proportional unique physical memory) and summed RSS at idle; PSS is the RAM budget number",
+    "interaction": "tray block click -> block committed to DOM (MutationObserver + next task), median of 5",
+    "palette": "Ctrl+K -> palette panel committed to DOM (MutationObserver + next task), median of 3",
+    "run": "click top-bar Run -> output/error panel visible, median of 3",
+    "bundle": "main JS/CSS entry from dist/index.html"
+  },
+  "coldStartMs": {
+    "samples": [
+      499,
+      136,
+      133,
+      112,
+      131
+    ],
+    "median": 133,
+    "max": 499,
+    "budget": 1500
+  },
+  "idleHeapMb": 10.8,
+  "idleHeapBudgetMb": 250,
+  "loadedHeapMb": 12.5,
+  "idleChromiumTreePssMb": 228.1,
+  "idleChromiumTreeRssSummedMb": 478.6,
+  "dom": {
+    "nodes": 553,
+    "documents": 22,
+    "jsEventListeners": 850
+  },
+  "interactionMs": {
+    "samples": [
+      8.199999988079071,
+      3.100000023841858,
+      9.099999994039536,
+      3.2999999821186066,
+      5.399999976158142
+    ],
+    "median": 5.399999976158142,
+    "budget": 50
+  },
+  "paletteMs": {
+    "samples": [
+      9.599999994039536,
+      3.4000000059604645,
+      3.5999999940395355
+    ],
+    "median": 3.5999999940395355,
+    "budget": 50
+  },
+  "runToOutputMs": {
+    "samples": [
+      85,
+      326,
+      340
+    ],
+    "median": 326,
+    "budget": 900
+  },
+  "bundle": {
+    "mainJsRawBytes": 305136,
+    "mainJsGzipBytes": 88325,
+    "mainCssRawBytes": 49632,
+    "mainCssGzipBytes": 17249,
+    "jsChunks": 22
+  }
+}

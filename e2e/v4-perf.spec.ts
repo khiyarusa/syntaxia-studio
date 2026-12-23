@@ -36,11 +36,15 @@ async function heapMb(page: import('@playwright/test').Page): Promise<number> {
 test.describe('Stage 47 performance budgets', () => {
   test('meets cold-start, heap, canvas and playground budgets', async ({ page }) => {
     await page.goto('/');
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+    });
     await page.waitForTimeout(300);
     const started = Date.now();
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+      page.getByRole('heading', { level: 1, name: 'Make your own language.' }),
     ).toBeVisible();
     const coldMs = Date.now() - started;
     expect(coldMs).toBeLessThanOrEqual(budgets.coldStartMs);
@@ -55,6 +59,7 @@ test.describe('Stage 47 performance budgets', () => {
       localStorage.setItem('syntaxia.studio.v1.project', JSON.stringify(saved));
     }, project);
     await page.reload();
+    await page.getByRole('heading', { level: 1, name: /Make your own programming language/i }).waitFor();
     const renderStart = Date.now();
     await page.getByRole('button', { name: /Continue my language/i }).click();
     await page.locator('.block-card').first().waitFor();
@@ -86,6 +91,7 @@ test.describe('Stage 47 performance budgets', () => {
       localStorage.setItem('syntaxia.studio.v1.project', JSON.stringify(saved));
     }, smallProject);
     await page.reload();
+    await page.getByRole('heading', { level: 1, name: /Make your own programming language/i }).waitFor();
     await page.getByRole('button', { name: /Continue my language/i }).click();
     await page.locator('#try-it').scrollIntoViewIfNeeded();
     const runStart = Date.now();

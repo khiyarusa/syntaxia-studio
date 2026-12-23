@@ -55,6 +55,7 @@ async function openMore(page: Page) {
 
 async function openCreate(page: Page) {
   const make = page.getByRole('button', { name: /Make a new language|ساختن زبان تازه/i });
+  await make.first().waitFor({ state: 'visible', timeout: 20000 });
   if ((await make.count()) > 0) await make.click();
 }
 
@@ -81,7 +82,9 @@ async function showMoreSettings(dialog: ReturnType<Page['getByRole']>) {
 
 async function continueSaved(page: Page) {
   const cont = page.getByRole('button', { name: /Continue my language|ادامهٔ زبان من/i });
-  if ((await cont.count()) > 0 && (await cont.isEnabled())) await cont.click();
+  await cont.waitFor({ state: 'visible', timeout: 20000 });
+  await expect(cont).toBeEnabled({ timeout: 15000 });
+  await cont.click();
 }
 
 test.describe('Stage 00 foundation — browser preview', () => {
@@ -1265,62 +1268,45 @@ test.describe('Stage 15 performance budgets', () => {
 
 
 test.describe('Stage 21 & 31 beginner home, plain labels and progressive disclosure', () => {
-  test('quiet three-choice home, beginner editor, More options and remembered advanced tools (EN)', async ({
-    page,
-  }) => {
+  test('quiet three-choice v5 home, guided skip and Advanced vault (EN)', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => {
-      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
     });
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+      page.getByRole('heading', { level: 1, name: 'Make your own language.' }),
     ).toBeVisible();
-    await expect(page.locator('.home-choice')).toHaveCount(3);
+    await expect(page.locator('.v5-home-card')).toHaveCount(3);
     await expect(page.getByRole('button', { name: /Make a new language/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Continue my language/i })).toBeDisabled();
-    await expect(page.getByRole('button', { name: /See examples/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Start from an example/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Open my project/i })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
     await expectNoAxeViolations(page);
 
-    await startTemplate(page, 'Salam');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'About your language' }),
-    ).toBeVisible();
-    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
-    await expect(page.getByRole('heading', { name: 'Shape your language' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Check your code' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Try it' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Extra tools' })).toHaveCount(0);
+    await page.locator('.v5-home-card').first().click();
+    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Skip guide' }).click();
+    await expect(page.locator('.v5-studio')).toBeVisible();
+    await expect(page.locator('.v5-tray-block')).toHaveCount(7);
     await expect(page.getByText(/Typing strictness/i)).toHaveCount(0);
     await expect(page.getByText(/Custom types/i)).toHaveCount(0);
     await expect(page.getByText(/For experts:/i)).toHaveCount(0);
-    await expect(page.locator('.keyword-role__id')).toHaveCount(0);
-    await expect(page.locator('.palette-sidebar')).toHaveCount(0);
-    await expect(page.getByText('What to do next')).toBeVisible();
-    await expect(page.getByLabel(/Variable — English word/i)).toHaveAttribute(
-      'title',
-      /named box that remembers/i,
-    );
-    await expect(page.locator('.playground-empty-state')).toBeVisible();
-    await page.locator('.playground-empty-state').getByRole('button', { name: /Put a sample program/i }).click();
-    await page.getByRole('button', { name: /Run program/ }).click();
-    await expect(page.getByLabel('Program output')).toContainText('Hello, world!');
+    await expect(page.locator('.v5-sentence')).toContainText('Hello!');
+    await page.getByRole('button', { name: 'Say something' }).click();
+    await expect(page.locator('.v5-block')).toHaveCount(2);
+    await page.getByRole('button', { name: '▶ Run' }).click();
+    await expect(page.getByLabel('Output')).toContainText('Hello!');
     await expectNoAxeViolations(page);
 
-    // More options reveals advanced tools in two clicks and remembers it.
-    await page.getByRole('button', { name: /More options/i }).click();
-    await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
-    await page.getByRole('checkbox', { name: /Show advanced tools/i }).check();
-    await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
-    await expect(page.getByText(/For experts: the language file/i)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+    const advanced = page.getByRole('dialog', { name: 'Advanced' });
+    await expect(advanced).toBeVisible();
+    await expect(advanced.locator('[data-v5-feature]')).toHaveCount(25);
+    await advanced.getByRole('button', { name: /Language options/i }).click();
     await expect(page.getByText(/Typing strictness/i)).toBeVisible();
-    await page.reload();
-    await continueSaved(page);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'About your language' }),
-    ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Extra tools' })).toBeVisible();
+    await expect(page.getByText(/For experts:/i)).toHaveCount(0);
     await expectNoAxeViolations(page);
   });
 
@@ -1336,38 +1322,33 @@ test.describe('Stage 21 & 31 beginner home, plain labels and progressive disclos
     await expectNoAxeViolations(page);
   });
 
-  test('Persian home, RTL, guided labels and plain beginner editor', async ({ page }) => {
+  test('Persian v5 home, RTL, guided labels and calm studio', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => {
-      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
       window.localStorage.setItem('syntaxia.studio.lang', 'fa');
     });
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'زبان برنامه‌نویسی خودت را بساز' }),
+      page.getByRole('heading', { level: 1, name: 'زبان خودت را بساز.' }),
     ).toBeVisible();
-    await expect(page.locator('.home-choice')).toHaveCount(3);
+    await expect(page.locator('.v5-home-card')).toHaveCount(3);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(1);
     await expectNoAxeViolations(page);
 
-    await page.getByRole('button', { name: /ساختن زبان تازه/ }).click();
-    await page.getByRole('button', { name: /با هم بسازیم/ }).click();
-    const wizard = page.locator('.guided-wizard');
-    await expect(wizard.getByText('گام ۱ از ۵')).toBeVisible();
-    await wizard.getByRole('button', { name: 'بستن' }).click();
-    await page.locator('.template-card').filter({ hasText: 'Salam' }).first().click();
-    await page.getByRole('button', { name: 'شروع با Salam' }).click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'دربارهٔ زبان تو' }),
-    ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'به زبانت شکل بده' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'کدت را بررسی کن' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'امتحانش کن' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'ابزارهای اضافه' })).toHaveCount(0);
+    await page.locator('.v5-home-card').first().click();
+    await expect(page.locator('.v5-guided')).toBeVisible();
+    await expect(page.getByText('قدم ۱ از ۵')).toBeVisible();
+    await page.getByRole('button', { name: 'بستن پنل' }).click();
+    await expect(page.getByText('زبان جدید بساز')).toBeVisible();
+    await page.locator('.v5-home-card').first().click();
+    await page.getByRole('button', { name: 'رد کردن راهنما' }).click();
+    await expect(page.locator('.v5-studio')).toBeVisible();
+    await expect(page.locator('.v5-tray-block')).toHaveCount(7);
     const overflow2 = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -1662,7 +1643,7 @@ test.describe('Stage 25 visual polish & design system', () => {
     const dialog = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Version', { exact: true })).toBeVisible();
-    await expect(dialog.getByText('4.0.0', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('5.0.0', { exact: true })).toBeVisible();
     await expect(dialog.getByText('100% offline', { exact: true })).toBeVisible();
     await expect(dialog.getByText('English + فارسی', { exact: true })).toBeVisible();
     await expect(dialog.getByText(/Nothing is uploaded/i)).toBeVisible();
@@ -1948,6 +1929,7 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
 
     // Keyboard: first Tab after a fresh load reaches the skip link with a visible focus ring.
     await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: /Make your own programming language/i })).toBeVisible();
     await page.keyboard.press('Tab');
     const activeClass = await page.evaluate(() => document.activeElement?.className ?? '');
     expect(activeClass).toContain('skip-link');
@@ -2058,48 +2040,39 @@ test.describe('Stage 28 accessibility & Persian/English i18n deep', () => {
 });
 
 test.describe('Stage 29 & 33 final QA — beginner home and timed flow', () => {
-  test('fresh install: quiet home, template Try it and timed template-to-running flow', async ({
-    page,
-  }) => {
+  test('fresh install: quiet v5 home and one-click example-to-running flow', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => {
       window.localStorage.clear();
-      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
     });
     await page.reload();
     await expect(
-      page.getByRole('heading', { level: 1, name: /Make your own programming language/i }),
+      page.getByRole('heading', { level: 1, name: 'Make your own language.' }),
     ).toBeVisible();
-    await expect(page.locator('.home-choice')).toHaveCount(3);
+    await expect(page.locator('.v5-home-card')).toHaveCount(3);
     await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
     await expectNoAxeViolations(page);
 
     const started = Date.now();
-    await tryTemplate(page, 'Salam');
-    await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'About your language' }),
-    ).toBeVisible();
-    await page.getByRole('button', { name: /Run program/ }).click();
-    await expect(page.getByLabel('Program output')).toContainText('Hello, world!');
+    await page.getByRole('button', { name: /Start from an example/i }).click();
+    await expect(page.locator('.v5-example-card')).toHaveCount(3);
+    await page.locator('.v5-example-card').first().click();
+    await expect(page.getByLabel('Output')).not.toBeEmpty();
     const templateToRunningMs = Date.now() - started;
     console.log(`Stage29 template-to-running: ${templateToRunningMs} ms`);
     expect(templateToRunningMs).toBeLessThan(10000);
     await expectNoAxeViolations(page);
+    await page.keyboard.press('Escape');
 
-    await openMore(page);
-    await page.getByRole('button', { name: 'About Syntaxia Studio' }).click();
+    await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Advanced' }).getByRole('button', { name: 'About' }).click();
     const about = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
     await expect(about.getByText('100% offline', { exact: true })).toBeVisible();
     await about.getByRole('button', { name: 'Done' }).click();
 
-    await expect(page.locator('.save-status')).toContainText(/Saved/);
     await page.reload();
-    await continueSaved(page);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'About your language' }),
-    ).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Welcome tour' })).toHaveCount(0);
-    await expectNoAxeViolations(page);
+    await page.getByRole('button', { name: /Open my project/i }).click();
+    await expect(page.locator('.v5-studio')).toBeVisible();
   });
 });
