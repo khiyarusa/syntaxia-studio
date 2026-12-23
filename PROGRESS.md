@@ -3338,3 +3338,8 @@ tag/release with the CI artifacts and notes.
 - Build: main JS 372.33 kB / 105.01 kB gzip (block canvas code grew main bundle;
   stage 47 budgets will account/tighten). Docs: `docs/block-studio.md`,
   README/FA, CHANGELOG.
+- **Stage 42 CI evidence:** fix commit `dc1e693` (block Copy button
+  disambiguated from share dialog Copy) pushed; GitHub Actions run
+  [`51316848683`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51316848683)
+  **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app
+  (Tauri 2)*.
