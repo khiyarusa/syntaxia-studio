@@ -3545,3 +3545,9 @@ tag/release with the CI artifacts and notes.
 - **Stage 48 CI evidence:** commit `12dec1f` pushed; run
   [`51340611689`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51340611689)
   **success** on Ubuntu and Windows.
+- **Stage 49 CI evidence:** release commit `207ac7a` (4.0.0 version bump,
+  notes, metrics + About e2e alignment) pushed; GitHub Actions run
+  [`51344679801`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51344679801)
+  **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app
+  (Tauri 2)*. Windows artifact contains 4.0.0 exe + NSIS installer + checksums
+  + manifest; public tag/release `v4.0.0` published unsigned with plain notes.
