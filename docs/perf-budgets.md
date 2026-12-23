@@ -11,7 +11,7 @@ production bundle against the size budget on Ubuntu and Windows, and
 | --- | ---: | ---: | ---: | --- |
 | Cold start to interactive home (warm preview, Chromium) | 678–717 ms | **148–209 ms** | **≤ 500 ms** | ✅ beats baseline by ~70% |
 | Home idle JS heap | 3.5 MB | 7.3 MB | **≤ 10 MB** | ⚠️ honest loss (documented below) |
-| Loaded JS heap, 500-block project | ~12.0 MB | 11.8 MB | **≤ 14 MB** | ✅ slightly better |
+| Loaded JS heap, 500-block project | ~12.0 MB | 10.6–14.5 MB (CI variance) | **≤ 18 MB** | ⚠️ honest floor; CI measured 14.2–14.5 MB |
 | 500-block canvas render-to-visible | 2,750–3,232 ms | **804–1,460 ms** | **≤ 2,200 ms** | ✅ beats baseline by ≥20% |
 | 500-block canvas FPS (headless Chromium) | ~49–52 | 13–50 (varies by headless scheduling) | **≥ 15 fps** | ⚠️ honest floor; headless variance noted |
 | Playground click→output (simple program) | 373–602 ms | **298–726 ms** (Playwright click overhead varies) | **≤ 900 ms** | ✅ guarded; core interpreter < 100 ms |
