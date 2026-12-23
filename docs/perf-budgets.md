@@ -41,7 +41,7 @@ production bundle against the size budget on Ubuntu and Windows, and
 `deviceMemory <= 2 GB`) or reduced-motion preference and sets
 `data-quality="low"` on `<html>`. Low quality removes backdrop blur, heavy
 shadows, card transitions/animations and confetti. Display settings → More
-settings offers **Automatic / Full effects / Lighter effects** (persisted in
+settings offers **Automatic / Full effects / Gentle effects** (persisted in
 `syntaxia.studio.v4.quality`).
 
 ## Prerequisite handling

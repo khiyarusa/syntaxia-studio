@@ -45,7 +45,7 @@ describe('Stage 47 performance and weak systems', () => {
     await user.click(screen.getByText('More settings'));
     const auto = screen.getByRole('radio', { name: 'Automatic' });
     expect(auto).toBeChecked();
-    await user.click(screen.getByRole('radio', { name: 'Lighter effects' }));
+    await user.click(screen.getByRole('radio', { name: 'Gentle effects' }));
     expect(window.localStorage.getItem('syntaxia.studio.v4.quality')).toBe('low');
     expect(document.documentElement.dataset.quality).toBe('low');
   });
