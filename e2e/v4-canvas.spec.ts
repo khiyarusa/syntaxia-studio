@@ -121,7 +121,7 @@ test.describe('Stage 42 block canvas mega', () => {
     await page.getByLabel('Find in blocks').fill('Hello');
     await expect(page.getByText('1 of 1')).toBeVisible();
     await page.locator('.block-card input[type="checkbox"]').first().check();
-    await page.getByRole('button', { name: 'Copy', exact: true }).click();
+    await page.getByRole('button', { name: 'Copy blocks', exact: true }).click();
     await page.getByRole('button', { name: 'Paste', exact: true }).click();
     await expect(page.locator('.block-card')).toHaveCount(3);
 

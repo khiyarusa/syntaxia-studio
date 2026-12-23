@@ -88,7 +88,7 @@ describe('Stage 42 block canvas mega UI', () => {
     window.localStorage.clear();
     render(<Harness initial={[{ id: 'p-1', kind: 'print', value: '"Hello"' }]} />);
     fireEvent.click(screen.getByRole('checkbox'));
-    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    await user.click(screen.getByRole('button', { name: 'Copy blocks' }));
     await user.click(screen.getByRole('button', { name: 'Paste' }));
     expect(document.querySelectorAll('.block-card[data-block-id]')).toHaveLength(2);
     expect(screen.getByText(/Pasted 1 block/)).toBeInTheDocument();
