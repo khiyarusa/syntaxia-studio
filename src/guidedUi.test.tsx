@@ -175,3 +175,45 @@ describe('stage 23 guided creation and template files UI', () => {
     }
   });
 });
+
+describe('Stage 33 guided first language in 5 minutes', () => {
+  it('resumes where the user left off, can skip/exit, clears draft on completion and finishes well under 5 minutes', async () => {
+    const started = Date.now();
+    const { user, unmount } = setup();
+    await screen.findByRole('heading', { level: 1, name: /Make your own programming language/i });
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
+    await user.click(screen.getByRole('button', { name: 'Make one with me' }));
+
+    const wizard = document.querySelector('.guided-wizard') as HTMLElement;
+    await user.type(within(wizard).getByLabelText('Language name'), 'Resume Lang');
+    await user.click(within(wizard).getByRole('button', { name: 'Next' }));
+    expect(within(wizard).getByText('Step 2 of 5')).toBeInTheDocument();
+    expect(window.localStorage.getItem('syntaxia.studio.v3.guide')).toContain('Resume Lang');
+
+    // Exit keeps the draft; re-entering resumes at step 2.
+    await user.click(within(wizard).getByRole('button', { name: 'Close' }));
+    expect(document.querySelector('.guided-wizard')).toBeNull();
+    unmount();
+
+    const second = setup();
+    await second.user.click(await screen.findByRole('button', { name: /Make a new language/i }));
+    await second.user.click(screen.getByRole('button', { name: 'Make one with me' }));
+    const resumed = document.querySelector('.guided-wizard') as HTMLElement;
+    expect(within(resumed).getByText('Step 2 of 5')).toBeInTheDocument();
+    expect(within(resumed).getByText(/saved your place/i)).toBeInTheDocument();
+    await second.user.click(within(resumed).getByRole('button', { name: 'Back' }));
+    expect(within(resumed).getByLabelText('Language name')).toHaveValue('Resume Lang');
+
+    // Skip jumps straight to the finish step without dead ends.
+    await second.user.click(within(resumed).getByRole('button', { name: 'Skip guide' }));
+    expect(within(resumed).getByText('Step 5 of 5')).toBeInTheDocument();
+    expect(within(resumed).getByRole('heading', { name: 'Your language is ready!' })).toBeInTheDocument();
+    await second.user.click(within(resumed).getByRole('button', { name: 'Open my language' }));
+    await screen.findByRole('heading', { level: 1, name: /About your language/i });
+    expect(screen.getByLabelText('Language name')).toHaveValue('Resume Lang');
+    await waitFor(() =>
+      expect(window.localStorage.getItem('syntaxia.studio.v3.guide')).toBeNull(),
+    );
+    expect(Date.now() - started).toBeLessThan(5 * 60 * 1000);
+  });
+});

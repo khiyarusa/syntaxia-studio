@@ -9,6 +9,8 @@ import { cloneTemplate } from './templates';
 import { buildSampleSource } from './components/SamplePreview';
 
 export const GUIDED_BASE_IDS = ['calc', 'chatty', 'quest', 'parsi', 'kiddo'] as const;
+/** Beginner guide offers three clear starting styles; the rest stay in the template picker. */
+export const GUIDED_OFFERED_IDS = ['calc', 'chatty', 'kiddo'] as const;
 
 export interface GuidedWordChoices {
   print: string;

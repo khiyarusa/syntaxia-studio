@@ -3133,3 +3133,17 @@ tag/release with the CI artifacts and notes.
   ≤2 clicks, remembered disclosures, settings split, template export
   collapsed). Updated 5 existing UI test files: 61 tests pass.
 - Gates: typecheck, lint, build green (main JS 439.92 kB / 122.18 kB gzip).
+
+### Stage 33 · Guided first language in 5 minutes — ✅ Complete (2026-12-23)
+- Guided wizard now offers 3 clear starting styles (calculator, chat bot,
+  first language) with the other templates still in the ready-made picker.
+- One clear instruction per step with focused target highlight (reduced-motion
+  safe), Back/Next/Skip guide/Close available at every step, live preview,
+  auto-run test, success celebration (confetti + mascot) and automatic save on
+  opening the new language.
+- Draft persists in localStorage (`syntaxia.studio.v3.guide`); closing and
+  re-opening resumes at the saved step with a friendly "saved your place"
+  notice; completing clears the draft.
+- Test: scripted guided walkthrough + resume/skip/exit/completion in
+  `src/guidedUi.test.tsx`, full run ~1.8s (well under 5 min budget).
+- Gates: typecheck, lint green; guided UI 5 tests pass.

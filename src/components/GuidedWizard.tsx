@@ -6,7 +6,7 @@ import type {
   RunResult,
 } from '../bridge/types';
 import {
-  GUIDED_BASE_IDS,
+  GUIDED_OFFERED_IDS,
   buildGuidedLanguage,
   buildGuidedProject,
   findGuidedBase,
@@ -19,6 +19,53 @@ import { CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
 
 const STEP_COUNT = 5;
+export const GUIDE_DRAFT_KEY = 'syntaxia.studio.v3.guide';
+
+interface GuideDraft {
+  step: number;
+  name: string;
+  baseId: string;
+  words: GuidedWordChoices;
+}
+
+function readDraft(): GuideDraft | null {
+  try {
+    const raw = window.localStorage.getItem(GUIDE_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<GuideDraft>;
+    if (
+      typeof parsed.step !== 'number' ||
+      typeof parsed.name !== 'string' ||
+      typeof parsed.baseId !== 'string' ||
+      !parsed.words ||
+      typeof parsed.words.print !== 'string' ||
+      typeof parsed.words.if !== 'string' ||
+      typeof parsed.words.while !== 'string'
+    ) {
+      return null;
+    }
+    return {
+      step: Math.min(STEP_COUNT - 1, Math.max(0, Math.floor(parsed.step))),
+      name: parsed.name,
+      baseId: parsed.baseId,
+      words: {
+        print: parsed.words.print,
+        if: parsed.words.if,
+        while: parsed.words.while,
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft(): void {
+  try {
+    window.localStorage.removeItem(GUIDE_DRAFT_KEY);
+  } catch {
+    // Clearing optional resume state is best effort.
+  }
+}
 
 function initialWords(base: LanguageDefinition): GuidedWordChoices {
   const value = (role: 'print' | 'if' | 'while'): string =>
@@ -35,20 +82,31 @@ interface GuidedWizardProps {
 
 export function GuidedWizard({ templates, bridge, onCancel, onComplete }: GuidedWizardProps) {
   const { t, lang, formatNumber } = useI18n();
+  const [draft] = useState<GuideDraft | null>(() => readDraft());
   const offered = useMemo(
     () =>
-      GUIDED_BASE_IDS.map((id) => findGuidedBase(templates, id)).filter(
+      GUIDED_OFFERED_IDS.map((id) => findGuidedBase(templates, id)).filter(
         (item): item is LanguageDefinition => Boolean(item),
       ),
     [templates],
   );
-  const [baseId, setBaseId] = useState<string>(offered[0]?.id ?? 'calc');
+  const initialBaseId = offered.some((item) => item.id === draft?.baseId)
+    ? (draft?.baseId ?? offered[0]?.id ?? 'calc')
+    : (offered[0]?.id ?? 'calc');
+  const [baseId, setBaseId] = useState<string>(initialBaseId);
   const base = offered.find((item) => item.id === baseId) ?? offered[0];
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState('');
+  const [step, setStep] = useState(draft?.step ?? 0);
+  const [name, setName] = useState(draft?.name ?? '');
   const [words, setWords] = useState<GuidedWordChoices>(() =>
-    base ? initialWords(base) : { print: 'print', if: 'if', while: 'while' },
+    draft?.words ??
+    (base ? initialWords(base) : { print: 'print', if: 'if', while: 'while' }),
   );
+  const [showResumed, setShowResumed] = useState(
+    Boolean(draft && draft.step > 0),
+  );
+  const doneRef = useRef(false);
+  const prevBaseRef = useRef(baseId);
+  const stepBodyRef = useRef<HTMLDivElement | null>(null);
   const [running, setRunning] = useState(false);
   const [testResult, setTestResult] = useState<RunResult | null>(null);
   const [testError, setTestError] = useState(false);
@@ -56,10 +114,37 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
 
   useEffect(() => {
     if (!base) return;
+    if (prevBaseRef.current === baseId) {
+      prevBaseRef.current = 'initialized';
+      return;
+    }
+    prevBaseRef.current = baseId;
     setWords(initialWords(base));
     setTestResult(null);
     setTestError(false);
-  }, [base]);
+  }, [base, baseId]);
+
+  useEffect(() => {
+    if (doneRef.current) return;
+    try {
+      window.localStorage.setItem(
+        GUIDE_DRAFT_KEY,
+        JSON.stringify({ step, name, baseId, words }),
+      );
+    } catch {
+      // Resuming is optional when storage is unavailable.
+    }
+  }, [step, name, baseId, words]);
+
+  useEffect(() => {
+    const root = stepBodyRef.current;
+    if (!root) return;
+    const target =
+      root.querySelector<HTMLElement>(
+        'input, button[aria-pressed="true"], .guided-run-btn, .guided-done',
+      ) ?? root.querySelector<HTMLElement>('button, input');
+    target?.focus({ preventScroll: true });
+  }, [step]);
 
   const language = useMemo(
     () =>
@@ -126,9 +211,11 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
           <h2 id="guided-title">{t('guidedTitle')}</h2>
           <p className="guided-wizard__intro">{t('guidedIntro')}</p>
         </div>
-        <button type="button" className="btn btn-secondary btn-small" onClick={onCancel}>
-          {t('guidedClose')}
-        </button>
+        <div className="guided-wizard__exit">
+          <button type="button" className="btn btn-secondary btn-small" onClick={onCancel}>
+            {t('guidedClose')}
+          </button>
+        </div>
       </div>
 
       <div className="guided-wizard__dots" aria-hidden="true">
@@ -142,10 +229,23 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
         ))}
       </div>
 
+      {showResumed && (
+        <p className="guided-resumed" role="status">
+          {t('guidedResumed')}
+          <button
+            type="button"
+            className="btn btn-inline"
+            onClick={() => setShowResumed(false)}
+          >
+            {t('shareErrorDismiss')}
+          </button>
+        </p>
+      )}
+
       <div className="guided-wizard__body">
-        <div className="guided-wizard__main">
+        <div className="guided-wizard__main" ref={stepBodyRef}>
           {step === 0 && (
-            <div className="guided-step">
+            <div className="guided-step is-current">
               <h3>{t('guidedNameTitle')}</h3>
               <p className="field-hint">{t('guidedNameHint')}</p>
               <div className="field">
@@ -167,7 +267,7 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
           )}
 
           {step === 1 && (
-            <div className="guided-step">
+            <div className="guided-step is-current">
               <h3>{t('guidedPurposeTitle')}</h3>
               <p className="field-hint">{t('guidedPurposeHint')}</p>
               <div className="guided-purpose-grid" role="group" aria-label={t('guidedPurposeTitle')}>
@@ -194,7 +294,7 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
           )}
 
           {step === 2 && (
-            <div className="guided-step">
+            <div className="guided-step is-current">
               <h3>{t('guidedWordsTitle')}</h3>
               <p className="field-hint">{t('guidedWordsHint')}</p>
               <div className="guided-word-grid">
@@ -230,7 +330,7 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
           )}
 
           {step === 3 && (
-            <div className="guided-step">
+            <div className="guided-step is-current">
               <h3>{t('guidedTestTitle')}</h3>
               <p className="field-hint">{t('guidedTestHint')}</p>
               <pre className="docs-code" dir="ltr" tabIndex={0}>
@@ -239,7 +339,7 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
               <div className="docs-actions">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary guided-run-btn"
                   onClick={() => void runTest()}
                   disabled={running}
                 >
@@ -335,16 +435,34 @@ export function GuidedWizard({ templates, bridge, onCancel, onComplete }: Guided
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => setStep((current) => Math.max(0, current - 1))}
+            onClick={() => {
+              setShowResumed(false);
+              setStep((current) => Math.max(0, current - 1));
+            }}
           >
             {t('guidedBack')}
+          </button>
+        )}
+        {!isLast && (
+          <button
+            type="button"
+            className="btn btn-inline"
+            onClick={() => {
+              setShowResumed(false);
+              setStep(STEP_COUNT - 1);
+            }}
+          >
+            {t('guidedSkip')}
           </button>
         )}
         <button
           type="button"
           className="btn btn-primary btn-big"
           onClick={() => {
+            setShowResumed(false);
             if (isLast) {
+              doneRef.current = true;
+              clearDraft();
               onComplete(buildGuidedProject(base, { name, baseId, words }, lang));
             } else {
               setStep((current) => Math.min(STEP_COUNT - 1, current + 1));

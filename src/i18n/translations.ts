@@ -734,6 +734,8 @@ const en = {
   guidedIntro:
     'Answer a few easy questions. You can go back at any time and see your language update live.',
   guidedClose: 'Close',
+  guidedSkip: 'Skip guide',
+  guidedResumed: 'Welcome back! We saved your place. You can continue where you left off.',
   guidedStepOf: 'Step {current} of {total}',
   guidedBack: 'Back',
   guidedNext: 'Next',
@@ -1559,6 +1561,8 @@ export const fa: Record<MessageKey, string> = {
   guidedIntro:
     'به چند سؤال ساده جواب بده. هر وقت خواستی برگرد؛ زبانت زنده به‌روز می‌شود.',
   guidedClose: 'بستن',
+  guidedSkip: 'رد کردن راهنما',
+  guidedResumed: 'خوش برگشتی! جایت ذخیره شده بود. از همان‌جا ادامه بده.',
   guidedStepOf: 'گام {current} از {total}',
   guidedBack: 'قبلی',
   guidedNext: 'بعدی',
