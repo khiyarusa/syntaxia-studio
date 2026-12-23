@@ -72,7 +72,7 @@ for (const locale of LANGS) {
         await shot('canvas', page.locator('.block-studio'));
 
         await page.locator('#try-it').scrollIntoViewIfNeeded();
-        await shot('playground', page.locator('#try-it'));
+        await shot('playground');
 
         await page.getByRole('button', { name: locale.settings }).click();
         const dialog = page.getByRole('dialog');
