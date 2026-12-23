@@ -411,6 +411,7 @@ export interface TraceStep {
   column: number;
   variables: Record<string, string>;
   outputCount: number;
+  callStack: string[];
 }
 
 export interface RunResult {

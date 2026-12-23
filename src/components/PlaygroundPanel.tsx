@@ -24,6 +24,23 @@ interface PlaygroundPanelProps {
 type PermissionKey = keyof RunPermissions;
 
 const PERMISSION_KEYS: PermissionKey[] = ['fileRead', 'fileWrite', 'network'];
+const LIVE_RUN_KEY = 'syntaxia.studio.v4.liveRun';
+
+function readLiveRun(): boolean {
+  try {
+    return window.localStorage.getItem(LIVE_RUN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveLiveRun(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(LIVE_RUN_KEY, String(enabled));
+  } catch {
+    // The live switch still applies for this session.
+  }
+}
 
 function isPermissionKey(value: string | undefined): value is PermissionKey {
   return value !== undefined && (PERMISSION_KEYS as string[]).includes(value);
@@ -60,6 +77,10 @@ export function PlaygroundPanel({
   const [pendingPermission, setPendingPermission] = useState<PermissionKey | null>(null);
   const [typeResult, setTypeResult] = useState<TypeCheckResult | null>(null);
   const [typeChecking, setTypeChecking] = useState(false);
+  const [liveRun, setLiveRun] = useState<boolean>(() => readLiveRun());
+  const [breakpoints, setBreakpoints] = useState<Set<number>>(new Set());
+  const [watchQuery, setWatchQuery] = useState('');
+  const lastLiveRef = useRef('');
   const requestRef = useRef(0);
   const typeRequestRef = useRef(0);
 
@@ -114,7 +135,8 @@ export function PlaygroundPanel({
         });
         if (id !== requestRef.current) return;
         setResult(next);
-        setStepIndex(Math.max(0, next.steps.length - 1));
+        const firstBreak = next.steps.findIndex((step) => breakpoints.has(step.line));
+        setStepIndex(firstBreak >= 0 ? firstBreak : Math.max(0, next.steps.length - 1));
         const permission = next.diagnostics.find(
           (diagnostic) => diagnostic.code === 'E6010' && diagnostic.permission,
         )?.permission;
@@ -143,7 +165,7 @@ export function PlaygroundPanel({
         if (id === requestRef.current) setRunning(false);
       }
     },
-    [bridge, language, source],
+    [bridge, language, source, breakpoints],
   );
 
   const handleRun = useCallback(() => {
@@ -163,6 +185,21 @@ export function PlaygroundPanel({
       if (checked?.ok) void execute({});
     })();
   }, [bridge, language, source, running, execute]);
+
+  useEffect(() => {
+    saveLiveRun(liveRun);
+    if (!liveRun) {
+      lastLiveRef.current = '';
+      return;
+    }
+    const liveKey = `${language.id}:${language.irVersion}:${language.keywordLanguage}:${source}`;
+    if (!source.trim() || lastLiveRef.current === liveKey) return;
+    const timer = window.setTimeout(() => {
+      lastLiveRef.current = liveKey;
+      handleRun();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [liveRun, source, language, handleRun]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -203,7 +240,20 @@ export function PlaygroundPanel({
       : result.output
     : [];
   const variables = activeStep ? activeStep.variables : result?.variables ?? {};
-  const variableEntries = Object.entries(variables);
+  const previousVariables =
+    totalSteps > 0 && safeIndex > 0
+      ? steps[safeIndex - 1]?.variables ?? {}
+      : null;
+  const watchNeedle = watchQuery.trim().toLowerCase();
+  const variableEntries = Object.entries(variables).filter(
+    ([name]) => !watchNeedle || name.toLowerCase().includes(watchNeedle),
+  );
+  const activeCallStack = activeStep?.callStack ?? [];
+  const sourceLines = source
+    .split('\n')
+    .map((text, index) => ({ line: index + 1, text: text.replace(/\r$/, '') }))
+    .filter((item) => item.text.trim().length > 0)
+    .slice(0, 40);
   const hasResult = result !== null;
   const typeCheckBox =
     language.typing === 'dynamic' ? (
@@ -274,6 +324,55 @@ export function PlaygroundPanel({
           <span aria-hidden="true">▶</span>
           {running ? t('running') : t('runButton')}
         </button>
+      </div>
+
+      <div className="playground-debug-bar">
+        <label className="switch-row playground-live-toggle" htmlFor="playground-live-run">
+          <span className="switch">
+            <input
+              id="playground-live-run"
+              type="checkbox"
+              checked={liveRun}
+              onChange={(event) => setLiveRun(event.target.checked)}
+            />
+            <span className="switch__track" aria-hidden="true">
+              <span className="switch__thumb" />
+            </span>
+          </span>
+          <span className="switch-row__text">
+            <span className="switch-row__label">{t('playgroundLiveLabel')}</span>
+            <span className="field-hint">{t('playgroundLiveHint')}</span>
+          </span>
+        </label>
+        {sourceLines.length > 0 && (
+          <div className="debug-breakpoints" role="group" aria-label={t('debugBreakpointsLabel')}>
+            <span className="field-label">{t('debugBreakpointsLabel')}</span>
+            <div className="debug-breakpoint-list">
+              {sourceLines.map((item) => {
+                const active = breakpoints.has(item.line);
+                return (
+                  <button
+                    type="button"
+                    key={item.line}
+                    className={`debug-breakpoint-chip ${active ? 'is-active' : ''}`}
+                    aria-pressed={active}
+                    aria-label={t('debugBreakpointLine', { line: formatNumber(item.line) })}
+                    onClick={() =>
+                      setBreakpoints((current) => {
+                        const next = new Set(current);
+                        if (next.has(item.line)) next.delete(item.line);
+                        else next.add(item.line);
+                        return next;
+                      })
+                    }
+                  >
+                    {formatNumber(item.line)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {!source.trim() ? (
@@ -370,22 +469,51 @@ export function PlaygroundPanel({
 
             <div className="playground-section">
               <h3>{t('variablesTitle')}</h3>
+              <div className="field debug-watch-field">
+                <label htmlFor="playground-watch">{t('debugWatchLabel')}</label>
+                <input
+                  id="playground-watch"
+                  type="search"
+                  className="text-input text-input--search"
+                  value={watchQuery}
+                  onChange={(event) => setWatchQuery(event.target.value)}
+                  placeholder={t('debugWatchPlaceholder')}
+                  autoComplete="off"
+                  dir="auto"
+                />
+              </div>
               {variableEntries.length === 0 ? (
                 <p className="playground-empty playground-empty--small">
                   {t('variablesEmpty')}
                 </p>
               ) : (
                 <dl className="variables-grid" tabIndex={0} aria-label={t('variablesTitle')}>
-                  {variableEntries.map(([name, value]) => (
-                    <div className="variable-row" key={name}>
-                      <dt>
-                        <code>{name}</code>
-                      </dt>
-                      <dd>
-                        <code dir="auto">{value}</code>
-                      </dd>
-                    </div>
-                  ))}
+                  {variableEntries.map(([name, value]) => {
+                    const changed =
+                      previousVariables !== null &&
+                      previousVariables[name] !== undefined &&
+                      previousVariables[name] !== value;
+                    return (
+                      <div
+                        className={`variable-row ${changed ? 'is-changed' : ''}`}
+                        key={name}
+                      >
+                        <dt>
+                          <code>{name}</code>
+                        </dt>
+                        <dd>
+                          <code dir="auto">{value}</code>
+                          {changed && (
+                            <span className="variable-changed-tag">
+                              {t('debugValueChanged', {
+                                before: previousVariables?.[name] ?? '',
+                              })}
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  })}
                 </dl>
               )}
             </div>
@@ -408,6 +536,13 @@ export function PlaygroundPanel({
                   line: formatNumber(activeStep.line),
                   column: formatNumber(activeStep.column),
                 })}
+              </p>
+              <p className="debug-call-stack" role="status">
+                {activeCallStack.length === 0
+                  ? t('debugAtTop')
+                  : t('debugCallStack', {
+                      chain: [...activeCallStack].reverse().join(' ← '),
+                    })}
               </p>
               <div className="trace-controls">
                 <button
@@ -441,6 +576,43 @@ export function PlaygroundPanel({
                   disabled={safeIndex >= totalSteps - 1}
                 >
                   {t('stepNext')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => {
+                    const currentDepth = activeCallStack.length;
+                    let next = safeIndex + 1;
+                    while (
+                      next < totalSteps &&
+                      (steps[next]?.callStack?.length ?? 0) > currentDepth
+                    ) {
+                      next += 1;
+                    }
+                    setStepIndex(Math.min(totalSteps - 1, next));
+                  }}
+                  disabled={safeIndex >= totalSteps - 1}
+                >
+                  {t('debugStepOver')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => {
+                    const currentDepth = activeCallStack.length;
+                    let next = safeIndex + 1;
+                    while (
+                      next < totalSteps &&
+                      (steps[next]?.callStack?.length ?? 0) >= currentDepth &&
+                      currentDepth > 0
+                    ) {
+                      next += 1;
+                    }
+                    setStepIndex(Math.min(totalSteps - 1, next));
+                  }}
+                  disabled={safeIndex >= totalSteps - 1}
+                >
+                  {t('debugStepOut')}
                 </button>
                 <button
                   type="button"

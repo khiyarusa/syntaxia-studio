@@ -39,6 +39,8 @@ pub struct TraceStep {
     pub variables: BTreeMap<String, String>,
     #[serde(rename = "outputCount")]
     pub output_count: usize,
+    #[serde(default, rename = "callStack")]
+    pub call_stack: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -116,6 +118,7 @@ pub fn run_program_with_host(
         current_line: 1,
         current_column: 1,
         call_depth: 0,
+        call_stack: Vec::new(),
     };
     let outcome = interpreter.execute_block(&parsed.program.statements);
     let variables = interpreter.snapshot_variables();
@@ -684,6 +687,7 @@ struct Interpreter<'a> {
     current_line: usize,
     current_column: usize,
     call_depth: usize,
+    call_stack: Vec<String>,
 }
 
 impl<'a> Interpreter<'a> {
@@ -797,6 +801,7 @@ impl<'a> Interpreter<'a> {
             column,
             variables: self.snapshot_variables(),
             output_count: self.output.len(),
+            call_stack: self.call_stack.clone(),
         });
         Ok(())
     }
@@ -1415,17 +1420,20 @@ impl<'a> Interpreter<'a> {
                 let saved_line = self.current_line;
                 let saved_column = self.current_column;
                 self.call_depth += 1;
+                self.call_stack.push(name.to_string());
                 self.scopes.push(HashMap::new());
                 for (param, arg) in function.params.iter().zip(args) {
                     self.define(param.clone(), arg);
                 }
                 if let Err(error) = self.record_step("call", saved_line, saved_column) {
                     self.scopes.pop();
+                    self.call_stack.pop();
                     self.call_depth = self.call_depth.saturating_sub(1);
                     return Err(error);
                 }
                 let outcome = self.execute_block(&function.body);
                 self.scopes.pop();
+                self.call_stack.pop();
                 self.call_depth = self.call_depth.saturating_sub(1);
                 self.current_line = saved_line;
                 self.current_column = saved_column;

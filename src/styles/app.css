@@ -7119,3 +7119,74 @@ body.embed-page {
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+
+/* ---------- Stage 44: live playground & human debugger ---------- */
+
+.playground-debug-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-1);
+  border-radius: var(--radius-block);
+  background: var(--color-tint);
+}
+
+.playground-live-toggle {
+  margin: 0;
+}
+
+.debug-breakpoints {
+  display: grid;
+  gap: var(--space-half);
+}
+
+.debug-breakpoint-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half);
+}
+
+.debug-breakpoint-chip {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  padding: var(--space-half) var(--space-1);
+}
+
+.debug-breakpoint-chip.is-active {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.debug-watch-field {
+  display: grid;
+  gap: var(--space-half);
+}
+
+.variable-row.is-changed {
+  background: var(--color-tint);
+  border-radius: var(--radius-button);
+  padding: var(--space-half) var(--space-1);
+}
+
+.variable-changed-tag {
+  margin-inline-start: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.debug-call-stack {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

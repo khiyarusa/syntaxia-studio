@@ -439,6 +439,7 @@ class Interpreter {
   private currentLine = 1;
   private currentColumn = 1;
   private callDepth = 0;
+  private callStack: string[] = [];
 
   constructor(language: LanguageDefinition, options: RunOptions) {
     this.language = language;
@@ -543,6 +544,7 @@ class Interpreter {
       column,
       variables: this.snapshotVariables(),
       outputCount: this.output.length,
+      callStack: [...this.callStack],
     });
   }
 
@@ -1076,12 +1078,14 @@ class Interpreter {
     const savedLine = this.currentLine;
     const savedColumn = this.currentColumn;
     this.callDepth += 1;
+    this.callStack.push(name);
     this.scopes.push(new Map());
     fn.params.forEach((param, index) => this.define(param, args[index] as Value));
     try {
       this.recordStep('call', savedLine, savedColumn);
     } catch (error) {
       this.scopes.pop();
+      this.callStack.pop();
       this.callDepth -= 1;
       throw error;
     }
@@ -1090,12 +1094,14 @@ class Interpreter {
       flow = this.executeBlock(fn.body);
     } catch (error) {
       this.scopes.pop();
+      this.callStack.pop();
       this.callDepth -= 1;
       this.currentLine = savedLine;
       this.currentColumn = savedColumn;
       throw error;
     }
     this.scopes.pop();
+    this.callStack.pop();
     this.callDepth -= 1;
     this.currentLine = savedLine;
     this.currentColumn = savedColumn;

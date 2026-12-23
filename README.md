@@ -22,6 +22,9 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
   English/Persian words, hex/binary/underscore numbers, single quotes, right
   grouping) in an advanced panel, automatic IR v2 migration for v3 projects
   with a plain-language summary.
+- **Live playground & debugger (stage 44):** “Run as I type” debounced runs,
+  pause at lines, Step over/out, changed-value watch highlights and a plain
+  “where you are” call stack.
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and

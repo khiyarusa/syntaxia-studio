@@ -34,3 +34,27 @@ Tree-walking interpreter for instant playground runs, step debugger, variable in
 - Automated tests plus a recorded manual walkthrough on Windows 10 and 11.
 - Screenshots of key screens in English and Persian attached to PROGRESS.md.
 - Benchmark numbers where performance is claimed; no unverified claims.
+
+## v4 Stage 44 — Live playground & human debugger
+
+- **Live run:** “Run as I type” switch (remembered in
+  `syntaxia.studio.v4.liveRun`) debounces 600 ms after typing or block/drag
+  changes and runs the program automatically; the same type-gate, output and
+  friendly error cards apply. The Run button remains the beginner default.
+- **Breakpoints & stepping:** toggle pause chips per source line before running;
+  Run stops at the first matching trace step (variables/output show the state
+  at that moment). Trace controls add **Step over** (skips deeper calls) and
+  **Step out** (returns to the caller depth) alongside Previous/Next/Latest and
+  the time-travel slider.
+- **Variable watch:** filter box narrows the plain-name value list; values that
+  differ from the previous step highlight and show their previous value
+  (“was 1”).
+- **Plain call stack:** both interpreters now record `callStack` function names
+  per trace step (Rust and TypeScript mirrors); the UI explains it in plain
+  words (“Inside add ← outer”, or “At the top of your program”) instead of raw
+  stack traces. Rust/TS interpreter fixtures and step trace tests stay green.
+- **Human errors:** catalog coverage test asserts every documented error code
+  has non-empty EN/FA title, cause, fix and five-year-old explanation; errors
+  still map to exact line/column with Show me where and Fix it for me.
+- **Latency:** debounce and trace replay are bounded by the 5,000-step guard and
+  the browser interpreter median stays under the 100 ms budget.

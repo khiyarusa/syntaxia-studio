@@ -5,6 +5,10 @@
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
   inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
   orphan `FirstRunWizard.tsx`, dependency audit 0 vulnerabilities.
+- **Stage 44 live playground & debugger:** run-as-you-type debounced live
+  mode, per-line breakpoints that pause the trace, Step over/out controls,
+  watch filter with changed-value highlights, and plain-language call stacks
+  recorded by both Rust and TS interpreters.
 - **Stage 43 language depth:** IR grammar options (comment marks, mixed
   EN/FA keywords, hex/binary/underscore literals, single quotes, right
   associativity) in both Rust and TS engines, Extra syntax choices panel,

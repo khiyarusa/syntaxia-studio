@@ -3367,3 +3367,28 @@ tag/release with the CI artifacts and notes.
   `cargo test -p syntaxia-ir -p syntaxia-compiler` green; targeted Vitest 90/90
   + new `v4LanguageDepth.test.ts` 6/6.
 - Docs: `docs/04-grammar-and-parser.md` v4 section, README/FA, CHANGELOG.
+
+---
+
+## v4 Stage 44 · Playground & human debugger — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Live playground:** debounced (600 ms) run-as-you-type switch persisted in
+  `syntaxia.studio.v4.liveRun`; runs through the same type gate, output console
+  and friendly error cards.
+- **Step debugger:** per-line breakpoint chips pause execution at the first
+  matching trace step; Step over / Step out controls alongside Previous / Next
+  / Latest and time-travel slider. Variables show plain names, changed values
+  are highlighted with their previous value, and a watch filter narrows them.
+- **Plain call stack:** `callStack` recorded on every trace step in both TS and
+  Rust interpreters (`TraceStep.callStack`); UI renders “Inside add ← outer”
+  or “At the top of your program”.
+- **Error catalog coverage:** `v4Debugger.test.tsx` asserts every documented
+  error code has non-empty EN/FA title, why, fix and five-year-old text;
+  existing catalog/parser/type coverage tests stay green.
+- Local: `npm run typecheck`, lint, token lint clean; `v4Debugger.test.tsx`
+  4/4, `interpreter.test.ts` 52/52, `errorsUi.test.tsx` 6/6,
+  `i18n`/`plainLanguage` 10/10; Rust `cargo test -p syntaxia-interpreter`
+  green (callStack serialization unaffected).
+- Docs: `docs/06-interpreter-playground.md` v4 section, README/FA, CHANGELOG.
