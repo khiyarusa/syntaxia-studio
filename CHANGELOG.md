@@ -5,6 +5,11 @@
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
   inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
   orphan `FirstRunWizard.tsx`, dependency audit 0 vulnerabilities.
+- **Stage 48 bug sweep & usability:** scripted EN/FA beginner scenarios for
+  launch, first language, error, export and share with screenshots;
+  adversarial tests for huge projects, rapid undo/redo, corrupt recovery,
+  interrupted exports, offline gallery, RTL mixing, long Persian identifiers and
+  emoji keywords; scenario report `docs/83-v4-scenario-report.md`.
 - **Stage 47 performance & size:** CI-enforced v4 budgets (`docs/perf-budgets.md`,
   `scripts/check_v4_perf.mjs`, `e2e/v4-perf.spec.ts`), lazy-loaded grammar
   panels, adaptive quality auto/low with persisted manual override, and plain

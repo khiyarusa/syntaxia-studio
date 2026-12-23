@@ -3471,3 +3471,25 @@ tag/release with the CI artifacts and notes.
   progress bars for window engine, saved work and optional build tools — no
   terminal. Local tests `v4Perf.test.tsx` 4/4, `e2e/v4-perf.spec.ts` 1/1.
 - Docs: `docs/perf-budgets.md`, README/FA, CHANGELOG.
+
+---
+
+## v4 Stage 48 · Bug sweep & beginner usability — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- Scripted fa+en beginner scenarios `e2e/v4-usability.spec.ts`: first launch
+  (3 home choices, no jargon), first guided language + run, first error
+  (friendly card + one-click fix), first export (`.syntaxia.json` download),
+  first share (`#share=` opens in new tab with plain notice) — **2 passed
+  (23.7 s)** local; screenshots `docs/screenshots/v4-48-{en,fa}-01..05*.png`.
+- Adversarial suite `src/v4Adversarial.test.ts` **5/5**: 5,000-block project
+  under budget, 300-step rapid undo/redo fuzz, interrupted journal recovery +
+  corrupt byte preservation, truncated exports/share/gallery bundles friendly
+  errors, offline gallery queue keeps pending on failed network, RTL/LTR/emoji
+  mixing, ~330-char Persian identifiers and emoji keyword rejection.
+- Crash safety: journal-newer-than-project recovery yields W3002 plain notice;
+  corrupt files preserved; existing Rust atomic storage tests remain green.
+- Report pushed: `docs/83-v4-scenario-report.md`; zero known open P0/P1 bugs.
+- Local: typecheck/lint/token lint clean; targeted Vitest suites green.
+- Docs: README/FA, CHANGELOG, scenario report.

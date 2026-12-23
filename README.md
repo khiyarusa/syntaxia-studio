@@ -36,6 +36,9 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
   canvas, playground and bundle-size budgets; lazy-loaded grammar panels;
   automatic lighter effects on weak computers with manual override; plain
   prerequisite readiness checklist.
+- **Reliability (stage 48):** scripted EN/FA beginner scenarios for launch,
+  first language, first error, export and share; adversarial tests for huge
+  projects, rapid undo/redo, crash recovery, corrupt files and mixed scripts.
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and
