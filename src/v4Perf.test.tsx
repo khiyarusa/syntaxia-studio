@@ -72,7 +72,9 @@ describe('Stage 47 performance and weak systems', () => {
 
   it('keeps the branch budgets recorded and enforced by CI scripts', async () => {
     const budgets = await import('../docs/perf-budgets.json');
-    expect(budgets.coldStartMs).toBeLessThanOrEqual(500);
+    // v5 plan budget: cold start to interactive canvas < 1.5 s (docs/103-v5-perf.md).
+    expect(budgets.coldStartMs).toBeLessThanOrEqual(1500);
+    expect(budgets.homeIdleHeapMb).toBeLessThanOrEqual(16);
     expect(budgets.mainJsGzipBytes).toBeLessThanOrEqual(128000);
     expect(budgets.canvasFpsFloor).toBeGreaterThanOrEqual(15);
   });
