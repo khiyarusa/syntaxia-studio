@@ -145,3 +145,16 @@ beginner at once.
 - Beginner editor default sections visible simultaneously: About your
   language, Shape your language, Block studio, Write your program, Try it,
   Guide & reference (docs), mascot, sample, checkup = 9 stacked cards.
+
+## 5. After measurements (Release 3.0.0, 2026-12-23)
+| Metric | v2 before | v3 after |
+| --- | --- | --- |
+| Home visible primary choices | 5+ (hero + tour + template grid + import/export) | **3 big choices** + small settings/language toggle |
+| Home controls (excluding top bar/footer) | ~44 | **3 buttons** (mascot/title/notice are not controls) |
+| Beginner editor stacked cards visible | 9 | **About + Shape + Block studio + Check code + Try it + compact mascot/checkup**; word toolbox, docs, sample, exports, packs, packages, expert file all inside More options (≤2 clicks) or advanced |
+| Template export/import | always visible toolbar/file zone | collapsed behind **More options** |
+| Settings | one long list | Simple theme section + **More settings** disclosure |
+| Banned jargon in UI strings fa/en | present | **0** (CI-enforced) |
+| Smallest first-run path | template grid → Try it → Run | home → Make a new language → guided → auto live test → Open → Run (~5 s scripted) |
+| Main JS bundle | 437.22 kB / 121.65 kB gzip (v2) | **355.92 kB / 100.45 kB gzip** |
+| E2E flows | 51 | 54 (foundation aligned + 2 v3 usability scenarios + visual baselines) |

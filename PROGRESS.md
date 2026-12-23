@@ -3220,3 +3220,35 @@ tag/release with the CI artifacts and notes.
   checked.
 - Report with evidence and confusion log in `docs/82-usability-report.md`.
 - Test run: `npx playwright test e2e/v3-usability.spec.ts` → 2 passed (19.5 s).
+
+### Stage 39 · Release 3.0.0 — ✅ Complete (2026-12-23)
+- Version bumped to **3.0.0** across `package.json`, `package-lock.json`,
+  `Cargo.toml` workspace, `src-tauri/tauri.conf.json`, browser app info and CI
+  release manifest command. Release coherence tests updated for 3.0.0.
+- Added plain-language bilingual release notes `docs/releases/3.0.0.en.md` and
+  `docs/releases/3.0.0.fa.md` (what got simpler, what stayed, honest unsigned /
+  auto-update-off / owner-hardware note), updated CHANGELOG, README/FA,
+  deployment docs and release checklist.
+- Verified: `npm run typecheck`, `npm run lint`, `npm run build` (main JS
+  355.92 kB / 100.45 kB gzip), `python3 scripts/security_checks.py` all pass;
+  full Vitest **36 files / 367 tests passed** (fixed a deferred
+  `URL.revokeObjectURL` guard exposed by the full run); Playwright usability
+  scenarios 2/2 pass with screenshots.
+- Windows installer/artifacts are built in CI (unsigned; owner signing and
+  update secrets remain owner items — release notes publish unsigned with a
+  clear note, not blocking per stage plan).
+
+## v3 milestone summary — before/after clutter metrics (Stages 30–39)
+| Metric | v2 before | v3.0 after |
+| --- | --- | --- |
+| Home screen | crowded welcome (~44 controls, tour, 11 cards, import/export) | **3 big choices** + small settings/language toggle |
+| First-language path | scan 11 cards → Try it → Run | guided 5 steps with auto live test, resume/skip, celebration (~5 s scripted) |
+| Beginner editor primary actions | many filled/secondary controls + 9 stacked cards | **1 filled action (Run program)**; advanced panels in More options (≤2 clicks) |
+| Settings | single long dialog | Simple + **More settings**, remembered |
+| Jargon in fa/en UI | present | **0** enforced by CI guard |
+| Human errors | partially friendly | **32-case bilingual corpus**, Fix it for me, Show me where, collapsed technical details |
+| Main JS bundle | 437.22 kB / 121.65 kB gzip (v2.0) | **355.92 kB / 100.45 kB gzip** + 17 lazy chunks |
+| Cold start / guided run (local prod Playwright) | not measured | **619 ms** cold, **~5 s** guided-to-run |
+| Unit/component tests | 348 / 30 files | **367 / 36 files** |
+| Playwright | 51 flows | 52 foundation + 2 scripted usability + visual baselines |
+| Docs | v2 audit | `81-ux-audit`, `82-usability-report`, `84-plain-language`, `85-error-corpus`, `86-performance`, release notes 3.0.0 fa/en |

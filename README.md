@@ -14,13 +14,13 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
 > **blocked** until the owner signs the installer (Authenticode), verifies the
 > auto-update path (or explicitly keeps it off) and completes the clean
 > Windows 10/11 walkthrough. See [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md)
-> and the plain-language notes in [docs/releases/2.0.0.en.md](docs/releases/2.0.0.en.md) /
-> [docs/releases/2.0.0.fa.md](docs/releases/2.0.0.fa.md).
+> and the plain-language notes in [docs/releases/3.0.0.en.md](docs/releases/3.0.0.en.md) /
+> [docs/releases/3.0.0.fa.md](docs/releases/3.0.0.fa.md).
 
 When artifacts are available (or from CI `windows-app` artifact):
 
-1. Download `syntaxia-studio_2.0.0_x64-setup.exe` (current-user installer) or
-   the portable `syntaxia-studio_2.0.0_x64.exe`.
+1. Download `syntaxia-studio_3.0.0_x64-setup.exe` (current-user installer) or
+   the portable `syntaxia-studio_3.0.0_x64.exe`.
 2. Verify the download with `SHA256SUMS.txt` / `release-manifest.json`.
 3. Open the app and finish or skip the 3-step welcome tour.
 4. Pick a starter (or press **Make one with me**), then press **Try it** —

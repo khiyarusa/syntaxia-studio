@@ -116,7 +116,9 @@ export function downloadTextFile(filename: string, content: string): boolean {
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.setTimeout(() => {
+      if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url);
+    }, 1000);
     return true;
   } catch {
     return false;

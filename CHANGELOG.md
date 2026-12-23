@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.0.0 — Simplification, debugging, optimization (Stages 30–39)
+
+- **Stage 30 UX audit:** `docs/81-ux-audit.md` inventories every screen/control
+  with keep/merge/hide/delete + destinations and before/after targets; removed
+  decorative home badge, duplicate mode pill, jargon footer, duplicate guided
+  hint.
+- **Stage 31 quiet home:** exactly 3 big choices (Make a new language, Continue
+  my language, See examples) + small settings/language toggle; removed blocking
+  first-run tour; templates behind Make a new language.
+- **Stage 32 progressive disclosure:** editor More options disclosure, template
+  export collapsed, Settings split Simple / More settings, remembered state;
+  beginner screens ≤3 choices.
+- **Stage 33 guided first language:** 3 friendly styles, focused highlight,
+  Skip/Close/Back, resume draft, live test, celebration and auto-save.
+- **Stage 34 plain language:** banned-jargon CI guard scanning EN/FA strings,
+  error catalog and JSX; rewrote all offending copy; outputs explain files.
+- **Stage 35 human errors:** Show me where highlight/selection, Fix it for me,
+  32-case real-fixture bilingual error corpus in `src/errorCorpus.ts` and
+  `docs/85-error-corpus.md`.
+- **Stage 36 lightness:** lazy-loaded advanced dialogs/panels; main JS
+  355.91 kB / 100.43 kB gzip (-18.7% gzip vs stage 35); local cold start 619 ms;
+  `docs/86-performance.md`.
+- **Stage 37 bug sweep:** duplicate settings control removed, scrollable
+  variables list a11y fix, loading label, fa/en/RTL/keyboard/reduced-motion
+  regressions + e2e foundation aligned and visual baselines refreshed.
+- **Stage 38 usability:** scripted unaided EN/FA scenarios, committed
+  screenshots, timings (home <1s, guided run ~5s), report
+  `docs/82-usability-report.md`.
+- **Stage 39 release 3.0.0:** version bump across package/Tauri/Cargo/browser,
+  plain EN/FA release notes explaining what got simpler, unsigned honest note.
+
 ## Unreleased
 
 ### Stage 19 — Extreme Performance (final stage)
