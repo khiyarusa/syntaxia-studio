@@ -422,18 +422,15 @@ pub(crate) fn lex(
                 advance(&mut pos, &mut column);
                 while pos < len {
                     let part = chars[pos];
-                    if is_hex_digit(part) {
-                        raw.push(part);
-                        advance(&mut pos, &mut column);
-                    } else if grammar.numeric_underscores
-                        && part == '_'
-                        && chars.get(pos + 1).copied().is_some_and(is_hex_digit)
-                    {
-                        raw.push(part);
-                        advance(&mut pos, &mut column);
-                    } else {
+                    let is_valid = is_hex_digit(part)
+                        || (grammar.numeric_underscores
+                            && part == '_'
+                            && chars.get(pos + 1).copied().is_some_and(is_hex_digit));
+                    if !is_valid {
                         break;
                     }
+                    raw.push(part);
+                    advance(&mut pos, &mut column);
                 }
             } else if ch == '0'
                 && grammar.binary_numbers
@@ -445,18 +442,16 @@ pub(crate) fn lex(
                 advance(&mut pos, &mut column);
                 while pos < len {
                     let part = chars[pos];
-                    if part == '0' || part == '1' {
-                        raw.push(part);
-                        advance(&mut pos, &mut column);
-                    } else if grammar.numeric_underscores
-                        && part == '_'
-                        && matches!(chars.get(pos + 1), Some('0') | Some('1'))
-                    {
-                        raw.push(part);
-                        advance(&mut pos, &mut column);
-                    } else {
+                    let is_valid = part == '0'
+                        || part == '1'
+                        || (grammar.numeric_underscores
+                            && part == '_'
+                            && matches!(chars.get(pos + 1), Some('0') | Some('1')));
+                    if !is_valid {
                         break;
                     }
+                    raw.push(part);
+                    advance(&mut pos, &mut column);
                 }
             } else {
                 while pos < len {

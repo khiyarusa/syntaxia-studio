@@ -21,6 +21,7 @@ struct ParserCase {
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
+#[allow(clippy::enum_variant_names)]
 enum Patch {
     SetFeature {
         feature: String,
