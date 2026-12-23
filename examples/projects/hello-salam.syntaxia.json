@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "revision": 1,
   "language": {
-    "irVersion": 1,
+    "irVersion": 2,
     "id": "salam",
     "version": "0.1.0",
     "name": "Salam",

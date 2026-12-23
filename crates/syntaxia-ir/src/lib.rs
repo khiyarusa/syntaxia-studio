@@ -13,9 +13,10 @@ pub use diagnostics::{
     Diagnostic, FixAction, FixSuggestion, KeywordLanguage, LocalizedText, Severity, UserError,
 };
 pub use ir::{
-    apply_fix, default_keyword, has_errors, parse_project_json, to_pretty_json, validate_language,
-    EnumDefinition, FeatureFlags, Keyword, LanguageDefinition, OperatorFlags, PackFlags,
-    ProjectFile, StructDefinition, StructField, SyntaxStyle, TemplateKind, TypeDefinitions,
-    TypingMode, UnionDefinition, WorkspaceState, IR_VERSION, KEYWORD_ROLES, PROJECT_FORMAT_VERSION,
+    apply_fix, default_keyword, has_errors, migration_summary, parse_project_json, to_pretty_json,
+    validate_language, Associativity, EnumDefinition, FeatureFlags, GrammarOptions, Keyword,
+    LanguageDefinition, OperatorFlags, PackFlags, ProjectFile, StructDefinition, StructField,
+    SyntaxStyle, TemplateKind, TypeDefinitions, TypingMode, UnionDefinition, WorkspaceState,
+    IR_VERSION, KEYWORD_ROLES, PROJECT_FORMAT_VERSION,
 };
 pub use storage::{LoadOutcome, LoadSource, ProjectStore, SaveOutcome};

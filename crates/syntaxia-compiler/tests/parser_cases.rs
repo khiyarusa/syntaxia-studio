@@ -22,8 +22,18 @@ struct ParserCase {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 enum Patch {
-    SetFeature { feature: String, value: bool },
-    SetOperator { operator: String, value: bool },
+    SetFeature {
+        feature: String,
+        value: bool,
+    },
+    SetOperator {
+        operator: String,
+        value: bool,
+    },
+    SetGrammar {
+        key: String,
+        value: serde_json::Value,
+    },
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
@@ -61,6 +71,35 @@ fn apply_patches(language: &mut LanguageDefinition, patches: &[Patch]) {
                 "logical" => language.operators.logical = *value,
                 "assignment" => language.operators.assignment = *value,
                 other => panic!("unknown operator group {other}"),
+            },
+            Patch::SetGrammar { key, value } => match key.as_str() {
+                "comments" => {
+                    language.grammar.comments = value
+                        .as_array()
+                        .expect("comments array")
+                        .iter()
+                        .map(|item| item.as_str().expect("comment string").to_string())
+                        .collect();
+                }
+                "mixedKeywords" => {
+                    language.grammar.mixed_keywords = value.as_bool().unwrap_or(false)
+                }
+                "hexNumbers" => language.grammar.hex_numbers = value.as_bool().unwrap_or(false),
+                "binaryNumbers" => {
+                    language.grammar.binary_numbers = value.as_bool().unwrap_or(false)
+                }
+                "numericUnderscores" => {
+                    language.grammar.numeric_underscores = value.as_bool().unwrap_or(false)
+                }
+                "singleQuotes" => language.grammar.single_quotes = value.as_bool().unwrap_or(false),
+                "associativity" => {
+                    language.grammar.associativity = if value.as_str() == Some("right") {
+                        syntaxia_ir::Associativity::Right
+                    } else {
+                        syntaxia_ir::Associativity::Left
+                    };
+                }
+                other => panic!("unknown grammar key {other}"),
             },
         }
     }
@@ -123,6 +162,22 @@ fn shared_parser_fixtures_produce_expected_results() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn v4_grammar_depth_right_associativity_changes_ast_grouping() {
+    let mut core = find_template("core").unwrap().unwrap();
+    let source = "print(10 - 3 - 2)\n";
+    let left = parse_program(&core, source);
+    assert!(left.ok);
+    core.grammar.associativity = syntaxia_ir::Associativity::Right;
+    let right = parse_program(&core, source);
+    assert!(right.ok);
+    let left_json = serde_json::to_string(&left.program).unwrap();
+    let right_json = serde_json::to_string(&right.program).unwrap();
+    assert_ne!(left_json, right_json);
+    assert!(left_json.contains("\"left\":{\"kind\":\"binary\""));
+    assert!(right_json.contains("\"right\":{\"kind\":\"binary\""));
 }
 
 fn sample(language: &LanguageDefinition, source: &str) -> ParseResult {

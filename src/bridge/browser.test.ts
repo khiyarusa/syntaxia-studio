@@ -42,7 +42,7 @@ describe('browser bridge storage (mirrors Rust crash-safe protocol)', () => {
     const bridge = createBrowserBridge(new MemoryStorage());
     expect(bridge.mode).toBe('browser');
     const info = await bridge.appInfo();
-    expect(info.irVersion).toBe(1);
+    expect(info.irVersion).toBe(2);
     expect(info.projectFormatVersion).toBe(1);
     const templates = await bridge.listTemplates();
     expect(templates.map((template) => template.id)).toEqual([

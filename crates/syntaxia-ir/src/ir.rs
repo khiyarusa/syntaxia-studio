@@ -10,7 +10,7 @@ use crate::diagnostics::{
 };
 
 /// Current version of the Language Definition IR.
-pub const IR_VERSION: u32 = 1;
+pub const IR_VERSION: u32 = 2;
 /// Current version of the `.syntaxia` project file wrapper.
 pub const PROJECT_FORMAT_VERSION: u32 = 1;
 
@@ -193,6 +193,42 @@ impl PackFlags {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Associativity {
+    #[default]
+    Left,
+    Right,
+}
+
+/// Stage 43 grammar depth options. All fields default so v3 projects load
+/// unchanged; the language still parses the same core syntax.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct GrammarOptions {
+    pub comments: Vec<String>,
+    pub mixed_keywords: bool,
+    pub hex_numbers: bool,
+    pub binary_numbers: bool,
+    pub numeric_underscores: bool,
+    pub single_quotes: bool,
+    pub associativity: Associativity,
+}
+
+impl Default for GrammarOptions {
+    fn default() -> Self {
+        Self {
+            comments: vec!["#".to_string(), "//".to_string()],
+            mixed_keywords: false,
+            hex_numbers: true,
+            binary_numbers: true,
+            numeric_underscores: true,
+            single_quotes: true,
+            associativity: Associativity::Left,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LanguageDefinition {
@@ -216,6 +252,8 @@ pub struct LanguageDefinition {
     pub types: TypeDefinitions,
     #[serde(default)]
     pub packs: PackFlags,
+    #[serde(default)]
+    pub grammar: GrammarOptions,
 }
 
 /// Workspace state travels with the project so crash recovery restores the
@@ -1496,8 +1534,23 @@ pub fn apply_fix(language: &mut LanguageDefinition, fix: &FixSuggestion) -> bool
 
 /// Parse a `.syntaxia` project. Unknown/newer formats and malformed JSON get
 /// plain-language bilingual errors; this function never panics or mutates.
+/// Plain-language summary of what the v3 -> v4 project migration changed.
+pub fn migration_summary(from_version: u32) -> LocalizedText {
+    if from_version <= 1 {
+        LocalizedText::new(
+            format!("This project was made with format {from_version}. It was opened safely in the new format: your language, words and programs are unchanged, and new grammar choices were filled with friendly defaults."),
+            format!("این پروژه با قالب {from_version} ساخته شده بود. با خیال راحت در قالب تازه باز شد: زبان، واژه‌ها و برنامه‌هایت تغییری نکردند و انتخاب‌های تازهٔ دستور زبان با پیش‌فرض‌های دوستانه پر شدند."),
+        )
+    } else {
+        LocalizedText::new(
+            format!("This project already uses format {from_version}; nothing needed changing."),
+            format!("این پروژه از قالب {from_version} استفاده می‌کند؛ نیازی به تغییر نبود."),
+        )
+    }
+}
+
 pub fn parse_project_json(raw: &str) -> Result<ProjectFile, UserError> {
-    let value: serde_json::Value = serde_json::from_str(raw).map_err(|error| {
+    let mut value: serde_json::Value = serde_json::from_str(raw).map_err(|error| {
         let line = error.line();
         let column = error.column();
         UserError::new(
@@ -1552,6 +1605,19 @@ pub fn parse_project_json(raw: &str) -> Result<ProjectFile, UserError> {
                 "این پروژه از قالب قدیمیتر {format_version} استفاده میکند که این نسخه هنوز نمیتواند آن را مهاجرت دهد. فایل شما تغییری نکرده است."
             ),
         ));
+    }
+
+    // Stage 43 migration: v3 languages (IR 1) open in v4 (IR 2) unchanged;
+    // new grammar options receive safe defaults.
+    if value
+        .get("language")
+        .and_then(|lang| lang.get("irVersion"))
+        .and_then(|v| v.as_u64())
+        == Some(1)
+    {
+        if let Some(lang) = value.get_mut("language").and_then(|v| v.as_object_mut()) {
+            lang.insert("irVersion".to_string(), serde_json::json!(IR_VERSION));
+        }
     }
 
     let mut track = serde_path_to_error::Track::new();
@@ -1627,6 +1693,7 @@ mod tests {
             features: FeatureFlags::default(),
             types: TypeDefinitions::default(),
             packs: PackFlags::default(),
+            grammar: Default::default(),
         }
     }
 
@@ -1692,5 +1759,19 @@ mod tests {
     fn parse_malformed_json_never_panics() {
         let error = parse_project_json("{ not json").unwrap_err();
         assert_eq!(error.code, "E2003");
+    }
+
+    #[test]
+    fn v3_ir1_project_migrates_to_ir2_with_grammar_defaults() {
+        let raw = include_str!("../../../examples/fixtures/v3-project-ir1.json");
+        let project = parse_project_json(raw).expect("v3 fixture parses");
+        assert_eq!(project.format_version, PROJECT_FORMAT_VERSION);
+        assert_eq!(project.language.ir_version, IR_VERSION);
+        assert_eq!(project.language.grammar.comments, vec!["#", "//"]);
+        assert!(!project.language.grammar.mixed_keywords);
+        assert_eq!(project.language.grammar.associativity, Associativity::Left);
+        let summary = migration_summary(1);
+        assert!(summary.en.contains("format 1"));
+        assert!(summary.fa.contains("قالب"));
     }
 }

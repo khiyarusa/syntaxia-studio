@@ -109,7 +109,31 @@ pub fn generate_grammar(language: &LanguageDefinition) -> String {
         "type_atom = identifier [ \"<\" type {{ \",\" type }} \">\" ] [ \"?\" ] ;"
     );
     let _ = writeln!(out, "(* identifiers: full Unicode, including Persian *)");
-    let _ = writeln!(out, "(* comments: // line comment or # line comment *)");
+    let comments = if language.grammar.comments.is_empty() {
+        "(* comments: none configured *)".to_string()
+    } else {
+        format!(
+            "(* comments: {} *)",
+            language
+                .grammar
+                .comments
+                .iter()
+                .map(|prefix| format!("{prefix} line comment"))
+                .collect::<Vec<_>>()
+                .join(" or ")
+        )
+    };
+    let _ = writeln!(out, "{comments}");
+    let _ = writeln!(
+        out,
+        "(* associativity: {:?}; mixedKeywords: {}; hex: {}, binary: {}, underscores: {}, singleQuotes: {} *)",
+        language.grammar.associativity,
+        language.grammar.mixed_keywords,
+        language.grammar.hex_numbers,
+        language.grammar.binary_numbers,
+        language.grammar.numeric_underscores,
+        language.grammar.single_quotes
+    );
 
     let mut features = Vec::new();
     let flags: [(&str, bool); 9] = [

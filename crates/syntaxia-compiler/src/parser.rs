@@ -1,7 +1,9 @@
 //! Recursive-descent parser generated from the Language Definition IR.
 //! Produces friendly bilingual diagnostics with error recovery; never panics.
 
-use syntaxia_ir::{default_keyword, KeywordLanguage, LanguageDefinition, SyntaxStyle};
+use syntaxia_ir::{
+    default_keyword, Associativity, KeywordLanguage, LanguageDefinition, SyntaxStyle,
+};
 
 use crate::ast::{Expr, MapEntry, ParseDiagnostic, ParseResult, Program, Statement, TypeExpr};
 use crate::lexer::{diagnostic, lex, Token, TokenKind};
@@ -966,42 +968,75 @@ impl<'a> Parser<'a> {
         self.parse_logical_or()
     }
 
+    fn right_assoc(&self) -> bool {
+        self.language.grammar.associativity == Associativity::Right
+    }
+
+    fn combine_binary(operands: Vec<Expr>, mut ops: Vec<&'static str>, right_assoc: bool) -> Expr {
+        let mut iter = operands.into_iter();
+        let Some(first) = iter.next() else {
+            return Expr::Error;
+        };
+        if !right_assoc {
+            let mut acc = first;
+            for (op, right) in ops.into_iter().zip(iter) {
+                acc = Expr::Binary {
+                    op: op.to_string(),
+                    left: Box::new(acc),
+                    right: Box::new(right),
+                };
+            }
+            return acc;
+        }
+        let mut operands: Vec<Expr> = vec![first];
+        operands.extend(iter);
+        let mut last = operands.pop().unwrap_or(Expr::Error);
+        while let Some(op) = ops.last() {
+            let op = *op;
+            ops.pop();
+            let Some(left) = operands.pop() else {
+                break;
+            };
+            last = Expr::Binary {
+                op: op.to_string(),
+                left: Box::new(left),
+                right: Box::new(last),
+            };
+        }
+        last
+    }
+
     fn parse_logical_or(&mut self) -> Expr {
-        let mut left = self.parse_logical_and();
+        let mut operands = vec![self.parse_logical_and()];
+        let mut ops = Vec::new();
         while matches!(self.peek().kind, TokenKind::LogicalOr) {
             let token = self.advance();
             if !self.language.operators.logical {
                 self.operator_error("logical", &token);
             }
-            let right = self.parse_logical_and();
-            left = Expr::Binary {
-                op: "or".to_string(),
-                left: Box::new(left),
-                right: Box::new(right),
-            };
+            ops.push("or");
+            operands.push(self.parse_logical_and());
         }
-        left
+        Self::combine_binary(operands, ops, self.right_assoc())
     }
 
     fn parse_logical_and(&mut self) -> Expr {
-        let mut left = self.parse_equality();
+        let mut operands = vec![self.parse_equality()];
+        let mut ops = Vec::new();
         while matches!(self.peek().kind, TokenKind::LogicalAnd) {
             let token = self.advance();
             if !self.language.operators.logical {
                 self.operator_error("logical", &token);
             }
-            let right = self.parse_equality();
-            left = Expr::Binary {
-                op: "and".to_string(),
-                left: Box::new(left),
-                right: Box::new(right),
-            };
+            ops.push("and");
+            operands.push(self.parse_equality());
         }
-        left
+        Self::combine_binary(operands, ops, self.right_assoc())
     }
 
     fn parse_equality(&mut self) -> Expr {
-        let mut left = self.parse_comparison();
+        let mut operands = vec![self.parse_comparison()];
+        let mut ops = Vec::new();
         loop {
             let op = match self.peek().kind {
                 TokenKind::EqEq => "==",
@@ -1012,18 +1047,15 @@ impl<'a> Parser<'a> {
             if !self.language.operators.comparison {
                 self.operator_error("comparison", &token);
             }
-            let right = self.parse_comparison();
-            left = Expr::Binary {
-                op: op.to_string(),
-                left: Box::new(left),
-                right: Box::new(right),
-            };
+            ops.push(op);
+            operands.push(self.parse_comparison());
         }
-        left
+        Self::combine_binary(operands, ops, self.right_assoc())
     }
 
     fn parse_comparison(&mut self) -> Expr {
-        let mut left = self.parse_additive();
+        let mut operands = vec![self.parse_additive()];
+        let mut ops = Vec::new();
         loop {
             let op = match self.peek().kind {
                 TokenKind::Lt => "<",
@@ -1036,18 +1068,15 @@ impl<'a> Parser<'a> {
             if !self.language.operators.comparison {
                 self.operator_error("comparison", &token);
             }
-            let right = self.parse_additive();
-            left = Expr::Binary {
-                op: op.to_string(),
-                left: Box::new(left),
-                right: Box::new(right),
-            };
+            ops.push(op);
+            operands.push(self.parse_additive());
         }
-        left
+        Self::combine_binary(operands, ops, self.right_assoc())
     }
 
     fn parse_additive(&mut self) -> Expr {
-        let mut left = self.parse_multiplicative();
+        let mut operands = vec![self.parse_multiplicative()];
+        let mut ops = Vec::new();
         loop {
             let op = match self.peek().kind {
                 TokenKind::Plus => "+",
@@ -1058,18 +1087,15 @@ impl<'a> Parser<'a> {
             if !self.language.operators.arithmetic {
                 self.operator_error("arithmetic", &token);
             }
-            let right = self.parse_multiplicative();
-            left = Expr::Binary {
-                op: op.to_string(),
-                left: Box::new(left),
-                right: Box::new(right),
-            };
+            ops.push(op);
+            operands.push(self.parse_multiplicative());
         }
-        left
+        Self::combine_binary(operands, ops, self.right_assoc())
     }
 
     fn parse_multiplicative(&mut self) -> Expr {
-        let mut left = self.parse_unary();
+        let mut operands = vec![self.parse_unary()];
+        let mut ops = Vec::new();
         loop {
             let op = match self.peek().kind {
                 TokenKind::Star => "*",
@@ -1081,14 +1107,10 @@ impl<'a> Parser<'a> {
             if !self.language.operators.arithmetic {
                 self.operator_error("arithmetic", &token);
             }
-            let right = self.parse_unary();
-            left = Expr::Binary {
-                op: op.to_string(),
-                left: Box::new(left),
-                right: Box::new(right),
-            };
+            ops.push(op);
+            operands.push(self.parse_unary());
         }
-        left
+        Self::combine_binary(operands, ops, self.right_assoc())
     }
 
     fn parse_unary(&mut self) -> Expr {

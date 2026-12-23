@@ -10,10 +10,11 @@ import { TEMPLATES, cloneTemplate } from './templates';
 import { parseProgramLocal, statementKinds } from './parser';
 
 interface Patch {
-  op: 'setFeature' | 'setOperator';
+  op: 'setFeature' | 'setOperator' | 'setGrammar';
   feature?: string;
   operator?: string;
-  value?: boolean;
+  key?: string;
+  value?: boolean | string | string[];
 }
 
 interface ParserCase {
@@ -49,6 +50,25 @@ function applyPatches(language: LanguageDefinition, patches: Patch[] = []): Lang
         ...next,
         operators: { ...next.operators, [operator]: Boolean(patch.value) },
       };
+    } else if (patch.op === 'setGrammar') {
+      const grammar = {
+        comments: ['#', '//'],
+        mixedKeywords: false,
+        hexNumbers: true,
+        binaryNumbers: true,
+        numericUnderscores: true,
+        singleQuotes: true,
+        associativity: 'left' as const,
+        ...(next.grammar ?? {}),
+      };
+      if (patch.key === 'comments' && Array.isArray(patch.value)) {
+        grammar.comments = patch.value;
+      } else if (patch.key === 'associativity') {
+        grammar.associativity = patch.value === 'right' ? 'right' : 'left';
+      } else if (patch.key) {
+        (grammar as unknown as Record<string, unknown>)[patch.key] = Boolean(patch.value);
+      }
+      next = { ...next, grammar };
     }
   }
   return next;

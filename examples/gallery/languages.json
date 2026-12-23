@@ -2,7 +2,7 @@
   {
     "id": "salam",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "salam",
       "version": "0.1.0",
       "name": "Salam",
@@ -163,7 +163,7 @@
   {
     "id": "bolt",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "bolt",
       "version": "0.1.0",
       "name": "Bolt",
@@ -305,7 +305,7 @@
   {
     "id": "pixel",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "pixel",
       "version": "0.1.0",
       "name": "Pixel",
@@ -453,7 +453,7 @@
   {
     "id": "dataflow",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "dataflow",
       "version": "0.1.0",
       "name": "DataFlow",
@@ -587,7 +587,7 @@
   {
     "id": "core",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "core",
       "version": "0.1.0",
       "name": "Core",
@@ -739,7 +739,7 @@
   {
     "id": "webby",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "webby",
       "version": "0.1.0",
       "name": "Webby",
@@ -873,7 +873,7 @@
   {
     "id": "nava",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "nava",
       "version": "0.1.0",
       "name": "Nava",
@@ -1031,7 +1031,7 @@
   {
     "id": "mina",
     "language": {
-      "irVersion": 1,
+      "irVersion": 2,
       "id": "mina",
       "version": "0.1.0",
       "name": "Mina",

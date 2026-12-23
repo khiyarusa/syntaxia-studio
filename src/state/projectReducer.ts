@@ -1,6 +1,7 @@
 import type {
   FeatureKey,
   FixAction,
+  GrammarOptions,
   KeywordLanguage,
   LanguageDefinition,
   OperatorKey,
@@ -31,6 +32,7 @@ export type ProjectAction =
   | { type: 'setFeature'; feature: FeatureKey; value: boolean }
   | { type: 'setPack'; pack: PackKey; value: boolean }
   | { type: 'setTypeDefinitions'; types: TypeDefinitions }
+  | { type: 'setGrammar'; patch: Partial<GrammarOptions> }
   | { type: 'setPlaygroundCode'; value: string }
   | { type: 'setRtlCode'; value: boolean }
   | {
@@ -102,6 +104,11 @@ function updateLanguage(
       };
     case 'setTypeDefinitions':
       return { ...language, types: action.types };
+    case 'setGrammar':
+      return {
+        ...language,
+        grammar: { ...language.grammar, ...action.patch } as GrammarOptions,
+      };
     case 'setPlaygroundCode':
     case 'setRtlCode':
     case 'applyBlockState':
@@ -144,6 +151,7 @@ export function projectReducer(
     case 'setFeature':
     case 'setPack':
     case 'setTypeDefinitions':
+    case 'setGrammar':
     case 'applyFix':
       return commit(state, (project) => {
         const language = updateLanguage(project.language, action);

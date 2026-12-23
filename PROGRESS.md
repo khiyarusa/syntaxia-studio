@@ -3338,8 +3338,32 @@ tag/release with the CI artifacts and notes.
 - Build: main JS 372.33 kB / 105.01 kB gzip (block canvas code grew main bundle;
   stage 47 budgets will account/tighten). Docs: `docs/block-studio.md`,
   README/FA, CHANGELOG.
-- **Stage 42 CI evidence:** fix commit `dc1e693` (block Copy button
-  disambiguated from share dialog Copy) pushed; GitHub Actions run
-  [`51316848683`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51316848683)
-  **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app
-  (Tauri 2)*.
+
+---
+
+## v4 Stage 43 · Language depth — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Grammar options** (`language.grammar`, additive + safe defaults): comment
+  marks, mixed EN/FA keywords, hex `0xFF`, binary `0b1010`, underscores
+  `1_000`, single quotes and operator associativity (left default / right).
+  Plain-language toggles added in advanced **Extra syntax choices** panel;
+  reducer `setGrammar` undoable + autosaved.
+- **Rust & TS parity:** implemented in both lexers/parsers, including
+  stack-safe right associativity in Rust; grammar export lists new options.
+  Shared parser fixtures grew 20 → **24** (hex/binary/underscore/single-quote
+  program, custom `--` comments, mixed keywords, right-assoc subtraction) and
+  pass on both engines. Rust unit test locks AST grouping difference.
+- **Types/stdlib:** audit of existing gradual types (unions/optionals/lists/
+  maps/structs/enums/generics) unchanged and green; all **55** stdlib helpers
+  asserted bilingual with runnable examples (`v4LanguageDepth.test.ts`).
+- **Keywords/examples:** renaming a keyword updates samples and cookbook
+  examples automatically (tested); mixed keyword languages supported.
+- **Migration:** IR version bumped to **2**; real v3 fixture
+  `examples/fixtures/v3-project-ir1.json` opens unchanged with defaults and
+  plain fa/en `migrationSummary(1)`; bundled templates/gallery/example updated.
+- Local: `npm run typecheck`, lint, token lint clean; Rust
+  `cargo test -p syntaxia-ir -p syntaxia-compiler` green; targeted Vitest 90/90
+  + new `v4LanguageDepth.test.ts` 6/6.
+- Docs: `docs/04-grammar-and-parser.md` v4 section, README/FA, CHANGELOG.

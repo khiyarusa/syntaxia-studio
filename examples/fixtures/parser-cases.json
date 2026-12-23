@@ -347,5 +347,74 @@
       "print"
     ],
     "expectedDiagnostics": []
+  },
+  {
+    "name": "grammar literals: hex, binary, underscores and single quotes",
+    "template": "core",
+    "source": "let total = 0xFF + 0b1010 + 1_000\nlet msg = 'hi'\nprint(total)\nprint(msg)\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "let",
+      "print",
+      "print"
+    ],
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "grammar custom comment mark",
+    "template": "core",
+    "patches": [
+      {
+        "op": "setGrammar",
+        "key": "comments",
+        "value": [
+          "--"
+        ]
+      }
+    ],
+    "source": "-- note\nlet x = 1\nprint(x)\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "grammar mixed keywords accept both languages",
+    "template": "salam",
+    "patches": [
+      {
+        "op": "setGrammar",
+        "key": "mixedKeywords",
+        "value": true
+      }
+    ],
+    "source": "بگذار x = 1\nprint(x)\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
+  },
+  {
+    "name": "grammar right associativity parses chained subtraction",
+    "template": "core",
+    "patches": [
+      {
+        "op": "setGrammar",
+        "key": "associativity",
+        "value": "right"
+      }
+    ],
+    "source": "let x = 10 - 3 - 2\nprint(x)\n",
+    "expectedOk": true,
+    "expectedStatementKinds": [
+      "let",
+      "print"
+    ],
+    "expectedDiagnostics": []
   }
 ]

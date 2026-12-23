@@ -5,6 +5,12 @@
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
   inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
   orphan `FirstRunWizard.tsx`, dependency audit 0 vulnerabilities.
+- **Stage 43 language depth:** IR grammar options (comment marks, mixed
+  EN/FA keywords, hex/binary/underscore literals, single quotes, right
+  associativity) in both Rust and TS engines, Extra syntax choices panel,
+  IR v2 migration for real v3 projects with plain fa/en summary, automatic
+  keyword renames in samples/cookbook, 4 new shared parser fixtures, stdlib
+  docs audit.
 - **Stage 42 block canvas mega:** canvas-first block studio with floating
   draggable/collapsible palette + live preview panels persisted per language,
   big-canvas mode (≥75% window), copy/paste/duplicate, find with fa/en search,

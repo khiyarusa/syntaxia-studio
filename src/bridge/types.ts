@@ -172,6 +172,30 @@ export function defaultPackFlags(): PackFlags {
   };
 }
 
+export type Associativity = 'left' | 'right';
+
+export interface GrammarOptions {
+  comments: string[];
+  mixedKeywords: boolean;
+  hexNumbers: boolean;
+  binaryNumbers: boolean;
+  numericUnderscores: boolean;
+  singleQuotes: boolean;
+  associativity: Associativity;
+}
+
+export function defaultGrammarOptions(): GrammarOptions {
+  return {
+    comments: ['#', '//'],
+    mixedKeywords: false,
+    hexNumbers: true,
+    binaryNumbers: true,
+    numericUnderscores: true,
+    singleQuotes: true,
+    associativity: 'left',
+  };
+}
+
 export interface LanguageDefinition {
   irVersion: number;
   id: string;
@@ -187,6 +211,7 @@ export interface LanguageDefinition {
   features: FeatureFlags;
   types: TypeDefinitions;
   packs: PackFlags;
+  grammar?: GrammarOptions;
 }
 
 export interface WorkspaceState {
@@ -216,7 +241,8 @@ export type FixAction =
   | { type: 'setOperator'; operator: string; value: boolean }
   | { type: 'setPack'; pack: string; value: boolean }
   | { type: 'setTyping'; value: TypingMode }
-  | { type: 'setTypes'; types: TypeDefinitions };
+  | { type: 'setTypes'; types: TypeDefinitions }
+  | { type: 'setGrammar'; patch: Partial<GrammarOptions> };
 
 export interface FixSuggestion {
   action: FixAction;
@@ -499,7 +525,7 @@ export interface ProjectBridge {
   saveGalleryState(state: GalleryState): Promise<void>;
 }
 
-export const IR_VERSION = 1;
+export const IR_VERSION = 2;
 export const PROJECT_FORMAT_VERSION = 1;
 
 export const KEYWORD_ROLES = [

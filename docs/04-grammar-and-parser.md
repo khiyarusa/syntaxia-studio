@@ -34,3 +34,35 @@ Generated lexer and recursive-descent/Pratt parser from the IR. Full Unicode ide
 - Automated tests plus a recorded manual walkthrough on Windows 10 and 11.
 - Screenshots of key screens in English and Persian attached to PROGRESS.md.
 - Benchmark numbers where performance is claimed; no unverified claims.
+
+## v4 Stage 43 — Grammar depth & migration
+
+- **Grammar options in the IR (`language.grammar`):** `comments` (line comment
+  marks, default `#` and `//`), `mixedKeywords` (accept EN + FA keyword
+  spellings together), `hexNumbers` (`0xFF`), `binaryNumbers` (`0b1010`),
+  `numericUnderscores` (`1_000`), `singleQuotes` (`'text'`) and
+  `associativity` (`left` default, `right` groups repeated operators from the
+  right). All default safely for older projects and are visible as plain
+  toggles in the editor's advanced **Extra syntax choices** panel.
+- **Both engines:** TypeScript (`src/parser.ts`) and Rust
+  (`crates/syntaxia-compiler`) lexers/parsers support the same formats; 4 new
+  shared parser fixtures (now 24) lock hex/binary/underscore/single-quote
+  literals, custom `--` comments, mixed keyword languages and right-associative
+  subtraction across both.
+- **Right associativity** is implemented without deeper recursion in Rust
+  (`combine_binary`) so deep-input stack safety is unchanged.
+- **Grammar export:** generated EBNF records configured comment marks, literal
+  formats, mixed keywords and associativity.
+- **Migration:** IR version is now **2**. Real v3 format-1 language files
+  (`examples/fixtures/v3-project-ir1.json`) open unchanged with safe grammar
+  defaults; `migrationSummary(1)` / Rust `migration_summary(1)` explain the
+  change in plain English and Persian. The 11 bundled templates/gallery/example
+  project are updated to IR 2, and legacy projects normalize identically in
+  Rust and TypeScript.
+- **Keywords & examples:** renaming a keyword automatically updates live
+  samples and generated cookbook examples (tested).
+- **Stdlib audit:** all 55 ready helpers have plain EN/FA summaries and runnable
+  examples; the test suite asserts every entry is bilingual and runnable.
+  Packs with planned status stay clearly marked.
+- **Bounds:** nesting guard stays 201 expression levels / 64 blocks, covered by
+  deep-input panic-free tests.

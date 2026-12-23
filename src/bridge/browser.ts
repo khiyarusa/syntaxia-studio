@@ -22,7 +22,7 @@ import type {
 } from './types';
 import { PROJECT_FORMAT_VERSION } from './types';
 import { parseProjectJson, serializeProject } from '../projectFile';
-import { IR_VERSION } from './types';
+import { IR_VERSION, defaultGrammarOptions } from './types';
 import { cloneTemplate, findTemplate, TEMPLATES } from '../templates';
 import { parseProgramLocal } from '../parser';
 import { runProgramLocal } from '../interpreter';
@@ -191,7 +191,10 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
       return {
         formatVersion: PROJECT_FORMAT_VERSION,
         revision: 1,
-        language: cloneTemplate(template),
+        language: {
+          ...cloneTemplate(template),
+          grammar: { ...defaultGrammarOptions(), ...(template.grammar ?? {}) },
+        },
         workspace: {
           selectedBlockId: null,
           playgroundCode: '',

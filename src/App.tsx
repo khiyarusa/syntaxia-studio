@@ -35,6 +35,7 @@ import { TopBar } from './components/TopBar';
 import { TemplatePicker } from './components/TemplatePicker';
 import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
+import { GrammarPanel } from './components/GrammarPanel';
 import { ParserPanel } from './components/ParserPanel';
 import { PlaygroundPanel } from './components/PlaygroundPanel';
 import { buildProjectFromGalleryEntry, type GalleryEntry } from './gallery';
@@ -1143,6 +1144,14 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   }
                   advanced={advanced}
                 />
+                {advanced && (
+                  <GrammarPanel
+                    language={project.language}
+                    onGrammarChange={(patch) =>
+                      dispatch({ type: 'setGrammar', patch })
+                    }
+                  />
+                )}
                 {advanced && (
                   <Suspense fallback={null}>
                     <PacksPanel

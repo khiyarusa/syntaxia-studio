@@ -16,7 +16,7 @@ import type {
   TokenView,
   TypeExpr,
 } from './bridge/types';
-import { KEYWORD_ROLES } from './bridge/types';
+import { KEYWORD_ROLES, defaultGrammarOptions } from './bridge/types';
 
 const ID_START = /^[\p{ID_Start}_]$/u;
 const ID_CONTINUE = /^[\p{ID_Continue}_]$/u;
@@ -102,16 +102,59 @@ function diagnostic(
   };
 }
 
+export function resolvedGrammar(language: LanguageDefinition) {
+  return { ...defaultGrammarOptions(), ...(language.grammar ?? {}) };
+}
+
 function buildKeywordMap(language: LanguageDefinition): Map<string, string> {
   const map = new Map<string, string>();
+  const grammar = resolvedGrammar(language);
   for (const role of Object.keys(language.keywords).sort()) {
     const keyword = language.keywords[role];
     if (!keyword) continue;
-    const spelling =
-      language.keywordLanguage === 'en' ? keyword.en : keyword.fa;
-    if (spelling && !map.has(spelling)) map.set(spelling, role);
+    const spellings = grammar.mixedKeywords
+      ? [keyword.en, keyword.fa]
+      : [language.keywordLanguage === 'en' ? keyword.en : keyword.fa];
+    for (const spelling of spellings) {
+      if (spelling && !map.has(spelling)) map.set(spelling, role);
+    }
   }
   return map;
+}
+
+function commentPrefixes(language: LanguageDefinition): string[] {
+  return resolvedGrammar(language)
+    .comments.map((prefix) => prefix.trim())
+    .filter((prefix) => prefix.length > 0);
+}
+
+function hasCommentAt(chars: string[], pos: number, prefixes: string[]): boolean {
+  return prefixes.some((prefix) => {
+    const parts = Array.from(prefix);
+    return parts.every((part, index) => chars[pos + index] === part);
+  });
+}
+
+function isNumberStart(ch: string, next: string | undefined, grammar: ReturnType<typeof resolvedGrammar>): boolean {
+  if (digitValue(ch) !== null) return true;
+  if (ch === '0' && next !== undefined) {
+    if ((grammar.hexNumbers && (next === 'x' || next === 'X')) ||
+        (grammar.binaryNumbers && (next === 'b' || next === 'B'))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseNumberText(raw: string, grammar: ReturnType<typeof resolvedGrammar>): number {
+  const cleaned = raw.replace(/_/g, '');
+  if (grammar.hexNumbers && /^0[xX]/.test(cleaned)) {
+    return Number.parseInt(cleaned.slice(2), 16);
+  }
+  if (grammar.binaryNumbers && /^0[bB]/.test(cleaned)) {
+    return Number.parseInt(cleaned.slice(2), 2);
+  }
+  return Number(normalizeNumber(cleaned));
 }
 
 function digitValue(ch: string): number | null {
@@ -187,6 +230,8 @@ function lex(language: LanguageDefinition, source: string): LexResult {
   const chars = Array.from(source);
   const len = chars.length;
   const keywords = buildKeywordMap(language);
+  const grammar = resolvedGrammar(language);
+  const prefixes = commentPrefixes(language);
   const indentation = language.syntaxStyle === 'indentation';
   const tokens: Token[] = [];
   const diagnostics: ParseDiagnostic[] = [];
@@ -239,8 +284,7 @@ function lex(language: LanguageDefinition, source: string): LexResult {
         next === undefined ||
         next === '\n' ||
         next === '\r' ||
-        next === '#' ||
-        (next === '/' && chars[pos + 1] === '/');
+        hasCommentAt(chars, pos, prefixes);
       if (isBlank) {
         while (pos < len && chars[pos] !== '\n' && chars[pos] !== '\r') advance();
         if (pos < len) consumeNewline();
@@ -309,7 +353,7 @@ function lex(language: LanguageDefinition, source: string): LexResult {
       continue;
     }
 
-    if (ch === '#' || (ch === '/' && chars[pos + 1] === '/')) {
+    if (hasCommentAt(chars, pos, prefixes)) {
       while (pos < len && chars[pos] !== '\n' && chars[pos] !== '\r') advance();
       continue;
     }
@@ -317,13 +361,14 @@ function lex(language: LanguageDefinition, source: string): LexResult {
     const tokenLine = line;
     const tokenColumn = column;
 
-    if (ch === '"') {
+    if (ch === '"' || (grammar.singleQuotes && ch === "'")) {
+      const quote = ch;
       advance();
       let value = '';
       let closed = false;
       while (pos < len) {
         const current = chars[pos] as string;
-        if (current === '"') {
+        if (current === quote) {
           advance();
           closed = true;
           break;
@@ -368,25 +413,68 @@ function lex(language: LanguageDefinition, source: string): LexResult {
       continue;
     }
 
-    if (digitValue(ch) !== null) {
+    if (isNumberStart(ch, chars[pos + 1], grammar)) {
       let raw = '';
-      while (pos < len && digitValue(chars[pos] as string) !== null) {
-        raw += chars[pos];
+      const nextCh = chars[pos + 1];
+      if (ch === '0' && nextCh !== undefined && grammar.hexNumbers && (nextCh === 'x' || nextCh === 'X')) {
+        raw += ch + nextCh;
         advance();
-      }
-      if (
-        pos + 1 < len &&
-        chars[pos] === '.' &&
-        digitValue(chars[pos + 1] as string) !== null
-      ) {
-        raw += '.';
         advance();
-        while (pos < len && digitValue(chars[pos] as string) !== null) {
+        while (pos < len) {
+          const part = chars[pos] as string;
+          if (/[0-9a-fA-F]/.test(part)) {
+            raw += part;
+            advance();
+          } else if (grammar.numericUnderscores && part === '_' && /[0-9a-fA-F]/.test(chars[pos + 1] ?? '')) {
+            raw += part;
+            advance();
+          } else break;
+        }
+      } else if (ch === '0' && nextCh !== undefined && grammar.binaryNumbers && (nextCh === 'b' || nextCh === 'B')) {
+        raw += ch + nextCh;
+        advance();
+        advance();
+        while (pos < len) {
+          const part = chars[pos] as string;
+          if (part === '0' || part === '1') {
+            raw += part;
+            advance();
+          } else if (grammar.numericUnderscores && part === '_' && (chars[pos + 1] === '0' || chars[pos + 1] === '1')) {
+            raw += part;
+            advance();
+          } else break;
+        }
+      } else {
+        while (
+          pos < len &&
+          (digitValue(chars[pos] as string) !== null ||
+            (grammar.numericUnderscores &&
+              chars[pos] === '_' &&
+              digitValue(chars[pos + 1] as string) !== null))
+        ) {
           raw += chars[pos];
           advance();
         }
+        if (
+          pos + 1 < len &&
+          chars[pos] === '.' &&
+          digitValue(chars[pos + 1] as string) !== null
+        ) {
+          raw += '.';
+          advance();
+          while (
+            pos < len &&
+            (digitValue(chars[pos] as string) !== null ||
+              (grammar.numericUnderscores &&
+                chars[pos] === '_' &&
+                digitValue(chars[pos + 1] as string) !== null))
+          ) {
+            raw += chars[pos];
+            advance();
+          }
+        }
       }
-      let value = Number(normalizeNumber(raw));
+      let value = parseNumberText(raw, grammar);
       if (!Number.isFinite(value)) {
         value = 0;
         diagnostics.push(
@@ -1313,33 +1401,44 @@ class Parser {
     return this.parseLogicalOr();
   }
 
+  private rightAssoc(): boolean {
+    return resolvedGrammar(this.language).associativity === 'right';
+  }
+
   private parseLogicalOr(): AstExpr {
+    const rightAssoc = this.rightAssoc();
     let left = this.parseLogicalAnd();
-    while (this.peek().kind === 'logicalOr') {
+    for (;;) {
+      if (this.peek().kind !== 'logicalOr') break;
       const token = this.advance();
       if (!this.language.operators.logical) {
         this.operatorError('logical', token);
       }
-      const right = this.parseLogicalAnd();
+      const right = rightAssoc ? this.parseLogicalOr() : this.parseLogicalAnd();
       left = { kind: 'binary', op: 'or', left, right };
+      if (rightAssoc) break;
     }
     return left;
   }
 
   private parseLogicalAnd(): AstExpr {
+    const rightAssoc = this.rightAssoc();
     let left = this.parseEquality();
-    while (this.peek().kind === 'logicalAnd') {
+    for (;;) {
+      if (this.peek().kind !== 'logicalAnd') break;
       const token = this.advance();
       if (!this.language.operators.logical) {
         this.operatorError('logical', token);
       }
-      const right = this.parseEquality();
+      const right = rightAssoc ? this.parseLogicalAnd() : this.parseEquality();
       left = { kind: 'binary', op: 'and', left, right };
+      if (rightAssoc) break;
     }
     return left;
   }
 
   private parseEquality(): AstExpr {
+    const rightAssoc = this.rightAssoc();
     let left = this.parseComparison();
     for (;;) {
       const kind = this.peek().kind;
@@ -1349,13 +1448,15 @@ class Parser {
       if (!this.language.operators.comparison) {
         this.operatorError('comparison', token);
       }
-      const right = this.parseComparison();
+      const right = rightAssoc ? this.parseEquality() : this.parseComparison();
       left = { kind: 'binary', op, left, right };
+      if (rightAssoc) break;
     }
     return left;
   }
 
   private parseComparison(): AstExpr {
+    const rightAssoc = this.rightAssoc();
     let left = this.parseAdditive();
     for (;;) {
       const kind = this.peek().kind;
@@ -1374,13 +1475,15 @@ class Parser {
       if (!this.language.operators.comparison) {
         this.operatorError('comparison', token);
       }
-      const right = this.parseAdditive();
+      const right = rightAssoc ? this.parseComparison() : this.parseAdditive();
       left = { kind: 'binary', op, left, right };
+      if (rightAssoc) break;
     }
     return left;
   }
 
   private parseAdditive(): AstExpr {
+    const rightAssoc = this.rightAssoc();
     let left = this.parseMultiplicative();
     for (;;) {
       const kind = this.peek().kind;
@@ -1390,13 +1493,15 @@ class Parser {
       if (!this.language.operators.arithmetic) {
         this.operatorError('arithmetic', token);
       }
-      const right = this.parseMultiplicative();
+      const right = rightAssoc ? this.parseAdditive() : this.parseMultiplicative();
       left = { kind: 'binary', op, left, right };
+      if (rightAssoc) break;
     }
     return left;
   }
 
   private parseMultiplicative(): AstExpr {
+    const rightAssoc = this.rightAssoc();
     let left = this.parseUnary();
     for (;;) {
       const kind = this.peek().kind;
@@ -1406,8 +1511,9 @@ class Parser {
       if (!this.language.operators.arithmetic) {
         this.operatorError('arithmetic', token);
       }
-      const right = this.parseUnary();
+      const right = rightAssoc ? this.parseMultiplicative() : this.parseUnary();
       left = { kind: 'binary', op, left, right };
+      if (rightAssoc) break;
     }
     return left;
   }

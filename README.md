@@ -18,6 +18,10 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
   floating block-list and live-preview panels, big-canvas mode, copy/paste,
   find, minimap, breadcrumbs, zoom, history jump and smooth 2,000-block
   virtualized rendering.
+- **Language depth (stage 43):** extra syntax toggles (comment marks, mixed
+  English/Persian words, hex/binary/underscore numbers, single quotes, right
+  grouping) in an advanced panel, automatic IR v2 migration for v3 projects
+  with a plain-language summary.
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and

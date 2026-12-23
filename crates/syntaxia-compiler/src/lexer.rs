@@ -123,16 +123,40 @@ pub(crate) fn diagnostic(
 
 fn keyword_map(language: &LanguageDefinition) -> HashMap<String, String> {
     let mut map = HashMap::new();
-    for (role, keyword) in &language.keywords {
-        let spelling = match language.keyword_language {
-            KeywordLanguage::En => &keyword.en,
-            KeywordLanguage::Fa => &keyword.fa,
+    let mut roles: Vec<&String> = language.keywords.keys().collect();
+    roles.sort();
+    for role in roles {
+        let keyword = &language.keywords[role];
+        let spellings: Vec<&String> = if language.grammar.mixed_keywords {
+            vec![&keyword.en, &keyword.fa]
+        } else {
+            vec![match language.keyword_language {
+                KeywordLanguage::En => &keyword.en,
+                KeywordLanguage::Fa => &keyword.fa,
+            }]
         };
-        if !spelling.is_empty() {
-            map.entry(spelling.clone()).or_insert_with(|| role.clone());
+        for spelling in spellings {
+            if !spelling.is_empty() {
+                map.entry(spelling.clone()).or_insert_with(|| role.clone());
+            }
         }
     }
     map
+}
+
+fn has_comment_at(chars: &[char], pos: usize, prefixes: &[String]) -> bool {
+    prefixes.iter().any(|prefix| {
+        let parts: Vec<char> = prefix.chars().collect();
+        !parts.is_empty()
+            && parts
+                .iter()
+                .enumerate()
+                .all(|(index, part)| chars.get(pos + index) == Some(part))
+    })
+}
+
+fn is_hex_digit(ch: char) -> bool {
+    ch.is_ascii_hexdigit()
 }
 
 fn digit_value(ch: char) -> Option<u32> {
@@ -156,7 +180,18 @@ fn is_ident_continue(ch: char) -> bool {
 }
 
 fn number_value(raw: &str) -> f64 {
-    let normalized: String = raw
+    let cleaned: String = raw.chars().filter(|ch| *ch != '_').collect();
+    if cleaned.starts_with("0x") || cleaned.starts_with("0X") {
+        return u128::from_str_radix(&cleaned[2..], 16)
+            .map(|value| value as f64)
+            .unwrap_or(0.0);
+    }
+    if cleaned.starts_with("0b") || cleaned.starts_with("0B") {
+        return u128::from_str_radix(&cleaned[2..], 2)
+            .map(|value| value as f64)
+            .unwrap_or(0.0);
+    }
+    let normalized: String = cleaned
         .chars()
         .map(|ch| {
             digit_value(ch)
@@ -174,6 +209,13 @@ pub(crate) fn lex(
     let chars: Vec<char> = source.chars().collect();
     let len = chars.len();
     let keywords = keyword_map(language);
+    let grammar = &language.grammar;
+    let comment_prefixes: Vec<String> = grammar
+        .comments
+        .iter()
+        .map(|prefix| prefix.trim().to_string())
+        .filter(|prefix| !prefix.is_empty())
+        .collect();
     let indentation = language.syntax_style == SyntaxStyle::Indentation;
 
     let mut tokens: Vec<Token> = Vec::new();
@@ -231,8 +273,7 @@ pub(crate) fn lex(
             }
             let next = chars.get(pos).copied();
             let is_blank = matches!(next, None | Some('\n') | Some('\r'))
-                || next == Some('#')
-                || (next == Some('/') && chars.get(pos + 1) == Some(&'/'));
+                || has_comment_at(&chars, pos, &comment_prefixes);
             if is_blank {
                 while pos < len && chars[pos] != '\n' && chars[pos] != '\r' {
                     advance(&mut pos, &mut column);
@@ -301,7 +342,7 @@ pub(crate) fn lex(
             continue;
         }
 
-        if ch == '#' || (ch == '/' && chars.get(pos + 1) == Some(&'/')) {
+        if has_comment_at(&chars, pos, &comment_prefixes) {
             while pos < len && chars[pos] != '\n' && chars[pos] != '\r' {
                 advance(&mut pos, &mut column);
             }
@@ -311,13 +352,14 @@ pub(crate) fn lex(
         let token_line = line;
         let token_column = column;
 
-        if ch == '"' {
+        if ch == '"' || (grammar.single_quotes && ch == '\'') {
+            let quote = ch;
             advance(&mut pos, &mut column);
             let mut value = String::new();
             let mut closed = false;
             while pos < len {
                 let c = chars[pos];
-                if c == '"' {
+                if c == quote {
                     advance(&mut pos, &mut column);
                     closed = true;
                     break;
@@ -334,6 +376,7 @@ pub(crate) fn lex(
                             't' => '\t',
                             'r' => '\r',
                             '"' => '"',
+                            '\'' => '\'',
                             '\\' => '\\',
                             other => other,
                         };
@@ -371,16 +414,80 @@ pub(crate) fn lex(
 
         if digit_value(ch).is_some() {
             let mut raw = String::new();
-            while pos < len && digit_value(chars[pos]).is_some() {
-                raw.push(chars[pos]);
+            let next_ch = chars.get(pos + 1).copied();
+            if ch == '0' && grammar.hex_numbers && matches!(next_ch, Some('x') | Some('X')) {
+                raw.push(ch);
+                raw.push(next_ch.unwrap_or('x'));
                 advance(&mut pos, &mut column);
-            }
-            if pos + 1 < len && chars[pos] == '.' && digit_value(chars[pos + 1]).is_some() {
-                raw.push('.');
                 advance(&mut pos, &mut column);
-                while pos < len && digit_value(chars[pos]).is_some() {
-                    raw.push(chars[pos]);
+                while pos < len {
+                    let part = chars[pos];
+                    if is_hex_digit(part) {
+                        raw.push(part);
+                        advance(&mut pos, &mut column);
+                    } else if grammar.numeric_underscores
+                        && part == '_'
+                        && chars.get(pos + 1).copied().is_some_and(is_hex_digit)
+                    {
+                        raw.push(part);
+                        advance(&mut pos, &mut column);
+                    } else {
+                        break;
+                    }
+                }
+            } else if ch == '0'
+                && grammar.binary_numbers
+                && matches!(next_ch, Some('b') | Some('B'))
+            {
+                raw.push(ch);
+                raw.push(next_ch.unwrap_or('b'));
+                advance(&mut pos, &mut column);
+                advance(&mut pos, &mut column);
+                while pos < len {
+                    let part = chars[pos];
+                    if part == '0' || part == '1' {
+                        raw.push(part);
+                        advance(&mut pos, &mut column);
+                    } else if grammar.numeric_underscores
+                        && part == '_'
+                        && matches!(chars.get(pos + 1), Some('0') | Some('1'))
+                    {
+                        raw.push(part);
+                        advance(&mut pos, &mut column);
+                    } else {
+                        break;
+                    }
+                }
+            } else {
+                while pos < len {
+                    let part = chars[pos];
+                    if digit_value(part).is_some()
+                        || (grammar.numeric_underscores
+                            && part == '_'
+                            && chars.get(pos + 1).copied().and_then(digit_value).is_some())
+                    {
+                        raw.push(part);
+                        advance(&mut pos, &mut column);
+                    } else {
+                        break;
+                    }
+                }
+                if pos + 1 < len && chars[pos] == '.' && digit_value(chars[pos + 1]).is_some() {
+                    raw.push('.');
                     advance(&mut pos, &mut column);
+                    while pos < len {
+                        let part = chars[pos];
+                        if digit_value(part).is_some()
+                            || (grammar.numeric_underscores
+                                && part == '_'
+                                && chars.get(pos + 1).copied().and_then(digit_value).is_some())
+                        {
+                            raw.push(part);
+                            advance(&mut pos, &mut column);
+                        } else {
+                            break;
+                        }
+                    }
                 }
             }
             let mut value = number_value(&raw);

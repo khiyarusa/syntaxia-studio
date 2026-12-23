@@ -5,8 +5,11 @@ import {
   PROJECT_FORMAT_VERSION,
   SYNTAX_STYLES,
   TEMPLATE_KINDS,
+  defaultGrammarOptions,
   defaultOperatorFlags,
   defaultPackFlags,
+  type GrammarOptions,
+  type LocalizedText,
 } from './bridge/types';
 
 export type ParseResult =
@@ -92,6 +95,35 @@ function findShapeProblem(value: unknown): string | null {
       if (lang.packs[key] !== undefined && typeof lang.packs[key] !== 'boolean') {
         return `language.packs.${key}`;
       }
+    }
+  }
+  if (lang.grammar !== undefined) {
+    if (!isRecord(lang.grammar)) return 'language.grammar';
+    const grammar = lang.grammar;
+    if (
+      grammar.comments !== undefined &&
+      (!Array.isArray(grammar.comments) ||
+        grammar.comments.some((prefix) => typeof prefix !== 'string'))
+    ) {
+      return 'language.grammar.comments';
+    }
+    for (const key of [
+      'mixedKeywords',
+      'hexNumbers',
+      'binaryNumbers',
+      'numericUnderscores',
+      'singleQuotes',
+    ]) {
+      if (grammar[key] !== undefined && typeof grammar[key] !== 'boolean') {
+        return `language.grammar.${key}`;
+      }
+    }
+    if (
+      grammar.associativity !== undefined &&
+      grammar.associativity !== 'left' &&
+      grammar.associativity !== 'right'
+    ) {
+      return 'language.grammar.associativity';
     }
   }
   if (value.workspace !== undefined) {
@@ -220,6 +252,36 @@ function mergeOperators(partial: Partial<ProjectFile['language']['operators']> |
   };
 }
 
+function normalizeGrammar(partial: Partial<GrammarOptions> | undefined): GrammarOptions {
+  const defaults = defaultGrammarOptions();
+  return {
+    comments: Array.isArray(partial?.comments)
+      ? partial.comments.filter((prefix) => typeof prefix === 'string').slice(0, 8)
+      : defaults.comments,
+    mixedKeywords: partial?.mixedKeywords ?? defaults.mixedKeywords,
+    hexNumbers: partial?.hexNumbers ?? defaults.hexNumbers,
+    binaryNumbers: partial?.binaryNumbers ?? defaults.binaryNumbers,
+    numericUnderscores: partial?.numericUnderscores ?? defaults.numericUnderscores,
+    singleQuotes: partial?.singleQuotes ?? defaults.singleQuotes,
+    associativity:
+      partial?.associativity === 'right' ? 'right' : defaults.associativity,
+  };
+}
+
+/** Plain-language summary of the v3 -> v4 project migration. */
+export function migrationSummary(fromVersion: number): LocalizedText {
+  if (fromVersion <= 1) {
+    return {
+      en: `This project was made with format ${fromVersion}. It was opened safely in the new format: your language, words and programs are unchanged, and new grammar choices were filled with friendly defaults.`,
+      fa: `این پروژه با قالب ${fromVersion} ساخته شده بود. با خیال راحت در قالب تازه باز شد: زبان، واژه‌ها و برنامه‌هایت تغییری نکردند و انتخاب‌های تازهٔ دستور زبان با پیش‌فرض‌های دوستانه پر شدند.`,
+    };
+  }
+  return {
+    en: `This project already uses format ${fromVersion}; nothing needed changing.`,
+    fa: `این پروژه از قالب ${fromVersion} استفاده می‌کند؛ نیازی به تغییر نبود.`,
+  };
+}
+
 function normalizeProject(value: ProjectFile): ProjectFile {
   const language = value.language;
   const raw = value.language as Partial<ProjectFile['language']>;
@@ -228,7 +290,10 @@ function normalizeProject(value: ProjectFile): ProjectFile {
     revision: value.revision,
     language: {
       ...language,
-      irVersion: language.irVersion ?? IR_VERSION,
+      irVersion:
+        language.irVersion === undefined || language.irVersion === 1
+          ? IR_VERSION
+          : language.irVersion,
       templateKind: TEMPLATE_KINDS.includes(raw.templateKind as never)
         ? (raw.templateKind as ProjectFile['language']['templateKind'])
         : 'scripting',
@@ -239,6 +304,7 @@ function normalizeProject(value: ProjectFile): ProjectFile {
       features: mergeFeatures(language.features),
       types: normalizeTypes(raw.types),
       packs: normalizePacks(raw.packs),
+      grammar: normalizeGrammar(raw.grammar),
     },
     workspace: {
       selectedBlockId: value.workspace?.selectedBlockId ?? null,

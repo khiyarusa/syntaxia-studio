@@ -432,6 +432,7 @@ mod tests {
             features: FeatureFlags::default(),
             types: crate::TypeDefinitions::default(),
             packs: Default::default(),
+            grammar: Default::default(),
         }
     }
 
