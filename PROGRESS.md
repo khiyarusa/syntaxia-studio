@@ -4,9 +4,9 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **20 / 20** (ALL stages 00–19 complete; Milestone 4 & project complete)
-- Current stage: **Complete — no remaining stages**
-- Last updated: 2026-12-21
+- Completed stages: **20 / 20 v0 stages + v5 fix stages 50–59 complete** (Release 5.0.0 published)
+- Current stage: **Complete — Release 5.0.0 published and verified**
+- Last updated: 2026-12-23
 
 ---
 
@@ -3551,3 +3551,143 @@ tag/release with the CI artifacts and notes.
   **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app
   (Tauri 2)*. Windows artifact contains 4.0.0 exe + NSIS installer + checksums
   + manifest; public tag/release `v4.0.0` published unsigned with plain notes.
+
+---
+
+## v5 Stage 50 · Truth audit + clutter census — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Commit:** `4674872` (`test(v5): stage 50 clutter census, v4 screenshots and rule guards`)
+- **CI green:** run [`51418663583`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51418663583) — both *Web, core & accessibility (Ubuntu)* and *Windows desktop app (Tauri 2)* succeeded.
+- **Census (real measured numbers, no estimates):** `docs/102-clutter-census.md` + raw `docs/102-clutter-census.json`, captured by `scripts/v5_census.mjs` on v4.0.0 build: editor **4,972 px tall**, **50 visible buttons**, **8 visible panels**, canvas **12.0%** at 1280×800 (FA 11.9%), 33.3%/29.1% at 1024×640; home/create/guided also failed ≥80% canvas at 1280×800. Screen reader/jargon body scan = 0 banned words (visual density was the failure).
+- **Screenshots:** 32 real PNGs in `docs/screenshots/v5-before/` (fa/en × light/dark × 1280×800/1024×640 × home/create/guided/editor).
+- **Feature inventory:** 48/48 v4 surfaces listed with current entry points & duplicates in `docs/102-clutter-census.md` §4; became the stage 55/58 reachability checklist.
+- **Dead/duplicate candidates:** documented in census §3 (no deletion in stage 50; all behavior kept).
+- **Guards added:** `src/v5Guards.ts` (rule-4 banned jargon EN/FA, max-3 primary-action DOM helper, canvas-coverage helper) + `src/v5Guards.test.ts` 3 passed, 1 todo (turned into enforced acceptance in 51/52).
+
+---
+
+## v5 Stage 51 · One-screen shell — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Implementation commits:** `907b129` (v5 shell), test timing fixes in `f18afdf` + `c9ceac8`.
+- **CI green:** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) on final verified commit `6de256c` (Ubuntu + Windows both success); 433 Vitest passed + 1 todo (49 files) and 74 Playwright E2E passed (6.0m).
+- **What shipped:** exactly one main screen/canvas (`main.v5-canvas`), one floating panel state at a time (`src/v5/panel.ts`), Esc/click-outside close + focus returns to canvas, slim top bar (project name, Run, Save, Undo, Redo, fa/en, Advanced), F focus mode, Ctrl+K palette. Legacy v4 expert workspace only for stored advanced flag, lazy-loaded.
+- **Measured tests:** `e2e/v5-acceptance.spec.ts` matrix verifies canvas coverage **92.5%** at 1280×800 and **90.6%** at 1024×640 (≥80) across fa/en × light/dark; one panel layer assertion; `src/v5/V5App.test.tsx` single-panel/Advanced tests.
+- **RTL:** logical CSS (`inset-inline`, `border-inline-start`), fa screenshots `docs/screenshots/v5/home-fa-light-1280x800.png`, `studio-fa-light-1280x800.png`, dark variants.
+
+---
+
+## v5 Stage 52 · Home = 3 choices + guided first success (≤3 min) — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Implementation commits:** `907b129` + `f18afdf`/`c9ceac8`.
+- **CI green:** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) on verified commit `6de256c`.
+- **Home:** exactly 3 big cards `Make a new language` / `Start from an example` / `Open my project` (fa `زبان جدید بساز` / `از نمونه شروع کن` / `پروژه‌ام را باز کن`), one calm line, one-tap language flags remembered; DOM test `countPrimaryActions` = 3 and e2e matrix asserts 3 cards/no jargon.
+- **Guided path:** 5 steps (name → print word → drag/tap one clay block → Run → output + quiet celebration), progress «قدم ۲ از ۵» Persian digits, Next/Back/Skip/Close, draft in `syntaxia.studio.v5.guide` resumes after remount, never blocking. Drag (HTML5) and tap both tested; keyboard-only path e2e.
+- **Examples:** exactly 3 (`HOME_EXAMPLES`) and each opens+runs in one click (e2e loops all 3 to visible `.v5-output`).
+- **Screenshots:** `docs/screenshots/v5/guided-{1..5}-{en,fa}.png`, `home-*`.
+- **Performance:** guided e2e timing asserted <180 s (scripted actual far below; <=3 min requirement).
+
+---
+
+## v5 Stage 53 · Block tray + plain categories + intent bar — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Implementation commits:** `907b129` + fixes.
+- **CI green:** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) on verified commit `6de256c`.
+- **Tray:** bottom floating tray always ≤7 blocks (`TRAY_ITEMS.length = 7`; e2e `.v5-tray-block` count 7), plain categories Say/Ask/Remember/If/Repeat/Math/Game (+ Sound & picture in All blocks searchable sheet). Unit+e2e prove beginner adds print/if/repeat without opening All blocks.
+- **Intent bar:** offline local matching `matchIntent` returns ≤3 for any query (en/fa), e2e suggestion click adds a block; no network/AI.
+- **Drag/touch/keyboard:** transform-only fixed ghost (`translate3d`, `will-change: transform`) — unit asserts inline transform string, drop adds block, invalid drop shakes with plain hint; pointer drag test + keyboard/Tab operation e2e; touch tap works via buttons.
+- **Clay feel:** `v5-squash` / `v5-shake` 220–260 ms ease-out; reduced-motion neutralised in CSS.
+- **Screenshots:** `studio-{en,fa}-{light,dark}-{1280x800,1024x640}.png`.
+
+---
+
+## v5 Stage 54 · Live sentence preview + friendly Run/errors — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Implementation commits:** `907b129` + fixes.
+- **CI green:** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) on verified commit `6de256c`.
+- **Live sentence:** `describeProgram` in plain fa/en under canvas, debounced 120 ms, updates on every block change; model tests for en/fa sentences & empty state.
+- **Run panel:** one big Run button; output big readable, Copy/Clear, 200-line cap with plain note; e2e output visible, unit copy/copied/clear.
+- **Errors:** one friendly sentence + `Show me where` highlights guilty block (`.v5-block.is-guilty`); details/raw only inside Advanced/legacy Playground. Error corpus test in `src/v5/model.test.ts` iterates every `ERROR_HELP` + `MISTAKE_CORPUS` code + unknown fallback in en/fa → zero banned jargon.
+- **Endless loops:** Run bounded (`maxSteps: 2000` + 1500 ms UI race timeout) with plain "stopped safely" message; unit asserts stop <2.5 s including UI and highlights block on Show me where.
+- **Screenshots:** `docs/screenshots/v5/guided-5-output-{en,fa}.png`, `run-panel-{en,fa}.png`.
+
+---
+
+## v5 Stage 55 · Advanced vault + command palette — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Implementation commits:** `907b129` + fixes.
+- **CI green:** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) on verified commit `6de256c`.
+- **Advanced:** one quiet button opens one floating panel grouping plain titles Language / Code / Make & share / Extras with **25 entries** covering all 48 v4 inventory items; embedded tested v4 panels load only in the lazy Advanced chunk. e2e asserts 25 `[data-v5-feature]` buttons + identity/designer/code views open; model test asserts `V5_REACHABILITY` 48/48 targets exist.
+- **Ctrl+K palette:** fuzzy fa/en local search over actions + every Advanced feature, recent actions first (localStorage), Enter opens first; e2e searches “language options” and reaches designer.
+- **Quick settings:** palette Settings opens slim panel with only language, theme, sound (no density/numerals); e2e/unit checks; full PreferencesDialog remains inside Advanced.
+- **Screenshots:** `docs/screenshots/v5/advanced-{en,fa}.png`.
+
+---
+
+## v5 Stage 56 · Design system 3.0 — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Implementation commits:** `907b129` + fixes.
+- **CI green:** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) on verified commit `6de256c`.
+- **Tokens & lint:** new `src/styles/v5.css` uses only tokens; `scripts/design_tokens_check.mjs` extended to lint `v5.css` (raw-color scan + undefined-token scan) — CI Design-token lint green. Spacing scale 4/8/12/16/24 (`--space-1-5: 12px` added), existing radius family, gold ≤ accent.
+- **Type:** Inter for en, Vazirmatn for fa (root lang selector), JetBrains Mono only code/Advanced output; light/dark WCAG AA tokens unchanged and existing contrast tests pass in CI.
+- **Clay & motion:** soft shadows, dry `v5-squash`/`v5-shake`/`v5-nudge` 150–260 ms ease-out, `prefers-reduced-motion` disables all v5 animations/transitions; sound off default; density removed from default UI (quick settings slim; legacy density only inside Advanced preferences).
+- **Visual evidence:** 30 PNGs under `docs/screenshots/v5/` (home/studio 8-combo matrix, guided en/fa steps, run panel, Advanced).
+- **Bundle:** main JS 305 KB raw / 88 KB gzip (down from v4 397 KB); legacy components kept reachable via lazy chunk, no functionality deleted.
+
+---
+
+## v5 Stage 57 · Performance: Rust path + weak-system budgets — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Commit:** `f18afdf` + `c9ceac8` (CI green run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227)). Measured raw data `docs/103-v5-perf.json`, report `docs/103-v5-perf.md`, harness `scripts/v5_perf.mjs`.
+- **Measured (production build, Playwright Chromium, real numbers):** cold start median **133 ms** (worst 499 ms, budget <1500); tray click→DOM **5.4 ms** median (budget <50); Ctrl+K→DOM **3.6 ms** (budget <50); Run→result **326 ms** (budget 900); idle renderer heap **10.8 MB**; idle process-tree PSS **228.1 MB** (budget <250 MB; summed RSS double-counts shared pages and is reported separately in JSON); main JS **305,136 B raw / 88,325 B gzip** (budgets 430,080/128,000); CSS 49,632 B raw / 17,249 gzip; **22** lazy JS chunks (≥15).
+- **Rust path:** default v5 Run/parse/typecheck use existing typed Tauri commands via `src/bridge/tauri.ts` (`src-tauri/src/commands.rs`), bounded maxSteps + UI Promise race timeout; Advanced panels/codegen dialogs lazy-loaded so webview never blocks first paint. Drag transform-only, sentence debounced, no new dependency (`package.json` dependencies unchanged).
+- **CI smoke:** v5 acceptance e2e asserts cold start to interactive home <1.5 s; `node scripts/check_v4_perf.mjs` enforces JS/gzip/chunk budgets on every push. Honest budget notes recorded in `docs/103-v5-perf.md`.
+
+---
+
+## v5 Stage 58 · Beginner acceptance + bug sweep + a11y/RTL — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Commits:** `f18afdf` + `c9ceac8`; CI green run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) (Ubuntu + Windows). Report: `docs/104-v5-acceptance.md`.
+- **Full acceptance script** `e2e/v5-acceptance.spec.ts` (7 tests): 8-combo matrix fa/en × light/dark × 1280×800/1024×640 (home+studio, canvas ≥80%, primary ≤3, jargon=0, no horizontal overflow, 7 tray blocks), full guided EN drag + FA tap to output ≤3 min, keyboard-only guided path, Advanced 25 entries + palette + one panel + axe, old v4 IR2 fixture open/run/save losslessly, 3 examples one-click run, cold start <1.5 s.
+- **Bug sweep:** fixed double sentence punctuation, Persian guide digits, v4 fixture grammar normalization, first-move drag ghost transform; aligned legacy e2e helpers to lazy legacy chunk load (initial CI A red was old tests racing the lazy legacy chunk; follow-up test fixes were verified green on `6de256c` run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227)). Zero known crash/data-loss bugs.
+- **A11y:** axe zero violations on home/guided/Advanced/studio/examples; keyboard-only guided flow; focus rings, dialog roles/labels, live regions; screen-reader smoke notes in `docs/104-v5-acceptance.md`.
+- **RTL:** fa layout screenshots/zero overflow/mixed-dir `dir=auto`, Persian digits, logical properties; `docs/104-v5-acceptance.md`.
+- **Screenshots:** 30 files in `docs/screenshots/v5/`.
+
+
+---
+
+## v5 Stage 59 · Release 5.0.0 — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **Release commit:** `6de256c` (`test(v5): force hidden pack switch clicks for deterministic legacy e2e`) is the final release-candidate commit including all stage 50–59 code, docs, version bump and fixes; tag **`v5.0.0`** pushed at `6de256c`.
+- **CI green (Ubuntu + Windows):** run [`51453563227`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51453563227) — both *Web, core & accessibility (Ubuntu)* and *Windows desktop app (Tauri 2)* succeeded.
+  - Unit/component: **49 test files passed, 433 tests passed, 1 todo** (`vitest run` in CI log).
+  - E2E/RTL/a11y/screenshots: **74 Playwright tests passed (6.0m)** including all 7 v5 acceptance tests, axe scans, keyboard-only guided path, 8-combo matrix and old v4 fixture lossless test.
+  - Rust fmt/clippy/tests, token lint, security checks, benchmarks, templates/parser/interpreter examples all succeeded on Ubuntu; workspace Rust tests + `tauri build` succeeded on Windows.
+- **GitHub Release published:** <https://github.com/khiyarusa/syntaxia-studio/releases/tag/v5.0.0> (public, not draft/pre-release), title “Syntaxia Studio 5.0.0 — Radical clean UI fix”, bilingual EN/FA notes + screenshot links, 9 assets:
+  - `syntaxia-studio_5.0.0_x64-setup.exe` (3,944,068 B, NSIS installer, sha256 `b93cb3c6b276351ddef8df86940b52b7ba4196fd39394787bf2c39304fb61bb9`)
+  - `syntaxia-studio_5.0.0_x64.exe` (7,876,608 B, portable exe, sha256 `7a494e5061c29005f8c12440a2618e609fc25fa2122e68d42db28d4bffbbc451`)
+  - `SHA256SUMS.txt`, `release-manifest.json` (version 5.0.0, commit `6de256c`, platform windows-x64), `LICENSE`, `SECURITY.md`, `RELEASE_NOTES.en.md`, `RELEASE_NOTES.fa.md`, `syntaxia-v5-screenshots.tar.gz` (30 v5 PNGs).
+- **Version alignment:** `package.json`, `package-lock.json`, `Cargo.toml`, all workspace crate entries in `Cargo.lock`, `src-tauri/tauri.conf.json`, browser `app_info` and CI manifest command all **5.0.0**; release/visual tests updated and green (`src/release.test.ts`, `src/visual.test.tsx`).
+- **Docs/examples:** README/README.fa rewritten around the 3-choice/3-minute one-screen flow with v5 screenshots (stale clutter screenshots removed from README); CHANGELOG 5.0.0 plain fa/en summary leading with clean-UI fix; `docs/releases/5.0.0.{en,fa}.md`; `docs/103-v5-perf.md`/JSON; `docs/104-v5-acceptance.md`; `docs/102-clutter-census.md`; DECISIONS D-0052/D-0053; RELEASE-CHECKLIST/20-deployment updated to 5.0.0.
+- **Honest owner-only blockers (not faked):** Authenticode signing and auto-update signing keys/secrets are absent from CI, so Windows artifacts are **unsigned** and auto-update stays off; physical Windows 10/11 clean-VM manual walkthrough and NVDA/VoiceOver pass remain owner checklist items in `docs/RELEASE-CHECKLIST.md`. Linux/macOS installers are not produced (Windows-only product target); Ubuntu CI provides full test/a11y/RTL/screenshot verification.
+- **Final verdict:** Stage 50–59 complete, Release 5.0.0 published and verified; no known crash/data-loss bugs open.
