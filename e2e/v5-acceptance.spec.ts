@@ -74,6 +74,13 @@ async function metrics(page: Page) {
 }
 
 async function expectAxe(page: Page) {
+  await page.evaluate(() => {
+    if (document.getElementById('axe-no-motion')) return;
+    const style = document.createElement('style');
+    style.id = 'axe-no-motion';
+    style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+    document.head.appendChild(style);
+  });
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();

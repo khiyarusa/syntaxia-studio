@@ -20,6 +20,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function expectNoAxeViolations(page: Page) {
+  // Freeze entrance animations so axe contrast is measured on final colors.
+  await page.evaluate(() => {
+    if (document.getElementById('axe-no-motion')) return;
+    const style = document.createElement('style');
+    style.id = 'axe-no-motion';
+    style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+    document.head.appendChild(style);
+  });
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
