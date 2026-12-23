@@ -3278,3 +3278,7 @@ tag/release with the CI artifacts and notes.
   work scheduled to stages 42/44/45/46/43.
 - Known limits kept honest: Windows Tauri cold-start/RAM not measured on
   physical Windows hardware; signed/auto-update remains owner secret work.
+- **Stage 40 CI evidence:** commit `206b69d` pushed; GitHub Actions run
+  [`51308783465`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51308783465)
+  **success** on both *Web, core & accessibility (Ubuntu)* and *Windows desktop
+  app (Tauri 2)*.
