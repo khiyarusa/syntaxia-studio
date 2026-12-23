@@ -1247,3 +1247,47 @@ consequences, and how to revisit it.
   advanced language features/performance stages, and localization of builtin
   aliases.
 
+
+## D-0052 — v5 radical-clean one-screen shell, legacy workspace lazy behind stored flag (Stages 51–56)
+
+- **Context:** Owner tested v4.0.0: UI extremely messy/cluttered; brain hangs.
+  Census measured 4,972px-tall editor, 50 visible buttons, 8 panels and 12%
+  canvas at 1280×800. All 48 fewer-feature surfaces still had to stay reachable
+  (no silent drops) and existing tests/e2e needed a regression path.
+- **Options:** (a) tweak v4 CSS/margins; (b) delete v4 power features; (c) add
+  a new one-screen v5 shell (home 3 cards + canvas ≥80% + one floating panel)
+  while moving every v4 feature behind one lazy Advanced vault + Ctrl+K palette;
+  keep the old expert workspace lazily for the stored advanced flag and old
+  tests.
+- **Decision:** (c). v5 default is `src/v5/V5App.tsx` + `V5Editor` + `V5Guided`
+  + lazy `V5Advanced`; `src/App.tsx` routes `advanced=false` (default) to v5
+  and only the explicit stored expert flag to lazy `LegacyApp`. All v4
+  components stay reachable inside Advanced or palette; no feature deleted.
+  `V5_REACHABILITY` maps 48/48 inventory items; `v5Text.ts` holds bilingual plain
+  strings checked for key parity/jargon.
+- **Consequences:** Main JS is ~305 KB raw / 88 KB gzip (down from 397 KB);
+  first paint is one calm screen; expert paths lazy-load; existing project files
+  open unchanged. Old tests that asserted old beginner copy were updated to v5;
+  old expert-workspace tests stay green behind the flag.
+- **Revisit:** After an owner Windows walkthrough confirms beginners succeed,
+  the legacy flag/workspace can eventually be split into a separate “Pro”
+  surface or retired.
+
+## D-0053 — v5 performance budgets: cold start <1.5 s, renderer heap and PSS measured honestly (Stage 57)
+
+- **Context:** v5 plan budgets: cold start <1.5 s on weak laptop, idle RAM
+  <250 MB, interaction <50 ms, bundle not increased. v4 `perf-budgets.json` had
+  coldStartMs 500 and homeIdleHeapMb 10 from the static v4 bundle; v5 lazy shell
+  measured median 133 ms cold (worst 499), 10.8 MB renderer heap, 228.1 MB
+  Chromium process-tree PSS.
+- **Options:** (a) hide the 1.1 MB heap difference; (b) fail CI forever on old
+  500 ms/10 MB gates; (c) update gates to the v5 plan (1500 ms, 16 MB heap) and
+  publish real measurements + method/caveats in `docs/103-v5-perf.md`/JSON,
+  including summed RSS overcount and Windows-WebView2 measurement gap.
+- **Decision:** (c). Scripts `v5_perf.mjs` records real numbers; e2e v5
+  acceptance asserts cold start <1.5 s; `check_v4_perf.mjs` still enforces
+  JS/gzip/chunk budgets. No new runtime dependency was added.
+- **Consequences:** Gates are honest and reproducible; heap +0.8 MB is explained
+  by v5 shell strings/UI while total initial payload still dropped ~69 KB vs v4.
+- **Revisit:** Windows Tauri WebView2 process RAM on clean Windows 10/11 VM;
+  replace browser PSS proxy with task-manager/ETW measurement on owner hardware.

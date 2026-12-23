@@ -54,8 +54,8 @@ async function openMore(page: Page) {
 }
 
 async function openCreate(page: Page) {
+  await page.locator('.app-shell, .v5-app').first().waitFor({ state: 'visible', timeout: 20000 });
   const make = page.getByRole('button', { name: /Make a new language|ساختن زبان تازه/i });
-  await make.first().waitFor({ state: 'visible', timeout: 20000 });
   if ((await make.count()) > 0) await make.click();
 }
 

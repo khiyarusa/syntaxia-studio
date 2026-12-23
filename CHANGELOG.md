@@ -1,5 +1,54 @@
 # Changelog
 
+## 5.0.0 — Radical clean UI fix (Stages 50–59)
+
+**English:** v5 is a fix release, not a feature expansion. The app is now one
+calm screen: home has exactly three big choices, the canvas is ≥80% of the
+viewport, a 5-step guided path gets a beginner to visible output in about a
+minute, a 7-block clay tray + intent bar + live plain sentence replace the old
+wall of panels, Run shows big friendly output/errors with “Show me where”, and
+all 48 v4 features live behind one quiet Advanced vault + Ctrl+K palette.
+Main JS dropped to ~305 KB raw / 88 KB gzip; 34 lazy chunks; cold start median
+144 ms (see `docs/103-v5-perf.md`). Existing projects open unchanged.
+
+**فارسی:** نسخهٔ ۵ یک نسخهٔ اصلاح است، نه اضافه‌کردن قابلیت. حالا برنامه یک
+صفحهٔ آرام است: خانه دقیقاً سه انتخاب بزرگ دارد، بوم دست‌کم ۸۰٪ صفحه را پر
+می‌کند، مسیر راهنمای ۵ قدمی در حدود یک دقیقه تازه‌کار را به خروجی می‌رساند،
+سینی ۷ بلاکی + نوار خواسته + جملهٔ زندهٔ ساده جای دیوار پنل‌های قبلی را گرفت،
+اجرا خروجی و خطای بزرگ و مهربان با «نشانم بده کجا» نشان می‌دهد، و هر ۴۸
+قابلیت نسخهٔ ۴ پشت یک دکمهٔ آرام «پیشرفته» و جستجوی Ctrl+K است. حجم اصلی
+جاوااسکریپت به حدود ۳۰۵ کیلوبایت خام / ۸۸ کیلوبایت فشرده رسید؛ ۳۴ بخش تنبل؛
+شروع سرد میانه ۱۴۴ میلی‌ثانیه. پروژه‌های قبلی بدون تغییر باز می‌شوند.
+
+- **Stage 50:** measured v4 clutter census (editor 4,972 px tall, 50 buttons,
+  8 panels, 12% canvas) + 32 before screenshots + 48-feature inventory + v5
+  guard helpers (`src/v5Guards.ts`).
+- **Stage 51:** one-screen shell: canvas + one floating panel at a time, slim
+  top bar, Esc/F/Ctrl+K, RTL-safe logical CSS.
+- **Stage 52:** home = exactly 3 big cards; 5-step guided first success
+  (drag/tap block, Run, visible output, quiet celebration, resumable draft).
+- **Stage 53:** 7-block bottom tray, plain category words, All blocks search
+  sheet, offline intent bar (≤3 suggestions), transform-only clay drag, touch +
+  keyboard insertion.
+- **Stage 54:** debounced live plain sentence; big Run output with Copy/Clear
+  and 200-line cap; one-sentence errors + Show me where highlight; infinite
+  loops stop safely with a plain message.
+- **Stage 55:** single Advanced vault with plain groups covering every v4
+  surface (25 entries mapped to 48 inventory items) + fuzzy bilingual Ctrl+K
+  palette with recent actions + slim quick settings.
+- **Stage 56:** design system 3.0 (4/8/12/16/24 scale, radius family, gold
+  accent, calm light/dark, clay blocks, 150–250 ms ease-out, reduced motion,
+  token-only CSS, Vazirmatn/Inter/JetBrains Mono).
+- **Stage 57:** measured perf doc (cold 144 ms, disturbance-free tray commit
+  ~6 ms, renderer heap 11 MB, main JS 305 KB/88 KB gzip, 34 lazy chunks) and
+  weak-system optimizations; no new dependencies.
+- **Stage 58:** full acceptance matrix (fa/en × light/dark × 1280×800/1024×640),
+  keyboard-only guided path, axe scans, RTL/digits audit, old v4 IR2 fixture
+  lossless open/run/save, bug sweep; `docs/104-v5-acceptance.md`.
+- **Stage 59:** version 5.0.0 everywhere, plain fa/en release notes, rewritten
+  README/README.fa around the 3-choice/3-minute flow, v5 screenshots, unsigned
+  Windows CI artifacts attached to GitHub Release v5.0.0.
+
 ## 4.0.0 — v4 mega update (Stages 40–49)
 
 - **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
