@@ -1,0 +1,550 @@
+{
+  "generatedAt": "2026-12-23T19:24:22.696Z",
+  "base": "http://127.0.0.1:4176",
+  "rows": [
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1280x800",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/en-light-1280x800-home.png",
+          "primaryActions": [
+            "Make a new languageAnswer a few simple questions and watch i"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 59.8,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1150
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/en-light-1280x800-create.png",
+          "primaryActions": [
+            "Make one with me",
+            "Pick a starting language"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 76.1,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1902
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/en-light-1280x800-guided.png",
+          "primaryActions": [
+            "Next"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 76.1,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1029
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/en-light-1280x800-editor.png",
+          "primaryActions": [
+            "▶Run program"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 12,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 4972
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "size": "1024x640",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/en-light-1024x640-home.png",
+          "primaryActions": [
+            "Make a new languageAnswer a few simple questions and watch i"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 72.5,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1077
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/en-light-1024x640-create.png",
+          "primaryActions": [
+            "Make one with me",
+            "Pick a starting language"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 79.3,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 2023
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/en-light-1024x640-guided.png",
+          "primaryActions": [
+            "Next"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 79.3,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1025
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/en-light-1024x640-editor.png",
+          "primaryActions": [
+            "▶Run program"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 33.3,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 3572
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1280x800",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1280x800-home.png",
+          "primaryActions": [
+            "Make a new languageAnswer a few simple questions and watch i"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 59.8,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1150
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1280x800-create.png",
+          "primaryActions": [
+            "Make one with me",
+            "Pick a starting language"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 76.1,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1902
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1280x800-guided.png",
+          "primaryActions": [
+            "Next"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 76.1,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1029
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1280x800-editor.png",
+          "primaryActions": [
+            "▶Run program"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 12,
+          "mainViewportPct": 92,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 4972
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "size": "1024x640",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1024x640-home.png",
+          "primaryActions": [
+            "Make a new languageAnswer a few simple questions and watch i"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 72.5,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1077
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1024x640-create.png",
+          "primaryActions": [
+            "Make one with me",
+            "Pick a starting language"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 79.3,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 2023
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1024x640-guided.png",
+          "primaryActions": [
+            "Next"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 79.3,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1025
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/en-dark-1024x640-editor.png",
+          "primaryActions": [
+            "▶Run program"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 33.3,
+          "mainViewportPct": 90,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 3572
+        }
+      ]
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1280x800",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1280x800-home.png",
+          "primaryActions": [
+            "ساختن زبان تازهبه چند سؤال ساده جواب بده و ببین چطور کار می‌"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 59.6,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 963
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1280x800-create.png",
+          "primaryActions": [
+            "با هم بسازیم",
+            "یک زبان شروع انتخاب کن"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 75.8,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1866
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1280x800-guided.png",
+          "primaryActions": [
+            "بعدی"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 75.8,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1034
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1280x800-editor.png",
+          "primaryActions": [
+            "▶اجرای برنامه"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 11.9,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 5094
+        }
+      ]
+    },
+    {
+      "lang": "fa",
+      "theme": "light",
+      "size": "1024x640",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1024x640-home.png",
+          "primaryActions": [
+            "ساختن زبان تازهبه چند سؤال ساده جواب بده و ببین چطور کار می‌"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 72.2,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 958
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1024x640-create.png",
+          "primaryActions": [
+            "با هم بسازیم",
+            "یک زبان شروع انتخاب کن"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 78.9,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 2020
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1024x640-guided.png",
+          "primaryActions": [
+            "بعدی"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 78.9,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1030
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/fa-light-1024x640-editor.png",
+          "primaryActions": [
+            "▶اجرای برنامه"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 29.1,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 3592
+        }
+      ]
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1280x800",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1280x800-home.png",
+          "primaryActions": [
+            "ساختن زبان تازهبه چند سؤال ساده جواب بده و ببین چطور کار می‌"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 59.6,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 963
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1280x800-create.png",
+          "primaryActions": [
+            "با هم بسازیم",
+            "یک زبان شروع انتخاب کن"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 75.8,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1866
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1280x800-guided.png",
+          "primaryActions": [
+            "بعدی"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 75.8,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1034
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1280x800-editor.png",
+          "primaryActions": [
+            "▶اجرای برنامه"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 11.9,
+          "mainViewportPct": 91.7,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 5094
+        }
+      ]
+    },
+    {
+      "lang": "fa",
+      "theme": "dark",
+      "size": "1024x640",
+      "states": [
+        {
+          "state": "home",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1024x640-home.png",
+          "primaryActions": [
+            "ساختن زبان تازهبه چند سؤال ساده جواب بده و ببین چطور کار می‌"
+          ],
+          "visibleButtons": 6,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "home",
+          "canvasViewportPct": 72.2,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 958
+        },
+        {
+          "state": "create",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1024x640-create.png",
+          "primaryActions": [
+            "با هم بسازیم",
+            "یک زبان شروع انتخاب کن"
+          ],
+          "visibleButtons": 27,
+          "visiblePanels": 0,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 78.9,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 2020
+        },
+        {
+          "state": "guided",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1024x640-guided.png",
+          "primaryActions": [
+            "بعدی"
+          ],
+          "visibleButtons": 7,
+          "visiblePanels": 1,
+          "jargonHits": [],
+          "canvasName": "create-screen",
+          "canvasViewportPct": 78.9,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 1030
+        },
+        {
+          "state": "editor",
+          "screenshot": "docs/screenshots/v5-before/fa-dark-1024x640-editor.png",
+          "primaryActions": [
+            "▶اجرای برنامه"
+          ],
+          "visibleButtons": 50,
+          "visiblePanels": 8,
+          "jargonHits": [],
+          "canvasName": "editor-canvas",
+          "canvasViewportPct": 29.1,
+          "mainViewportPct": 89.6,
+          "horizontalOverflow": 0,
+          "bodyScrollHeight": 3592
+        }
+      ]
+    }
+  ]
+}
