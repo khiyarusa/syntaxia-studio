@@ -591,3 +591,104 @@ export function blockMatchesQuery(
     .toLowerCase();
   return haystack.includes(normalized);
 }
+
+/** Stage 42: flat traversal used by find, minimap, breadcrumbs and virtualization. */
+export interface FlatBlock {
+  block: BlockNode;
+  depth: number;
+  path: BlockNode[];
+}
+
+export function flattenBlocks(
+  blocks: BlockNode[],
+  depth = 0,
+  path: BlockNode[] = [],
+): FlatBlock[] {
+  const result: FlatBlock[] = [];
+  for (const block of blocks) {
+    const nextPath = [...path, block];
+    result.push({ block, depth, path: nextPath });
+    if (block.children?.length) {
+      result.push(...flattenBlocks(block.children, depth + 1, nextPath));
+    }
+    if (block.elseChildren?.length) {
+      result.push(...flattenBlocks(block.elseChildren, depth + 1, nextPath));
+    }
+  }
+  return result;
+}
+
+export function blockPath(blocks: BlockNode[], id: string): BlockNode[] {
+  const found = flattenBlocks(blocks).find((item) => item.block.id === id);
+  return found ? found.path : [];
+}
+
+export function cloneWithNewIds(blocks: BlockNode[]): BlockNode[] {
+  return blocks.map((block) => ({
+    ...block,
+    id: newBlockId(),
+    ...(block.children ? { children: cloneWithNewIds(block.children) } : {}),
+    ...(block.elseChildren ? { elseChildren: cloneWithNewIds(block.elseChildren) } : {}),
+  }));
+}
+
+/** Removes and returns the selected subtrees (top-most selection wins). */
+export function extractBlocks(blocks: BlockNode[], ids: string[]): BlockNode[] {
+  return cloneWithNewIds(removeNodes(cloneBlocks(blocks), new Set(ids)).removed);
+}
+
+/** Pastes previously copied subtrees at root end or inside a container. */
+export function pasteBlocks(
+  blocks: BlockNode[],
+  clipboard: BlockNode[],
+  parentId?: string | null,
+): { blocks: BlockNode[]; pasted: BlockNode[] } {
+  if (clipboard.length === 0) return { blocks, pasted: [] };
+  const next = cloneBlocks(blocks);
+  const pasted = cloneWithNewIds(clipboard);
+  if (!parentId) {
+    next.push(...pasted);
+    return { blocks: next, pasted };
+  }
+  const location = locate(next, parentId);
+  const parent = location?.siblings[location.index];
+  if (!parent || !kindInfo(parent.kind).container) {
+    next.push(...pasted);
+    return { blocks: next, pasted };
+  }
+  parent.children = [...(parent.children ?? []), ...pasted];
+  return { blocks: next, pasted };
+}
+
+export function findMatchingBlocks(
+  blocks: BlockNode[],
+  query: string,
+  labelOf: (block: BlockNode) => string,
+): BlockNode[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  return flattenBlocks(blocks)
+    .map((item) => item.block)
+    .filter((block) => {
+      const haystack = [
+        labelOf(block),
+        block.kind,
+        block.name ?? '',
+        block.value ?? '',
+        block.condition ?? '',
+        block.comment ?? '',
+        block.params ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(needle);
+    });
+}
+
+export function countBlocksByKind(blocks: BlockNode[]): Partial<Record<BlockKind, number>> {
+  const counts: Partial<Record<BlockKind, number>> = {};
+  for (const item of flattenBlocks(blocks)) {
+    counts[item.block.kind] = (counts[item.block.kind] ?? 0) + 1;
+  }
+  return counts;
+}

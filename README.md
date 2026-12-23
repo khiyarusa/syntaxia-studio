@@ -7,6 +7,13 @@ who wants to build a real programming language with plain words and blocks, run
 it immediately, fix mistakes with one click, and learn by doing — offline, in
 **English and full Persian RTL**.
 
+## v4 update (stages 40–49)
+
+- **Design system 2.0 (stage 41):** choose **Comfortable** or **Compact** layout
+  size in Display settings, with one-click persistence, calmer spring motion
+  (respects reduced motion) and teaching empty states. Screen colors are
+  token-only and enforced by CI.
+
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and

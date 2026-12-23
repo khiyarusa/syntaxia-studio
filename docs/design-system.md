@@ -386,3 +386,27 @@ one-off values in `src/styles/app.css`.
   (`e2e/foundation.spec.ts-snapshots/stage25-*`), with frozen clock/timezone
   for deterministic autosave/date text. A separate test asserts no horizontal
   overflow at 360px width and 200% root text size in both languages.
+
+## v4 Stage 41 — Design system 2.0
+
+- **Density modes:** `Comfortable` (default, beginner) and `Compact` (expert)
+  switch in one click from **Display settings → Layout size**, persist in
+  `localStorage` (`syntaxia.studio.v4.density`), and apply `data-density="compact"`
+  on `<html>`. Compact tightens control heights, radii and spacing tokens
+  without changing colors or removing any control.
+- **Motion system:** tokens `--motion-spring`, `--motion-spring-soft`,
+  `--motion-enter`, `--motion-quick` (also mirrored in `src/design/tokens.ts`).
+  Cards, panels and home choices use spring transitions; the More options panel
+  enters softly; block snap/bounce feedback uses the same spring language.
+  `prefers-reduced-motion: reduce` disables panel animation and transitions
+  globally for these controls — motion never blocks input.
+- **One visual language:** light + true dark themes, high-contrast mode, gold
+  accent kept, fa/en typography and RTL unchanged.
+- **Consolidated components:** shared `Modal`, `HumanErrorCard`, banners,
+  `ConfirmDialog` and the new teaching `EmptyState` (one plain sentence + one
+  action) used by the playground and block canvas; off-token colors are
+  blocked by `npm run lint:tokens` (CI step) and the existing token tests.
+- **Screenshot matrix:** `e2e/v4-design.spec.ts` captures and diffs 32
+  screenshots: home, canvas, playground and settings × fa/en × light/dark ×
+  comfortable/compact. Baselines were reviewed for contrast, RTL mirroring and
+  density differences before commit.

@@ -6799,3 +6799,63 @@ body.embed-page {
 .human-error__actions {
   flex-wrap: wrap;
 }
+
+/* ---------- Stage 41: motion system & teaching empty states ---------- */
+
+.card,
+.editor-more,
+.home-choice,
+.guided-purpose-card {
+  transition:
+    transform var(--motion-spring),
+    box-shadow var(--motion-spring),
+    border-color var(--motion-spring),
+    background var(--motion-quick);
+}
+
+.editor-more {
+  animation: panel-enter var(--motion-enter);
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(-6px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-tint);
+}
+
+.empty-state__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.empty-state__body {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-half);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .editor-more,
+  .home-choice,
+  .guided-purpose-card {
+    transition: none;
+    animation: none;
+  }
+}

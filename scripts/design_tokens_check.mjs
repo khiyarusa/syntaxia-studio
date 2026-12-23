@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// Stage 41 design-token lint: screens may only use palette tokens.
+// - app.css must not contain raw hex/rgb/hsl colors (must use semantic tokens).
+// - TSX/TS UI files may only use exact palette hex values from design/tokens.ts.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const failures = [];
+const allowIllustration = new Set(['Confetti.tsx', 'Mascot.tsx', 'BrandMark.tsx']);
+
+function fail(message) {
+  failures.push(message);
+  console.error(`FAIL ${message}`);
+}
+
+const tokensSource = readFileSync(join(root, 'src/design/tokens.ts'), 'utf8');
+const paletteBlock = tokensSource.slice(
+  tokensSource.indexOf('export const palette'),
+  tokensSource.indexOf('} as const;', tokensSource.indexOf('export const palette')),
+);
+const palette = new Set(
+  [...paletteBlock.matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0].toUpperCase()),
+);
+
+const css = readFileSync(join(root, 'src/styles/app.css'), 'utf8');
+const cssColors = css.match(/(?:#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/g) ?? [];
+if (cssColors.length > 0) {
+  fail(`src/styles/app.css uses raw colors: ${cssColors.slice(0, 8).join(', ')}`);
+}
+const tokensCss = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
+const localProps = new Set(['--confetti-color', '--duration', '--delay', '--drift', '--rotate']);
+const offTokenVars = [...css.matchAll(/var\((--[a-z0-9-]+)\)/g)]
+  .map((m) => m[1])
+  .filter((name) => !tokensSource.includes(name.slice(2)) && !tokensCss.includes(name) && !localProps.has(name));
+if (offTokenVars.length > 0) {
+  fail(`src/styles/app.css references undefined tokens: ${[...new Set(offTokenVars)].slice(0, 8).join(', ')}`);
+}
+
+function walk(dir) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    const stat = statSync(full);
+    if (stat.isDirectory()) walk(full);
+    else if (/\.(tsx|ts)$/.test(entry) && !/\.test\./.test(entry)) {
+      if (allowIllustration.has(entry)) continue;
+      const source = readFileSync(full, 'utf8');
+      for (const match of source.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+        if (!palette.has(match[0].toUpperCase())) {
+          fail(`${full.slice(root.length + 1)} uses off-token color ${match[0]}`);
+        }
+      }
+    }
+  }
+}
+walk(join(root, 'src'));
+
+if (failures.length > 0) {
+  console.error(`\n${failures.length} design-token lint failure(s).`);
+  process.exit(1);
+}
+console.log(`Design-token lint passed (${palette.size} palette colors, app.css token-only).`);

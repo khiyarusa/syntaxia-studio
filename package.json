@@ -2,7 +2,7 @@
   "name": "syntaxia-studio",
   "private": true,
   "version": "3.0.0",
-  "description": "Syntaxia Studio — design your own programming language, no compiler knowledge required.",
+  "description": "Syntaxia Studio \u2014 design your own programming language, no compiler knowledge required.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "scripts": {
@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "lint:tokens": "node scripts/design_tokens_check.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.2.6",

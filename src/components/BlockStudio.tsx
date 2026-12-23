@@ -35,6 +35,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
 import { playSoftTone } from '../sound';
 import { ChevronIcon } from './Icons';
+import { EmptyState } from './EmptyState';
 
 const RECENT_KEY = 'syntaxia.studio.blocks.recent';
 const FAVORITES_KEY = 'syntaxia.studio.blocks.favorites';
@@ -841,7 +842,12 @@ export function BlockStudio({
         role="region"
       >
         {blocks.length === 0 ? (
-          <p className="playground-empty">{t('blocksEmpty')}</p>
+          <EmptyState
+            title={t('blocksEmptyTitle')}
+            body={t('blocksEmpty')}
+            actionLabel={t('blocksEmptyAction')}
+            onAction={() => handleAdd('print')}
+          />
         ) : (
           <ul className="block-list block-list--root" role="list">
             {blocks.map((block) => (

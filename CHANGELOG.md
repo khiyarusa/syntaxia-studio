@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0 — v4 mega update (Stages 40–49, in progress)
+
+- **Stage 40 truth audit:** re-verified v3 commits/CI/artifacts, recorded real
+  inventory and baseline metrics in `docs/audits/v4-stage40-audit.md`, removed
+  orphan `FirstRunWizard.tsx`, dependency audit 0 vulnerabilities.
+- **Stage 41 design system 2.0:** comfortable/compact density modes persisted
+  and switchable in one click, spring motion tokens with reduced-motion
+  respect, shared teaching `EmptyState`, design-token lint in CI, and a
+  32-shot fa/en × light/dark × both-density screenshot matrix.
+
 ## 3.0.0 — Simplification, debugging, optimization (Stages 30–39)
 
 - **Stage 30 UX audit:** `docs/81-ux-audit.md` inventories every screen/control

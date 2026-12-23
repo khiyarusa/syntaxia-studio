@@ -76,6 +76,18 @@ export const focusRing = {
   offset: '2px',
 } as const;
 
+export const motion = {
+  spring: '220ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+  springSoft: '320ms cubic-bezier(0.22, 1, 0.36, 1)',
+  quick: '160ms ease',
+  enter: '240ms cubic-bezier(0.22, 1, 0.36, 1)',
+} as const;
+
+export const densityModes = {
+  comfortable: { controlHeight: '44px', cardRadius: '20px' },
+  compact: { controlHeight: '36px', cardRadius: '14px' },
+} as const;
+
 export type IconSize = (typeof iconSizes)[keyof typeof iconSizes];
 
 export interface ContrastPair {

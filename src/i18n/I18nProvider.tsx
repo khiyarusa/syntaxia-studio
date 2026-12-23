@@ -15,6 +15,13 @@ import {
   saveHighContrast,
 } from '../design/contrastMode';
 import {
+  applyDensity,
+  isDensityMode,
+  readDensity,
+  saveDensity,
+  type DensityMode,
+} from '../design/density';
+import {
   applyTheme,
   isThemePreference,
   readThemePreference,
@@ -51,6 +58,8 @@ interface I18nContextValue {
   setSoundEnabled: (enabled: boolean) => void;
   highContrast: boolean;
   setHighContrast: (enabled: boolean) => void;
+  density: DensityMode;
+  setDensity: (mode: DensityMode) => void;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -122,6 +131,7 @@ export function I18nProvider({
     readStoredFlag(SOUND_STORAGE_KEY),
   );
   const [highContrast, setHighContrastState] = useState<boolean>(() => readHighContrast());
+  const [density, setDensityState] = useState<DensityMode>(() => readDensity());
 
   const persianDigits = numeralsOverride ?? lang === 'fa';
 
@@ -158,6 +168,11 @@ export function I18nProvider({
     applyHighContrast(highContrast);
     saveHighContrast(highContrast);
   }, [highContrast]);
+
+  useEffect(() => {
+    applyDensity(density);
+    saveDensity(density);
+  }, [density]);
 
   useEffect(() => {
     try {
@@ -207,6 +222,10 @@ export function I18nProvider({
     setHighContrastState(enabled);
   }, []);
 
+  const setDensity = useCallback((mode: DensityMode) => {
+    setDensityState(isDensityMode(mode) ? mode : 'comfortable');
+  }, []);
+
   const t = useCallback(
     (key: MessageKey, params?: Record<string, string | number>) => {
       const template = dictionaries[lang][key];
@@ -244,6 +263,8 @@ export function I18nProvider({
       setSoundEnabled,
       highContrast,
       setHighContrast,
+      density,
+      setDensity,
     }),
     [
       lang,
@@ -263,6 +284,8 @@ export function I18nProvider({
       setSoundEnabled,
       highContrast,
       setHighContrast,
+      density,
+      setDensity,
     ],
   );
 

@@ -43,6 +43,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Design-token lint
+        run: npm run lint:tokens
+
       - name: Type-check
         run: npm run typecheck
 

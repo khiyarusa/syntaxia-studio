@@ -98,6 +98,8 @@
   --radius-block: 14px;
   --radius-input: 14px;
   --motion-spring: 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-spring-soft: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: 240ms cubic-bezier(0.22, 1, 0.36, 1);
   --motion-quick: 160ms ease;
   --font-ui: 'Inter', 'IBM Plex Sans Arabic', 'Vazirmatn', system-ui, sans-serif;
   --font-fa: 'Vazirmatn', 'IBM Plex Sans Arabic', 'Inter', Tahoma, sans-serif;
@@ -175,4 +177,21 @@
   --shadow-warm: 0 0 0 2px #ffffff;
   --shadow-soft: 0 0 0 1px #ffffff;
   --shadow-float: 0 0 0 2px #ffffff;
+}
+
+/* Stage 41: compact density (expert) — same visual language, tighter rhythm. */
+:root[data-density='compact'] {
+  --control-height: 36px;
+  --control-height-sm: 30px;
+  --radius-card: 14px;
+  --radius-card-lg: 18px;
+  --radius-block: 10px;
+  --radius-input: 10px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 28px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
 }

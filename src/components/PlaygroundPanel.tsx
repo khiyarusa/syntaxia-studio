@@ -10,6 +10,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/translations';
 import { AlertIcon, CheckIcon } from './Icons';
 import { HumanErrorCard } from './HumanErrorCard';
+import { EmptyState } from './EmptyState';
 
 interface PlaygroundPanelProps {
   bridge: ProjectBridge;
@@ -277,17 +278,12 @@ export function PlaygroundPanel({
 
       {!source.trim() ? (
         <div className="playground-empty-state">
-          <h3>{t('emptyTryTitle')}</h3>
-          <p className="playground-empty">{t('emptyTryBody')}</p>
-          {onInsertSample && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-small"
-              onClick={onInsertSample}
-            >
-              {t('emptyTryAction')}
-            </button>
-          )}
+          <EmptyState
+            title={t('emptyTryTitle')}
+            body={t('emptyTryBody')}
+            actionLabel={onInsertSample ? t('emptyTryAction') : undefined}
+            onAction={onInsertSample}
+          />
         </div>
       ) : (
         <>

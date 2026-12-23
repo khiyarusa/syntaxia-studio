@@ -33,6 +33,8 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
     setSoundEnabled,
     highContrast,
     setHighContrast,
+    density,
+    setDensity,
   } = useI18n();
   const [showMoreSettings, setShowMoreSettings] = useState<boolean>(() => {
     try {
@@ -84,6 +86,30 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
           ))}
         </div>
         <p className="field-hint">{t('themeHint')}</p>
+      </fieldset>
+
+      <fieldset className="field field-fieldset">
+        <legend className="field-label">{t('densityLegend')}</legend>
+        <div className="segmented segmented--theme">
+          {(['comfortable', 'compact'] as const).map((value) => (
+            <label
+              key={value}
+              className={`segmented__option ${density === value ? 'is-selected' : ''}`}
+            >
+              <input
+                type="radio"
+                name="density-preference"
+                value={value}
+                checked={density === value}
+                onChange={() => setDensity(value)}
+              />
+              <span>
+                {t(value === 'comfortable' ? 'densityComfortable' : 'densityCompact')}
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="field-hint">{t('densityHint')}</p>
       </fieldset>
 
       <details

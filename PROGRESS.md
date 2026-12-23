@@ -3282,3 +3282,32 @@ tag/release with the CI artifacts and notes.
   [`51308783465`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51308783465)
   **success** on both *Web, core & accessibility (Ubuntu)* and *Windows desktop
   app (Tauri 2)*.
+
+---
+
+## v4 Stage 41 · Design system 2.0 — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- Tokens & density: added `src/design/density.ts` (comfortable/compact,
+  persisted `syntaxia.studio.v4.density`, `data-density` on `<html>`), compact
+  token overrides in `tokens.css`, spring motion tokens (`--motion-spring`,
+  `--motion-spring-soft`, `--motion-enter`, `--motion-quick`) with global
+  reduced-motion rules, and `EmptyState` teaching component used by playground
+  + block canvas.
+- Settings: Layout size segmented control in Display settings (EN/FA), one
+  click, remembered; all new strings pass plain-language/banned-jargon and
+  EN/FA key parity tests.
+- Token lint: `scripts/design_tokens_check.mjs` (`npm run lint:tokens`) scans
+  `app.css` for raw colors/undefined tokens and TS/TSX for off-palette hex;
+  wired into Ubuntu CI. Existing palette sync/contrast tests still green.
+- Screenshot matrix: `e2e/v4-design.spec.ts` captures and diffs **32**
+  committed baselines (home, canvas, playground, settings × fa/en × light/dark
+  × comfortable/compact). Visual review note: compact screenshots verified
+  tighter controls/radii with no overflow, FA RTL mirrored correctly in both
+  themes and densities, focus/contrast unchanged.
+- Local verification: `npm run typecheck`, `npm run lint`, `npm run
+  lint:tokens` clean; targeted Vitest 12/12 pass; Playwright design matrix
+  8/8 (32 snapshots) pass; `npm run build` main JS 357.53 kB / 100.95 kB gzip
+  (+0.5 kB gzip vs stage 40 baseline).
+- Docs: `docs/design-system.md` v4 section, README/README.fa, CHANGELOG.
