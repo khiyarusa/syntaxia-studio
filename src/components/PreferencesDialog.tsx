@@ -3,6 +3,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { ThemePreference } from '../design/theme';
 import { Modal } from './Modal';
 import { CloseIcon, MoonIcon, MonitorIcon, SunIcon } from './Icons';
+import { PrerequisitesPanel } from './PrerequisitesPanel';
 
 interface PreferencesDialogProps {
   onClose: () => void;
@@ -35,6 +36,8 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
     setHighContrast,
     density,
     setDensity,
+    adaptiveQuality,
+    setAdaptiveQuality,
   } = useI18n();
   const [showMoreSettings, setShowMoreSettings] = useState<boolean>(() => {
     try {
@@ -173,6 +176,42 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
             <span className="field-hint">{t('soundHint')}</span>
           </span>
         </label>
+
+        <fieldset className="field field-fieldset">
+          <legend className="field-label">{t('qualityLegend')}</legend>
+          <div className="segmented segmented--theme">
+            {(['auto', 'high', 'low'] as const).map((value) => (
+              <label
+                key={value}
+                className={`segmented__option ${adaptiveQuality === value ? 'is-selected' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="quality-preference"
+                  value={value}
+                  checked={adaptiveQuality === value}
+                  onChange={() => setAdaptiveQuality(value)}
+                />
+                <span>
+                  {t(
+                    value === 'auto'
+                      ? 'qualityAuto'
+                      : value === 'high'
+                        ? 'qualityHigh'
+                        : 'qualityLow',
+                  )}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="field-hint">{t('qualityHint')}</p>
+        </fieldset>
+
+        <PrerequisitesPanel
+          platform={
+            typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window ? 'desktop' : 'web'
+          }
+        />
 
         <fieldset className="field field-fieldset advanced-preferences">
           <legend className="field-label">{t('advancedLegend')}</legend>

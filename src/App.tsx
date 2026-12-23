@@ -35,8 +35,6 @@ import { TopBar } from './components/TopBar';
 import { TemplatePicker } from './components/TemplatePicker';
 import { IdentityEditor } from './components/IdentityEditor';
 import { DesignerPanel } from './components/DesignerPanel';
-import { GrammarPanel } from './components/GrammarPanel';
-import { GrammarImportPanel } from './components/GrammarImportPanel';
 import { parseBlockList, serializeBlocks, type BlockNode } from './blocks';
 import { ParserPanel } from './components/ParserPanel';
 import { PlaygroundPanel } from './components/PlaygroundPanel';
@@ -120,6 +118,12 @@ const ExpertPanel = lazy(() =>
 );
 const SamplePreview = lazy(() =>
   import('./components/SamplePreview').then((mod) => ({ default: mod.SamplePreview })),
+);
+const GrammarPanel = lazy(() =>
+  import('./components/GrammarPanel').then((mod) => ({ default: mod.GrammarPanel })),
+);
+const GrammarImportPanel = lazy(() =>
+  import('./components/GrammarImportPanel').then((mod) => ({ default: mod.GrammarImportPanel })),
 );
 
 type BootState = 'loading' | 'ready' | 'error';
@@ -1170,12 +1174,14 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   advanced={advanced}
                 />
                 {advanced && (
-                  <GrammarPanel
-                    language={project.language}
-                    onGrammarChange={(patch) =>
-                      dispatch({ type: 'setGrammar', patch })
-                    }
-                  />
+                  <Suspense fallback={null}>
+                    <GrammarPanel
+                      language={project.language}
+                      onGrammarChange={(patch) =>
+                        dispatch({ type: 'setGrammar', patch })
+                      }
+                    />
+                  </Suspense>
                 )}
                 {advanced && (
                   <Suspense fallback={null}>
@@ -1230,7 +1236,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   advanced={advanced || showMore}
                 />
                 {advanced && (
-                  <GrammarImportPanel onImport={handleGrammarImport} />
+                  <Suspense fallback={null}>
+                    <GrammarImportPanel onImport={handleGrammarImport} />
+                  </Suspense>
                 )}
                 <PlaygroundPanel
                   bridge={bridge}

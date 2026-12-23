@@ -1,0 +1,13 @@
+{
+  "sourceBaseline": "2026-12-23 stage 40 audit",
+  "coldStartMs": 500,
+  "homeIdleHeapMb": 10,
+  "loaded500HeapMb": 14,
+  "canvas500RenderMs": 2200,
+  "canvasFpsFloor": 15,
+  "playgroundRunMs": 900,
+  "interpreterMedianMs": 100,
+  "mainJsRawBytes": 430080,
+  "mainJsGzipBytes": 128000,
+  "windowsInstallerBytes": 11534336
+}

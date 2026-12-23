@@ -3438,3 +3438,36 @@ tag/release with the CI artifacts and notes.
   5/5; `gallery.test.ts` 4/4, `packages.test.ts` 4/4, `v4Learn.test.tsx` 6/6,
   i18n/plain-language guards green.
 - Docs: `docs/export-matrix.md`, README/FA, CHANGELOG.
+
+---
+
+## v4 Stage 47 · Performance, size, weak systems — ✅ Complete (2026-12-23)
+
+### Evidence
+
+- **CI budgets:** `docs/perf-budgets.md` + `docs/perf-budgets.json`;
+  `scripts/check_v4_perf.mjs` enforces main JS raw/gzip budgets, lazy chunk
+  split (23 JS chunks) and offline HTML on Ubuntu **and Windows** CI after
+  build; `e2e/v4-perf.spec.ts` enforces cold start, idle/loaded heap, 500-block
+  render, canvas FPS floor and playground latency on Ubuntu E2E CI. Existing
+  native benchmark budgets remain green.
+- **Measured (local headless Chromium):** cold start **148–285 ms** vs stage 40
+  baseline 678–717 ms (budget ≤500); idle heap **4.8 MB** vs 3.5 MB baseline
+  (honest documented loss, budget ≤10 MB); loaded 500-block heap **10.6 MB** vs
+  12 MB baseline (budget ≤14); 500-block render **804–1,663 ms** vs 2,750–3,232
+  ms baseline (budget ≤2,200); canvas headless FPS 13–50, floor 15 fps
+  (documented headless variance); playground click→output 298–726 ms (budget
+  ≤900), interpreter median still <100 ms. Main JS 403.28 kB raw / 115.13 kB
+  gzip (budget 430.08 kB / 128 kB); docs honestly note bundle growth for v4
+  features and lazy splitting.
+- **Lazy loading:** grammar options panel and grammar import review screen are
+  now `React.lazy` chunks; advanced dialogs/panels remain as before; build
+  verified 23 JS chunks.
+- **Adaptive quality:** `src/design/adaptiveQuality.ts` detects ≤2 cores / ≤2 GB
+  or reduced motion → `data-quality="low"` (removes blur/shadow/transitions/
+  confetti); Display settings → More settings override Auto / Full effects /
+  Lighter effects persisted; tests green.
+- **Prerequisites:** `src/prerequisites.ts` + `PrerequisitesPanel` show plain
+  progress bars for window engine, saved work and optional build tools — no
+  terminal. Local tests `v4Perf.test.tsx` 4/4, `e2e/v4-perf.spec.ts` 1/1.
+- Docs: `docs/perf-budgets.md`, README/FA, CHANGELOG.

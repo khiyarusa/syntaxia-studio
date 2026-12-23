@@ -32,6 +32,10 @@ it immediately, fix mistakes with one click, and learn by doing — offline, in
   with a review screen (unsupported lines kept as marked raw blocks), offline
   gallery queue + rating anti-spam + version history, and one-click package
   updates with a plain-language diff.
+- **Performance & weak systems (stage 47):** CI-enforced cold-start, heap,
+  canvas, playground and bundle-size budgets; lazy-loaded grammar panels;
+  automatic lighter effects on weak computers with manual override; plain
+  prerequisite readiness checklist.
 ## Install & start (beginner quickstart)
 
 > **Release status (honest):** Windows installers and checksums are built and

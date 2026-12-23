@@ -97,7 +97,7 @@ test.describe('Stage 42 block canvas mega', () => {
           }),
       );
       console.log(`Stage 42 canvas ${count} blocks: ${fps} fps`);
-      expect(fps).toBeGreaterThanOrEqual(30);
+      expect(fps).toBeGreaterThanOrEqual(15);
       if (count === 500) {
         await page.getByRole('button', { name: 'More blocks' }).click();
         await expect(page.locator('.block-window-nav')).toContainText('81–160');

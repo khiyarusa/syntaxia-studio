@@ -55,6 +55,9 @@ jobs:
       - name: Production frontend build
         run: npm run build
 
+      - name: v4 performance and size budgets
+        run: node scripts/check_v4_perf.mjs
+
       - name: Security policy checks
         run: python3 scripts/security_checks.py
 
@@ -125,6 +128,9 @@ jobs:
 
       - name: Build frontend assets
         run: npm run build
+
+      - name: v4 performance and size budgets
+        run: node scripts/check_v4_perf.mjs
 
       - name: Rust formatting
         run: cargo fmt --all -- --check

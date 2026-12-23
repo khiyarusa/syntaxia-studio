@@ -15,6 +15,14 @@ import {
   saveHighContrast,
 } from '../design/contrastMode';
 import {
+  applyQuality,
+  readQualityPreference,
+  resolveQuality,
+  saveQualityPreference,
+  type AdaptiveQualityPreference,
+  type ResolvedQuality,
+} from '../design/adaptiveQuality';
+import {
   applyDensity,
   isDensityMode,
   readDensity,
@@ -60,6 +68,9 @@ interface I18nContextValue {
   setHighContrast: (enabled: boolean) => void;
   density: DensityMode;
   setDensity: (mode: DensityMode) => void;
+  adaptiveQuality: AdaptiveQualityPreference;
+  setAdaptiveQuality: (preference: AdaptiveQualityPreference) => void;
+  resolvedQuality: ResolvedQuality;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -132,6 +143,10 @@ export function I18nProvider({
   );
   const [highContrast, setHighContrastState] = useState<boolean>(() => readHighContrast());
   const [density, setDensityState] = useState<DensityMode>(() => readDensity());
+  const [adaptiveQuality, setAdaptiveQualityState] = useState<AdaptiveQualityPreference>(() =>
+    readQualityPreference(),
+  );
+  const resolvedQuality = resolveQuality(adaptiveQuality);
 
   const persianDigits = numeralsOverride ?? lang === 'fa';
 
@@ -173,6 +188,11 @@ export function I18nProvider({
     applyDensity(density);
     saveDensity(density);
   }, [density]);
+
+  useEffect(() => {
+    saveQualityPreference(adaptiveQuality);
+    applyQuality(resolvedQuality);
+  }, [adaptiveQuality, resolvedQuality]);
 
   useEffect(() => {
     try {
@@ -226,6 +246,10 @@ export function I18nProvider({
     setDensityState(isDensityMode(mode) ? mode : 'comfortable');
   }, []);
 
+  const setAdaptiveQuality = useCallback((preference: AdaptiveQualityPreference) => {
+    setAdaptiveQualityState(preference);
+  }, []);
+
   const t = useCallback(
     (key: MessageKey, params?: Record<string, string | number>) => {
       const template = dictionaries[lang][key];
@@ -265,6 +289,9 @@ export function I18nProvider({
       setHighContrast,
       density,
       setDensity,
+      adaptiveQuality,
+      setAdaptiveQuality,
+      resolvedQuality,
     }),
     [
       lang,
@@ -286,6 +313,9 @@ export function I18nProvider({
       setHighContrast,
       density,
       setDensity,
+      adaptiveQuality,
+      setAdaptiveQuality,
+      resolvedQuality,
     ],
   );
 

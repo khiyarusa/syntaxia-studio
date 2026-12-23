@@ -7318,3 +7318,59 @@ body.embed-page {
   font-size: var(--text-xs);
   word-break: break-word;
 }
+
+/* ---------- Stage 47: adaptive quality & prerequisites ---------- */
+
+:root[data-quality='low'] .block-floating {
+  backdrop-filter: none;
+  box-shadow: var(--shadow-soft);
+}
+
+:root[data-quality='low'] .card,
+:root[data-quality='low'] .home-choice,
+:root[data-quality='low'] .confetti {
+  transition: none;
+  animation: none;
+}
+
+:root[data-quality='low'] .confetti {
+  display: none;
+}
+
+.prerequisites-panel {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.prerequisites-panel h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.prerequisites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.prerequisite-item {
+  display: grid;
+  gap: var(--space-half);
+  padding: var(--space-1);
+  border-radius: var(--radius-block);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.prerequisite-item__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.prerequisite-item progress {
+  width: 100%;
+}
