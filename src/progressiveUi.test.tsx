@@ -69,7 +69,9 @@ describe('Stage 32 progressive disclosure', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Extra tools' })).toBeInTheDocument(),
     );
-    expect(screen.getByRole('heading', { name: 'Make a Windows app' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Make a Windows app' })).toBeInTheDocument(),
+    );
     expect(document.querySelector('.palette-sidebar')).not.toBeNull();
     expect(window.localStorage.getItem(ADVANCED_STORAGE_KEY)).toBe('true');
 
