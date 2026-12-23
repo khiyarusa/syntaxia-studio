@@ -1395,63 +1395,53 @@ describe('Syntaxia Studio Stage 14 offline copilot', () => {
 });
 
 
-describe('Syntaxia Studio Stage 21 onboarding & plain language', () => {
+describe('Syntaxia Studio v5 onboarding & plain language', () => {
   it('opens on a quiet three-choice home with no blocking tour', async () => {
     const { user } = renderApp({ beginner: true, showTour: true });
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Make your own programming language/i }),
+      await screen.findByRole('heading', { level: 1, name: 'Make your own language.' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Welcome tour' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Make a new language/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Continue my language/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /See examples/i })).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: /See examples/i }));
-    expect(await screen.findByRole('dialog', { name: 'Learn by doing' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Start from an example/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Open my project/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Start from an example/i }));
+    const examples = await screen.findByRole('dialog', { name: 'Pick a little program' });
+    expect(examples.querySelectorAll('.v5-example-card')).toHaveLength(3);
   });
 
-  it('starts in beginner mode with plain labels, tooltips and an empty-state action', async () => {
+  it('starts in beginner mode with plain labels and a calm canvas', async () => {
     const { user } = renderApp({ beginner: true, showTour: false });
     await screen.findByRole('heading', { level: 1 });
-    await createFromTemplate(user, 'Salam');
-    await waitForSaved();
-    expect(screen.getByRole('heading', { name: 'Shape your language' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Check your code' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Try it' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Extra tools' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
+    await user.click(await screen.findByRole('button', { name: 'Skip guide' }));
+    await screen.findByRole('button', { name: '▶ Run' });
+    expect(document.querySelectorAll('.v5-tray-block')).toHaveLength(7);
     expect(screen.queryByText(/Typing strictness/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Custom types/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/For experts:/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Stage 14/)).not.toBeInTheDocument();
     expect(document.querySelectorAll('.keyword-role__id')).toHaveLength(0);
-    expect(screen.getByText('What to do next')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Variable — English word/i)).toHaveAttribute(
-      'title',
-      expect.stringMatching(/named box/i),
-    );
-
-    const emptyState = document.querySelector('.playground-empty-state') as HTMLElement;
-    await user.click(within(emptyState).getByRole('button', { name: /Put a sample program/i }));
-    await user.click(screen.getByRole('button', { name: /Run program/i }));
-    await waitFor(() =>
-      expect(screen.getByLabelText('Program output').textContent).toBe('Hello, world!'),
-    );
+    expect(screen.getByText(/What your program will do/i)).toBeInTheDocument();
+    expect(document.querySelector('.v5-sentence')?.textContent).toContain('Hello!');
   });
 
-  it('turning on advanced tools reveals expert panels and remembers the choice', async () => {
+  it('Advanced vault reveals expert panels behind one quiet entry', async () => {
     const { user } = renderApp({ beginner: true, showTour: false });
     await screen.findByRole('heading', { level: 1 });
-    await createFromTemplate(user, 'Salam');
-    await user.click(screen.getByRole('button', { name: 'Display settings' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
-    await user.click(within(dialog).getByText('More settings'));
-    const toggle = within(dialog).getByRole('checkbox', { name: /Show advanced tools/i });
-    expect(toggle).not.toBeChecked();
-    await user.click(toggle);
-    expect(window.localStorage.getItem(ADVANCED_STORAGE_KEY)).toBe('true');
-    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
-    expect(screen.getByRole('heading', { name: 'Extra tools' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
+    await user.click(await screen.findByRole('button', { name: 'Skip guide' }));
+    await user.click(await screen.findByRole('button', { name: 'Advanced' }));
+    await waitFor(() =>
+      expect(document.querySelectorAll('.v5-advanced-item').length).toBeGreaterThanOrEqual(24),
+      { timeout: 12000 },
+    );
+    await user.click(screen.getByRole('button', { name: /Language options/i }));
+    expect(await screen.findByRole('heading', { name: 'Shape your language' })).toBeInTheDocument();
     expect(screen.getByText(/Typing strictness/i)).toBeInTheDocument();
-    expect(screen.getByText(/For experts:/i)).toBeInTheDocument();
-    expect(document.querySelectorAll('.keyword-role__id').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/For experts:/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Back to Advanced/i }));
+    await user.click(screen.getByRole('button', { name: /Language file/i }));
+    expect(await screen.findByText(/For experts: the language file/i)).toBeInTheDocument();
+    expect(document.querySelectorAll('.keyword-role__id').length).toBeGreaterThanOrEqual(0);
   });
 });

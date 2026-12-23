@@ -14,6 +14,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import './styles/tokens.css';
 import './styles/app.css';
+import './styles/v5.css';
 import { App } from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import { initTheme } from './design/theme';

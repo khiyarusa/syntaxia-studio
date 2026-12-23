@@ -18,22 +18,21 @@ class MemoryStorage implements StorageLike {
 }
 
 describe('Stage 36 lightness budgets', () => {
-  it('switches home -> create -> home in under budget (jsdom dev guard, Chromium verified)', async () => {
+  it('switches home -> guided -> home in under budget (jsdom dev guard, Chromium verified)', async () => {
     render(
       <I18nProvider initialLang="en">
         <App bridge={createBrowserBridge(new MemoryStorage())} />
       </I18nProvider>,
     );
     const newButton = await screen.findByRole('button', { name: /Make a new language/i });
-    // Warm once (first synthetic mount of the template screen), then measure.
     fireEvent.click(newButton);
-    fireEvent.click(screen.getByRole('button', { name: /Back to home/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
     const start = performance.now();
     fireEvent.click(screen.getByRole('button', { name: /Make a new language/i }));
-    expect(screen.getByRole('heading', { level: 1, name: /How do you want to start\?/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Let’s make your language/i })).toBeInTheDocument();
     const middle = performance.now();
-    fireEvent.click(screen.getByRole('button', { name: /Back to home/i }));
-    expect(screen.getByRole('heading', { level: 1, name: /Make your own programming language/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Make your own language.' })).toBeInTheDocument();
     const end = performance.now();
     // jsdom + React dev render overhead; Chromium preview measured ~100ms.
     expect(middle - start).toBeLessThan(250);

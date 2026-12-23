@@ -1,11 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-const SHOTS = resolve(process.cwd(), 'docs/screenshots');
-mkdirSync(SHOTS, { recursive: true });
-const BANNED =
-  /\b(IR|lexer|parser|AST|transpiler|runtime|toolchain|artifact|schema|compiler|JSON|tokens?)\b|پارسر|کامپایل|درخت نحو|توکن|زمان اجرا/i;
 
 async function fresh(page: Page, lang: 'en' | 'fa') {
   await page.goto('/');
@@ -14,126 +7,67 @@ async function fresh(page: Page, lang: 'en' | 'fa') {
     window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
     window.localStorage.setItem('syntaxia.studio.lang', value);
   }, lang);
-  await page.reload();
+  await page.reload({ waitUntil: 'networkidle' });
 }
 
-async function shot(page: Page, name: string) {
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  await page.screenshot({
-    path: resolve(SHOTS, `${name}.png`),
-    animations: 'disabled',
-    fullPage: false,
-  });
+async function enterStudio(page: Page, lang: 'en' | 'fa') {
+  const t = (en: string, fa: string) => (lang === 'fa' ? fa : en);
+  await page.locator('.v5-home-card').first().click();
+  await page.locator('#v5-guide-name').fill(lang === 'fa' ? 'زبان آزمون' : 'Test Talk');
+  await page.getByRole('button', { name: t('Next', 'بعدی') }).click();
+  await page.locator('#v5-guide-word').fill(lang === 'fa' ? 'بگو' : 'speak');
+  await page.getByRole('button', { name: t('Next', 'بعدی') }).click();
+  await page.getByRole('button', { name: t('Add this block', 'این بلاک را اضافه کن') }).click();
+  await page.getByRole('button', { name: t('Next', 'بعدی') }).click();
+  await page.getByRole('button', { name: t('▶ Run', '▶ اجرا') }).click();
+  await expect(page.getByText(t('You did it!', 'تو موفق شدی!'))).toBeVisible();
+  await page.getByRole('button', { name: t('Open my language', 'زبانم را باز کن') }).click();
+  await expect(page.locator('.v5-studio')).toBeVisible();
 }
 
-test.describe('Stage 48 beginner v4 scenarios (fa + en)', () => {
-  for (const cfg of [
-    {
-      lang: 'en' as const,
-      home: /Make your own programming language/i,
-      newLang: /Make a new language/i,
-      guided: 'Make one with me',
-      name: 'Language name',
-      next: 'Next',
-      open: 'Open my language',
-      run: /Run program/,
-      source: 'Program source',
-      output: 'Program output',
-      breakCode: 'speak("open"',
-      errorTitle: /Something is missing to close or separate/i,
-      fix: /Fix it for me:/i,
-      more: /More options/i,
-      save: 'Save a copy',
-      share: /^Share$/,
-      shareLink: 'Share link URL',
-      sharedNotice: /Opened from a share link/i,
-      editorHeading: /About your language/i,
-    },
-    {
-      lang: 'fa' as const,
-      home: 'زبان برنامه‌نویسی خودت را بساز',
-      newLang: /ساختن زبان تازه/,
-      guided: 'با هم بسازیم',
-      name: 'نام زبان',
-      next: 'بعدی',
-      open: 'زبانم را باز کن',
-      run: /اجرای برنامه/,
-      source: 'کد برنامه',
-      output: 'خروجی برنامه',
-      breakCode: 'بگو("باز"',
-      errorTitle: /چیزی برای بستن یا جدا کردن کم است/i,
-      fix: /خودت درستش کن:/i,
-      more: /گزینه‌های بیشتر/,
-      save: 'ذخیرهٔ رونوشت',
-      share: /^اشتراک‌گذاری$/,
-      shareLink: 'نشانی پیوند اشتراک',
-      sharedNotice: /پیوند اشتراک باز شد/,
-      editorHeading: /دربارهٔ زبان تو/,
-    },
-  ]) {
-    test(`${cfg.lang}: launch, language, error, export and share unaided`, async ({ page, context }) => {
-      await fresh(page, cfg.lang);
-      await expect(page.getByRole('heading', { level: 1, name: cfg.home })).toBeVisible();
-      await expect(page.locator('.home-choice')).toHaveCount(3);
-      await shot(page, `v4-48-${cfg.lang}-01-launch`);
+test.describe('Stage 48 v4 scenarios on the v5 beginner shell (fa + en)', () => {
+  for (const lang of ['en', 'fa'] as const) {
+    test(`${lang}: launch, language, friendly error, export and share`, async ({ page, context }) => {
+      const t = (en: string, fa: string) => (lang === 'fa' ? fa : en);
+      await fresh(page, lang);
+      await expect(page.locator('.v5-home-card')).toHaveCount(3);
+      await enterStudio(page, lang);
 
-      // First language through the friendly guide.
-      await page.getByRole('button', { name: cfg.newLang }).click();
-      await page.getByRole('button', { name: cfg.guided }).click();
-      const wizard = page.locator('.guided-wizard');
-      await wizard.getByLabel(cfg.name).fill(cfg.lang === 'fa' ? 'زبان آزمون' : 'Test Talk');
-      await wizard.getByRole('button', { name: cfg.next }).click();
-      await wizard.getByRole('button', { name: cfg.next }).click();
-      await wizard.getByRole('button', { name: cfg.next }).click();
-      await wizard.getByRole('button', { name: cfg.next }).click();
-      await wizard.getByRole('button', { name: cfg.open }).click();
-      await expect(page.getByRole('heading', { level: 1, name: cfg.editorHeading })).toBeVisible();
-      await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 5000 });
-      const source = page.getByLabel(cfg.source);
-      await page.getByRole('button', { name: cfg.run }).click();
-      await expect(page.getByLabel(cfg.output)).not.toBeEmpty();
-      const originalOutput = await page.getByLabel(cfg.output).innerText();
-      const originalSource = await source.inputValue();
-      await shot(page, `v4-48-${cfg.lang}-02-first-language`);
-
-      // First error: plain card, show me where, fix it for me, run again.
-      await source.fill(originalSource.trimEnd().slice(0, -1));
-      const errorCard = page.locator('.human-error').first();
+      // First error: edit the block into a broken string; friendly card + show me where.
+      await page.locator('.v5-block').first().click();
+      const valueInput = page.locator('.v5-block-editor input').first();
+      await valueInput.fill('"open');
+      await page.getByRole('button', { name: t('▶ Run', '▶ اجرا') }).click();
+      const errorCard = page.locator('.v5-error-card');
       await expect(errorCard).toBeVisible();
-      await expect(errorCard.getByRole('button', { name: cfg.fix })).toBeVisible();
-      await expect(page.locator('body')).not.toContainText(/TypeError|panicked at|stack trace/i);
-      await shot(page, `v4-48-${cfg.lang}-03-first-error`);
-      await errorCard.getByRole('button', { name: cfg.fix }).click();
-      await expect(errorCard).toHaveCount(0);
-      await page.getByRole('button', { name: cfg.run }).click();
-      await expect(page.getByLabel(cfg.output)).toHaveText(originalOutput);
+      await expect(errorCard).not.toContainText(/TypeError|panicked at|stack trace/i);
+      await errorCard.getByRole('button', { name: t('Show me where', 'نشانم بده کجا') }).click();
+      await expect(page.locator('.v5-block.is-guilty')).toHaveCount(1);
+      await page.keyboard.press('Escape');
 
-      // First export: language file downloads with a clear name.
-      await page.getByRole('button', { name: cfg.more }).click();
+      // Export through Advanced.
+      await page.getByRole('button', { name: t('Advanced', 'پیشرفته'), exact: true }).click();
+      const advanced = page.getByRole('dialog', { name: t('Advanced', 'پیشرفته') });
+      await expect(advanced).toBeVisible();
       const [download] = await Promise.all([
         page.waitForEvent('download'),
-        page.getByRole('button', { name: cfg.save }).click(),
+        advanced.getByRole('button', { name: t('Save a copy', 'ذخیرهٔ رونوشت') }).click(),
       ]);
       expect(download.suggestedFilename()).toMatch(/^syntaxia-.*\.syntaxia\.json$/);
-      await shot(page, `v4-48-${cfg.lang}-04-first-export`);
 
-      // First share: link opens the language in a new tab with a clear notice.
-      await page.getByRole('button', { name: cfg.share }).click();
-      const linkField = await page.getByLabel(cfg.shareLink).inputValue();
-      expect(linkField).toContain('#share=');
+      // Share through the same Advanced panel.
+      await advanced
+        .getByRole('button', { name: t('Share', 'اشتراک‌گذاری') })
+        .click();
+      const shareDialog = page.getByRole('dialog');
+      const link = await shareDialog.locator('textarea').first().inputValue();
+      expect(link).toContain('#share=');
       await page.keyboard.press('Escape');
       const shared = await context.newPage();
-      await shared.goto(linkField);
-      await expect(shared.getByRole('heading', { level: 1, name: cfg.editorHeading })).toBeVisible();
-      await expect(shared.getByText(cfg.sharedNotice)).toBeVisible();
-      await shot(shared, `v4-48-${cfg.lang}-05-first-share`);
+      await shared.goto(link);
+      await expect(shared.locator('.v5-studio')).toBeVisible();
+      await expect(shared.getByText(t('Opened your saved language.', 'زبان ذخیره‌شده‌ات باز شد.'))).toBeVisible();
       await shared.close();
-
-      const bodyText = await page.locator('body').innerText();
-      expect(bodyText).not.toMatch(BANNED);
-      expect(bodyText).not.toMatch(/TypeError|ReferenceError|panicked at|stack trace/i);
     });
   }
 });

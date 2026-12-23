@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/dom';
 import { afterEach } from 'vitest';
 
 if (!window.matchMedia) {
@@ -13,6 +14,8 @@ if (!window.matchMedia) {
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 }
+
+configure({ asyncUtilTimeout: 8000 });
 
 afterEach(() => {
   document.documentElement.lang = 'en';

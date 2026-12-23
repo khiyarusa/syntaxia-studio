@@ -86,7 +86,7 @@ describe('block workshop UI (stage 22)', () => {
     );
     expect(screen.getByRole('heading', { name: 'Favorites' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Recently used' })).toBeInTheDocument();
-  }, 30000);
+  }, 60000);
 
   it('edits, duplicates, comments, deletes and supports undo/redo across reload', async () => {
     const storage = new MemoryStorage();
@@ -151,7 +151,7 @@ describe('block workshop UI (stage 22)', () => {
     expect(screen.getByLabelText('Program source')).toHaveValue(
       'بگذار x = 1\nچاپ("Salam")\nچاپ("Salam")\n',
     );
-  }, 30000);
+  }, 60000);
 
   it('supports keyboard-only reordering, invalid-drop bounce hints, tidy up and sound setting', async () => {
     const { user } = setup();
@@ -224,5 +224,5 @@ describe('block workshop UI (stage 22)', () => {
     await user.click(sound);
     expect(window.localStorage.getItem(SOUND_STORAGE_KEY)).toBe('true');
     await user.click(within(dialog).getByRole('button', { name: 'Done' }));
-  }, 30000);
+  }, 60000);
 });

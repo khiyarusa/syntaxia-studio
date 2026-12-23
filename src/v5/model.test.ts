@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { ERROR_HELP } from '../errorCatalog';
+import { MISTAKE_CORPUS } from '../errorCorpus';
+import { findV5Jargon } from '../v5Guards';
+import { TEMPLATES } from '../templates';
+import {
+  ALL_BLOCK_ITEMS,
+  PALETTE_ITEMS,
+  TRAY_ITEMS,
+  V5_FEATURE_ITEMS,
+  V5_REACHABILITY,
+  createBlockFromItem,
+  describeProgram,
+  matchIntent,
+  plainErrorForCode,
+  searchAllBlocks,
+  searchPalette,
+  v5TextHasJargon,
+} from './model';
+import { V5_TEXT, v5Text } from './v5Text';
+
+describe('v5 plain language and model', () => {
+  it('has every string in English and Persian with zero banned jargon', () => {
+    expect(Object.keys(V5_TEXT.en).sort()).toEqual(Object.keys(V5_TEXT.fa).sort());
+    expect(v5TextHasJargon('en')).toEqual([]);
+    expect(v5TextHasJargon('fa')).toEqual([]);
+    for (const [key, value] of Object.entries(V5_TEXT.fa)) {
+      expect(value.length, key).toBeGreaterThan(0);
+      expect(/[A-Za-z]/.test(value) && key !== 'feat_vscode' && key !== 'paletteHint' && !value.includes('{'), key).toBe(false);
+    }
+  });
+
+  it('keeps the bottom tray to at most 7 blocks and plain category names', () => {
+    expect(TRAY_ITEMS.length).toBeLessThanOrEqual(7);
+    const categories = new Set(TRAY_ITEMS.map((item) => v5Text('en', item.category)));
+    for (const name of ['Say', 'Ask', 'Remember', 'If', 'Repeat', 'Math', 'Game']) {
+      expect(categories.has(name)).toBe(true);
+    }
+    expect(ALL_BLOCK_ITEMS.length).toBeGreaterThanOrEqual(10);
+    expect(searchAllBlocks('repeat', 'en').map((item) => item.id)).toContain('repeat');
+    expect(searchAllBlocks('تکرار', 'fa').map((item) => item.id)).toContain('repeat');
+    expect(searchAllBlocks('zzzz-nothing', 'en')).toEqual([]);
+  });
+
+  it('intent matching is local, offline and always returns at most 3 useful suggestions', () => {
+    for (const query of ['say hello', 'loop', 'تکرار', 'if', 'اگه', 'math', 'run', 'anything random', '']) {
+      for (const lang of ['en', 'fa'] as const) {
+        const result = matchIntent(query, lang);
+        expect(result.length).toBeLessThanOrEqual(3);
+      }
+    }
+    expect(matchIntent('say hello', 'en').map((item) => item.id)).toContain('say');
+    expect(matchIntent('loop', 'en').map((item) => item.id)).toContain('repeat');
+    expect(matchIntent('تکرار', 'fa').map((item) => item.id)).toContain('repeat');
+    expect(matchIntent('if', 'en').map((item) => item.id)).toContain('if');
+  });
+
+  it('describes blocks as a live plain sentence in both languages', () => {
+    const language = TEMPLATES.find((item) => item.id === 'kiddo')!;
+    const print = createBlockFromItem(TRAY_ITEMS[0], language, 'en');
+    const ask = createBlockFromItem(TRAY_ITEMS[1], language, 'en');
+    const en = describeProgram([print, ask], 'en');
+    expect(en).toContain('First');
+    expect(en).toContain('Hello!');
+    expect(findV5Jargon(en)).toEqual([]);
+    const faPrint = createBlockFromItem(TRAY_ITEMS[0], language, 'fa');
+    const faAsk = createBlockFromItem(TRAY_ITEMS[1], language, 'fa');
+    const fa = describeProgram([faPrint, faAsk], 'fa');
+    expect(fa).toContain('اول');
+    expect(fa).toContain('سلام!');
+    expect(findV5Jargon(fa)).toEqual([]);
+    expect(describeProgram([], 'en')).toBe(v5Text('en', 'emptySentences'));
+  });
+
+  it('every known error code renders a plain fa+en sentence with zero jargon', () => {
+    const codes = new Set<string>([
+      ...Object.keys(ERROR_HELP),
+      ...MISTAKE_CORPUS.map((entry) => entry.expectedCode),
+      'UNKNOWN-CODE',
+    ]);
+    for (const code of codes) {
+      for (const lang of ['en', 'fa'] as const) {
+        const plain = plainErrorForCode(code, lang);
+        expect(plain.title.length, `${code}.${lang}.title`).toBeGreaterThan(0);
+        expect(plain.fix.length, `${code}.${lang}.fix`).toBeGreaterThan(0);
+        for (const field of [plain.title, plain.why, plain.fix]) {
+          expect(findV5Jargon(field), `${code}.${lang}: ${field}`).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it('palette searches fuzzy in fa+en and ranks recent actions first', () => {
+    expect(searchPalette('advanced', 'en')[0].action).toBe('advanced');
+    expect(searchPalette('پیشرفته', 'fa').some((item) => item.action === 'advanced')).toBe(true);
+    expect(searchPalette('', 'en', ['run', 'save']).slice(0, 2).map((item) => item.id)).toEqual([
+      'run',
+      'save',
+    ]);
+  });
+
+  it('stage 50 inventory 48/48 reachable via default, top bar, Advanced or palette', () => {
+    const ids = Object.keys(V5_REACHABILITY).map(Number);
+    expect(ids.sort((a, b) => a - b)).toEqual(Array.from({ length: 48 }, (_, i) => i + 1));
+    const featureIds = new Set(V5_FEATURE_ITEMS.map((item) => item.id));
+    const paletteActions = new Set(PALETTE_ITEMS.map((item) => item.action));
+    const defaultTargets = new Set([
+      'home', 'guide', 'examples', 'tray', 'run', 'sentence', 'result',
+      'theme', 'replaceConfirm', 'language', 'undo', 'redo', 'save', 'shortcuts',
+    ]);
+    for (const [id, entry] of Object.entries(V5_REACHABILITY)) {
+      if (entry.where === 'advanced') {
+        expect(featureIds.has(entry.target), `#${id} ${entry.target}`).toBe(true);
+        expect(paletteActions.has(entry.target), `#${id} palette ${entry.target}`).toBe(true);
+      } else if (entry.where === 'palette') {
+        expect(paletteActions.has(entry.target), `#${id} palette ${entry.target}`).toBe(true);
+      } else {
+        expect(defaultTargets.has(entry.target), `#${id} default ${entry.target}`).toBe(true);
+      }
+    }
+    // Every Advanced feature also appears in the command palette.
+    for (const feature of V5_FEATURE_ITEMS) {
+      expect(paletteActions.has(feature.id), feature.id).toBe(true);
+    }
+  });
+});

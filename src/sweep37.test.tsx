@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
@@ -21,26 +21,24 @@ class MemoryStorage implements StorageLike {
 }
 
 describe('Stage 37 fresh bug sweep regressions', () => {
-  it('Persian RTL home -> create -> guided -> home works with no dead ends', async () => {
+  it('Persian RTL home -> guided -> home works with no dead ends', async () => {
     const user = userEvent.setup();
     render(
       <I18nProvider initialLang="fa">
         <App bridge={createBrowserBridge(new MemoryStorage())} />
       </I18nProvider>,
     );
-    await user.click(await screen.findByRole('button', { name: /ساختن زبان تازه/ }));
+    await user.click(await screen.findByRole('button', { name: /زبان جدید بساز/ }));
     expect(document.documentElement.dir).toBe('rtl');
-    expect(screen.getByRole('heading', { level: 1, name: /چطور شروع کنیم؟/ })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'با هم بسازیم' }));
-    const wizard = document.querySelector('.guided-wizard') as HTMLElement;
-    expect(within(wizard).getByText('گام ۱ از ۵')).toBeInTheDocument();
-    await user.click(within(wizard).getByRole('button', { name: 'بستن' }));
-    expect(screen.getByRole('button', { name: /با هم بسازیم/ })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /بازگشت به خانه/ }));
-    expect(await screen.findByRole('button', { name: /دیدن نمونه‌ها/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /بیا زبانت را بسازیم/ })).toBeInTheDocument();
+    expect(screen.getByText('قدم ۱ از ۵')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'بستن پنل' }));
+    expect(await screen.findByRole('button', { name: /زبان جدید بساز/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /از نمونه شروع کن/ })).toBeInTheDocument();
   });
 
   it('shows only one Display settings button even when More options is open', async () => {
+    window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
     const user = userEvent.setup();
     render(
       <I18nProvider initialLang="en">
@@ -77,10 +75,10 @@ describe('Stage 37 fresh bug sweep regressions', () => {
         <App bridge={slow} />
       </I18nProvider>,
     );
-    expect(screen.getByText('Getting your workshop ready…')).toBeInTheDocument();
+    expect(screen.getByText('Opening your workshop…')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Skip to main content/i })).toHaveAttribute(
       'href',
-      '#main-content',
+      '#v5-canvas',
     );
     resolveLoad();
     expect(await screen.findByRole('button', { name: /Make a new language/i })).toBeInTheDocument();

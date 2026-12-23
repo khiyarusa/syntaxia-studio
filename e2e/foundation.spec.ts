@@ -1270,7 +1270,7 @@ test.describe('Stage 21 & 31 beginner home, plain labels and progressive disclos
   }) => {
     await page.goto('/');
     await page.evaluate(() => {
-      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
     });
     await page.reload();
     await expect(
@@ -1339,7 +1339,7 @@ test.describe('Stage 21 & 31 beginner home, plain labels and progressive disclos
   test('Persian home, RTL, guided labels and plain beginner editor', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => {
-      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
       window.localStorage.setItem('syntaxia.studio.lang', 'fa');
     });
     await page.reload();
@@ -2064,7 +2064,7 @@ test.describe('Stage 29 & 33 final QA — beginner home and timed flow', () => {
     await page.goto('/');
     await page.evaluate(() => {
       window.localStorage.clear();
-      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'false');
+      window.localStorage.setItem('syntaxia.studio.v2.advanced', 'true');
     });
     await page.reload();
     await expect(

@@ -23,13 +23,22 @@ const palette = new Set(
   [...paletteBlock.matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0].toUpperCase()),
 );
 
-const css = readFileSync(join(root, 'src/styles/app.css'), 'utf8');
-const cssColors = css.match(/(?:#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/g) ?? [];
-if (cssColors.length > 0) {
-  fail(`src/styles/app.css uses raw colors: ${cssColors.slice(0, 8).join(', ')}`);
-}
 const tokensCss = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
-const localProps = new Set(['--confetti-color', '--duration', '--delay', '--drift', '--rotate']);
+const localProps = new Set(['--confetti-color', '--duration', '--delay', '--drift', '--rotate', '--v5-topbar-h']);
+const css = readFileSync(join(root, 'src/styles/app.css'), 'utf8');
+for (const cssFile of ['src/styles/app.css', 'src/styles/v5.css']) {
+  const cssSource = readFileSync(join(root, cssFile), 'utf8');
+  const cssColors = cssSource.match(/(?:#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/g) ?? [];
+  if (cssColors.length > 0) {
+    fail(`${cssFile} uses raw colors: ${cssColors.slice(0, 8).join(', ')}`);
+  }
+  const offVars = [...cssSource.matchAll(/var\((--[a-z0-9-]+)\)/g)]
+    .map((m) => m[1])
+    .filter((name) => !tokensSource.includes(name.slice(2)) && !tokensCss.includes(name) && !localProps.has(name));
+  if (offVars.length > 0) {
+    fail(`${cssFile} references undefined tokens: ${[...new Set(offVars)].slice(0, 8).join(', ')}`);
+  }
+}
 const offTokenVars = [...css.matchAll(/var\((--[a-z0-9-]+)\)/g)]
   .map((m) => m[1])
   .filter((name) => !tokensSource.includes(name.slice(2)) && !tokensCss.includes(name) && !localProps.has(name));
