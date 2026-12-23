@@ -3311,3 +3311,4 @@ tag/release with the CI artifacts and notes.
   8/8 (32 snapshots) pass; `npm run build` main JS 357.53 kB / 100.95 kB gzip
   (+0.5 kB gzip vs stage 40 baseline).
 - Docs: `docs/design-system.md` v4 section, README/README.fa, CHANGELOG.
+- **Stage 41 CI evidence:** commit `6706fba` (stage 41 + stabilized lazy-panel test) pushed; GitHub Actions run [`51312801073`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51312801073) **success** on *Web, core & accessibility (Ubuntu)* and *Windows desktop app (Tauri 2)*.
