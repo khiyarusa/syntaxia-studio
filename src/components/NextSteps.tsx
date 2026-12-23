@@ -29,7 +29,7 @@ export function NextSteps({ onJumpWords, onJumpRun }: NextStepsProps) {
         </button>
         <button
           type="button"
-          className="btn btn-primary btn-small"
+          className="btn btn-secondary btn-small"
           onClick={onJumpRun}
           title={t('nextStepsRunTip')}
         >

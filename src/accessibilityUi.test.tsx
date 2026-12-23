@@ -46,6 +46,7 @@ describe('stage 28 accessibility and i18n deep UI', () => {
     await screen.findByRole('heading', { level: 1 });
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
     const dialog = screen.getByRole('dialog', { name: 'Display settings' });
+    await user.click(within(dialog).getByText('More settings'));
     const toggle = within(dialog).getByRole('checkbox', { name: /High contrast/i });
     expect(toggle).not.toBeChecked();
     await user.click(toggle);
@@ -58,6 +59,7 @@ describe('stage 28 accessibility and i18n deep UI', () => {
     // Toggle back so other tests/providers see the normal palette.
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
     const again = screen.getByRole('dialog', { name: 'Display settings' });
+    await user.click(within(again).getByText('More settings'));
     await user.click(within(again).getByRole('checkbox', { name: /High contrast/i }));
     await waitFor(() => {
       expect(document.documentElement.dataset.contrast).toBeUndefined();

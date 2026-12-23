@@ -413,6 +413,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
 
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
     const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
+    await user.click(within(dialog).getByText('More settings'));
     const toggle = within(dialog).getByRole('checkbox', { name: /Persian numerals/i });
     expect(toggle).not.toBeChecked();
     await user.click(toggle);
@@ -438,6 +439,7 @@ describe('Syntaxia Studio Stage 01 cute shell', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /More options/i }));
     await user.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
     expect(
       await screen.findByRole('dialog', { name: 'Keyboard shortcuts' }),
@@ -898,6 +900,7 @@ describe('Syntaxia Studio Stage 07 WASM and web export', () => {
       .mockResolvedValue(undefined);
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
+    await user.click(await screen.findByRole('button', { name: /More options/i }));
     await user.click(screen.getByRole('button', { name: /^Share$/ }));
 
     const linkField = await screen.findByLabelText('Share link URL');
@@ -1305,6 +1308,7 @@ describe('Syntaxia Studio Stage 12 community gallery', () => {
     await second.user.click(screen.getByRole('button', { name: 'Done' }));
 
     await createFromTemplate(second.user, 'Salam');
+    await second.user.click(await screen.findByRole('button', { name: /More options/i }));
     await second.user.click(screen.getByRole('button', { name: 'Gallery' }));
     await second.user.type(await screen.findByLabelText('Search languages'), 'Bolt');
     const boltCard = screen
@@ -1326,6 +1330,7 @@ describe('Syntaxia Studio Stage 14 offline copilot', () => {
     const { user } = renderApp();
     await screen.findByRole('heading', { level: 1 });
     await createFromTemplate(user, 'Salam');
+    await user.click(await screen.findByRole('button', { name: /More options/i }));
     await user.click(screen.getByRole('button', { name: 'Copilot' }));
     const dialog = await screen.findByRole('dialog', { name: 'Offline copilot' });
     expect(within(dialog).getByText(/no network · no telemetry · nothing leaves this device/i)).toBeInTheDocument();
@@ -1368,6 +1373,7 @@ describe('Syntaxia Studio Stage 14 offline copilot', () => {
     const editor = screen.getByLabelText('Program source');
     await user.click(editor);
     await user.paste('چاپ(');
+    await user.click(await screen.findByRole('button', { name: /More options/i }));
     await user.click(screen.getByRole('button', { name: 'Copilot' }));
     const dialog = await screen.findByRole('dialog', { name: 'Offline copilot' });
     await user.click(within(dialog).getByRole('button', { name: 'Explain problems' }));
@@ -1437,6 +1443,7 @@ describe('Syntaxia Studio Stage 21 onboarding & plain language', () => {
     await createFromTemplate(user, 'Salam');
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
     const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
+    await user.click(within(dialog).getByText('More settings'));
     const toggle = within(dialog).getByRole('checkbox', { name: /Show advanced tools/i });
     expect(toggle).not.toBeChecked();
     await user.click(toggle);

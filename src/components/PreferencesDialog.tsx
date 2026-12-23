@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import type { ThemePreference } from '../design/theme';
 import { Modal } from './Modal';
@@ -33,6 +34,20 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
     highContrast,
     setHighContrast,
   } = useI18n();
+  const [showMoreSettings, setShowMoreSettings] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('syntaxia.studio.v3.settingsMore') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('syntaxia.studio.v3.settingsMore', String(showMoreSettings));
+    } catch {
+      // Disclosure state is optional.
+    }
+  }, [showMoreSettings]);
 
   return (
     <Modal titleId="preferences-title" onClose={onClose} className="preferences-dialog">
@@ -71,95 +86,103 @@ export function PreferencesDialog({ onClose, onReplayWelcome }: PreferencesDialo
         <p className="field-hint">{t('themeHint')}</p>
       </fieldset>
 
-      <label className="switch-row" htmlFor="preference-persian-numerals">
-        <span className="switch">
-          <input
-            id="preference-persian-numerals"
-            type="checkbox"
-            checked={persianDigits}
-            onChange={(event) => setPersianNumerals(event.target.checked)}
-          />
-          <span className="switch__track" aria-hidden="true">
-            <span className="switch__thumb" />
-          </span>
-        </span>
-        <span className="switch-row__text">
-          <span className="switch-row__label">{t('numeralsLabel')}</span>
-          <span className="field-hint">{t('numeralsHint')}</span>
-        </span>
-      </label>
-
-      <label className="switch-row" htmlFor="preference-high-contrast">
-        <span className="switch">
-          <input
-            id="preference-high-contrast"
-            type="checkbox"
-            checked={highContrast}
-            onChange={(event) => setHighContrast(event.target.checked)}
-            title={t('contrastHint')}
-          />
-          <span className="switch__track" aria-hidden="true">
-            <span className="switch__thumb" />
-          </span>
-        </span>
-        <span className="switch-row__text">
-          <span className="switch-row__label">{t('contrastLabel')}</span>
-          <span className="field-hint">{t('contrastHint')}</span>
-        </span>
-      </label>
-
-      <label className="switch-row" htmlFor="preference-sound">
-        <span className="switch">
-          <input
-            id="preference-sound"
-            type="checkbox"
-            checked={soundEnabled}
-            onChange={(event) => setSoundEnabled(event.target.checked)}
-            title={t('soundHint')}
-          />
-          <span className="switch__track" aria-hidden="true">
-            <span className="switch__thumb" />
-          </span>
-        </span>
-        <span className="switch-row__text">
-          <span className="switch-row__label">{t('soundLabel')}</span>
-          <span className="field-hint">{t('soundHint')}</span>
-        </span>
-      </label>
-
-      <fieldset className="field field-fieldset advanced-preferences">
-        <legend className="field-label">{t('advancedLegend')}</legend>
-        <label className="switch-row" htmlFor="preference-advanced">
+      <details
+        className="settings-more"
+        open={showMoreSettings}
+        onToggle={(event) => setShowMoreSettings((event.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary>{t('advancedSettings')}</summary>
+        <label className="switch-row" htmlFor="preference-persian-numerals">
           <span className="switch">
             <input
-              id="preference-advanced"
+              id="preference-persian-numerals"
               type="checkbox"
-              checked={advanced}
-              onChange={(event) => setAdvanced(event.target.checked)}
-              title={t('advancedHint')}
+              checked={persianDigits}
+              onChange={(event) => setPersianNumerals(event.target.checked)}
             />
             <span className="switch__track" aria-hidden="true">
               <span className="switch__thumb" />
             </span>
           </span>
           <span className="switch-row__text">
-            <span className="switch-row__label">{t('advancedToggle')}</span>
-            <span className="field-hint">{t('advancedHint')}</span>
+            <span className="switch-row__label">{t('numeralsLabel')}</span>
+            <span className="field-hint">{t('numeralsHint')}</span>
           </span>
         </label>
-        {onReplayWelcome && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-small"
-            onClick={() => {
-              reopenWelcome();
-              onReplayWelcome();
-            }}
-          >
-            {t('welcomeTourReopen')}
-          </button>
-        )}
-      </fieldset>
+
+        <label className="switch-row" htmlFor="preference-high-contrast">
+          <span className="switch">
+            <input
+              id="preference-high-contrast"
+              type="checkbox"
+              checked={highContrast}
+              onChange={(event) => setHighContrast(event.target.checked)}
+              title={t('contrastHint')}
+            />
+            <span className="switch__track" aria-hidden="true">
+              <span className="switch__thumb" />
+            </span>
+          </span>
+          <span className="switch-row__text">
+            <span className="switch-row__label">{t('contrastLabel')}</span>
+            <span className="field-hint">{t('contrastHint')}</span>
+          </span>
+        </label>
+
+        <label className="switch-row" htmlFor="preference-sound">
+          <span className="switch">
+            <input
+              id="preference-sound"
+              type="checkbox"
+              checked={soundEnabled}
+              onChange={(event) => setSoundEnabled(event.target.checked)}
+              title={t('soundHint')}
+            />
+            <span className="switch__track" aria-hidden="true">
+              <span className="switch__thumb" />
+            </span>
+          </span>
+          <span className="switch-row__text">
+            <span className="switch-row__label">{t('soundLabel')}</span>
+            <span className="field-hint">{t('soundHint')}</span>
+          </span>
+        </label>
+
+        <fieldset className="field field-fieldset advanced-preferences">
+          <legend className="field-label">{t('advancedLegend')}</legend>
+          <label className="switch-row" htmlFor="preference-advanced">
+            <span className="switch">
+              <input
+                id="preference-advanced"
+                type="checkbox"
+                checked={advanced}
+                onChange={(event) => setAdvanced(event.target.checked)}
+                title={t('advancedHint')}
+              />
+              <span className="switch__track" aria-hidden="true">
+                <span className="switch__thumb" />
+              </span>
+            </span>
+            <span className="switch-row__text">
+              <span className="switch-row__label">{t('advancedToggle')}</span>
+              <span className="field-hint">{t('advancedHint')}</span>
+            </span>
+          </label>
+          {onReplayWelcome && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={() => {
+                reopenWelcome();
+                onReplayWelcome();
+              }}
+            >
+              {t('welcomeTourReopen')}
+            </button>
+          )}
+        </fieldset>
+
+      </details>
 
       <div className="dialog-actions">
         <button type="button" className="btn btn-primary" onClick={onClose}>

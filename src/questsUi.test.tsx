@@ -44,6 +44,7 @@ async function startWith(user: ReturnType<typeof userEvent.setup>, name: string)
   await user.click(screen.getByRole('button', { name: new RegExp(name) }));
   await user.click(screen.getByRole('button', { name: new RegExp(`Start with ${name}`) }));
   await screen.findByRole('heading', { level: 1, name: /About your language/i });
+  await user.click(screen.getByRole('button', { name: /More options/i }));
 }
 
 describe('stage 27 quests and examples gallery UI', () => {

@@ -218,6 +218,7 @@ describe('block workshop UI (stage 22)', () => {
     // Gentle sounds preference is persisted and shown in settings.
     await user.click(screen.getByRole('button', { name: 'Display settings' }));
     const dialog = await screen.findByRole('dialog', { name: 'Display settings' });
+    await user.click(within(dialog).getByText('More settings'));
     const sound = within(dialog).getByRole('checkbox', { name: /Gentle sounds/i });
     expect(sound).not.toBeChecked();
     await user.click(sound);

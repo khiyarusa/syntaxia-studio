@@ -3,7 +3,7 @@ import { formatTime } from '../i18n/format';
 import type { AutosaveStatus } from '../state/useAutosave';
 import { LanguageToggle } from './LanguageToggle';
 import { BrandMark } from './BrandMark';
-import { HelpIcon, InfoIcon, SettingsIcon } from './Icons';
+import { SettingsIcon } from './Icons';
 
 interface TopBarProps {
   showEditingControls: boolean;
@@ -14,11 +14,6 @@ interface TopBarProps {
   saveStatus: AutosaveStatus;
   onRetrySave: () => void;
   onOpenSettings: () => void;
-  onOpenShortcuts: () => void;
-  onOpenAbout: () => void;
-  onOpenLearn: () => void;
-  onOpenGallery: () => void;
-  onOpenCopilot: () => void;
 }
 
 export function TopBar({
@@ -30,11 +25,6 @@ export function TopBar({
   saveStatus,
   onRetrySave,
   onOpenSettings,
-  onOpenShortcuts,
-  onOpenAbout,
-  onOpenLearn,
-  onOpenGallery,
-  onOpenCopilot,
 }: TopBarProps) {
   const { t, lang, persianDigits } = useI18n();
   const savedTime = saveStatus.savedAt
@@ -110,39 +100,6 @@ export function TopBar({
           </div>
         )}
 
-        {showEditingControls && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-small top-bar__gallery"
-            onClick={onOpenLearn}
-            title={t('tipQuests')}
-          >
-            {t('questsButton')}
-          </button>
-        )}
-
-        {showEditingControls && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-small top-bar__gallery"
-            onClick={onOpenCopilot}
-            title={t('tip_copilot')}
-          >
-            {t('copilotButton')}
-          </button>
-        )}
-
-        {showEditingControls && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-small top-bar__gallery"
-            onClick={onOpenGallery}
-            title={t('tip_gallery')}
-          >
-            {t('galleryButton')}
-          </button>
-        )}
-
         <div className="top-bar__utility" role="group" aria-label={t('settingsButton')}>
           <button
             type="button"
@@ -153,29 +110,6 @@ export function TopBar({
           >
             <SettingsIcon size={18} />
           </button>
-          {showEditingControls && (
-            <button
-              type="button"
-              className="icon-button icon-button--top"
-              onClick={onOpenShortcuts}
-              aria-label={t('shortcutsButton')}
-              aria-keyshortcuts="?"
-              title={t('tip_shortcuts')}
-            >
-              <HelpIcon size={18} />
-            </button>
-          )}
-          {showEditingControls && (
-            <button
-              type="button"
-              className="icon-button icon-button--top"
-              onClick={onOpenAbout}
-              aria-label={t('aboutTitle')}
-              title={t('tip_about')}
-            >
-              <InfoIcon size={18} />
-            </button>
-          )}
         </div>
 
         <LanguageToggle />

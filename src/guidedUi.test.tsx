@@ -164,6 +164,7 @@ describe('stage 23 guided creation and template files UI', () => {
       await screen.findByRole('heading', { level: 1 });
       await user.click(await screen.findByRole('button', { name: /Make a new language/i }));
       await user.click(screen.getByRole('button', { name: /Salam/ }));
+      await user.click(screen.getByText('More options'));
       await user.click(screen.getByRole('button', { name: 'Save template file' }));
       expect(createObjectURL).toHaveBeenCalled();
       expect(clickSpy).toHaveBeenCalled();

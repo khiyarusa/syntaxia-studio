@@ -87,6 +87,15 @@ type BootState = 'loading' | 'ready' | 'error';
 type View = 'home' | 'create' | 'editor';
 
 const CELEBRATED_KEY = 'syntaxia.studio.celebrated';
+const MORE_OPTIONS_KEY = 'syntaxia.studio.v3.moreOptions';
+
+function readMoreOptions(): boolean {
+  try {
+    return window.localStorage.getItem(MORE_OPTIONS_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 interface AppProps {
   bridge?: ProjectBridge;
@@ -94,7 +103,7 @@ interface AppProps {
 
 export function App({ bridge: injectedBridge }: AppProps) {
   const bridge = useMemo(() => injectedBridge ?? createBridge(), [injectedBridge]);
-  const { t, lang, formatNumber, persianDigits, advanced } = useI18n();
+  const { t, lang, formatNumber, persianDigits, advanced, setAdvanced } = useI18n();
 
   const [bootState, setBootState] = useState<BootState>('loading');
   const [bootError, setBootError] = useState<UserError | null>(null);
@@ -119,6 +128,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
   );
   const [pendingFocusRole, setPendingFocusRole] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
+  const [showMore, setShowMore] = useState<boolean>(() => readMoreOptions());
   const [showSettings, setShowSettings] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -155,6 +165,14 @@ export function App({ bridge: injectedBridge }: AppProps) {
   useEffect(() => {
     saveFavoriteCategories(favorites);
   }, [favorites]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MORE_OPTIONS_KEY, String(showMore));
+    } catch {
+      // The disclosure still works for this session.
+    }
+  }, [showMore]);
 
   useEffect(() => {
     saveQuestProgress(questProgress);
@@ -609,11 +627,6 @@ export function App({ bridge: injectedBridge }: AppProps) {
         saveStatus={autosave.status}
         onRetrySave={retrySave}
         onOpenSettings={openSettings}
-        onOpenShortcuts={openShortcuts}
-        onOpenAbout={openAbout}
-        onOpenLearn={openLearn}
-        onOpenGallery={openGallery}
-        onOpenCopilot={openCopilot}
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
@@ -885,20 +898,6 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={openShare}
-                >
-                  {t('shareButton')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => handleExportTemplate(project.language)}
-                >
-                  {t('templateSaveFile')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
                   onClick={() => {
                     setShowGuided(false);
                     setSelectedTemplateId(null);
@@ -908,8 +907,79 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 >
                   {t('changeTemplate')}
                 </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  aria-expanded={showMore}
+                  aria-controls="editor-more"
+                  onClick={() => setShowMore((current) => !current)}
+                >
+                  {t('moreOptions')}
+                </button>
               </div>
             </div>
+
+            {showMore && (
+              <section
+                id="editor-more"
+                className="card editor-more"
+                aria-label={t('moreOptions')}
+              >
+                <div className="editor-more__head">
+                  <div>
+                    <h2>{t('moreOptions')}</h2>
+                    <p className="field-hint">{t('moreOptionsHint')}</p>
+                  </div>
+                </div>
+                <div className="editor-more__actions">
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openShare}>
+                    {t('shareButton')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-small"
+                    onClick={() => handleExportTemplate(project.language)}
+                  >
+                    {t('saveCopy')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openLearn}>
+                    {t('questsButton')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openGallery}>
+                    {t('galleryButton')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openCopilot}>
+                    {t('copilotButton')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openShortcuts}>
+                    {t('shortcutsButton')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openAbout}>
+                    {t('aboutTitle')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-small" onClick={openSettings}>
+                    {t('settingsButton')}
+                  </button>
+                </div>
+                <label className="switch-row editor-more__advanced" htmlFor="editor-advanced-tools">
+                  <span className="switch">
+                    <input
+                      id="editor-advanced-tools"
+                      type="checkbox"
+                      checked={advanced}
+                      onChange={(event) => setAdvanced(event.target.checked)}
+                    />
+                    <span className="switch__track" aria-hidden="true">
+                      <span className="switch__thumb" />
+                    </span>
+                  </span>
+                  <span className="switch-row__text">
+                    <span className="switch-row__label">{t('advancedToolsToggle')}</span>
+                    <span className="field-hint">{t('advancedToolsHint')}</span>
+                  </span>
+                </label>
+              </section>
+            )}
 
             {questNotice && (
               <div className="banner banner--recovery quest-done-banner" role="status">
@@ -980,6 +1050,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
             />
 
             <div className="editor-workspace">
+              {(advanced || showMore) && (
               <PaletteSidebar
                 language={project.language}
                 activeCategory={activeCategory}
@@ -991,6 +1062,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 onToggleFavorite={toggleFavorite}
                 onFocusRole={handlePaletteFocusRole}
               />
+              )}
 
               <div className="editor-canvas">
                 <IdentityEditor
@@ -1082,7 +1154,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   onRtlCodeChange={(value) =>
                     dispatch({ type: 'setRtlCode', value })
                   }
-                  advanced={advanced}
+                  advanced={advanced || showMore}
                 />
                 <PlaygroundPanel
                   bridge={bridge}
@@ -1116,7 +1188,9 @@ export function App({ bridge: injectedBridge }: AppProps) {
                 {advanced && (
                   <VscodePanel bridge={bridge} language={project.language} />
                 )}
-                <DocsPanel bridge={bridge} language={project.language} />
+                {(advanced || showMore) && (
+                  <DocsPanel bridge={bridge} language={project.language} />
+                )}
               </div>
 
               <div className="editor-side">
@@ -1141,7 +1215,7 @@ export function App({ bridge: injectedBridge }: AppProps) {
                   </p>
                 </div>
 
-                <SamplePreview language={project.language} />
+                {(advanced || showMore) && <SamplePreview language={project.language} />}
 
                 <ChecksPanel
                   diagnostics={diagnostics}

@@ -6697,3 +6697,56 @@ body.embed-page {
     transition: none;
   }
 }
+
+/* ---------- Stage 32: progressive disclosure ---------- */
+.editor-more {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+}
+
+.editor-more__head h2 {
+  margin: 0 0 var(--space-half);
+  font-size: var(--text-lg);
+}
+
+.editor-more__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.editor-more__advanced {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.template-more,
+.settings-more {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+}
+
+.template-more > summary,
+.settings-more > summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.template-more[open] > summary,
+.settings-more[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.dialog-heading__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

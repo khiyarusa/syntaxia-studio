@@ -3111,3 +3111,25 @@ tag/release with the CI artifacts and notes.
   `App.test` + `blocksUi` 52 tests pass; guided/error/quest/a11y targeted green.
 - Gates: typecheck, lint, build green.
 - Next: Stage 32 progressive disclosure on editor/create/settings.
+
+### Stage 32 · Progressive disclosure everywhere — ✅ Complete (2026-12-23)
+- Editor toolbar reduced to **Try another starter** + **More options** (one
+  labelled disclosure, `aria-expanded`). Opening it reveals Share, Save a
+  copy, Learn, Gallery, Copilot, Shortcuts, About, Settings and the
+  **Show advanced tools** switch; choosing advanced is 2 clicks from the
+  editor. Word toolbox, docs, sample preview show only inside More options or
+  advanced; packs/packages/native/web/VS Code/types stay expert-only until
+  advanced is on.
+- Template export/import options collapsed behind **More options** on the
+  create screen. Settings split into simple (theme) and **More settings**
+  details (numerals, contrast, sounds, advanced tools, welcome replay);
+  open state persisted in localStorage (`syntaxia.studio.v3.moreOptions`,
+  `syntaxia.studio.v3.settingsMore`).
+- Top bar trimmed to undo/redo, save status, settings, language toggle;
+  duplicate Gallery/Quests/Copilot/Help/About buttons moved to More options.
+- Next-step run shortcut made secondary so the beginner editor has one filled
+  primary action (Run program).
+- Tests: new `src/progressiveUi.test.tsx` (primary-choice budget, advanced in
+  ≤2 clicks, remembered disclosures, settings split, template export
+  collapsed). Updated 5 existing UI test files: 61 tests pass.
+- Gates: typecheck, lint, build green (main JS 439.92 kB / 122.18 kB gzip).
