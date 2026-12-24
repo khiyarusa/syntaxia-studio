@@ -169,7 +169,7 @@
   {
     "name": "Mixed fa/en keyword program with stdlib strings",
     "template": "core",
-    "source": "let نام = \"Mina\"\nlet greet = \"سلام \" + نام\nprint(upper(greet))\nprint(len(greet))\nprint(trim(\"  ok  \"))\n",
+    "source": "let نام: text = \"Mina\"\nlet greet: text = \"سلام \" + نام\nprint(upper(greet))\nprint(len(greet))\nprint(trim(\"  ok  \"))\n",
     "expectedOutput": [
       "سلام MINA",
       "9",
