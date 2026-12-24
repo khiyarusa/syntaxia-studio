@@ -153,6 +153,8 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
   const [autoRunToken, setAutoRunToken] = useState(0);
   const [recent, setRecent] = useState<string[]>(() => readRecent());
   const [paletteQuery, setPaletteQuery] = useState('');
+  const [paletteActive, setPaletteActive] = useState(0);
+  const [focusAnnounce, setFocusAnnounce] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<UserError | null>(null);
   const [questProgress, setQuestProgress] = useState<QuestProgress>(() => readQuestProgress());
@@ -162,10 +164,45 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
   const canvasRef = useRef<HTMLElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const bootRequest = useRef(0);
+  const panelOpenRef = useRef(false);
+  const mountedRef = useRef(false);
 
   const project = history.project;
   const autosave = useAutosave(bridge, project);
   const retrySave = autosave.retry;
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    setFocusAnnounce(v5Text(lang, focusMode ? 'focusOn' : 'focusOff'));
+  }, [focusMode, lang]);
+
+  const panelIsOpen =
+    (panel.kind !== 'none' && panel.kind !== 'dialog') || guidedOpen;
+  useEffect(() => {
+    if (panelIsOpen) {
+      const layer = document.querySelector('.v5-panel-layer');
+      if (layer && !layer.contains(document.activeElement)) {
+        const target = layer.querySelector<HTMLElement>(
+          'input:not([type="hidden"]):not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        target?.focus({ preventScroll: true });
+      }
+    } else if (panelOpenRef.current) {
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        const bodyLike = !active || active === document.body || active === document.documentElement;
+        const inPanel = Boolean(active?.closest?.('.v5-panel-layer'));
+        const onCanvas = active === canvasRef.current;
+        if (bodyLike || inPanel || onCanvas) {
+          canvasRef.current?.focus({ preventScroll: true });
+        }
+      }, 0);
+    }
+    panelOpenRef.current = panelIsOpen;
+  }, [panelIsOpen]);
 
   useEffect(() => {
     try {
@@ -246,7 +283,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
 
   const closePanel = useCallback(() => {
     setPanelState({ kind: 'none' });
-    window.setTimeout(() => canvasRef.current?.focus({ preventScroll: true }), 0);
+    canvasRef.current?.focus({ preventScroll: true });
   }, []);
 
   const openDialog = useCallback((name: V5DialogName) => {
@@ -487,13 +524,44 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
           target.isContentEditable);
       const modifier = event.ctrlKey || event.metaKey;
 
-      if (modifier && event.key.toLowerCase() === 'k') {
+      if (modifier && (event.key.toLowerCase() === 'k' || event.code === 'KeyK')) {
         event.preventDefault();
-        setPaletteQuery('');
-        setPanelState((current) =>
-          current.kind === 'palette' ? { kind: 'none' } : { kind: 'palette' },
-        );
+        if (guidedOpen) {
+          setGuidedOpen(false);
+          setGuideDraftPresent(hasGuideDraft());
+        }
+        if (panel.kind === 'palette') {
+          closePanel();
+        } else {
+          setPaletteQuery('');
+          setPaletteActive(0);
+          setPanelState({ kind: 'palette' });
+        }
         return;
+      }
+
+      if (event.key === 'Tab' && panel.kind !== 'none' && panel.kind !== 'dialog') {
+        const layer = document.querySelector('.v5-panel-layer');
+        const dialog = layer?.querySelector<HTMLElement>('[role="dialog"]');
+        if (dialog) {
+          const focusables = Array.from(
+            dialog.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => el.getClientRects().length > 0);
+          if (focusables.length > 0) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+            if (event.shiftKey && (active === first || !dialog.contains(active))) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
       }
 
       if (event.key === 'Escape') {
@@ -505,6 +573,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         if (guidedOpen && panel.kind === 'none') {
           event.preventDefault();
           setGuidedOpen(false);
+          canvasRef.current?.focus({ preventScroll: true });
           return;
         }
       }
@@ -613,6 +682,13 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
           </span>
         </button>
       </div>
+      {project && (
+        <button type="button" className="v5-home-recent" onClick={openSaved}>
+          {v5Text(lang, 'homeRecentLine', {
+            name: project.language.name.trim() || v5Text(lang, 'guideNameDefault'),
+          })}
+        </button>
+      )}
       {importError && (
         <div className="v5-banner v5-banner--error" role="alert">
           <span>{lang === 'fa' ? importError.messageFa : importError.messageEn}</span>
@@ -633,46 +709,49 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         {v5Text(lang, 'skipToContent')}
       </a>
       <header className="v5-topbar">
-        <div className="v5-brand">
-          <span className="v5-brand__mark" aria-hidden="true">✦</span>
-          <span className="v5-brand__name">Syntaxia</span>
-        </div>
-        {view === 'studio' && project && (
+        {!focusMode && (
+          <div className="v5-brand">
+            <span className="v5-brand__mark" aria-hidden="true">✦</span>
+            <span className="v5-brand__name">Syntaxia</span>
+          </div>
+        )}
+        {view === 'studio' && project && !focusMode && (
           <span className="v5-project-name" dir="auto">
             {project.language.name.trim() || v5Text(lang, 'guideNameDefault')}
           </span>
         )}
         <div className="v5-topbar__actions">
           {view === 'studio' && project && (
+            <button
+              type="button"
+              className="btn btn-primary v5-run-button"
+              onClick={() => setAutoRunToken((value) => value + 1)}
+            >
+              ▶ {v5Text(lang, 'run')}
+            </button>
+          )}
+          {view === 'studio' && project && !focusMode && (
             <>
               <button
                 type="button"
-                className="btn btn-primary v5-run-button"
-                onClick={() => setAutoRunToken((value) => value + 1)}
-              >
-                ▶ {v5Text(lang, 'run')}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary v5-top-button"
+                className={`btn btn-secondary v5-top-button v5-save-whisper v5-save-whisper--${autosave.status.state}`}
                 onClick={retrySave}
                 title={saveText}
-              >
-                {v5Text(lang, 'save')}
-              </button>
-              <span
-                className={`v5-save-dot v5-save-dot--${autosave.status.state}`}
-                role="status"
-                aria-live="polite"
                 aria-label={saveText}
-                title={saveText}
-              />
+              >
+                <span
+                  className={`v5-save-dot v5-save-dot--${autosave.status.state}`}
+                  aria-hidden="true"
+                />
+                <span className="v5-save-whisper__text">{saveText}</span>
+              </button>
               <button
                 type="button"
                 className="btn btn-secondary v5-top-button"
                 onClick={() => dispatch({ type: 'undo' })}
                 disabled={history.past.length === 0}
                 aria-label={v5Text(lang, 'undo')}
+                title={`${v5Text(lang, 'undo')} (Ctrl+Z)`}
               >
                 {v5Text(lang, 'undo')}
               </button>
@@ -682,13 +761,14 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                 onClick={() => dispatch({ type: 'redo' })}
                 disabled={history.future.length === 0}
                 aria-label={v5Text(lang, 'redo')}
+                title={`${v5Text(lang, 'redo')} (Ctrl+Shift+Z)`}
               >
                 {v5Text(lang, 'redo')}
               </button>
             </>
           )}
-          {view === 'home' ? <V5LangPick /> : <LanguageToggle />}
-          {view === 'studio' && project && (
+          {!focusMode && (view === 'home' ? <V5LangPick /> : <LanguageToggle />)}
+          {view === 'studio' && project && !focusMode && (
             <button
               type="button"
               className="btn btn-secondary v5-top-button v5-advanced-trigger"
@@ -713,6 +793,16 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         aria-hidden="true"
       />
 
+      {focusAnnounce && (
+        <p className="v5-sr-only" role="status" aria-live="polite">
+          {focusAnnounce}
+        </p>
+      )}
+      {view === 'studio' && project && (
+        <p className="v5-sr-only" role="status" aria-live="polite">
+          {saveText}
+        </p>
+      )}
       <main id="v5-canvas" ref={canvasRef} tabIndex={-1} className="v5-canvas">
         {bootState === 'loading' && (
           <div className="v5-center-state" role="status">
@@ -930,31 +1020,61 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                 id="v5-palette-input"
                 className="v5-input v5-palette-input"
                 value={paletteQuery}
-                onChange={(event) => setPaletteQuery(event.target.value)}
+                onChange={(event) => {
+                  setPaletteQuery(event.target.value);
+                  setPaletteActive(0);
+                }}
                 placeholder={v5Text(lang, 'palettePlaceholder')}
                 autoFocus
                 autoComplete="off"
+                role="combobox"
+                aria-expanded={paletteMatches.length > 0}
+                aria-controls="v5-palette-list"
+                aria-activedescendant={
+                  paletteMatches.length > 0 ? `v5-palette-opt-${paletteActive}` : undefined
+                }
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' && paletteMatches[0]) {
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault();
-                    choosePaletteItem(paletteMatches[0].id, paletteMatches[0].action);
+                    if (paletteMatches.length > 0) {
+                      const step = event.key === 'ArrowDown' ? 1 : -1;
+                      setPaletteActive((current) => {
+                        const next = (current + step + paletteMatches.length) % paletteMatches.length;
+                        return next;
+                      });
+                    }
+                    return;
+                  }
+                  if (event.key === 'Enter') {
+                    const chosen = paletteMatches[paletteActive] ?? paletteMatches[0];
+                    if (chosen) {
+                      event.preventDefault();
+                      choosePaletteItem(chosen.id, chosen.action);
+                    }
                   }
                 }}
               />
               {paletteMatches.length === 0 ? (
                 <p className="v5-hint">{v5Text(lang, 'paletteEmpty')}</p>
               ) : (
-                <div className="v5-palette-list" role="listbox" aria-label={v5Text(lang, 'paletteTitle')}>
+                <div
+                  id="v5-palette-list"
+                  className="v5-palette-list"
+                  role="listbox"
+                  aria-label={v5Text(lang, 'paletteTitle')}
+                >
                   {recent.length > 0 && !paletteQuery.trim() && (
                     <p className="v5-quiet-progress">{v5Text(lang, 'paletteTitle')} · ★</p>
                   )}
-                  {paletteMatches.map((item) => (
+                  {paletteMatches.map((item, index) => (
                     <button
                       key={item.id}
+                      id={`v5-palette-opt-${index}`}
                       type="button"
                       role="option"
-                      aria-selected="false"
-                      className="v5-palette-item"
+                      aria-selected={index === paletteActive}
+                      className={`v5-palette-item${index === paletteActive ? ' is-active' : ''}`}
+                      onMouseEnter={() => setPaletteActive(index)}
                       onClick={() => choosePaletteItem(item.id, item.action)}
                     >
                       {item.labelText}

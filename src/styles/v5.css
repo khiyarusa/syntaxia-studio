@@ -1277,3 +1277,71 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* Stage 62: save whisper, recent line, keyboard-active rows, guided step motion */
+.v5-save-whisper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+}
+.v5-save-whisper__text {
+  font-size: var(--text-sm);
+}
+.v5-home-recent {
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-button);
+}
+.v5-home-recent:hover {
+  color: var(--color-gold-ink);
+}
+.v5-palette-item.is-active,
+.v5-intent__suggestion.is-active {
+  background: var(--color-tint);
+  border-color: var(--color-border);
+}
+.v5-guide-body {
+  animation: v5-step-in 200ms var(--motion-enter);
+}
+@keyframes v5-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+:root[dir='rtl'] .v5-guide-body {
+  animation-name: v5-step-in-rtl;
+}
+@keyframes v5-step-in-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.v5-floating {
+  animation: v5-panel-spring 220ms var(--motion-spring);
+}
+@keyframes v5-panel-spring {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

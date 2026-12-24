@@ -93,6 +93,10 @@ describe('v5 plain language and model', () => {
   it('palette searches fuzzy in fa+en and ranks recent actions first', () => {
     expect(searchPalette('advanced', 'en')[0].action).toBe('advanced');
     expect(searchPalette('پیشرفته', 'fa').some((item) => item.action === 'advanced')).toBe(true);
+    expect(searchPalette('نگارخانه', 'fa').some((item) => item.action === 'gallery')).toBe(true);
+    expect(searchPalette('تنظیمات', 'fa').some((item) => item.action === 'settings')).toBe(true);
+    expect(searchPalette('واگرد', 'fa').some((item) => item.action === 'undo')).toBe(true);
+    expect(searchPalette('lang', 'en').map((item) => item.action)).toContain('lang-fa');
     expect(searchPalette('', 'en', ['run', 'save']).slice(0, 2).map((item) => item.id)).toEqual([
       'run',
       'save',

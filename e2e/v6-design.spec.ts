@@ -149,4 +149,69 @@ test.describe('v6 stage 61 design system 4.0', () => {
       }
     }
   });
+
+  test('stage 62 shell state screenshot matrix (panels, intent, focus) fa/en light/dark both sizes', async ({
+    browser,
+  }) => {
+    for (const lang of ['en', 'fa'] as const) {
+      for (const theme of ['light', 'dark'] as const) {
+        for (const [width, height] of [[1280, 800], [1024, 640]] as const) {
+          const context = await browser.newContext({
+            viewport: { width, height },
+            colorScheme: theme,
+            locale: lang === 'fa' ? 'fa-IR' : 'en-US',
+          });
+          const page = await context.newPage();
+          await fresh(page, lang, theme);
+          const snap = async (state: string) => {
+            await page.screenshot({
+              path: resolve(SHOTS, `stage62-${state}-${lang}-${theme}-${width}x${height}.png`),
+              animations: 'disabled',
+            });
+          };
+          await page.locator('.v5-home-card').nth(1).click();
+          await page.locator('.v5-examples-panel').waitFor();
+          await snap('examples');
+          await page.keyboard.press('Escape');
+          await page.locator('.v5-home-card').first().click();
+          await page
+            .getByRole('button', { name: lang === 'fa' ? 'رد کردن راهنما' : 'Skip guide' })
+            .click();
+          await page.locator('.v5-studio').waitFor();
+
+          await page.locator('#v5-intent-input').fill(lang === 'fa' ? 'تکرار' : 'say hello');
+          await page.locator('.v5-intent__results').waitFor();
+          await snap('intent');
+          await page.locator('#v5-intent-input').fill('');
+
+          await page.keyboard.press('Control+k');
+          await page.locator('.v5-palette-panel').waitFor();
+          await snap('palette');
+          await page.keyboard.press('Escape');
+
+          await page.locator('.v5-advanced-trigger').click();
+          await page.locator('.v5-advanced-panel').waitFor();
+          await snap('advanced');
+          await page.keyboard.press('Escape');
+
+          await page.locator('.v5-tray__all').click();
+          await page.locator('.v5-allblocks-panel').waitFor();
+          await snap('allblocks');
+          await page.keyboard.press('Escape');
+
+          await page.locator('.v5-run-button').click();
+          await page.locator('.v5-run-panel').waitFor();
+          await page.locator('.v5-run-panel .v5-output, .v5-run-panel .v5-error-card').first().waitFor();
+          await snap('run');
+          await page.keyboard.press('Escape');
+
+          await page.keyboard.press('f');
+          await expect(page.locator('.v5-tray')).toHaveCount(0);
+          await snap('focus');
+          await page.keyboard.press('f');
+          await context.close();
+        }
+      }
+    }
+  });
 });

@@ -77,6 +77,7 @@ export function V5Editor({
   const [guiltyId, setGuiltyId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [intentActive, setIntentActive] = useState(0);
   const [trayHint, setTrayHint] = useState<string | null>(null);
   const [shakeId, setShakeId] = useState<string | null>(null);
   const [dropSquashId, setDropSquashId] = useState<string | null>(null);
@@ -328,30 +329,61 @@ export function V5Editor({
             id="v5-intent-input"
             className="v5-intent__input"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setIntentActive(0);
+            }}
             placeholder={v5Text(lang, 'intentPlaceholder')}
             autoComplete="off"
+            role="combobox"
+            aria-expanded={query.trim().length > 0 && suggestions.length > 0}
+            aria-controls="v5-intent-results"
+            aria-activedescendant={
+              query.trim().length > 0 && suggestions.length > 0
+                ? `v5-intent-opt-${suggestions[intentActive]?.id ?? suggestions[0].id}`
+                : undefined
+            }
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && suggestions[0]) {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 event.preventDefault();
-                handleSuggestion(suggestions[0].id);
+                if (suggestions.length > 0) {
+                  const step = event.key === 'ArrowDown' ? 1 : -1;
+                  setIntentActive((current) => (current + step + suggestions.length) % suggestions.length);
+                }
+                return;
+              }
+              if (event.key === 'Enter') {
+                const chosen = suggestions[intentActive] ?? suggestions[0];
+                if (chosen) {
+                  event.preventDefault();
+                  handleSuggestion(chosen.id);
+                  setIntentActive(0);
+                }
               } else if (event.key === 'Escape') {
                 setQuery('');
+                setIntentActive(0);
               }
             }}
           />
           {query.trim().length > 0 && (
-            <div className="v5-intent__results" role="listbox" aria-label={v5Text(lang, 'intentLabel')}>
+            <div
+              id="v5-intent-results"
+              className="v5-intent__results"
+              role="listbox"
+              aria-label={v5Text(lang, 'intentLabel')}
+            >
               {suggestions.length === 0 ? (
                 <p className="v5-intent__empty">{v5Text(lang, 'intentNoMatch')}</p>
               ) : (
-                suggestions.map((suggestion) => (
+                suggestions.map((suggestion, index) => (
                   <button
                     key={suggestion.id}
+                    id={`v5-intent-opt-${suggestion.id}`}
                     type="button"
                     role="option"
-                    aria-selected="false"
-                    className="v5-intent__suggestion"
+                    aria-selected={index === intentActive}
+                    className={`v5-intent__suggestion${index === intentActive ? ' is-active' : ''}`}
+                    onMouseEnter={() => setIntentActive(index)}
                     onClick={() => handleSuggestion(suggestion.id)}
                   >
                     {suggestion.label}
