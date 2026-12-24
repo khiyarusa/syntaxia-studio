@@ -59,7 +59,7 @@ fn runtime_errors_never_show_raw_panics_for_tricky_programs() {
     }
 }
 
-/// Stage 75 contract: the interpreter honours the step limit on generated loops.
+// Stage 75 contract: the interpreter honours the step limit on generated loops.
 proptest! {
     #[test]
     fn generated_loop_never_exceeds_step_budget(limit in 1usize..40) {

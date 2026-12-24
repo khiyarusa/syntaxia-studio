@@ -133,8 +133,8 @@ fn legacy_v3_and_v4_projects_migrate_losslessly() {
     }
 }
 
-/// Stage 75 contract: real catalogue strings plus generated long words round-trip
-/// through the project JSON codec with identical user content.
+// Stage 75 contract: real catalogue strings plus generated long words round-trip
+// through the project JSON codec with identical user content.
 proptest! {
     #[test]
     fn generated_project_content_roundtrips_without_loss(name in "[\\p{L} ]{1,40}", tagline in "[\\p{L} .!]{1,80}", code in ".{0,200}") {
@@ -146,9 +146,9 @@ proptest! {
         project.workspace.playground_code = code.clone();
         let json = to_pretty_json(&project).unwrap();
         let parsed = parse_project_json(&json).unwrap();
-        prop_assert_eq!(parsed.language.name, name);
-        prop_assert_eq!(parsed.language.description.en, tagline);
-        prop_assert_eq!(parsed.workspace.playground_code, code);
+        prop_assert_eq!(&parsed.language.name, &name);
+        prop_assert_eq!(&parsed.language.description.en, &tagline);
+        prop_assert_eq!(&parsed.workspace.playground_code, &code);
         prop_assert_eq!(parsed, project);
     }
 }
