@@ -709,6 +709,11 @@ section[dir="rtl"] {{ font-family: Vazirmatn,'IBM Plex Sans Arabic',Tahoma,sans-
 }
 
 /// Generate every documentation file for a language.
+/// Generate Markdown + offline HTML docs from the language IR.
+///
+/// requires: any language IR.
+/// ensures: deterministic bilingual docs, examples verified against the
+/// parser/type checker/interpreter during generation; never panics.
 pub fn generate_docs(language: &LanguageDefinition) -> GeneratedDocs {
     let slug = slug_for(language);
     let examples = generate_examples(language);

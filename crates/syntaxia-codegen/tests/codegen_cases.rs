@@ -259,3 +259,25 @@ fn numeric_fast_path_falls_back_for_division_and_non_numeric_features() {
     assert!(!unknown.ok);
     assert!(unknown.diagnostics.iter().any(|d| d.code == "E8003"));
 }
+
+
+/// Stage 75 contract: emitted Rust never contains stubs or panic macros.
+#[test]
+fn generated_rust_has_no_stub_or_panic_macros() {
+    for (template_id, source) in [
+        ("salam", "چاپ(\"سلام\")\n"),
+        ("pixel", "let xs = [1, 2, 3]\ndraw(xs[1])\n"),
+        ("core", "let p: Point = Point { x: 1, y: 2 }\nprint(p.x)\n"),
+    ] {
+        let language = template(template_id);
+        let output = generate_rust(&language, source);
+        assert!(output.ok, "{template_id}: {:?}", output.diagnostics);
+        for banned in ["todo!(", "unimplemented!(", "panic!(", "dbg!("] {
+            assert!(
+                !output.code.contains(banned),
+                "{template_id} emitted stub macro {banned}"
+            );
+        }
+        assert!(output.code.contains("fn run()"));
+    }
+}

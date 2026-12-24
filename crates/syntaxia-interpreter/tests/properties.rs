@@ -58,3 +58,28 @@ fn runtime_errors_never_show_raw_panics_for_tricky_programs() {
         }
     }
 }
+
+
+/// Stage 75 contract: the interpreter honours the step limit on generated loops.
+proptest! {
+    #[test]
+    fn generated_loop_never_exceeds_step_budget(limit in 1usize..40) {
+        let language = syntaxia_ir::templates::find_template("pixel").unwrap().unwrap();
+        let source = "let i = 0\nwhile true {\n  i = i + 1\n}\n";
+        let result = run_program(
+            &language,
+            source,
+            RunOptions {
+                permissions: Default::default(),
+                max_steps: limit,
+            },
+        );
+        prop_assert!(!result.ok);
+        prop_assert!(result.diagnostics.iter().any(|d| d.code == "E6008"));
+        prop_assert!(result.steps.len() <= limit + 2, "steps {} vs limit {}", result.steps.len(), limit);
+        for diagnostic in &result.diagnostics {
+            prop_assert!(!diagnostic.message.en.is_empty());
+            prop_assert!(!diagnostic.message.fa.is_empty());
+        }
+    }
+}

@@ -56,6 +56,11 @@ struct FunctionSig {
     ret: Type,
 }
 
+/// Gradual type check for a program written in the user's language.
+///
+/// requires: any language IR + untrusted source text.
+/// ensures: dynamic mode skips checks; inferred/strict return diagnostics
+/// with stable codes, line/column and bilingual messages; never panics.
 pub fn check_program(language: &LanguageDefinition, source: &str) -> TypeCheckResult {
     if language.typing == TypingMode::Dynamic {
         return TypeCheckResult {

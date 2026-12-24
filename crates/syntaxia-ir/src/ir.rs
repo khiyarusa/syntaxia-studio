@@ -1084,6 +1084,11 @@ fn validate_type_definitions(language: &LanguageDefinition) -> Vec<Diagnostic> {
 
 /// Validate a language definition. Order is deterministic so shared golden
 /// fixtures stay identical between the Rust core and the TypeScript UI.
+/// Validate a language definition against all IR rules.
+///
+/// requires: any `LanguageDefinition` (including partial/legacy data).
+/// ensures: deterministic diagnostics, each bilingual with non-empty EN/FA
+/// text and codes; never panics.
 pub fn validate_language(language: &LanguageDefinition) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
 
@@ -1532,9 +1537,10 @@ pub fn apply_fix(language: &mut LanguageDefinition, fix: &FixSuggestion) -> bool
     }
 }
 
-/// Parse a `.syntaxia` project. Unknown/newer formats and malformed JSON get
-/// plain-language bilingual errors; this function never panics or mutates.
 /// Plain-language summary of what the v3 -> v4 project migration changed.
+///
+/// requires: any old/new format version number.
+/// ensures: returns warm bilingual text; never panics.
 pub fn migration_summary(from_version: u32) -> LocalizedText {
     if from_version <= 1 {
         LocalizedText::new(
@@ -1549,6 +1555,11 @@ pub fn migration_summary(from_version: u32) -> LocalizedText {
     }
 }
 
+/// Parse a `.syntaxia` project.
+///
+/// requires: `raw` is any bytes-as-text from a project file or journal entry.
+/// ensures: returns a valid `ProjectFile` (IR version migrated to current) or
+/// a plain-words bilingual `UserError`; never panics; never mutates input.
 pub fn parse_project_json(raw: &str) -> Result<ProjectFile, UserError> {
     let mut value: serde_json::Value = serde_json::from_str(raw).map_err(|error| {
         let line = error.line();
@@ -1640,10 +1651,15 @@ pub fn parse_project_json(raw: &str) -> Result<ProjectFile, UserError> {
         )
     })?;
 
+    debug_assert_eq!(project.format_version, PROJECT_FORMAT_VERSION);
     Ok(project)
 }
 
 /// Serialize a project deterministically for storage.
+///
+/// requires: a parsed `ProjectFile` at the current format version.
+/// ensures: returns deterministic pretty JSON (trailing newline) that parses
+/// back to an equal project, or a plain-words error; never panics.
 pub fn to_pretty_json(project: &ProjectFile) -> Result<String, UserError> {
     let mut text = serde_json::to_string_pretty(project).map_err(|_| {
         UserError::new(

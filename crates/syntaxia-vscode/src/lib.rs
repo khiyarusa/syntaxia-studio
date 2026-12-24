@@ -574,6 +574,11 @@ fn content_types_xml() -> String {
 }
 
 /// Pure deterministic generation of every extension file (LF normalized).
+/// Generate the VS Code extension file set from the language IR.
+///
+/// requires: any language IR (validated or not).
+/// ensures: deterministic file list with grammar/config/snippets/extension/
+/// README/LICENSE; input is never mutated; never panics.
 pub fn generate_extension(language: &LanguageDefinition) -> Vec<ExtensionFile> {
     let slug = slug_for(language);
     let version = extension_version(language);

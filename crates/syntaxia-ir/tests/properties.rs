@@ -98,3 +98,58 @@ fn emoji_and_control_characters_are_rejected_not_panicking() {
         );
     }
 }
+
+
+/// Stage 75 contract: v3/v4 fixtures migrate losslessly into the current IR.
+/// ensures: every user-visible field survives parse -> serialize -> parse and
+/// the IR version reaches IR_VERSION with no block/keyword/setting loss.
+#[test]
+fn legacy_v3_and_v4_projects_migrate_losslessly() {
+    use std::fs;
+    use std::path::PathBuf;
+    use syntaxia_ir::{parse_project_json, to_pretty_json, IR_VERSION};
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/fixtures");
+    for name in ["v3-project-ir1.json", "v4-project-ir2.json"] {
+        let raw = fs::read_to_string(dir.join(name)).expect("read legacy fixture");
+        let project = parse_project_json(&raw).expect("legacy project opens");
+        assert_eq!(project.language.ir_version, IR_VERSION, "{name}");
+        let before = format!(
+            "{:?}|{:?}|{:?}|{}",
+            project.language.name,
+            project.language.keywords,
+            project.workspace.blocks_json,
+            project.workspace.playground_code
+        );
+        let json = to_pretty_json(&project).expect("serialize migrated project");
+        let again = parse_project_json(&json).expect("migrated project re-parses");
+        let after = format!(
+            "{:?}|{:?}|{:?}|{}",
+            again.language.name,
+            again.language.keywords,
+            again.workspace.blocks_json,
+            again.workspace.playground_code
+        );
+        assert_eq!(before, after);
+        assert_eq!(project, again, "{name} round-trip drifted");
+    }
+}
+
+/// Stage 75 contract: real catalogue strings plus generated long words round-trip
+/// through the project JSON codec with identical user content.
+proptest! {
+    #[test]
+    fn generated_project_content_roundtrips_without_loss(name in "[\\p{L} ]{1,40}", tagline in "[\\p{L} .!]{1,80}", code in ".{0,200}") {
+        use syntaxia_ir::{parse_project_json, to_pretty_json};
+        let mut language = find_template("salam").unwrap().unwrap();
+        language.name = name.clone();
+        language.description.en = tagline.clone();
+        let mut project = ProjectFile::new(language);
+        project.workspace.playground_code = code.clone();
+        let json = to_pretty_json(&project).unwrap();
+        let parsed = parse_project_json(&json).unwrap();
+        prop_assert_eq!(parsed.language.name, name);
+        prop_assert_eq!(parsed.language.description.en, tagline);
+        prop_assert_eq!(parsed.workspace.playground_code, code);
+        prop_assert_eq!(parsed, project);
+    }
+}

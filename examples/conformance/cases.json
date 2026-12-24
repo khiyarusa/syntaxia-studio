@@ -142,5 +142,38 @@
       "4",
       "true"
     ]
+  },
+  {
+    "name": "Persian ZWNJ identifiers and strings",
+    "template": "salam",
+    "source": "بگذار نام‌کاربر = \"زبان‌من\"\nچاپ(نام‌کاربر)\nچاپ(len(نام‌کاربر))\nبگذار شماره = ۲ + ۳\nچاپ(شماره)\n",
+    "expectedOutput": [
+      "زبان‌من",
+      "7",
+      "5"
+    ]
+  },
+  {
+    "name": "Numeric edges: negative, parentheses, modulo",
+    "template": "pixel",
+    "source": "draw(-7 + 3 * 2)\ndraw((2 + 3) * 4)\ndraw(10 % 3)\ndraw(2.5 * 2)\ndraw(1 < 2)\ndraw(2 == 2)\n",
+    "expectedOutput": [
+      "-1",
+      "20",
+      "1",
+      "5",
+      "true",
+      "true"
+    ]
+  },
+  {
+    "name": "Mixed fa/en keyword program with stdlib strings",
+    "template": "core",
+    "source": "let نام = \"Mina\"\nlet greet = \"سلام \" + نام\nprint(upper(greet))\nprint(len(greet))\nprint(trim(\"  ok  \"))\n",
+    "expectedOutput": [
+      "سلام MINA",
+      "9",
+      "ok"
+    ]
   }
 ]

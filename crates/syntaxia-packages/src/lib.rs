@@ -383,6 +383,11 @@ pub fn load_lock(path: &Path) -> Vec<LockEntry> {
         .unwrap_or_default()
 }
 
+/// Atomically save a package lockfile.
+///
+/// requires: writable path + installed entries.
+/// ensures: temp+rename atomic replace on success, plain error string on
+/// failure; never leaves a partial lockfile.
 pub fn save_lock(path: &Path, installed: &[LockEntry]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
@@ -395,6 +400,11 @@ pub fn save_lock(path: &Path, installed: &[LockEntry]) -> Result<(), String> {
 /// Resolve and install a package plus its transitive dependencies. Refuses
 /// invalid manifests, missing/conflicting/cyclic dependencies and sensitive
 /// helpers unless `allow_sensitive` is true.
+/// Resolve a package install request (dependency-first, cycle/conflict safe).
+///
+/// requires: registry, requested package/version, installed lock list.
+/// ensures: deterministic new lock list with plain bilingual errors on
+/// missing/conflict/cycle; never panics; no partial installs on error.
 pub fn resolve_install(
     catalog: &[PackageManifest],
     installed: &[LockEntry],

@@ -86,6 +86,10 @@ impl ProjectStore {
 
     /// Load the newest valid copy. Returns `Ok(None)` when nothing has been
     /// saved yet. Damaged copies are reported as warnings and never modified.
+    ///
+    /// requires: `id` is a caller-provided folder name (may be invalid).
+    /// ensures: newest valid copy by revision or plain-words error; damaged
+    /// files are never modified or deleted; journal recovery is reported.
     pub fn load(&self, id: &str) -> Result<Option<LoadOutcome>, UserError> {
         let dir = self.project_dir(id)?;
         let files = [
@@ -180,7 +184,13 @@ impl ProjectStore {
     }
 
     /// Save a project atomically using the journal protocol above.
+    ///
+    /// requires: valid project id and current-format `ProjectFile`.
+    /// ensures: backup/preserve → atomic journal append → atomic replace of
+    /// project.json → journal cleanup; on any error at least one valid copy
+    /// remains; never partially overwrites the only copy.
     pub fn save(&self, id: &str, project: &ProjectFile) -> Result<SaveOutcome, UserError> {
+        debug_assert!(!id.is_empty(), "save requires a non-empty project id");
         let dir = self.project_dir(id)?;
         if project.format_version != PROJECT_FORMAT_VERSION {
             return Err(UserError::new(

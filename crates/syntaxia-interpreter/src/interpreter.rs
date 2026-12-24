@@ -69,6 +69,13 @@ impl Default for RunOptions {
     }
 }
 
+/// Run a program in the sandboxed tree-walking interpreter.
+///
+/// requires: language IR, untrusted source, `RunOptions` (0 max_steps means
+/// default budget) and default host permissions (all denied unless granted).
+/// ensures: result or plain-words bilingual runtime diagnostics; step budget
+/// and call-depth guards honoured; no host access beyond granted permissions;
+/// never panics.
 pub fn run_program(language: &LanguageDefinition, source: &str, options: RunOptions) -> RunResult {
     let mut host = DefaultHost::new(options.permissions);
     run_program_with_host(language, source, options, &mut host)

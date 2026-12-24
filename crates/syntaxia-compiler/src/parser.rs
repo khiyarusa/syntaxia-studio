@@ -8,6 +8,12 @@ use syntaxia_ir::{
 use crate::ast::{Expr, MapEntry, ParseDiagnostic, ParseResult, Program, Statement, TypeExpr};
 use crate::lexer::{diagnostic, lex, Token, TokenKind};
 
+/// Parse a program written in the user's language.
+///
+/// requires: any language IR + any source text/bytes-as-str, untrusted.
+/// ensures: returns an AST plus diagnostics with line/column >= 1 and
+/// bilingual messages; never panics; recovery reports useful errors without a
+/// 50-error cascade; deterministic ordering.
 pub fn parse_program(language: &LanguageDefinition, source: &str) -> ParseResult {
     let (tokens, mut diagnostics) = lex(language, source);
     let token_views = tokens.iter().filter_map(Token::view).collect();
@@ -23,6 +29,7 @@ pub fn parse_program(language: &LanguageDefinition, source: &str) -> ParseResult
     let statements = parser.parse_statements_top();
     diagnostics.extend(parser.diagnostics);
     diagnostics.sort_by_key(|item| (item.line, item.column));
+    debug_assert!(diagnostics.iter().all(|d| d.line >= 1 && d.column >= 1));
     ParseResult {
         ok: diagnostics.is_empty(),
         program: Program { statements },

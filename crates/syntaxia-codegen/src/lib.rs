@@ -75,6 +75,10 @@ fn from_type_diagnostic(diagnostic: TypeDiagnostic) -> CodegenDiagnostic {
 }
 
 /// Transpile a Syntaxia program into a standalone Rust source file.
+///
+/// requires: language IR + untrusted source text.
+/// ensures: compilable self-contained std-only Rust (no todo!/unimplemented!
+/// stub) or named localized diagnostics; never panics; output has `fn run()`.
 pub fn generate_rust(language: &LanguageDefinition, source: &str) -> CodegenOutput {
     let parsed = parse_program(language, source);
     if !parsed.diagnostics.is_empty() {
@@ -142,6 +146,11 @@ enum Target {
 }
 
 /// Transpile a Syntaxia program into Rust with WebAssembly exports.
+/// Generate Rust source for a WASM cdylib export (`syntaxia_run` contract).
+///
+/// requires: language IR + untrusted source text.
+/// ensures: self-contained Rust source or named diagnostics; never panics;
+/// unsupported features produce friendly codes, never silent divergence.
 pub fn generate_wasm_rust(language: &LanguageDefinition, source: &str) -> CodegenOutput {
     let parsed = parse_program(language, source);
     if !parsed.diagnostics.is_empty() {
@@ -1133,6 +1142,11 @@ fn build_error(
 /// Generate Rust and compile it with the system `rustc` into a standalone
 /// executable inside `output_dir`. No shell is involved and only fixed
 /// compiler flags are used. Returns friendly bilingual diagnostics on failure.
+/// Build a real native executable from Syntaxia source via Rust.
+///
+/// requires: language IR, source, writable output dir, `rustc` in PATH.
+/// ensures: executable path + honest timings on success, or named diagnostics
+/// and compiler output on failure; never reports partial artifacts as success.
 pub fn build_native(
     language: &LanguageDefinition,
     source: &str,
@@ -1317,6 +1331,11 @@ pub extern "C" fn syntaxia_result_len() -> usize {
 
 /// Compile a Syntaxia program to a WebAssembly module (wasm32-unknown-unknown).
 /// Requires the wasm32-unknown-unknown rustup target to be installed.
+/// Compile a program to a WebAssembly module (wasm32-unknown-unknown).
+///
+/// requires: language IR, source, writable output dir, wasm32 target installed.
+/// ensures: module path + honest byte size on success, or named diagnostics;
+/// never reports an empty/partial module as success.
 pub fn build_wasm(
     language: &LanguageDefinition,
     source: &str,
