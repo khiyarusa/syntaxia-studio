@@ -11,13 +11,16 @@ import {
   V5_REACHABILITY,
   createBlockFromItem,
   describeProgram,
+  highlightBlockInSentence,
   matchIntent,
+  parseBlocks,
   plainErrorForCode,
   searchAllBlocks,
   searchPalette,
   v5TextHasJargon,
 } from './model';
 import { V5_TEXT, v5Text } from './v5Text';
+import { serializeBlocks } from '../blocks';
 
 describe('v5 plain language and model', () => {
   it('has every string in English and Persian with zero banned jargon', () => {
@@ -70,6 +73,41 @@ describe('v5 plain language and model', () => {
     expect(fa).toContain('سلام!');
     expect(findV5Jargon(fa)).toEqual([]);
     expect(describeProgram([], 'en')).toBe(v5Text('en', 'emptySentences'));
+  });
+
+  it('stage 64 highlight finds the sentence phrase for a block in fa+en without double punctuation', () => {
+    const language = TEMPLATES.find((item) => item.id === 'kiddo')!;
+    const print = { ...createBlockFromItem(TRAY_ITEMS[0], language, 'en'), value: '"Hello!"' };
+    const enSentence = describeProgram([print], 'en');
+    const en = highlightBlockInSentence(enSentence, print, 'en');
+    expect(en).not.toBeNull();
+    expect(en!.match).toBe('it says Hello!');
+    expect(`${en!.before}${en!.match}${en!.after}`).toBe(enSentence);
+    expect(enSentence.includes('!.')).toBe(false);
+    expect(enSentence.endsWith('Hello!')).toBe(true);
+    const faPrint = { ...createBlockFromItem(TRAY_ITEMS[0], language, 'fa'), value: '"سلام!"' };
+    const faSentence = describeProgram([faPrint], 'fa');
+    const fa = highlightBlockInSentence(faSentence, faPrint, 'fa');
+    expect(fa).not.toBeNull();
+    expect(fa!.match).toContain('سلام!');
+    expect(`${fa!.before}${fa!.match}${fa!.after}`).toBe(faSentence);
+    const missing = highlightBlockInSentence(enSentence, { ...print, kind: 'comment', comment: 'x' }, 'en');
+    expect(missing).toBeNull();
+  });
+
+  it('stage 64 block <-> text round-trip preserves blocks for both syntax styles', () => {
+    const language = TEMPLATES.find((item) => item.id === 'kiddo')!;
+    for (const lang of ['en', 'fa'] as const) {
+      const blocks = [
+        createBlockFromItem(TRAY_ITEMS[0], language, lang),
+        createBlockFromItem(TRAY_ITEMS[3], language, lang),
+        createBlockFromItem(TRAY_ITEMS[5], language, lang),
+      ];
+      const text = serializeBlocks(language, blocks);
+      const parsed = parseBlocks(JSON.stringify(blocks));
+      expect(parsed).toHaveLength(blocks.length);
+      expect(serializeBlocks(language, parsed).trim()).toBe(text.trim());
+    }
   });
 
   it('every known error code renders a plain fa+en sentence with zero jargon', () => {

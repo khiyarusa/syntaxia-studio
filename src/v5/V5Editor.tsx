@@ -14,7 +14,7 @@ import type {
   ProjectFile,
   RunResult,
 } from '../bridge/types';
-import { serializeBlocks, type BlockNode } from '../blocks';
+import { newBlockId, serializeBlocks, type BlockNode } from '../blocks';
 import { buildSampleSource } from '../components/SamplePreview';
 import { useI18n } from '../i18n/I18nProvider';
 import type { ProjectAction } from '../state/projectReducer';
@@ -23,6 +23,7 @@ import {
   blockPlainText,
   createBlockFromItem,
   describeProgram,
+  highlightBlockInSentence,
   matchIntent,
   parseBlocks,
   plainErrorForDiagnostic,
@@ -93,6 +94,11 @@ export function V5Editor({
   const [removed, setRemoved] = useState<{ block: BlockNode; index: number } | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
   const [sentence, setSentence] = useState(() => describeProgram(blocks, lang));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [announce, setAnnounce] = useState('');
+  const [scrollTop, setScrollTop] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(800);
   const requestRef = useRef(0);
   const toastTimerRef = useRef<VisibilityTimer | null>(null);
   const lastFlashRef = useRef(0);
@@ -102,6 +108,7 @@ export function V5Editor({
   const dragItemRef = useRef<TrayItem | null>(null);
   const dragPosRef = useRef({ x: 0, y: 0 });
   const lastAutoRunRef = useRef(0);
+  const pickedOriginalRef = useRef<BlockNode[] | null>(null);
 
   useEffect(() => {
     if (dragItem && ghostRef.current) {
@@ -113,6 +120,20 @@ export function V5Editor({
   useEffect(() => {
     onRunningChange?.(running);
   }, [running, onRunningChange]);
+
+  useEffect(() => {
+    if (panel.kind !== 'none') setEditingId(null);
+  }, [panel.kind]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && editingId) {
+        setEditingId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingId]);
 
   useEffect(() => {
     if (flashToken <= 0 || flashToken === lastFlashRef.current) return;
@@ -133,6 +154,13 @@ export function V5Editor({
     },
     [],
   );
+
+  useEffect(() => {
+    const update = () => setViewportHeight(window.innerHeight || 800);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   const suggestions = useMemo(() => matchIntent(query, lang), [query, lang]);
   const filteredAllBlocks = useMemo(
@@ -171,8 +199,10 @@ export function V5Editor({
     (item: TrayItem, fromDrop = false) => {
       const block = createBlockFromItem(item, language, lang);
       applyBlocks([...blocks, block]);
-      setEditingId(block.id);
+      setSelectedId(block.id);
+      setEditingId(null);
       setTrayHint(null);
+      setAnnounce(v5Text(lang, 'blockAddedAnnounce', { name: blockPlainText(block, lang) }));
       if (fromDrop) {
         setDropSquashId(block.id);
         window.setTimeout(() => setDropSquashId(null), 260);
@@ -211,6 +241,105 @@ export function V5Editor({
     applyBlocks(next);
     setRemoved(null);
   }, [applyBlocks, blocks, removed]);
+
+  const moveBlock = useCallback(
+    (id: string, direction: -1 | 1) => {
+      const index = blocks.findIndex((block) => block.id === id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= blocks.length) return;
+      const next = [...blocks];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      applyBlocks(next);
+      setAnnounce(
+        v5Text(lang, 'blockMoved', {
+          name: blockPlainText(item, lang),
+          position: target + 1,
+        }),
+      );
+    },
+    [applyBlocks, blocks, lang],
+  );
+
+  const duplicateBlock = useCallback(
+    (id: string) => {
+      const index = blocks.findIndex((block) => block.id === id);
+      if (index < 0) return;
+      const copy: BlockNode = { ...blocks[index], id: newBlockId() };
+      const next = [...blocks];
+      next.splice(index + 1, 0, copy);
+      applyBlocks(next);
+      setAnnounce(v5Text(lang, 'blockDuplicated'));
+    },
+    [applyBlocks, blocks, lang],
+  );
+
+  const onBlockKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>, block: BlockNode) => {
+      if (event.target !== event.currentTarget) return;
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        if (pickedId === block.id) {
+          setPickedId(null);
+          pickedOriginalRef.current = null;
+          setAnnounce(v5Text(lang, 'blockDropped', { name: blockPlainText(block, lang) }));
+        } else {
+          if (pickedId) return;
+          pickedOriginalRef.current = blocks;
+          setPickedId(block.id);
+          setAnnounce(
+            v5Text(lang, 'blockPickedUp', { name: blockPlainText(block, lang) }),
+          );
+        }
+        return;
+      }
+      if (pickedId !== block.id) return;
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        moveBlock(block.id, event.key === 'ArrowUp' ? -1 : 1);
+        return;
+      }
+      if (event.key === 'Escape' || event.key === 'Delete') {
+        event.preventDefault();
+        const original = pickedOriginalRef.current;
+        if (event.key === 'Escape' && original) applyBlocks(original);
+        setPickedId(null);
+        pickedOriginalRef.current = null;
+        setAnnounce(
+          v5Text(lang, event.key === 'Escape' ? 'blockCancelled' : 'blockRemoved', {
+            name: blockPlainText(block, lang),
+          }),
+        );
+      }
+    },
+    [applyBlocks, blocks, lang, moveBlock, pickedId],
+  );
+
+  const editingIndex = editingId
+    ? blocks.findIndex((block) => block.id === editingId)
+    : -1;
+  const editingBlock = editingIndex >= 0 ? blocks[editingIndex] : null;
+  const selectedBlock = selectedId
+    ? blocks.find((block) => block.id === selectedId) ?? null
+    : null;
+  const highlighted = selectedBlock
+    ? highlightBlockInSentence(sentence, selectedBlock, lang)
+    : null;
+
+  // Virtualise very large block lists (10k-block programs stay draggable).
+  const VIRTUAL_THRESHOLD = 120;
+  const ROW_ESTIMATE = 64;
+  const virtual = blocks.length > VIRTUAL_THRESHOLD;
+  const visibleStart = virtual
+    ? Math.max(0, Math.floor(Math.max(0, scrollTop - 88) / ROW_ESTIMATE) - 5)
+    : 0;
+  const visibleEnd = virtual
+    ? Math.min(
+        blocks.length,
+        visibleStart + Math.ceil(viewportHeight / ROW_ESTIMATE) + 12,
+      )
+    : blocks.length;
+  const visibleBlocks = blocks.slice(visibleStart, visibleEnd);
 
   const runProgram = useCallback(async () => {
     if (running) return;
@@ -447,7 +576,15 @@ export function V5Editor({
         </div>
       )}
 
-      <div className={`v5-board${dragItem && boardHover ? ' is-dragover' : ''}`} ref={boardRef}>
+      <p className="v5-sr-only" role="status" aria-live="polite">
+        {announce}
+      </p>
+
+      <div
+        className={`v5-board${dragItem && boardHover ? ' is-dragover' : ''}`}
+        ref={boardRef}
+        onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+      >
         {blocks.length === 0 ? (
           <div className="v5-board-empty">
             <p>{v5Text(lang, 'emptyCanvas')}</p>
@@ -463,96 +600,80 @@ export function V5Editor({
             ) : null}
           </div>
         ) : (
-          blocks.map((block) => (
-            <div key={block.id} className="v5-block-wrap">
+          <>
+            {virtual && visibleStart > 0 && (
               <div
-                className={`v5-block v5-block--${block.kind} ${
-                  guiltyId === block.id ? 'is-guilty' : ''
-                } ${dropSquashId === block.id ? 'is-dropping' : ''} ${
-                  editingId === block.id ? 'is-editing' : ''
-                } ${flashId === block.id ? 'is-flashing' : ''}`}
-                onClick={() => setEditingId((current) => (current === block.id ? null : block.id))}
-              >
-                <span className="v5-block__dot" aria-hidden="true">●</span>
-                <span className="v5-block__label">{blockPlainText(block, lang)}</span>
-                <button
-                  type="button"
-                  className="v5-block__remove"
-                  aria-label={`${v5Text(lang, 'blockRemove')} — ${blockPlainText(block, lang)}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    removeBlock(block.id);
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-              {editingId === block.id && (
-                <div className="v5-block-editor">
-                  {(block.kind === 'let' || block.kind === 'assign' || block.kind === 'function') && (
-                    <label className="v5-field">
-                      <span>{v5Text(lang, 'blockEditName')}</span>
-                      <input
-                        className="v5-input"
-                        value={block.name ?? ''}
-                        onChange={(event) => updateBlock(block.id, { name: event.target.value })}
-                      />
-                    </label>
-                  )}
-                  {(block.kind === 'if' || block.kind === 'while') && (
-                    <label className="v5-field">
-                      <span>{v5Text(lang, 'blockEditCondition')}</span>
-                      <input
-                        className="v5-input"
-                        value={block.condition ?? ''}
-                        onChange={(event) => updateBlock(block.id, { condition: event.target.value })}
-                      />
-                    </label>
-                  )}
-                  {block.kind === 'comment' ? (
-                    <label className="v5-field">
-                      <span>{v5Text(lang, 'blockCommentLabel')}</span>
-                      <input
-                        className="v5-input"
-                        value={block.comment ?? ''}
-                        onChange={(event) => updateBlock(block.id, { comment: event.target.value })}
-                      />
-                    </label>
-                  ) : null}
-                  {block.kind !== 'comment' && block.kind !== 'raw' && block.kind !== 'if' && block.kind !== 'while' && block.kind !== 'function' && block.kind !== 'assert' ? (
-                    <label className="v5-field">
-                      <span>{v5Text(lang, 'blockEditValue')}</span>
-                      <input
-                        className="v5-input"
-                        value={block.value ?? ''}
-                        onChange={(event) => updateBlock(block.id, { value: event.target.value })}
-                      />
-                    </label>
-                  ) : null}
-                  {block.kind === 'assert' ? (
-                    <label className="v5-field">
-                      <span>{v5Text(lang, 'blockValueLabel')}</span>
-                      <input
-                        className="v5-input"
-                        value={block.value ?? ''}
-                        onChange={(event) => updateBlock(block.id, { value: event.target.value })}
-                      />
-                    </label>
-                  ) : null}
+                className="v5-board-spacer"
+                aria-hidden="true"
+                style={{ height: visibleStart * ROW_ESTIMATE }}
+              />
+            )}
+            {visibleBlocks.map((block) => {
+              const plain = blockPlainText(block, lang);
+              const hint = v5Text(lang, 'blockKeyboardHint');
+              return (
+                <div key={block.id} className="v5-block-wrap">
+                  <div
+                    className={`v5-block v5-block--${block.kind} ${
+                      guiltyId === block.id ? 'is-guilty' : ''
+                    } ${dropSquashId === block.id ? 'is-dropping' : ''} ${
+                      editingId === block.id ? 'is-editing' : ''
+                    } ${flashId === block.id ? 'is-flashing' : ''}`}
+                    role="group"
+                    tabIndex={0}
+                    aria-label={`${plain}. ${hint}`}
+                    data-picked={pickedId === block.id ? 'true' : undefined}
+                    onKeyDown={(event) => onBlockKeyDown(event, block)}
+                    onClick={() => {
+                      setSelectedId(block.id);
+                      if (panel.kind !== 'none') setPanel({ kind: 'none' });
+                      setEditingId((current) => (current === block.id ? null : block.id));
+                    }}
+                  >
+                    <span className="v5-block__dot" aria-hidden="true">●</span>
+                    <span className="v5-block__label">{plain}</span>
+                    <button
+                      type="button"
+                      className="v5-block__remove"
+                      aria-label={`${v5Text(lang, 'blockRemove')} — ${plain}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        removeBlock(block.id);
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
-              )}
-            </div>
-          ))
+              );
+            })}
+            {virtual && visibleEnd < blocks.length && (
+              <div
+                className="v5-board-spacer"
+                aria-hidden="true"
+                style={{ height: (blocks.length - visibleEnd) * ROW_ESTIMATE }}
+              />
+            )}
+          </>
         )}
       </div>
 
       {!focusMode && (
         <div className="v5-sentence" role="status" aria-live="polite">
           <span className="v5-sentence__label">{v5Text(lang, 'sentenceLabel')}</span>
-          <span className="v5-sentence__text">{sentence}</span>
+          <span className="v5-sentence__text">
+            {highlighted ? (
+              <>
+                {highlighted.before}
+                <mark className="v5-sentence__match">{highlighted.match}</mark>
+                {highlighted.after}
+              </>
+            ) : (
+              sentence
+            )}
+          </span>
         </div>
       )}
-
       {!focusMode && (
         <div className="v5-tray" role="toolbar" aria-label={v5Text(lang, 'trayLabel')}>
           <div className="v5-tray__items">
@@ -593,6 +714,143 @@ export function V5Editor({
       )}
       {!focusMode && !trayHint && (
         <p className="v5-tray-hint v5-tray-hint--quiet">{v5Text(lang, 'trayPickHint')}</p>
+      )}
+
+      {editingBlock && panel.kind === 'none' && (
+        <div
+          className="v5-panel-layer"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setEditingId(null);
+          }}
+        >
+          <section
+            className="v5-floating v5-inspector v5-block-editor"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="v5-inspector-title"
+          >
+            <div className="v5-panel-head">
+              <div>
+                <h2 id="v5-inspector-title">{v5Text(lang, 'inspectorTitle')}</h2>
+                <p className="v5-hint">{blockPlainText(editingBlock, lang)}</p>
+              </div>
+              <button
+                type="button"
+                className="v5-icon-close"
+                aria-label={v5Text(lang, 'closePanel')}
+                onClick={() => setEditingId(null)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="v5-inspector-body">
+              {(editingBlock.kind === 'let' ||
+                editingBlock.kind === 'assign' ||
+                editingBlock.kind === 'function') && (
+                <label className="v5-field">
+                  <span>{v5Text(lang, 'blockEditName')}</span>
+                  <input
+                    className="v5-input"
+                    value={editingBlock.name ?? ''}
+                    dir="auto"
+                    onChange={(event) =>
+                      updateBlock(editingBlock.id, { name: event.target.value })
+                    }
+                  />
+                </label>
+              )}
+              {(editingBlock.kind === 'if' || editingBlock.kind === 'while') && (
+                <label className="v5-field">
+                  <span>{v5Text(lang, 'blockEditCondition')}</span>
+                  <input
+                    className="v5-input"
+                    value={editingBlock.condition ?? ''}
+                    dir="auto"
+                    onChange={(event) =>
+                      updateBlock(editingBlock.id, { condition: event.target.value })
+                    }
+                  />
+                </label>
+              )}
+              {editingBlock.kind === 'comment' ? (
+                <label className="v5-field">
+                  <span>{v5Text(lang, 'blockCommentLabel')}</span>
+                  <input
+                    className="v5-input"
+                    value={editingBlock.comment ?? ''}
+                    dir="auto"
+                    onChange={(event) =>
+                      updateBlock(editingBlock.id, { comment: event.target.value })
+                    }
+                  />
+                </label>
+              ) : null}
+              {editingBlock.kind !== 'comment' &&
+              editingBlock.kind !== 'raw' &&
+              editingBlock.kind !== 'if' &&
+              editingBlock.kind !== 'while' &&
+              editingBlock.kind !== 'function' &&
+              editingBlock.kind !== 'assert' ? (
+                <label className="v5-field">
+                  <span>{v5Text(lang, 'blockEditValue')}</span>
+                  <input
+                    className="v5-input"
+                    value={editingBlock.value ?? ''}
+                    dir="auto"
+                    onChange={(event) =>
+                      updateBlock(editingBlock.id, { value: event.target.value })
+                    }
+                  />
+                </label>
+              ) : null}
+              {editingBlock.kind === 'assert' ? (
+                <label className="v5-field">
+                  <span>{v5Text(lang, 'blockValueLabel')}</span>
+                  <input
+                    className="v5-input"
+                    value={editingBlock.value ?? ''}
+                    dir="auto"
+                    onChange={(event) =>
+                      updateBlock(editingBlock.id, { value: event.target.value })
+                    }
+                  />
+                </label>
+              ) : null}
+            </div>
+            <div className="v5-panel-actions v5-inspector-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => moveBlock(editingBlock.id, -1)}
+                disabled={editingIndex <= 0}
+              >
+                {v5Text(lang, 'blockMoveUp')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => moveBlock(editingBlock.id, 1)}
+                disabled={editingIndex >= blocks.length - 1}
+              >
+                {v5Text(lang, 'blockMoveDown')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => duplicateBlock(editingBlock.id)}
+              >
+                {v5Text(lang, 'blockDuplicate')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setEditingId(null)}
+              >
+                {v5Text(lang, 'settingsDone')}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
 
       {removed && (

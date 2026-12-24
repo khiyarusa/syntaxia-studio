@@ -215,6 +215,68 @@ function sentenceForBlock(
 }
 
 /** Live plain sentence describing the whole program. */
+export interface HighlightedSentence {
+  before: string;
+  match: string;
+  after: string;
+}
+
+/** Stage 64: finds the plain-sentence phrase belonging to one block. */
+export function highlightBlockInSentence(
+  sentence: string,
+  block: BlockNode,
+  lang: V5Lang,
+): HighlightedSentence | null {
+  const clean = (raw: string | undefined, fallback = 'a value'): string => {
+    const text = (raw ?? '').trim();
+    if (!text) return fallback;
+    if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+      return text.slice(1, -1);
+    }
+    return text;
+  };
+  let needle: string | null = null;
+  switch (block.kind) {
+    case 'print':
+      needle = v5Text(lang, 'sentencePrint', { value: clean(block.value) });
+      break;
+    case 'let':
+      needle = v5Text(lang, 'sentenceLet', {
+        name: block.name || 'x',
+        value: clean(block.value, '1'),
+      });
+      break;
+    case 'assign':
+      needle = v5Text(lang, 'sentenceAssign', {
+        name: block.name || 'x',
+        value: clean(block.value, '1'),
+      });
+      break;
+    case 'function':
+      needle = v5Text(lang, 'sentenceFunction', { name: block.name || 'helper' });
+      break;
+    case 'return':
+      needle = v5Text(lang, 'sentenceReturn', { value: clean(block.value, '1') });
+      break;
+    case 'if':
+      needle = block.condition?.trim() || null;
+      break;
+    case 'while':
+      needle = block.condition?.trim() || null;
+      break;
+    default:
+      needle = null;
+  }
+  if (!needle) return null;
+  const index = sentence.indexOf(needle);
+  if (index < 0) return null;
+  return {
+    before: sentence.slice(0, index),
+    match: needle,
+    after: sentence.slice(index + needle.length),
+  };
+}
+
 export function describeProgram(blocks: BlockNode[], lang: V5Lang): string {
   if (blocks.length === 0) return v5Text(lang, 'emptySentences');
   const describeList = (items: BlockNode[]): string =>

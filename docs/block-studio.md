@@ -75,3 +75,34 @@ is covered by the shared validation/reducer performance budget.
   by a randomized 120-step fuzz test.
 - **Live preview:** generated code updates immediately beside the canvas on
   every edit/drag, alongside the existing generated-code disclosure.
+
+## v6 Stage 64 — Block studio depth (calm surface, deeper clay)
+
+- **Tray & categories:** still max 7 context blocks with plain categories and
+  the searchable «همهٔ بلوک‌ها» / "All blocks" sheet; colour-blind-checked
+  category colours on block borders plus text labels (never colour-only).
+  Search stays <16 ms/keystroke (`src/v6Bench.test.ts`).
+- **Clay drag/snap:** transform-only drag ghost, pick-up scale 1.03, drag-over
+  board ring, neighbours translate 4px via transform, invalid drop shake+tint
+  with one plain hint, gold snap flash, guilty pulse ring ×2, remove undo toast
+  with visibility-aware timer (`src/v6/timers.ts`).
+- **Keyboard & a11y blocks:** each block is focusable with plain fa/en
+  aria-label describing what it does plus keyboard hint; Space/Enter picks up,
+  ArrowUp/Down moves live, Enter drops, Escape cancels; polite `aria-live`
+  announcements (`blockPickedUp`, `blockMoved`, `blockDropped`,
+  `blockCancelled`, `blockAddedAnnounce`); remove targets are 40×40 px; axe
+  clean on studio + inspector in en and fa (`e2e/v6-blocks.spec.ts`).
+- **Floating inspector:** click a block to open one floating `role="dialog"`
+  inspector (plain labels, dir=auto inputs, Escape/click-outside/close), edit
+  parameters, move up/down, duplicate; opening another panel closes it so one
+  panel invariant holds. Auto-save persists every structural change.
+- **Sentence preview:** debounced 120 ms, highlights the phrase for the
+  selected block (`highlightBlockInSentence`), punctuation tests fa+en.
+- **Large programs:** block list virtualises above 120 blocks (64px estimate,
+  5-block overscan, top/bottom spacers); a 10,000-block fixture opens,
+  renders ≤120 DOM blocks, shows a >100k px spacer, drags with a
+  transform-only ghost and adds blocks without losing data
+  (`e2e/v6-blocks.spec.ts`).
+- **Duplicate/notes:** duplicate block via inspector; comment block via All
+  blocks; block↔text round-trip tested (`model.test.ts`); nested blocks keep
+  their existing validated structure and never silently drop fields.

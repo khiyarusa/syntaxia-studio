@@ -548,8 +548,8 @@
 .v5-intent {
   position: absolute;
   top: var(--space-2);
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: 5;
   width: min(680px, calc(100% - 32px));
   min-height: 48px;
@@ -749,8 +749,8 @@
 .v5-sentence {
   position: absolute;
   bottom: 110px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: 4;
   width: min(720px, calc(100% - 32px));
   display: flex;
@@ -775,8 +775,8 @@
 .v5-tray {
   position: absolute;
   bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: 6;
   width: min(980px, calc(100% - 32px));
   display: flex;
@@ -846,8 +846,10 @@
 .v5-tray-hint {
   position: absolute;
   bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 32px);
   z-index: 7;
   margin: 0;
   padding: var(--space-half) var(--space-1);
@@ -1168,8 +1170,8 @@
 .v5-banner {
   position: absolute;
   top: var(--space-2);
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: 25;
   max-width: min(680px, calc(100% - 32px));
   display: flex;
@@ -1484,8 +1486,10 @@
 .v5-toast {
   position: absolute;
   bottom: 132px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 32px);
   z-index: 12;
   display: flex;
   align-items: center;
@@ -1583,8 +1587,8 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes v5-toast-in {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes v5-focus-in {
   from { opacity: 0.85; transform: scale(0.995); }
@@ -1601,4 +1605,45 @@
 @keyframes v5-block-flash {
   0% { opacity: 0.55; transform: scale(1.015); }
   100% { opacity: 1; transform: scale(1); }
+}
+
+/* Stage 64: block inspector, keyboard pick-up, sentence highlight, virtual spacers */
+.v5-inspector {
+  width: min(540px, 100%);
+}
+.v5-inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.v5-inspector-actions {
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.v5-block:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.v5-block[data-picked='true'] {
+  outline: 3px dashed var(--color-gold);
+  outline-offset: 2px;
+  transform: translateY(-2px);
+}
+.v5-board.is-dragover .v5-block {
+  transform: translateY(4px);
+}
+.v5-block__remove {
+  min-width: 40px;
+  min-height: 40px;
+}
+.v5-board-spacer {
+  flex: none;
+  width: 100%;
+}
+.v5-sentence__match {
+  background: var(--color-gold-soft);
+  color: var(--color-ink-strong, var(--color-text));
+  border-radius: var(--radius-small);
+  padding: 0 var(--space-half);
 }

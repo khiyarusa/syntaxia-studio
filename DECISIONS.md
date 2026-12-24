@@ -1365,3 +1365,25 @@ consequences, and how to revisit it.
 - **Revisit:** re-run frame traces on GitHub Actions Ubuntu runner and tighten
   the CI gate in stage 67; panel close reverse fade can be added if a stable
   exit-presence hook is worth the complexity.
+
+## D-0057 — 10k-block programs use a lightweight virtual window (Stage 64)
+
+- **Context:** stage 64 requires 10,000-block programs to stay draggable with
+  a transform-only ghost and responsive tray/search, but rendering 10k React
+  block nodes with per-block buttons is slow on weak laptops.
+- **Options:** (a) render all blocks (simple, violates budget); (b) add a
+  third-party virtual list dependency (new heavy dependency, layout risk);
+  (c) keep the existing flex column for ≤120 blocks and virtualise above that
+  with a fixed 64px estimate, 5-block overscan and top/bottom spacers,
+  measuring viewport height from `window.innerHeight`.
+- **Decision:** (c). `V5Editor` renders all blocks for normal beginner
+  programs (unchanged DOM), and switches to the windowed slice only when
+  `blocks.length > 120`; structural edits still operate on the full model and
+  autosave writes the complete block list. Tested with a 10k fixture in
+  `e2e/v6-blocks.spec.ts`.
+- **Consequences:** no new dependency; 10k DOM blocks capped at ≤120 nodes;
+  estimated row height can be slightly off for variable block editors, but the
+  window overscan covers the inspector/editing flow and the test verifies
+  edge drops and persistence.
+- **Revisit:** replace the estimate with measured row heights if block heights
+  diverge significantly in stage 66.

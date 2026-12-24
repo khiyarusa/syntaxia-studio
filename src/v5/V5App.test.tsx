@@ -165,6 +165,7 @@ describe('v5 one-screen app', () => {
     // Break the block into an endless loop via inline edit: replace value with loop block then edit condition.
     await user.click(screen.getByRole('button', { name: /Repeat/ }));
     await waitFor(() => expect(document.querySelectorAll('.v5-block').length).toBeGreaterThanOrEqual(2));
+    await user.click(document.querySelectorAll('.v5-block')[1] as HTMLElement);
     const conditionInput = await screen.findByLabelText(/When should it happen\?/);
     await user.clear(conditionInput);
     await user.type(conditionInput, '1 < 2');
