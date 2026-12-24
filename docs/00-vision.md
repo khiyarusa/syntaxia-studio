@@ -34,3 +34,12 @@ Vision: the hardest craft in software, designing a programming language, made cu
 - Automated tests plus a recorded manual walkthrough on Windows 10 and 11.
 - Screenshots of key screens in English and Persian attached to PROGRESS.md.
 - Benchmark numbers where performance is claimed; no unverified claims.
+
+
+## v6 documents (stages 60–69)
+
+- [110-v6-mega-plan.md](110-v6-mega-plan.md)
+- [111-auto-continue-v6.md](111-auto-continue-v6.md)
+- [112-v6-audit.md](112-v6-audit.md)
+- [113-v6-acceptance.md](113-v6-acceptance.md)
+- [114-v6-perf.md](114-v6-perf.md)

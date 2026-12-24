@@ -1,5 +1,32 @@
 # Changelog
 
+## 6.0.0 — Calm, Alive, Light, Deep (Stages 60–69)
+
+**English:** v6 refines the calm one-screen studio of v5 and goes deeper
+underneath: Design System 4.0 (spacious white-and-gold tokens, 8
+colour-blind-checked block colours, AA contrast tests, gold ≤1% of pixels),
+full animation catalog with transform/opacity-only motion, reduced-motion OS
++ in-app toggle and adaptive fade fallback, refined shell (one save whisper,
+recent line, focus mode, keyboard palette/intent, Tab trap + focus return),
+block studio depth (floating inspector, keyboard reorder with announcements,
+sentence highlight, undo toast, 10k-block virtualisation), visual debugger
+and Run Stop, Persian ZWNJ keyword normalisation in TS+Rust, and v6
+bundle/CSS/chunk performance gates. Main JS 332 KB raw / 96 KB gzip, cold
+start median 129 ms. Known gaps are listed honestly in
+`docs/releases/6.0.0.en.md` and `docs/113-v6-acceptance.md`.
+
+**فارسی:** نسخهٔ ۶ همان کارگاه آرام یک‌صفحه‌ای نسخهٔ ۵ را صیقل می‌دهد و از زیر
+عمیق‌تر می‌شود: سیستم طراحی ۴٫۰ (توکن‌های جادار سفید و طلایی، ۸ رنگ بلاکی
+بررسی‌شده برای کوررنگی، آزمون کنتراست AA، طلایی زیر ۱٪ پیکسل‌ها)، سیستم
+انیمیشن کامل فقط با جابه‌جایی/شفافیت، کم‌کردن حرکت از تنظیم سیستم و برنامه و
+افت خودکار به محو، پوستهٔ دقیق‌تر (یک زمزمهٔ ذخیره، خط پروژهٔ قبلی، حالت تمرکز،
+پالت و نوار خواسته با کیبورد، نگه‌داشتن Tab و برگشت فوکوس)، عمق کارگاه بلاک
+(بازرس شناور، مرتب‌سازی کیبوردی با اعلام، هایلایت جمله، اعلان واگرد، پنجره‌بندی
+۱۰ هزار بلاک)، اشکال‌زدای تصویری و توقف اجرا، یکسان‌سازی نیم‌فاصله در
+کلیدواژه‌های فارسی در تایپ‌اسکریپت و راست، و دروازه‌های کارایی بسته/سی‌اس‌اس/
+بخش‌ها. جاوااسکریپت اصلی ۳۳۲ کیلوبایت خام / ۹۶ کیلوبایت فشرده، شروع سرد میانه
+۱۲۹ میلی‌ثانیه. کمبودها صادقانه در `docs/releases/6.0.0.fa.md` آمده است.
+
 ## 5.0.0 — Radical clean UI fix (Stages 50–59)
 
 **English:** v5 is a fix release, not a feature expansion. The app is now one

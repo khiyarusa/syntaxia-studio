@@ -1,8 +1,8 @@
-# Syntaxia Studio 5.0
+# Syntaxia Studio 6.0
 
-**Version 5.0.0 (Stages 50–59) — the clean-UI fix release.** Plain-language
-notes: [docs/releases/5.0.0.en.md](docs/releases/5.0.0.en.md) ·
-[فارسی](docs/releases/5.0.0.fa.md).
+**Version 6.0.0 (Stages 60–69) — Calm, Alive, Light, Deep.** Plain-language
+notes: [docs/releases/6.0.0.en.md](docs/releases/6.0.0.en.md) ·
+[فارسی](docs/releases/6.0.0.fa.md).
 
 **Make your own programming language — no compiler knowledge needed.**
 
@@ -11,7 +11,7 @@ who wants to build a real programming language with plain words and blocks, run
 it immediately, fix mistakes with one friendly sentence, and learn by doing —
 offline, in **English and full Persian RTL**.
 
-## v5: one screen, three choices, three minutes
+## v6: calm, alive, light, deep — same one screen, three choices, three minutes
 
 1. Open the app → **one calm screen with exactly three big cards**:
    **Make a new language**, **Start from an example**, **Open my project**.
@@ -26,14 +26,14 @@ offline, in **English and full Persian RTL**.
 5. Everything autosaves with the same crash-safe journal/backup protocol as
    before; old v3/v4 project files open unchanged.
 
-### v5 screenshots
+### v6 screenshots
 
 | Screen | English | Persian (RTL) |
 | --- | --- | --- |
-| Home (light, 1280×800) | ![Home EN](docs/screenshots/v5/home-en-light-1280x800.png) | ![Home FA](docs/screenshots/v5/home-fa-light-1280x800.png) |
-| Studio (light, 1280×800) | ![Studio EN](docs/screenshots/v5/studio-en-light-1280x800.png) | ![Studio FA](docs/screenshots/v5/studio-fa-light-1280x800.png) |
-| Home (dark, 1024×640) | ![Home dark](docs/screenshots/v5/home-en-dark-1024x640.png) | ![Studio dark FA](docs/screenshots/v5/studio-fa-dark-1024x640.png) |
-| Guided path | ![Guided EN](docs/screenshots/v5/guided-3-block-en.png) | ![Guided FA](docs/screenshots/v5/guided-5-output-fa.png) |
+| Home (light, 1280×800) | ![Home EN](docs/screenshots/v6/stage61-home-en-light-1280x800.png) | ![Home FA](docs/screenshots/v6/stage61-home-fa-light-1280x800.png) |
+| Studio (light, 1280×800) | ![Studio EN](docs/screenshots/v6/stage61-studio-en-light-1280x800.png) | ![Studio FA](docs/screenshots/v6/stage61-studio-fa-light-1280x800.png) |
+| Home (dark, 1024×640) | ![Home dark](docs/screenshots/v6/stage61-home-en-dark-1024x640.png) | ![Studio dark FA](docs/screenshots/v6/stage61-studio-fa-dark-1024x640.png) |
+| Panels & debugger | ![Palette EN](docs/screenshots/v6/stage62-palette-en-light-1280x800.png) | ![Debugger FA](docs/screenshots/v6/stage66-debugger-fa.png) |
 
 Earlier v4/v3 screenshots remain archived under `docs/screenshots/v5-before/`
 and the stage-prefixed files for historical comparison.
@@ -41,7 +41,7 @@ and the stage-prefixed files for historical comparison.
 ## Install & start
 
 > **Release honesty:** Windows installers are built and verified by GitHub
-> Actions (Windows CI) and attached to GitHub Release **v5.0.0**. They are
+> Actions (Windows CI) and attached to GitHub Release **v6.0.0**. They are
 > **unsigned** because Authenticode signing and updater keys are owner-only
 > secrets not present in CI; auto-update is off. A physical Windows 10/11
 > manual walkthrough remains an owner checklist item in
@@ -49,8 +49,8 @@ and the stage-prefixed files for historical comparison.
 > installers are not produced — the product target is Windows 10/11 and Ubuntu
 > CI runs the test/a11y/RTL/screenshot gates.
 
-1. Download `syntaxia-studio_5.0.0_x64-setup.exe` (current-user installer) or
-   the portable `syntaxia-studio_5.0.0_x64.exe` from Release **v5.0.0**.
+1. Download `syntaxia-studio_6.0.0_x64-setup.exe` (current-user installer) or
+   the portable `syntaxia-studio_6.0.0_x64.exe` from Release **v6.0.0**.
 2. Verify with `SHA256SUMS.txt` / `release-manifest.json`.
 3. Open the app, pick a language for the interface if you like (one tap), and
    press **Make a new language**.
@@ -121,7 +121,7 @@ is for light tests only.
 
 ## Known limits (honest)
 
-- Release 5.0.0 artifacts are unsigned; signing and auto-update keys are
+- Release 6.0.0 artifacts are unsigned; signing and auto-update keys are
   owner-only blockers recorded in `docs/RELEASE-CHECKLIST.md`.
 - Windows 10/11 clean-VM manual walkthrough and NVDA/VoiceOver pass remain
   owner checklist items.

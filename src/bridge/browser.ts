@@ -168,7 +168,7 @@ export function createBrowserBridge(storage?: StorageLike): ProjectBridge {
     async appInfo(): Promise<AppInfo> {
       return {
         name: 'Syntaxia Studio',
-        version: '5.0.0',
+        version: '6.0.0',
         platform: 'web',
         irVersion: IR_VERSION,
         projectFormatVersion: PROJECT_FORMAT_VERSION,

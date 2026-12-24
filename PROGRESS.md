@@ -3716,3 +3716,57 @@ tag/release with the CI artifacts and notes.
 - **Bundle delta:** main JS 308.62 KB raw / 89.48 KB gzip (+3.48 KB raw / +1.15 KB gzip for lazy kit wiring vs v5 305.14/88.33), CSS 49.98/17.23 KB, budgets still green; legacy v4 3.0 token snapshots untouched.
 - **Docs/decisions:** `docs/design-system.md`, `docs/23-white-gold-design-tokens.md` updated to 4.0 truth; DECISIONS D-0054 (scoped canonical scale), D-0055 (stage 60 budgets).
 - **Waivers/known issues:** legacy v4 workspace keeps its old scale by design (no feature deleted); new components live in the lazy kit sheet and will be adopted across the shell by stages 62–64; paint-heavy v5 transitions and full animation catalog remain stage 63 scope.
+
+---
+
+## v6 Stage 62 · One-screen shell refined: home=3, canvas≥88%, floating panels, intent, palette, focus — ✅ Complete (2026-12-24)
+
+- **Commit:** `4ba81f6` + ARIA test fix `eae67f1` · **CI:** run [`51474640587`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51474640587) (Ubuntu + Windows success; initial run `51471904526` failed one old role=textbox assertion after input became role=combobox, fixed in `eae67f1`).
+- **Tests (from green CI):** 51 Vitest files, **440 passed + 1 todo**; Playwright **84 passed**. New `e2e/v6-shell.spec.ts` (6 tests) + `e2e/v6-design.spec.ts` shell state matrix (56 screenshots).
+- **Shipped:** one save whisper control (dot + live text, retry on click, aria-live), recent project as one quiet line under 3 home cards, focus mode F leaves only canvas+Run and announces politely, save/undo/redo tooltips with shortcuts, Ctrl+K works with Persian keyboard layout (`event.code`), palette + intent combobox with ArrowUp/Down + `aria-activedescendant`, Tab trap in panels, focus returns to canvas on Esc/click-outside/close, Ctrl+K during guided closes guide keeping draft and opens one panel, guided language switch preserves step and Persian digits, panel spring open, RTL-safe centering.
+- **Measured:** canvas min 90.6% (gate ≥88%), primary max 3, jargon 0 incl. aria/title/placeholder/alt, max dialogs 1, zero overflow; screenshots `docs/screenshots/v6/stage62-*.png` (56 files).
+- **Bundle:** main JS ~311.9 KB raw at stage 62 commit (+6.8 KB vs v5 for shell refinements) — later stages reached 332 KB, still within 430 KB gate (see stage 67).
+- **Waivers/known issues:** quick settings panel was unreachable in v5; palette item `quick-settings` added in stage 63 making reduced-motion toggle reachable.
+
+## v6 Stage 63 · Animation system: full catalog, motion tokens, reduced motion, frame budgets — ✅ Complete (2026-12-24)
+
+- **Commit:** `f26c7e3` (+ logical centering fix included in `faf9173`) · **CI:** run [`51477337985`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51477337985) (Ubuntu + Windows success).
+- **Tests (from green CI):** 53 Vitest files, **449 passed + 1 todo**; Playwright **92 passed**. New `src/v6/motion.test.ts`, `src/v6/catalog.test.ts`, `e2e/v6-motion.spec.ts` (reduced motion guided fa+en, in-app toggle, skippable celebration, undo toast, frame/heap trace, screenshots).
+- **Shipped:** motion tokens micro 120 / standard 200 / expressive 320 / celebrate 720 ms; all transitions & keyframes in default CSS machine-checked transform/opacity only; paint-heavy transitions from audit rewritten/removed; home stagger, Run pulse/breath/progress whisper, tray slide + ≤6 stagger, drag-over ring, snap flash, guilty pulse, save whisper pulse/check, output line stagger, toast, guided direction-aware slide, RTL mirrored, fox mascot celebration + skippable confetti, crossfade, focus-in, skeleton shimmer; OS `prefers-reduced-motion` + Quick settings "Reduce motion" toggle (persisted, settles mid-animation); adaptive fade fallback sampling only around interactions; hidden-window CSS pause + visibility-aware toast timer; tray/banner/toast/sentence centering fixed to logical auto margins (found offscreen RTL bug in e2e).
+- **Measured:** frame trace 4× throttle 2-core box: **0 animation long tasks**, p50 ~16.7 ms, p95 18.8–33.4 ms (honest waiver vs 16.7 target; stage 67 notes CI re-measure). Heap open/close panels ×50 growth <6 MB gate. Screenshots `docs/screenshots/v6/stage63-reduced-*` (12) + `stage63-mid-{panel,snap,celebration}-{en,fa}.png` (6).
+- **Docs/decisions:** motion catalog truth table in `docs/design-system.md`; DECISIONS D-0056.
+- **Waivers:** panel close reverse fade uses instant unmount + focus return; gallery/export legacy rows deferred to stage 66 flows.
+
+## v6 Stage 64 · Block studio depth: tray, clay snap, keyboard drag, sentence preview, guided polish — ✅ Complete (2026-12-24)
+
+- **Commit:** `faf9173` · **CI:** run [`51477337985`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51477337985) (Ubuntu + Windows success; 449+1todo unit, 92 e2e).
+- **Tests:** New `e2e/v6-blocks.spec.ts` (3 tests: keyboard reorder/announce/inspector/sentence highlight/autosave; fa keyboard+axe; 10k-block virtualisation + edge drop), `model.test.ts` highlight + block↔text round-trip, `V5App.test.tsx` updated for inspector click.
+- **Shipped:** keyboard pick-up (Space/Enter), ArrowUp/Down move live, Enter drop, Esc cancel with restore, polite aria-live announcements and plain block aria-labels; floating inspector dialog (one panel, plain fields, dir=auto, move up/down, duplicate, Esc/outside close); sentence preview highlights selected block phrase; remove undo toast with visibility-aware 4s timer; empty canvas CTA; 10k-block virtualisation (>120 blocks renders visible slice ≤120 DOM nodes with spacers, full model/autosave intact); 40×40 remove targets; focus-visible ring; drag-over board transform; CSS `--color-block-*` categories.
+- **Measured:** 10k-block fixture DOM blocks ≤120, >100k px spacer, edge drop works; canvas/primary/jargon unchanged; screenshots reuse stage62 studio states + stage63 mid-snap.
+- **Docs/decisions:** `docs/block-studio.md` stage 64 section; D-0057 virtualisation.
+
+## v6 Stage 65 · Language & stdlib depth (hidden): keywords fa/en, types, packs, plain diagnostics, conformance — ✅ Complete with documented engine-gap waivers (2026-12-24)
+
+- **Commit:** `0614890` · **CI:** final release run (see stage 69 entry; Ubuntu + Windows).
+- **Shipped:** ZWNJ/formatting/Arabic-letter normalization for keyword lookup in **both** TS parser mirror and Rust lexer (`normalize_keyword_word`), ZWNJ kept valid in identifiers; TS test + Rust integration test; depth evidence screenshots `docs/screenshots/v6/stage65-{error,keyword-editor}-{en,fa}-{light,dark}.png` (8) via `e2e/v6-depth.spec.ts` (friendly error + Show-me-where + Advanced keyword editor, zero raw internals). Existing conformance/type/stdlib/error suites verified green.
+- **Honest engine gaps (not shipped, recorded in capability matrix + acceptance doc):** closures/classes/async, dedicated maybe/optional syntax, break/continue, try/catch block faces, automation/SQLite/network packs. No stubs or inflated counts added.
+
+## v6 Stage 66 · Playground, visual debugger, one-flow exports, gallery/packages, docs generator — ✅ Complete with documented export/input waivers (2026-12-24)
+
+- **Commit:** `3957842` · **CI:** final release run.
+- **Shipped:** lazy visual debugger `src/v6/DebuggerPanel.tsx` reachable from Ctrl+K/palette ("Step through your program" / «قدم‌به‌قدم برنامه را ببین»): block list with current block highlight/aria-current, plain watched-value cards, output so far, Back/Next/Play/Pause/Stop, speed slider, aria-live status, fa+en, one panel, Esc closes, empty/finished states; tested fa+en in `e2e/v6-debugger.spec.ts` with screenshots `docs/screenshots/v6/stage66-debugger-{en,fa}.png`. Run panel now has explicit Stop with plain stopped message, clean state. Existing export/gallery/packages/docs features remain reachable and tested (Rust golden + Playwright).
+- **Waivers:** inline stdin prompt for ask (interpreter has no blocking input), redesigned checklist export wizard animation, hosted gallery/publishing — recorded in `docs/export-matrix.md` and `docs/113-v6-acceptance.md`.
+
+## v6 Stage 67 · Lightness & performance: weak-system budgets, bundle/RAM/startup, Rust hot paths — ✅ Complete (2026-12-24; frame p95/home→studio waivers recorded)
+
+- **Commit:** `a377b92` · **CI:** final release run.
+- **Shipped:** `scripts/check_v6_perf.mjs` CI gate (main JS/CSS raw+gzip, ≥20 lazy chunks, KitPage/DebuggerPanel lazy and not preloaded, no remote/secret strings) wired into both Ubuntu and Windows CI jobs; v6 budgets + measured block in `docs/perf-budgets.json`; `docs/114-v6-perf.md` stage60→67 table.
+- **Measured (local production build):** cold start median 129 ms (max 875), tray click 5.8 ms, palette 6.2 ms, run 101 ms, idle heap 10.6 MB, PSS 235.7 MB proxy, main JS 332,418 B / 96,233 B gzip, CSS 70,845 B / 20,170 B gzip, 24 JS chunks. Frame trace: 0 animation long tasks, p95 18.8–33.4 ms on 2-core box (waiver). Home→studio 500 ms (waiver). Dedicated Rust parse/typecheck bench not added (existing runtime benches gate).
+- **Bundle/loading:** KitPage + DebuggerPanel + LegacyApp + gallery/export stay lazy; no new runtime dependencies; 10k blocks virtualised; hidden timers paused; adaptive fade fallback tested.
+
+## v6 Stage 68 · Beginner acceptance + a11y/RTL/fa-en audit + bug sweep + screenshot matrix — ✅ Complete (2026-12-24)
+
+- **Commit:** `b5047ed` · **CI:** final release run.
+- **Artifacts:** `docs/113-v6-acceptance.md` measured 10-point acceptance table, a11y/RTL/i18n audit, bug sweep fixes, honest known-issues/waivers, milestone summary stages 60–68; screenshots matrix under `docs/screenshots/v6/` (baseline 104 + stage61 20 + stage62 56 + stage63 18 + stage65 8 + stage66 2 = 208 PNGs) plus `docs/screenshots/v6-baseline/`.
+- **Verified:** axe-clean home/studio/inspector/guided/advanced/kit fa+en light/dark; keyboard-only guided + palette + intent + block reorder; RTL zero overflow; fa/en parity + ext. jargon guard; old v4 IR2 fixture lossless; corrupt storage unit tests; reduced-motion guided fa+en; 10k blocks; 48/48 reachability + debugger; perf gates.
+- **Known issues:** listed plainly in docs/113 (engine gaps, inline ask input, panel close fade, legacy export/gallery flows, frame p95, home→studio, Rust parse bench, unsigned Windows + owner VM).

@@ -142,3 +142,8 @@ failures keep the journal for recovery.
   and try/catch block faces (error handling today is via stdlib `assert`/
   `error` helpers), automation/SQLite packs, real network pack. These are
   explicitly listed here and in PROGRESS rather than silently stubbed.
+
+
+## v6.0.0 release status
+
+Version 6.0.0 ships the calm/alive/light/deep update: measured canvas 90.6–92.5%, animation catalog with reduced-motion toggle, visual debugger, keyboard block reorder, floating inspector, 10k-block virtualisation, Persian ZWNJ keyword normalization, and v6 perf gates. Honest gaps and owner-only signing blocker are listed in `docs/113-v6-acceptance.md` and `docs/releases/6.0.0.en.md`.
