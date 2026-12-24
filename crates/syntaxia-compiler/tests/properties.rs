@@ -37,9 +37,33 @@ proptest! {
             prop_assert!(!diagnostic.message.en.trim().is_empty());
             prop_assert!(!diagnostic.message.fa.trim().is_empty());
         }
+        // Joining token spellings with single spaces normalises separator
+        // whitespace, so columns can legitimately shift (for example "0C"
+        // lexes "C" at column 2 while "0 C" lexes it at column 3). Compare
+        // token kinds and spellings exactly, and check reparsed positions
+        // against independently tracked positions in the reconstructed text.
         let reconstructed = result.tokens.iter().map(|token| token.text.as_str()).collect::<Vec<_>>().join(" ");
         let reparsed = lex_program(&language, &reconstructed);
-        prop_assert_eq!(result.tokens, reparsed.tokens);
+        prop_assert_eq!(
+            reparsed.tokens.iter().map(|t| (&t.kind, &t.text)).collect::<Vec<_>>(),
+            result.tokens.iter().map(|t| (&t.kind, &t.text)).collect::<Vec<_>>()
+        );
+        let mut line = 1usize;
+        let mut column = 1usize;
+        for token in &reparsed.tokens {
+            prop_assert_eq!(token.line, line);
+            prop_assert_eq!(token.column, column);
+            for ch in token.text.chars() {
+                if ch == '\n' {
+                    line += 1;
+                    column = 1;
+                } else {
+                    column += 1;
+                }
+            }
+            // Single space separator between tokens.
+            column += 1;
+        }
     }
 }
 
