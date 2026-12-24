@@ -99,7 +99,6 @@ fn emoji_and_control_characters_are_rejected_not_panicking() {
     }
 }
 
-
 /// Stage 75 contract: v3/v4 fixtures migrate losslessly into the current IR.
 /// ensures: every user-visible field survives parse -> serialize -> parse and
 /// the IR version reaches IR_VERSION with no block/keyword/setting loss.

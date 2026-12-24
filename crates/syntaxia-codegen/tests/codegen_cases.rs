@@ -260,7 +260,6 @@ fn numeric_fast_path_falls_back_for_division_and_non_numeric_features() {
     assert!(unknown.diagnostics.iter().any(|d| d.code == "E8003"));
 }
 
-
 /// Stage 75 contract: emitted Rust never contains stubs or panic macros.
 #[test]
 fn generated_rust_has_no_stub_or_panic_macros() {
