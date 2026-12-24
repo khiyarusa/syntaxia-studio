@@ -147,3 +147,21 @@ failures keep the journal for recovery.
 ## v6.0.0 release status
 
 Version 6.0.0 ships the calm/alive/light/deep update: measured canvas 90.6–92.5%, animation catalog with reduced-motion toggle, visual debugger, keyboard block reorder, floating inspector, 10k-block virtualisation, Persian ZWNJ keyword normalization, and v6 perf gates. Honest gaps and owner-only signing blocker are listed in `docs/113-v6-acceptance.md` and `docs/releases/6.0.0.en.md`.
+
+## v7 (7.0.0) capability diff vs v6 — stage 78
+
+Nothing from v6 was removed or silently hidden; new surface is canvas-first and
+older depth stays behind the quiet More door / command palette.
+
+| Capability | v7 status | Notes |
+| --- | --- | --- |
+| Canvas-first shell: 44px top bar, 56px logical rail (mirrors in RTL), floating overlay panels, focus mode | ✅ added | Panels never resize canvas; one panel at a time; size remembered per project in UI state (not IR). Min canvas 93.1% measured. |
+| Contextual tips engine (6 triggers, one at a time, two-step dismissal, per-project persistence) | ✅ added | en/fa strings ≤90 chars; tip catalogue locked by tests. |
+| Block canvas depth: 25–400% transform zoom, fit, pan (drag/space/keys/wheel), minimap overlay, status whisper | ✅ added | 200/500/10k block tests; quality tiers under 4× throttle. |
+| Design system 5.0 (white-gold evolved + night workshop dark tokens, text-layout primitives, 16/16 AA contrast) | ✅ added | Bilingual vertical-text regression matrix + CSS/contrast lints in CI. |
+| Gold-thread motion catalog + reduced motion + quality tiers (Auto/Full/Light/Minimal) | ✅ added | Transform/opacity only; silent (no sound added). |
+| Requires/ensures contracts + property tests + lexer round-trip + three-backend runtime-error parity test | ✅ added | 15-case conformance corpus remains green; no generated-code stubs. |
+| Creator corner in About (“Made by Amin” / «ساختهٔ امین», Telegram: @mozrd, LTR-isolated, plain text) | ✅ added | Reached from overflow, palette and Quick settings; hidden from home/canvas. |
+| Human copy pass + blocking copy lint (en/fa) + rewritten READMEs | ✅ added | 0 banned patterns in 25 scanned files; catalogue parity enforced. |
+| v7 weak-system gates (initial JS+CSS gzip vs v6+5%, font payload, lazy chunks, cold/heap/run/typing/frame budgets) | ✅ added | `scripts/check_v7_perf.mjs` in both CI jobs; guide wizard lazy chunk keeps initial bundle +2.6% vs v6. |
+| Closures/classes/async, inline ask stdin, hosted gallery, Authenticode signing, clean-VM walkthrough | ⚠️ unchanged honest limits | Same as v6; not silently claimed. |
