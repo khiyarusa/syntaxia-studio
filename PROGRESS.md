@@ -3881,3 +3881,17 @@ tag/release with the CI artifacts and notes.
 - **Skills/risks checked:** compiler/type/codegen parity (diagnostics, ownership, correct IR keywords, identical outputs); test-engineer (valid generators, shrink retention, CI evidence); bug-hunter (panic path and incorrect fixtures found by CI); security-auditor (permissions not widened); performance-optimizer (no unprofiled optimisation).
 - **Named incomplete measurements:** no dedicated parse/typecheck/codegen profile, 150 ms typing-latency result, lexer round-trip property, or explicit three-backend error-code conformance case. These remain for stage 78 acceptance; green CI does not imply those missing measurements were performed.
 - **Stage 76 About verification:** the creator-corner tests are included in the **114 passed** Playwright tests in the same run; screenshots `docs/screenshots/v7/stage76-about-{en,fa}.png`. The separate existing local modification of `stage76-about-en.png` is preserved and is not claimed as CI evidence.
+
+
+---
+
+## v7 Stage 77 · Words pass: human copy, copy lint, bilingual README — ✅ Complete (2026-12-24)
+
+- **Green CI (Ubuntu + Windows):** run [`51679184793`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51679184793), commit `0879fce` (includes stage-77 code `591bc17`, fixes `f75abd3`, `d1544a1`, `9747e2d`, lexer round-trip fix `0879fce`).
+- **Red-CI fix first:** `9747e2d` failed `lexer_preserves_source_spelling_and_roundtrips_tokens` on input `"` because string token text is the decoded value; fixed the property to re-quote/escape string tokens when rebuilding source and track columns from those pieces (commit `0879fce`). Local `cargo test -p syntaxia-compiler --test properties` 5 passed.
+- **Copy lint (`npm run lint:v7`):** blocking `scripts/v7_copy_lint.mjs` + patterns scan app catalogues, READMEs, error catalogue, release notes, docs templates, Tauri config — **0 banned hits** (stage-70 before-number: 1 hit, `unlock`); fixture tests prove the lint bites. Bilingual catalogue parity + placeholder parity covered by `src/i18n/i18n.test.ts` / `src/v7/copyLint.test.ts`.
+- **Rewrites:** home/workspace/panels/tips/errors/settings/About/export/gallery/aria/tooltips via `v5Text`, `translations.ts`, error catalogue; `README.md` + `README.fa.md` rewritten short and plain around the v7 canvas; release-notes template + CHANGELOG voice rules documented; generated-docs template scan clean. Screens read in both languages in `e2e/v7-copy-geometry.spec.ts` (final-words geometry matrix) + `v6-census` jargon guard.
+- **Final-words geometry matrix (CI):** `e2e/v7-copy-geometry.spec.ts` 16 combos (fa/en × light/dark × 1024×640/1280×800 × 100%/200%) across home, workspace+tip, Words panel, long mixed fa/en project name, About: **0 geometry violations, 0 horizontal overflow**, canvas box invariant. Screenshots written to CI artifact `web-evidence` via `docs/screenshots/v7` paths used by stage 72/74/76 + copy geometry run.
+- **Census words:** max home **67** (stage-70 baseline 67), workspace+tip **100** (tip adds one ≤90-char sentence; ceiling 100), Words panel 179, About 190; zero banned jargon in default surface.
+- **CI counts:** 62 Vitest files / **477 passed + 1 todo (478)**; **132 Playwright passed (10.5m)**; Rust core/workspace, clippy, fmt, security, benchmarks green; Windows exe + installer built in run artifact `windows-app` (8,481,282 B zip).
+- **Stage done:** pushed on `main`, CI green Ubuntu + Windows; stage 78 next.

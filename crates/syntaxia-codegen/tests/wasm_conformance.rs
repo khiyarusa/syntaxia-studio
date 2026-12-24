@@ -6,7 +6,10 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use serde::Deserialize;
-use syntaxia_codegen::{build_wasm, export_web, generate_wasm_rust, OptimizationLevel};
+use syntaxia_codegen::{
+    build_native, build_wasm, export_web, generate_wasm_rust, OptimizationLevel,
+};
+use syntaxia_interpreter::{run_program, RunOptions};
 use syntaxia_ir::templates::find_template;
 use syntaxia_ir::LanguageDefinition;
 use tempfile::TempDir;
@@ -237,4 +240,77 @@ fn wasm_build_rejects_invalid_programs_with_friendly_diagnostics() {
     let native = syntaxia_codegen::generate_rust(&core, "print(1)\n");
     assert!(native.ok);
     let _ = OptimizationLevel::Debug;
+}
+
+#[test]
+fn three_backends_report_same_runtime_error() {
+    let language = template("pixel");
+    let source = "draw(1 / 0)\n";
+    let dir = TempDir::new().unwrap();
+
+    let interpreted = run_program(&language, source, RunOptions::default());
+    assert!(!interpreted.ok, "interpreter accepted division by zero");
+    let interpreter_diagnostic = interpreted
+        .diagnostics
+        .first()
+        .expect("interpreter diagnostic");
+    assert_eq!(interpreter_diagnostic.code, "E6003");
+    assert!(
+        interpreter_diagnostic
+            .message
+            .en
+            .contains("Dividing by zero isn't possible."),
+        "{}",
+        interpreter_diagnostic.message.en
+    );
+    assert!(
+        interpreter_diagnostic
+            .message
+            .fa
+            .contains("تقسیم بر صفر ممکن نیست."),
+        "{}",
+        interpreter_diagnostic.message.fa
+    );
+
+    let native = build_native(
+        &language,
+        source,
+        &dir.path().join("native-error"),
+        OptimizationLevel::Debug,
+    );
+    assert!(
+        native.ok,
+        "native build failed: {:?} {:?}",
+        native.diagnostics, native.compiler_output
+    );
+    let output = Command::new(native.executable_path.expect("native exe path"))
+        .output()
+        .expect("run native exe");
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Runtime error"), "{stderr}");
+    assert!(
+        stderr.contains("Dividing by zero isn't possible."),
+        "{stderr}"
+    );
+    assert!(stderr.contains("تقسیم بر صفر ممکن نیست."), "{stderr}");
+
+    let wasm = build_wasm(&language, source, &dir.path().join("wasm-error"));
+    assert!(
+        wasm.ok,
+        "wasm build failed: {:?} {:?}",
+        wasm.diagnostics, wasm.compiler_output
+    );
+    let wasm_run = run_wasm(&wasm.wasm_path.expect("wasm path"));
+    assert_ne!(wasm_run.status, 0);
+    assert!(
+        wasm_run.text.contains("Dividing by zero isn't possible."),
+        "{}",
+        wasm_run.text
+    );
+    assert!(
+        wasm_run.text.contains("تقسیم بر صفر ممکن نیست."),
+        "{}",
+        wasm_run.text
+    );
 }
