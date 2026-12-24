@@ -531,7 +531,10 @@ pub(crate) fn lex(
                 advance(&mut pos, &mut column);
             }
             let normalized_word = normalize_keyword_word(&word);
-            let kind = if let Some(role) = keywords.get(&word).or_else(|| keywords.get(&normalized_word)) {
+            let kind = if let Some(role) = keywords
+                .get(&word)
+                .or_else(|| keywords.get(&normalized_word))
+            {
                 TokenKind::Keyword(role.clone())
             } else {
                 match word.as_str() {
