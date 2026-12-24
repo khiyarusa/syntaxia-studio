@@ -33,7 +33,7 @@ const en = {
   moreOptions: 'More options',
   moreOptionsHint: 'Extra tools and settings. Everything stays optional.',
   advancedToolsToggle: 'Show advanced tools',
-  advancedToolsHint: 'Unlocks type rules, extra targets, packages and the language file.',
+  advancedToolsHint: 'Opens type rules, extra targets, packages and the language file.',
   saveCopy: 'Save a copy',
   simpleSettings: 'Everyday settings',
   advancedSettings: 'More settings',
@@ -204,6 +204,8 @@ const en = {
   aboutWindowsBadge: 'Windows 10/11',
   aboutOfflineNote:
     'Everything stays on your computer. Nothing is uploaded, and no telemetry is collected.',
+  aboutCreatorMade: 'Made by Amin',
+  aboutCreatorTelegram: 'Telegram:',
   shortcutsButton: 'Keyboard shortcuts',
   shortcutsTitle: 'Keyboard shortcuts',
   shortcutsIntro: 'Work faster with these keys.',
@@ -1134,6 +1136,8 @@ export const fa: Record<MessageKey, string> = {
   aboutWindowsBadge: 'ویندوز ۱۰/۱۱',
   aboutOfflineNote:
     'همه‌چیز روی رایانهٔ خودت می‌ماند. چیزی آپلود نمی‌شود و هیچ اطلاعات آماری جمع‌آوری نمی‌شود.',
+  aboutCreatorMade: 'ساختهٔ امین',
+  aboutCreatorTelegram: 'تلگرام:',
   shortcutsButton: 'میان‌برهای صفحه‌کلید',
   shortcutsTitle: 'میان‌برهای صفحه‌کلید',
   shortcutsIntro: 'با این کلیدها سریع‌تر کار کن.',

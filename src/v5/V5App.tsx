@@ -1319,6 +1319,13 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                 </span>
               </label>
               <div className="v5-panel-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => openDialog('about')}
+                >
+                  {v5Text(lang, 'paletteActionAbout')}
+                </button>
                 <button type="button" className="btn btn-secondary" onClick={closePanel}>
                   {v5Text(lang, 'settingsDone')}
                 </button>

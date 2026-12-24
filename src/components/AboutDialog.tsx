@@ -71,6 +71,14 @@ export function AboutDialog({ info, onClose }: AboutDialogProps) {
 
       <p className="about-note">{t('aboutOfflineNote')}</p>
 
+      <section className="about-creator" data-v7-creator aria-label={t('aboutTitle')}>
+        <p>{t('aboutCreatorMade')}</p>
+        <p>
+          {t('aboutCreatorTelegram')}{' '}
+          <bdi dir="ltr" className="about-creator__handle">@mozrd</bdi>
+        </p>
+      </section>
+
       <div className="dialog-actions">
         <button type="button" className="btn btn-primary" onClick={onClose}>
           {t('settingsDone')}
