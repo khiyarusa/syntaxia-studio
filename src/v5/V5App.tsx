@@ -27,7 +27,7 @@ import type { Quest, QuestProgress } from '../quests';
 import type { GalleryEntry } from '../gallery';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { V5Editor } from './V5Editor';
-import { V5Guided, resetV5Guide } from './V5Guided';
+import { resetV5Guide } from './guideDraft';
 import { HOME_EXAMPLES, V5_FEATURE_ITEMS, searchPalette } from './model';
 import type { V5DialogName, V5Panel } from './panel';
 import { v5Text } from './v5Text';
@@ -42,6 +42,9 @@ import {
 } from '../v7/quality';
 
 const V5Advanced = lazy(() => import('./V5Advanced'));
+const V5Guided = lazy(() =>
+  import('./V5Guided').then((mod) => ({ default: mod.V5Guided })),
+);
 const LearnDialog = lazy(() =>
   import('../components/LearnDialog').then((mod) => ({ default: mod.LearnDialog })),
 );
@@ -980,18 +983,20 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
 
         {guidedOpen && (
           <div className="v5-panel-layer">
-            <V5Guided
-              templates={templates}
-              bridge={bridge}
-              onProject={(nextProject) => {
-                dispatch({ type: 'load', project: nextProject });
-              }}
-              onFinish={finishGuide}
-              onCancel={() => {
-                setGuidedOpen(false);
-                setGuideDraftPresent(hasGuideDraft());
-              }}
-            />
+            <Suspense fallback={null}>
+              <V5Guided
+                templates={templates}
+                bridge={bridge}
+                onProject={(nextProject) => {
+                  dispatch({ type: 'load', project: nextProject });
+                }}
+                onFinish={finishGuide}
+                onCancel={() => {
+                  setGuidedOpen(false);
+                  setGuideDraftPresent(hasGuideDraft());
+                }}
+              />
+            </Suspense>
           </div>
         )}
 

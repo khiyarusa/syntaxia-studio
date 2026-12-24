@@ -17,7 +17,7 @@ jobs:
   web-and-core:
     name: Web, core & accessibility (Ubuntu)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -63,6 +63,9 @@ jobs:
 
       - name: v6 performance and lightness gates
         run: node scripts/check_v6_perf.mjs
+
+      - name: v7 performance and lightness gates
+        run: npm run perf:v7
 
       - name: Security policy checks
         run: python3 scripts/security_checks.py
@@ -146,6 +149,9 @@ jobs:
 
       - name: v6 performance and lightness gates
         run: node scripts/check_v6_perf.mjs
+
+      - name: v7 performance and lightness gates
+        run: npm run perf:v7
 
       - name: Rust formatting
         run: cargo fmt --all -- --check
