@@ -817,7 +817,9 @@ export function V5Editor({
           <button
             type="button"
             className="v7-zoom-controls__value"
-            aria-label={v5Text(lang, 'zoomFit')}
+            aria-label={`${v5Text(lang, 'statusZoom', {
+              percent: Math.round(viewport.zoom * 100),
+            })} — ${v5Text(lang, 'zoomFit')}`}
             title={v5Text(lang, 'zoomFit')}
             onClick={() => setViewport(fitViewport())}
           >
@@ -899,6 +901,13 @@ export function V5Editor({
         onPointerDown={startCanvasPan}
         onWheel={onBoardWheel}
       >
+        {virtual && visibleStart > 0 && (
+          <div
+            className="v5-board-spacer"
+            aria-hidden="true"
+            style={{ height: visibleStart * ROW_ESTIMATE }}
+          />
+        )}
         <div
           className="v7-canvas-stage"
           data-v7-stage
@@ -920,13 +929,6 @@ export function V5Editor({
           </div>
         ) : (
           <>
-            {virtual && visibleStart > 0 && (
-              <div
-                className="v5-board-spacer"
-                aria-hidden="true"
-                style={{ height: visibleStart * ROW_ESTIMATE }}
-              />
-            )}
             {visibleBlocks.map((block) => {
               const plain = blockPlainText(block, lang);
               const hint = v5Text(lang, 'blockKeyboardHint');
@@ -966,16 +968,16 @@ export function V5Editor({
                 </div>
               );
             })}
-            {virtual && visibleEnd < blocks.length && (
-              <div
-                className="v5-board-spacer"
-                aria-hidden="true"
-                style={{ height: (blocks.length - visibleEnd) * ROW_ESTIMATE }}
-              />
-            )}
           </>
         )}
         </div>
+        {virtual && visibleEnd < blocks.length && (
+          <div
+            className="v5-board-spacer"
+            aria-hidden="true"
+            style={{ height: (blocks.length - visibleEnd) * ROW_ESTIMATE }}
+          />
+        )}
       </div>
 
       {!focusMode && (

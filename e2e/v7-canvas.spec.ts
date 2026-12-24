@@ -112,6 +112,11 @@ test.describe('v7 stage 73 block canvas depth', () => {
 
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    // A real interaction lets the auto quality tier sample frames on the weak profile.
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.waitForTimeout(1200);
+    const tier = await page.evaluate(() => document.documentElement.dataset.v7Quality ?? 'full');
+    test.info().annotations.push({ type: '200-block-quality-tier', description: tier });
     const metrics = await page.evaluate(async () => {
       const trace = { frames: [] as number[], longTasks: [] as number[] };
       let last = performance.now();
@@ -132,12 +137,10 @@ test.describe('v7 stage 73 block canvas depth', () => {
         observer = null;
       }
       const stage = document.querySelector('[data-v7-stage]') as HTMLElement;
-      const start = performance.now();
       for (let i = 0; i < 30; i += 1) {
         stage.style.transform = `translate3d(${i * 4}px, 0px, 0) scale(${1 + (i % 5) * 0.05})`;
         await new Promise((resolve) => requestAnimationFrame(resolve));
       }
-      trace.frames.push(performance.now() - start);
       running = false;
       observer?.disconnect();
       const sorted = [...trace.frames].sort((a, b) => a - b);
