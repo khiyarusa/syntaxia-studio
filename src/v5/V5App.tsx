@@ -32,6 +32,7 @@ import { HOME_EXAMPLES, V5_FEATURE_ITEMS, searchPalette } from './model';
 import type { V5DialogName, V5Panel } from './panel';
 import { v5Text } from './v5Text';
 import { applyMotionPreference, readMotionPreference, saveMotionPreference, type MotionPreference } from '../v6/motion';
+import { readPanelSize, savePanelSize } from '../v7/panelState';
 
 const V5Advanced = lazy(() => import('./V5Advanced'));
 const LearnDialog = lazy(() =>
@@ -306,6 +307,29 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
     setPanelState({ kind: 'none' });
     canvasRef.current?.focus({ preventScroll: true });
   }, []);
+
+  // Remember floating panel size per project (UI state, never IR).
+  const panelTopic = panel.kind === 'advanced' ? panel.topic : undefined;
+  useEffect(() => {
+    if (view !== 'studio' || !project || panel.kind === 'none' || panel.kind === 'dialog') return;
+    const el = document.querySelector<HTMLElement>('.v5-floating');
+    if (!el) return;
+    const projectId = project.language.id || 'draft';
+    const kind = panel.kind;
+    const saved = readPanelSize(projectId, kind);
+    if (saved) {
+      el.style.width = `${saved.width}px`;
+      el.style.height = `${saved.height}px`;
+    }
+    const onUp = () => {
+      window.requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        savePanelSize(projectId, kind, { width: rect.width, height: rect.height });
+      });
+    };
+    el.addEventListener('pointerup', onUp);
+    return () => el.removeEventListener('pointerup', onUp);
+  }, [panel.kind, panelTopic, project, view]);
 
   const openDialog = useCallback((name: V5DialogName) => {
     setPanelState({ kind: 'dialog', name });
@@ -743,9 +767,18 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
           </div>
         )}
         {view === 'studio' && project && !focusMode && (
-          <span className="v5-project-name" dir="auto">
-            {project.language.name.trim() || v5Text(lang, 'guideNameDefault')}
-          </span>
+          <>
+            <label className="v5-sr-only" htmlFor="v5-project-name-input">
+              {v5Text(lang, 'projectNameLabel')}
+            </label>
+            <input
+              id="v5-project-name-input"
+              className="v5-project-name v5-project-name--input"
+              dir="auto"
+              value={project.language.name}
+              onChange={(event) => dispatch({ type: 'setName', value: event.target.value })}
+            />
+          </>
         )}
         <div className="v5-topbar__actions">
           {view === 'studio' && project && (
@@ -784,7 +817,8 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                 aria-label={v5Text(lang, 'undo')}
                 title={`${v5Text(lang, 'undo')} (Ctrl+Z)`}
               >
-                {v5Text(lang, 'undo')}
+                <span aria-hidden="true">↶</span>
+                <span className="v5-sr-only">{v5Text(lang, 'undo')}</span>
               </button>
               <button
                 type="button"
@@ -797,7 +831,8 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                 aria-label={v5Text(lang, 'redo')}
                 title={`${v5Text(lang, 'redo')} (Ctrl+Shift+Z)`}
               >
-                {v5Text(lang, 'redo')}
+                <span aria-hidden="true">↷</span>
+                <span className="v5-sr-only">{v5Text(lang, 'redo')}</span>
               </button>
             </>
           )}
@@ -806,12 +841,14 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
             <button
               type="button"
               className="btn btn-secondary v5-top-button v5-advanced-trigger"
+              title={v5Text(lang, 'moreTitle')}
               onClick={() => {
                 setPaletteQuery('');
                 setPanelState({ kind: 'advanced' });
               }}
             >
-              {v5Text(lang, 'advanced')}
+              <span aria-hidden="true">⋯</span>
+              <span className="v5-sr-only">{v5Text(lang, 'advanced')}</span>
             </button>
           )}
         </div>

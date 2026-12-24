@@ -1405,3 +1405,17 @@ consequences, and how to revisit it.
   run both languages.
 - **Revisit:** if Persian user testing shows people expect a fixed right rail,
   change one logical property and record the evidence.
+
+## D-0059 — Slim top bar keeps compact history/overflow controls with real labels (Stage 72)
+
+- **Context:** Stage 72 asks for a ≤44px top bar with project name, save state,
+  Run and a quiet overflow. Existing flows and tests also rely on undo/redo
+  and the Advanced trigger being reachable from the top bar.
+- **Decision:** shrink the top bar to 44px, make undo/redo compact glyph
+  buttons with sr-only + aria-label text and shortcut tooltips, and render the
+  overflow as a quiet `⋯` button whose accessible name stays “Advanced” while
+  its tooltip says “More tools”. Nothing is deleted; depth stays reachable.
+- **Consequences:** canvas grows from 90.6% to ≥93.1%; keyboard and screen
+  reader names stay stable; old shortcuts work unchanged.
+- **Revisit:** if user testing finds the top bar still busy, fold undo/redo
+  into the overflow menu with one extra step.

@@ -297,3 +297,170 @@
   padding: var(--space-3);
   min-block-size: 6rem;
 }
+
+/* v7 stage 72: slim top bar context, side rail, status whisper, contextual tip */
+.v7-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 35;
+  inline-size: var(--v7-bar-rail);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-half);
+  background: var(--color-surface);
+  border-inline-start: 1px solid var(--color-border);
+}
+.v7-rail__item {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  min-block-size: var(--v7-target-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition: transform var(--v7-motion-micro), opacity var(--v7-motion-micro);
+}
+.v7-rail__item:hover {
+  transform: translateY(-1px);
+  color: var(--color-text);
+  background: var(--color-tint);
+}
+.v7-rail__item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.v7-rail__item.is-active {
+  color: var(--v7-gold);
+  background: var(--v7-wash);
+  border-color: var(--v7-border);
+}
+.v7-rail__item.is-active::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 4px;
+  inset-block: 12px;
+  inline-size: 3px;
+  border-radius: var(--radius-button);
+  background: var(--v7-gold);
+}
+.v7-rail__glyph {
+  font-size: var(--text-lg);
+  line-height: 1;
+  pointer-events: none;
+}
+.v7-context-tip {
+  position: absolute;
+  z-index: 14;
+  top: 64px;
+  inset-inline-end: 72px;
+  max-inline-size: min(var(--v7-tip-max), calc(100% - 96px));
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--v7-border);
+  border-inline-start: 3px solid var(--v7-gold);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-rest);
+  animation: v7-tip-in var(--v7-motion-standard);
+  transition: opacity var(--v7-motion-micro), transform var(--v7-motion-micro);
+}
+.v7-context-tip__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-half);
+  flex: none;
+}
+.v7-context-tip__dismiss {
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+}
+.v7-context-tip__dismiss:hover {
+  background: var(--color-tint);
+  color: var(--color-text);
+}
+.v7-context-tip__dismiss:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.v7-status-whisper {
+  position: absolute;
+  z-index: 12;
+  top: 12px;
+  inset-inline-start: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-half) var(--space-1-5);
+  border: 1px solid var(--v7-border);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  box-shadow: var(--shadow-rest);
+  pointer-events: none;
+  transition: opacity var(--v7-motion-standard);
+}
+.v7-status-whisper.is-hidden {
+  opacity: 0;
+}
+/* Panels never shrink the canvas; keep a usable minimum and native resize. */
+.v5-floating {
+  min-inline-size: min(var(--v7-panel-min), calc(100vw - 32px));
+  min-block-size: 12rem;
+  max-inline-size: calc(100vw - 32px);
+  max-block-size: calc(100vh - 76px);
+  resize: both;
+  overflow: auto;
+}
+@media (max-width: 899px) {
+  .v7-rail {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: var(--v7-bar-rail-small);
+    flex-direction: row;
+    justify-content: space-around;
+    padding-block: var(--space-half);
+    padding-inline: var(--space-1);
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .v7-rail__item.is-active::before {
+    inset-inline-start: 12px;
+    inset-inline-end: 12px;
+    inset-block: auto 2px;
+    inline-size: auto;
+    block-size: 3px;
+  }
+  .v5-tray {
+    bottom: 64px;
+  }
+  .v5-sentence {
+    bottom: 148px;
+  }
+  .v7-context-tip {
+    top: 60px;
+    inset-inline-end: 12px;
+    max-inline-size: calc(100% - 24px);
+  }
+}

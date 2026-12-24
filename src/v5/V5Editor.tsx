@@ -35,6 +35,19 @@ import type { V5Panel } from './panel';
 import { v5Text } from './v5Text';
 import { makeBlockState } from './blockState';
 import { createVisibilityTimer, type VisibilityTimer } from '../v6/timers';
+import { V7Rail } from '../v7/V7Rail';
+import { TipText } from '../v7/primitives';
+import {
+  TIP_CATALOGUE,
+  TIPS_STORAGE_PREFIX,
+  dismissTip,
+  offerTip,
+  readTips,
+  saveTips,
+  tipText,
+  type TipTrigger,
+  type TipsState,
+} from '../v7/tips';
 
 interface V5EditorProps {
   bridge: ProjectBridge;
@@ -110,6 +123,9 @@ export function V5Editor({
   const dragPosRef = useRef({ x: 0, y: 0 });
   const lastAutoRunRef = useRef(0);
   const pickedOriginalRef = useRef<BlockNode[] | null>(null);
+  const tipStorageKey = `${TIPS_STORAGE_PREFIX}${project.language.id || 'draft'}`;
+  const [tips, setTips] = useState<TipsState>(() => readTips(tipStorageKey));
+  const [showWhisper, setShowWhisper] = useState(true);
 
   useEffect(() => {
     if (dragItem && ghostRef.current) {
@@ -121,6 +137,42 @@ export function V5Editor({
   useEffect(() => {
     onRunningChange?.(running);
   }, [running, onRunningChange]);
+
+  useEffect(() => {
+    setTips(readTips(tipStorageKey));
+  }, [tipStorageKey]);
+
+  useEffect(() => {
+    saveTips(tipStorageKey, tips);
+  }, [tipStorageKey, tips]);
+
+  const offer = useCallback((trigger: TipTrigger, replace?: TipTrigger) => {
+    setTips((current) => {
+      const cleared =
+        replace && current.active === replace ? { ...current, active: null } : current;
+      return offerTip(cleared, trigger);
+    });
+  }, []);
+
+  const hasBlocks = blocks.length > 0;
+  useEffect(() => {
+    if (!hasBlocks) offer('first-empty-canvas');
+    else offer('first-block', 'first-empty-canvas');
+  }, [hasBlocks, offer]);
+
+  useEffect(() => {
+    if (query.trim().length > 0) offer('first-keyword');
+  }, [query, offer]);
+
+  useEffect(() => {
+    if (result?.ok) offer('first-run');
+  }, [result, offer]);
+
+  useEffect(() => {
+    setShowWhisper(true);
+    const timer = window.setTimeout(() => setShowWhisper(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [blocks.length, lang]);
 
   useEffect(() => {
     if (panel.kind !== 'none') setEditingId(null);
@@ -408,6 +460,10 @@ export function V5Editor({
           }
         : null;
 
+  useEffect(() => {
+    if (errorInfo) offer('first-error');
+  }, [errorInfo, offer]);
+
   const showWhere = () => {
     if (blocks.length === 0) return;
     const line = currentDiagnostic && 'line' in currentDiagnostic ? Number(currentDiagnostic.line) : 1;
@@ -515,8 +571,54 @@ export function V5Editor({
   const outputLines = result?.output ?? [];
   const shownLines = outputLines.slice(0, MAX_OUTPUT_LINES);
 
+  const activeTipCopy = tips.active
+    ? TIP_CATALOGUE.find((tip) => tip.id === tips.active) ?? null
+    : null;
   return (
     <div className={`v5-studio ${focusMode ? 'is-focus' : ''}`}>
+      {!focusMode && (
+        <div
+          className={`v7-status-whisper${showWhisper ? '' : ' is-hidden'}`}
+          aria-hidden="true"
+          data-v7-whisper
+        >
+          {v5Text(lang, 'statusBlocks', { count: blocks.length })} ·{' '}
+          {v5Text(lang, 'statusZoom', { percent: 100 })}
+        </div>
+      )}
+      {!focusMode && activeTipCopy && !dragItem && (
+        <aside className="v7-context-tip" role="status" data-v7-tip={activeTipCopy.id}>
+          <TipText>{tipText(activeTipCopy, lang)}</TipText>
+          <div className="v7-context-tip__actions">
+            {(tips.dismissCounts[activeTipCopy.id] ?? 0) >= 1 && (
+              <button
+                type="button"
+                className="v5-link-button"
+                onClick={() => setTips((current) => dismissTip(current, true))}
+              >
+                {v5Text(lang, 'tipDontShow')}
+              </button>
+            )}
+            <button
+              type="button"
+              className="v7-context-tip__dismiss"
+              aria-label={v5Text(lang, 'tipDismiss')}
+              onClick={() => setTips((current) => dismissTip(current))}
+            >
+              ×
+            </button>
+          </div>
+        </aside>
+      )}
+      {!focusMode && (
+        <V7Rail
+          panel={panel}
+          setPanel={setPanel}
+          onOpen={(id) => {
+            if (id === 'share') offer('first-export');
+          }}
+        />
+      )}
       {!focusMode && (
         <div className="v5-intent">
           <label className="v5-sr-only" htmlFor="v5-intent-input">

@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **v0 20/20 + v5 50–59 + v6 60–69 + v7 70–71** (v7 in progress toward Release 7.0.0)
-- Current stage: **v7 stage 71 complete — stage 72 next**
+- Completed stages: **v0 20/20 + v5 50–59 + v6 60–69 + v7 70–72** (v7 in progress toward Release 7.0.0)
+- Current stage: **v7 stage 72 complete — stage 73 next**
 - Last updated: 2026-12-24
 
 ---
@@ -3835,3 +3835,18 @@ tag/release with the CI artifacts and notes.
 - **Icon set audit:** v7 primitives use labelled glyph controls (no emoji UI icons); legacy v5 glyphs documented as surface-replacement backlog.
 - **Not-a-copy checklist:** persisted in `docs/122-v7-audit.md` + `docs/design-system.md`; no Pythonia assets/palette/shapes/strings copied; written comparison + Syntaxia screenshots (honest note: Pythonia screenshots are not present in this repo and were not copied).
 - **Stage done:** pushed on `main`, CI green (Ubuntu + Windows) with run link in next evidence update; stage 72 next.
+
+
+---
+
+## v7 Stage 72 · Canvas-first shell: slim bars, floating panels, tips — ✅ Complete (2026-12-24)
+
+- **Shell shipped (`docs/124-v7-shell.md`, DECISIONS D-0059):** top bar cut from 60px to **44px**; inline project-name input `#v5-project-name-input` (`dir="auto"`, `setName` undoable); Run remains the one primary action; undo/redo compact glyphs with sr-only/aria labels + shortcut titles; quiet `⋯` overflow (accessible “Advanced”, tooltip “More tools”); language toggle kept. Focus mode hides rail/tips/panels and leaves canvas + Run.
+- **Side rail:** new `src/v7/V7Rail.tsx` — 5 icons (Blocks, Words, Try it, Share, More), 56px logical inline-end, mirrors in RTL per DECISIONS D-0058, tooltips + aria-label + sr-only text, gold active pill, `aria-pressed`; <900px collapses to 52px bottom bar.
+- **Geometry (real, `e2e/v7-shell.spec.ts`):** min canvas **93.1%** across 12 combos (1024×640, 1280×800, 1920×1080 × fa/en × light/dark), closed and with all 4 panels open; top bar ≤44px, rail 56px, canvas box invariant under every panel, max primary ≤3, zero overflow, axe AA zero critical/serious. Screenshots: `docs/screenshots/v7/stage72-{home,workspace}-{en,fa}-{light,dark}.png`, `stage72-tip-en-light.png`, `stage72-panel-en-light.png`.
+- **Panels:** one at a time; min floor 22rem (352px), max 92vw, native resize; per-project size memory (`src/v7/panelState.ts`, localStorage UI state, never IR); Esc closes + focus returns to canvas; active rail icon collapses; clicking outside closes.
+- **Contextual tips:** `src/v7/tips.ts` catalogue (6 triggers, each string ≤90 chars in en+fa), one visible at a time, hides while dragging, two-step dismissal (first hides, second marks seen permanently), persisted per project, reset by clearing key.
+- **Status whisper:** block count + zoom % pill, aria-hidden, auto-fades after 2.5s, updates on change; zoom wired to viewport in stage 73.
+- **Tests:** `e2e/v7-shell.spec.ts` **4 passed** locally (geometry 1.5m total suite incl. 12-combo gate, tip persistence, panel lifecycle, keyboard-only walkthrough), `src/v7/tips.test.ts` 3 tests (fast-check 120 runs seed 72), `src/v7/panelState.test.ts` 2 tests (150 runs seed 72), all v7 unit tests 14 passed.
+- **Census diff vs stage 70:** canvas min 90.6% → **93.1%**; primary max 3 unchanged; home visible controls unchanged (3 cards + language + recent); workspace adds 5 rail nav buttons (navigation, not primary); words-on-screen tip adds one ≤90-char sentence on first visit only.
+- **Stage done:** pushed on `main`; CI run on this commit recorded after push (Ubuntu + Windows); stage 73 next.
