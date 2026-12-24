@@ -440,6 +440,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { id: 'theme-light', label: 'paletteActionThemeLight', keywords: 'light theme white day', action: 'theme-light' },
   { id: 'theme-dark', label: 'paletteActionThemeDark', keywords: 'dark theme night espresso', action: 'theme-dark' },
   { id: 'theme-system', label: 'themeSystem', keywords: 'system auto theme', action: 'theme-system' },
+  { id: 'settings-quick', label: 'settingsQuickTitle', keywords: 'settings quick language theme sound motion reduce', action: 'settings-quick' },
   { id: 'shortcuts', label: 'paletteActionShortcuts', keywords: 'keys shortcuts help', action: 'shortcuts' },
   { id: 'about', label: 'paletteActionAbout', keywords: 'about version info', action: 'about' },
   ...V5_FEATURE_ITEMS.map((feature) => ({

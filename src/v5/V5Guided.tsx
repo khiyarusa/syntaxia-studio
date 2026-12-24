@@ -18,6 +18,7 @@ import { newBlockId } from '../blocks';
 import { useI18n } from '../i18n/I18nProvider';
 import { plainErrorForDiagnostic, quoteText } from './model';
 import { v5Text } from './v5Text';
+import { V6Celebration, V6Mascot } from '../v6/kit';
 
 const GUIDE_KEY = 'syntaxia.studio.v5.guide';
 const STEP_COUNT = 5;
@@ -109,12 +110,27 @@ export function V5Guided({ templates, bridge, onProject, onFinish, onCancel }: V
   const [failed, setFailed] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [dropHover, setDropHover] = useState(false);
+  const [celebrationSkipped, setCelebrationSkipped] = useState(false);
   const projectRef = useRef<ProjectFile | null>(null);
   const requestRef = useRef(0);
 
   useEffect(() => {
     writeDraft({ step, name, word, blockAdded });
   }, [step, name, word, blockAdded]);
+
+  useEffect(() => {
+    if (step !== STEP_COUNT - 1) {
+      setCelebrationSkipped(false);
+      return;
+    }
+    const skip = () => setCelebrationSkipped(true);
+    window.addEventListener('pointerdown', skip, { passive: true });
+    window.addEventListener('keydown', skip);
+    return () => {
+      window.removeEventListener('pointerdown', skip);
+      window.removeEventListener('keydown', skip);
+    };
+  }, [step]);
 
   const displayName = name.trim() || v5Text(lang, 'guideNameDefault');
 
@@ -403,9 +419,10 @@ export function V5Guided({ templates, bridge, onProject, onFinish, onCancel }: V
 
       {step === 4 && (
         <div className="v5-guide-body v5-guide-done">
-          <p className="v5-celebrate" aria-hidden="true">
-            <span>✦</span> {v5Text(lang, 'guideCelebrate')} <span>✦</span>
-          </p>
+          <div className={`v5-guide-celebrate${celebrationSkipped ? ' is-skipped' : ''}`}>
+            <V6Mascot label={v5Text(lang, 'kitMascotLabel')} mood="celebrate" size={84} />
+            <V6Celebration label={v5Text(lang, 'guideCelebrate')} />
+          </div>
           <h3>{v5Text(lang, 'guideDoneTitle')}</h3>
           <p>{v5Text(lang, 'guideDoneBody')}</p>
           <p className="v5-output-label">{v5Text(lang, 'guideOutputTitle')}</p>

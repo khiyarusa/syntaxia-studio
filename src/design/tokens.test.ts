@@ -59,6 +59,10 @@ describe('white & gold design tokens', () => {
     expect(v6).toContain(`--motion-standard: ${motion.standard}`);
     expect(v6).toContain(`--motion-expressive: ${motion.expressive}`);
     expect(v6).toContain(`--motion-spring: ${motion.spring}`);
+    expect(v6).toContain(`--motion-celebrate: ${motion.celebrate}`);
+    expect(v6).toContain(`--motion-nudge: ${motion.nudge}`);
+    expect(v6).toContain(`--motion-idle: ${motion.idle}`);
+    expect(v6).toContain(`--motion-shimmer: ${motion.shimmer}`);
   });
 
   it('publishes the v6 spacing scale, typography scale, icon set and focus ring', () => {

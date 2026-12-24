@@ -293,6 +293,10 @@
   --motion-micro: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-standard: 200ms cubic-bezier(0.22, 1, 0.36, 1);
   --motion-expressive: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-celebrate: 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-nudge: 1.3s ease-in-out;
+  --motion-idle: 4s linear;
+  --motion-shimmer: 1.2s ease-in-out;
   --motion-spring: 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-spring-soft: 320ms cubic-bezier(0.22, 1, 0.36, 1);
   --motion-enter: 200ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -302,4 +306,61 @@
   --shadow-rest: 0 0 0 1px var(--dark-border), 0 6px 18px rgba(0, 0, 0, 0.28);
   --shadow-panel: 0 0 0 1px var(--dark-border), 0 18px 44px rgba(0, 0, 0, 0.45);
   --shadow-drag: 0 0 0 1px var(--gold-bright), 0 20px 44px rgba(0, 0, 0, 0.5);
+}
+
+
+/* Stage 63: in-app reduced motion, weak-GPU fade fallback and hidden pause */
+@keyframes v6-reduced-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+:root[data-motion='reduce'] .v5-app *,
+:root[data-motion='reduce'] .v6-kit *,
+:root[data-motion='reduce'] .v6-kit *::before,
+:root[data-motion='reduce'] .v6-kit *::after {
+  animation-duration: 80ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 80ms !important;
+  transition-delay: 0ms !important;
+}
+:root[data-motion='reduce'] .v5-home-card,
+:root[data-motion='reduce'] .v5-floating,
+:root[data-motion='reduce'] .v5-toast,
+:root[data-motion='reduce'] .v5-guide-body,
+:root[data-motion='reduce'] .v5-tray,
+:root[data-motion='reduce'] .v5-tray-block,
+:root[data-motion='reduce'] .v5-palette-item,
+:root[data-motion='reduce'] .v5-intent__suggestion,
+:root[data-motion='reduce'] .v6-panel,
+:root[data-motion='reduce'] .v6-toast {
+  animation-name: v6-reduced-fade !important;
+}
+:root[data-motion='reduce'] .v6-confetti__piece,
+:root[data-motion='reduce'] .v6-mascot__eyes,
+:root[data-motion='reduce'] .v6-mascot__body,
+:root[data-motion='reduce'] .v5-celebrate {
+  animation: none !important;
+}
+:root[data-motion='reduce'] .v5-app *,
+:root[data-motion='reduce'] .v6-kit * {
+  scroll-behavior: auto !important;
+}
+:root[data-motion='lite'] .v5-app *,
+:root[data-motion='lite'] .v5-app *::before,
+:root[data-motion='lite'] .v5-app *::after,
+:root[data-motion='lite'] .v6-kit *,
+:root[data-motion='lite'] .v6-kit *::before,
+:root[data-motion='lite'] .v6-kit *::after {
+  transition-duration: 1ms !important;
+  animation-duration: 160ms !important;
+  animation-iteration-count: 1 !important;
+}
+:root[data-hidden='true'] .v5-app *,
+:root[data-hidden='true'] .v5-app *::before,
+:root[data-hidden='true'] .v5-app *::after,
+:root[data-hidden='true'] .v6-kit *,
+:root[data-hidden='true'] .v6-kit *::before,
+:root[data-hidden='true'] .v6-kit *::after {
+  animation-play-state: paused !important;
 }

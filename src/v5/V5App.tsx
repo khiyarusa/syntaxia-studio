@@ -31,6 +31,7 @@ import { V5Guided, resetV5Guide } from './V5Guided';
 import { HOME_EXAMPLES, V5_FEATURE_ITEMS, searchPalette } from './model';
 import type { V5DialogName, V5Panel } from './panel';
 import { v5Text } from './v5Text';
+import { applyMotionPreference, readMotionPreference, saveMotionPreference, type MotionPreference } from '../v6/motion';
 
 const V5Advanced = lazy(() => import('./V5Advanced'));
 const LearnDialog = lazy(() =>
@@ -155,6 +156,12 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
   const [paletteQuery, setPaletteQuery] = useState('');
   const [paletteActive, setPaletteActive] = useState(0);
   const [focusAnnounce, setFocusAnnounce] = useState('');
+  const [studioRunning, setStudioRunning] = useState(false);
+  const [flashToken, setFlashToken] = useState(0);
+  const [crossfade, setCrossfade] = useState(false);
+  const [motionPreference, setMotionPreference] = useState<MotionPreference>(() =>
+    readMotionPreference(),
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<UserError | null>(null);
   const [questProgress, setQuestProgress] = useState<QuestProgress>(() => readQuestProgress());
@@ -166,6 +173,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
   const bootRequest = useRef(0);
   const panelOpenRef = useRef(false);
   const mountedRef = useRef(false);
+  const crossfadeSkipRef = useRef(true);
 
   const project = history.project;
   const autosave = useAutosave(bridge, project);
@@ -178,6 +186,16 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
     }
     setFocusAnnounce(v5Text(lang, focusMode ? 'focusOn' : 'focusOff'));
   }, [focusMode, lang]);
+
+  useEffect(() => {
+    if (crossfadeSkipRef.current) {
+      crossfadeSkipRef.current = false;
+      return;
+    }
+    setCrossfade(true);
+    const handle = window.setTimeout(() => setCrossfade(false), 220);
+    return () => window.clearTimeout(handle);
+  }, [lang, theme]);
 
   const panelIsOpen =
     (panel.kind !== 'none' && panel.kind !== 'dialog') || guidedOpen;
@@ -445,6 +463,9 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         return;
       }
       switch (action) {
+        case 'settings-quick':
+          setPanelState({ kind: 'quickSettings' });
+          break;
         case 'new':
           startGuide();
           break;
@@ -704,7 +725,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
   );
 
   return (
-    <div className="v5-app" data-view={view}>
+    <div className={`v5-app${crossfade ? ' is-crossfade' : ''}`} data-view={view}>
       <a className="skip-link" href="#v5-canvas">
         {v5Text(lang, 'skipToContent')}
       </a>
@@ -724,7 +745,8 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
           {view === 'studio' && project && (
             <button
               type="button"
-              className="btn btn-primary v5-run-button"
+              className={`btn btn-primary v5-run-button${studioRunning ? ' is-running' : ''}`}
+              aria-busy={studioRunning}
               onClick={() => setAutoRunToken((value) => value + 1)}
             >
               ▶ {v5Text(lang, 'run')}
@@ -748,7 +770,10 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
               <button
                 type="button"
                 className="btn btn-secondary v5-top-button"
-                onClick={() => dispatch({ type: 'undo' })}
+                onClick={() => {
+                  dispatch({ type: 'undo' });
+                  setFlashToken((value) => value + 1);
+                }}
                 disabled={history.past.length === 0}
                 aria-label={v5Text(lang, 'undo')}
                 title={`${v5Text(lang, 'undo')} (Ctrl+Z)`}
@@ -758,7 +783,10 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
               <button
                 type="button"
                 className="btn btn-secondary v5-top-button"
-                onClick={() => dispatch({ type: 'redo' })}
+                onClick={() => {
+                  dispatch({ type: 'redo' });
+                  setFlashToken((value) => value + 1);
+                }}
                 disabled={history.future.length === 0}
                 aria-label={v5Text(lang, 'redo')}
                 title={`${v5Text(lang, 'redo')} (Ctrl+Shift+Z)`}
@@ -793,6 +821,11 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         aria-hidden="true"
       />
 
+      {studioRunning && (
+        <p className="v5-run-progress" role="status" aria-live="polite">
+          {v5Text(lang, 'running')}
+        </p>
+      )}
       {focusAnnounce && (
         <p className="v5-sr-only" role="status" aria-live="polite">
           {focusAnnounce}
@@ -805,8 +838,15 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
       )}
       <main id="v5-canvas" ref={canvasRef} tabIndex={-1} className="v5-canvas">
         {bootState === 'loading' && (
-          <div className="v5-center-state" role="status">
-            {v5Text(lang, 'loading')}
+          <div className="v5-home v5-home--loading" aria-busy="true">
+            <p className="v5-sr-only" role="status">
+              {v5Text(lang, 'loading')}
+            </p>
+            <div className="v5-home-skeleton" aria-hidden="true">
+              <span className="v5-home-skeleton__card" />
+              <span className="v5-home-skeleton__card" />
+              <span className="v5-home-skeleton__card" />
+            </div>
           </div>
         )}
         {bootState === 'error' && bootError && (
@@ -842,6 +882,8 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
             onSave={retrySave}
             focusMode={focusMode}
             autoRunToken={autoRunToken}
+            flashToken={flashToken}
+            onRunningChange={setStudioRunning}
           />
         )}
 
@@ -1138,6 +1180,22 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                   ))}
                 </div>
               </fieldset>
+              <label className="v5-setting-row v5-check-row">
+                <input
+                  type="checkbox"
+                  checked={motionPreference === 'reduce'}
+                  onChange={(event) => {
+                    const next: MotionPreference = event.target.checked ? 'reduce' : 'system';
+                    setMotionPreference(next);
+                    saveMotionPreference(next);
+                    applyMotionPreference(next);
+                  }}
+                />
+                <span>
+                  {v5Text(lang, 'reduceMotion')}
+                  <small>{v5Text(lang, 'reduceMotionHint')}</small>
+                </span>
+              </label>
               <label className="v5-setting-row v5-check-row">
                 <input
                   type="checkbox"

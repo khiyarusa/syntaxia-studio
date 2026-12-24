@@ -15,13 +15,16 @@ import '@fontsource/jetbrains-mono/600.css';
 import './styles/tokens.css';
 import './styles/app.css';
 import './styles/v5.css';
+import './v6/kit.css';
 import { App } from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import { initTheme } from './design/theme';
 import { initHighContrast } from './design/contrastMode';
+import { initMotion } from './v6/motion';
 
 initTheme();
 initHighContrast();
+initMotion();
 
 const container = document.getElementById('root');
 if (!container) {

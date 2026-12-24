@@ -1337,3 +1337,31 @@ consequences, and how to revisit it.
 - **Consequences:** main stays green; later stages diff against truth.
 - **Revisit:** tighten home→studio/search/frame gates in CI once stages 62/63/67
   land their fixes.
+
+## D-0056 — Motion foundation: in-app reduce toggle, adaptive fade fallback, honest frame-budget measurement (Stage 63)
+
+- **Context:** v6 plan §5 requires motion tokens 120/200/320 ms,
+  transform/opacity only, reduced-motion honoured both via OS media query and
+  an in-app Advanced toggle, FPS degrade on weak GPUs, hidden-window pause,
+  and p95 ≤16.7 ms under 4× CPU throttle. Stage 60 measured paint-heavy
+  transitions and frame p95 far above budget on the 2-core build box.
+- **Options:** (a) keep paint transitions and claim animations; (b) disable
+  motion globally on weak systems; (c) rewrite default transitions to
+  transform/opacity with token durations, add an explicit Reduced-motion
+  toggle + adaptive lite mode that only samples frames around interactions,
+  pause animations/timers when hidden, and measure frames in-page (rAF) while
+  recording honest numbers including where the shared 2-core box still drops
+  frames.
+- **Decision:** (c). `src/v6/motion.ts` owns preference/visibility/adaptive
+  logic; guards in `src/v6/motion.test.ts` + `catalog.test.ts`; celebration
+  and mascot moved into the guided success step (main JS +15.2 KB raw /
+  +4.4 KB gzip, still within budgets). In-page throttled traces show 0
+  animation-attributable long tasks; p50 ~16.7 ms, p95 18.8–33.4 ms on the
+  2-core shared box, so p95 gate stays recorded honestly for stage 67/CI
+  runner re-measurement (not faked).
+- **Consequences:** no paint-heavy transitions remain in default v5/kit CSS;
+  reduced-motion guided path passes fa+en; hidden tabs pause animations and
+  toast timers; adaptive degrade never overrides `prefers-reduced-motion`.
+- **Revisit:** re-run frame traces on GitHub Actions Ubuntu runner and tighten
+  the CI gate in stage 67; panel close reverse fade can be added if a stable
+  exit-presence hook is worth the complexity.

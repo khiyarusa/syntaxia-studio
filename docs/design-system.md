@@ -476,3 +476,51 @@ The v5/v6 surfaces (`.v5-app`) now use one token-driven system 4.0 defined in
   (KitPage lazy chunk 9.8 KB JS / 11.1 KB CSS); budgets still green.
 - **Screenshots:** `docs/screenshots/v6/stage61-{home,studio}-{en,fa}-{light,dark}-{1280x800,1024x640}.png`
   (16) and `kit-{en,fa}-{light,dark}.png` (4), captured by `e2e/v6-design.spec.ts`.
+
+## v6 Stage 63 — Motion system & animation catalog truth
+
+Motion foundation (Stage 63):
+- Tokens in `tokens.css`/`tokens.ts`: `--motion-micro` 120 ms, `--motion-standard`
+  200 ms, `--motion-expressive` 320 ms, `--motion-celebrate` 720 ms,
+  `--motion-nudge` 1.3 s, `--motion-idle` 4 s, `--motion-shimmer` 1.2 s,
+  `--motion-spring` (overshoot for snap), `--motion-spring-soft`. No ad-hoc
+  durations remain in default `v5.css`/`kit.css` (guarded by
+  `src/v6/motion.test.ts`).
+- **Transform/opacity only**: all transitions and keyframes in `v5.css` and
+  `kit.css` are machine-checked to animate only `transform`/`opacity`
+  (`src/v6/motion.test.ts`). The 10 paint-heavy transitions found in the
+  stage-60 census were rewritten to transform-only or removed.
+- **Reduced motion**: both `@media (prefers-reduced-motion: reduce)` and the
+  in-app Advanced-adjacent toggle (`Ctrl+K → Quick settings → Reduce motion`,
+  stored in `syntaxia.studio.v6.motion`) apply fades ≤80 ms, freeze the mascot
+  and confetti, and settle mid-animation instantly. Guided path under reduced
+  motion passes in fa+en (`e2e/v6-motion.spec.ts`).
+- **Adaptive fade fallback**: `src/v6/motion.ts` samples frame times only
+  around user interactions; when ≥5 of the last 12 frames exceed 34 ms on a
+  weak GPU, `data-motion="lite"` degrades motion to fades. Pure rule tested in
+  `motion.test.ts`.
+- **Hidden window pause**: `visibilitychange` sets `data-hidden="true"`,
+  pausing all CSS animations; toast timers use `createVisibilityTimer`
+  (`src/v6/timers.ts`) so they never wake a hidden window.
+- **Celebration**: golden fox mascot jump + ≤720 ms confetti; skippable by any
+  key or pointer input; still variant under reduced motion.
+
+Catalog contract status (row → implementation → test):
+
+| Catalog row | Shipped state | Test |
+| --- | --- | --- |
+| Home card hover/press/stagger | lift 4px, press 0.98, 40 ms stagger ×3 | `v6-motion.spec.ts`, `catalog.test.ts` |
+| Primary/ghost/quiet buttons | lift/press scale, token transitions | `catalog.test.ts` (`v5.css` selectors) |
+| Run hover/running | pulse ring + breathing opacity + progress whisper | `motion.spec.ts` frame trace, `V5App.test.tsx` |
+| Floating panel open/switch | spring translate+scale 0.96→1 + fade 220 ms; one panel | `v6-shell.spec.ts`, `v6-motion.spec.ts` |
+| Floating panel close | instant unmount + immediate focus return (reverse fade waived; no stuck state) | `v6-shell.spec.ts` |
+| Block tray/block appear | slide-up spring + ≤6 stagger 24 ms | `catalog.test.ts`, `motion.spec.ts` |
+| Tray block drag/socket/invalid/snap | pick-up scale 1.03, drag-over board ring, shake+tint, gold snap flash | `V5App.test.tsx`, `v6-motion.spec.ts` |
+| Block select/guilty/remove/undo | guilty pulse ring ×2, shrink+fade remove → undo toast, undo flash | `v6-motion.spec.ts`, `V5App.test.tsx` |
+| Intent bar/palette rows | expand whisper, ≤3/≤6 stagger, keyboard highlight glide | `v6-shell.spec.ts` |
+| Toast/toggle/segmented/slider/input/select/list | kit animations + validate/shake + live regions | `kit.test.tsx` |
+| Guided step/highlight/celebration/mascot | direction-aware RTL slide, arrow nudge, fox jump + confetti, blink idle, skippable | `v6-motion.spec.ts`, `kit.test.tsx` |
+| Result panel/save whisper/undo flash | line stagger capped 6; saving pulse → check pop; affected block flash | `v6-motion.spec.ts`, `catalog.test.ts` |
+| Language/theme crossfade, focus mode, skeleton | opacity crossfade 200 ms; focus-in; skeleton shimmer paused hidden | `catalog.test.ts`, `motion.test.ts` |
+| Window resize/panels re-anchor | responsive CSS, verified 1024×640 | `v6-census.spec.ts` |
+| Gallery card/export progress | legacy gallery/export panels untouched in stage 63; v6 one-flow exports with checklist animation land in stage 66 (row must be added to this table in that commit) | stage 66 |

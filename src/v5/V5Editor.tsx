@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type Dispatch,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
@@ -32,6 +33,7 @@ import {
 import type { V5Panel } from './panel';
 import { v5Text } from './v5Text';
 import { makeBlockState } from './blockState';
+import { createVisibilityTimer, type VisibilityTimer } from '../v6/timers';
 
 interface V5EditorProps {
   bridge: ProjectBridge;
@@ -42,6 +44,8 @@ interface V5EditorProps {
   onSave: () => void;
   focusMode: boolean;
   autoRunToken: number;
+  flashToken?: number;
+  onRunningChange?: (running: boolean) => void;
 }
 
 const MAX_OUTPUT_LINES = 200;
@@ -55,6 +59,8 @@ export function V5Editor({
   onSave,
   focusMode,
   autoRunToken,
+  flashToken = 0,
+  onRunningChange,
 }: V5EditorProps) {
   const { lang } = useI18n();
   const language: LanguageDefinition = project.language;
@@ -83,8 +89,13 @@ export function V5Editor({
   const [dropSquashId, setDropSquashId] = useState<string | null>(null);
   const [allQuery, setAllQuery] = useState('');
   const [dragItem, setDragItem] = useState<TrayItem | null>(null);
+  const [boardHover, setBoardHover] = useState(false);
+  const [removed, setRemoved] = useState<{ block: BlockNode; index: number } | null>(null);
+  const [flashId, setFlashId] = useState<string | null>(null);
   const [sentence, setSentence] = useState(() => describeProgram(blocks, lang));
   const requestRef = useRef(0);
+  const toastTimerRef = useRef<VisibilityTimer | null>(null);
+  const lastFlashRef = useRef(0);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
   const suppressClickRef = useRef(false);
@@ -98,6 +109,30 @@ export function V5Editor({
       ghostRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.04)`;
     }
   }, [dragItem]);
+
+  useEffect(() => {
+    onRunningChange?.(running);
+  }, [running, onRunningChange]);
+
+  useEffect(() => {
+    if (flashToken <= 0 || flashToken === lastFlashRef.current) return;
+    lastFlashRef.current = flashToken;
+    const target = blocks[blocks.length - 1];
+    if (!target) return;
+    setFlashId(target.id);
+    const handle = window.setTimeout(
+      () => setFlashId((current) => (current === target.id ? null : current)),
+      260,
+    );
+    return () => window.clearTimeout(handle);
+  }, [flashToken, blocks]);
+
+  useEffect(
+    () => () => {
+      toastTimerRef.current?.cancel();
+    },
+    [],
+  );
 
   const suggestions = useMemo(() => matchIntent(query, lang), [query, lang]);
   const filteredAllBlocks = useMemo(
@@ -155,12 +190,27 @@ export function V5Editor({
 
   const removeBlock = useCallback(
     (id: string) => {
-      applyBlocks(blocks.filter((block) => block.id !== id));
+      const index = blocks.findIndex((block) => block.id === id);
+      if (index < 0) return;
+      const block = blocks[index];
+      applyBlocks(blocks.filter((item) => item.id !== id));
       if (editingId === id) setEditingId(null);
       if (guiltyId === id) setGuiltyId(null);
+      toastTimerRef.current?.cancel();
+      setRemoved({ block, index });
+      toastTimerRef.current = createVisibilityTimer(() => setRemoved(null), 4000);
     },
     [applyBlocks, blocks, editingId, guiltyId],
   );
+
+  const undoRemove = useCallback(() => {
+    if (!removed) return;
+    const next = [...blocks];
+    next.splice(Math.min(removed.index, next.length), 0, removed.block);
+    toastTimerRef.current?.cancel();
+    applyBlocks(next);
+    setRemoved(null);
+  }, [applyBlocks, blocks, removed]);
 
   const runProgram = useCallback(async () => {
     if (running) return;
@@ -262,6 +312,7 @@ export function V5Editor({
           moveEvent.clientX <= (board?.right ?? 0) &&
           moveEvent.clientY >= (board?.top ?? 0) &&
           moveEvent.clientY <= (board?.bottom ?? 0);
+        setBoardHover(inside);
         setTrayHint(v5Text(lang, inside ? 'trayDropOkay' : 'trayDropInvalid'));
       }
     };
@@ -291,6 +342,7 @@ export function V5Editor({
       }
       dragItemRef.current = null;
       setDragItem(null);
+      setBoardHover(false);
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -395,10 +447,17 @@ export function V5Editor({
         </div>
       )}
 
-      <div className="v5-board" ref={boardRef}>
+      <div className={`v5-board${dragItem && boardHover ? ' is-dragover' : ''}`} ref={boardRef}>
         {blocks.length === 0 ? (
           <div className="v5-board-empty">
             <p>{v5Text(lang, 'emptyCanvas')}</p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => addBlockFromItem(TRAY_ITEMS[0])}
+            >
+              {v5Text(lang, 'emptyCanvasCta')}
+            </button>
             {project.workspace.playgroundCode.trim() ? (
               <p className="v5-board-saved">{v5Text(lang, 'sentenceRaw')}</p>
             ) : null}
@@ -411,7 +470,7 @@ export function V5Editor({
                   guiltyId === block.id ? 'is-guilty' : ''
                 } ${dropSquashId === block.id ? 'is-dropping' : ''} ${
                   editingId === block.id ? 'is-editing' : ''
-                }`}
+                } ${flashId === block.id ? 'is-flashing' : ''}`}
                 onClick={() => setEditingId((current) => (current === block.id ? null : block.id))}
               >
                 <span className="v5-block__dot" aria-hidden="true">●</span>
@@ -501,7 +560,9 @@ export function V5Editor({
               <button
                 key={item.id}
                 type="button"
-                className={`v5-tray-block v5-tray-block--${item.kind} ${shakeId === item.id ? 'is-shaking' : ''}`}
+                className={`v5-tray-block v5-tray-block--${item.kind} ${
+                  shakeId === item.id ? 'is-shaking' : ''
+                } ${dragItem?.id === item.id ? 'is-dragging' : ''}`}
                 title={`${v5Text(lang, item.label)} — ${v5Text(lang, item.desc)}`}
                 onClick={() => {
                   if (suppressClickRef.current) return;
@@ -532,6 +593,15 @@ export function V5Editor({
       )}
       {!focusMode && !trayHint && (
         <p className="v5-tray-hint v5-tray-hint--quiet">{v5Text(lang, 'trayPickHint')}</p>
+      )}
+
+      {removed && (
+        <div className="v5-toast" role="status" aria-live="polite">
+          <span>{v5Text(lang, 'blockRemoved')}</span>
+          <button type="button" className="v5-toast__action" onClick={undoRemove}>
+            {v5Text(lang, 'undoAction')}
+          </button>
+        </div>
       )}
 
       {dragItem && (
@@ -604,7 +674,15 @@ export function V5Editor({
                     aria-label={v5Text(lang, 'resultOutput')}
                     dir="auto"
                   >
-                    {shownLines.join('\n')}
+                    {shownLines.map((line, index) => (
+                      <span
+                        key={`${index}-${line}`}
+                        className="v5-output__line"
+                        style={{ '--line-index': index } as CSSProperties}
+                      >
+                        {line}
+                      </span>
+                    ))}
                   </pre>
                 )}
                 {outputLines.length > MAX_OUTPUT_LINES && (
