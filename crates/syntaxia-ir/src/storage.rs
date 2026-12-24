@@ -190,7 +190,6 @@ impl ProjectStore {
     /// project.json → journal cleanup; on any error at least one valid copy
     /// remains; never partially overwrites the only copy.
     pub fn save(&self, id: &str, project: &ProjectFile) -> Result<SaveOutcome, UserError> {
-        debug_assert!(!id.is_empty(), "save requires a non-empty project id");
         let dir = self.project_dir(id)?;
         if project.format_version != PROJECT_FORMAT_VERSION {
             return Err(UserError::new(
