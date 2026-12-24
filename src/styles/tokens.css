@@ -309,6 +309,67 @@
 }
 
 
+
+/* v7 Design System 5.0 — white-gold workshop, night workshop dark, slim bars.
+   Kept additive on top of the v6 4.0 scale; legacy surfaces keep their values. */
+.v5-app {
+  --v7-paper: #fffcf5;
+  --v7-paper-raised: #ffffff;
+  --v7-gold-wash: #fdf4dc;
+  --v7-gold-deep: #6b4e00;
+  --v7-ink: #221d15;
+  --v7-ink-muted: #5a5044;
+  --v7-error: #8f2f2f;
+  --v7-success: #1d5f37;
+  --v7-warning: #7a4a00;
+  --v7-night-bg: #17130f;
+  --v7-night-surface: #221c15;
+  --v7-night-raised: #2c241b;
+  --v7-night-text: #f5ebda;
+  --v7-night-muted: #cbbca4;
+  --v7-night-gold: #f2c94c;
+  --v7-bar-top: 44px;
+  --v7-bar-rail: 56px;
+  --v7-bar-rail-small: 52px;
+  --v7-panel-min: 22rem;
+  --v7-tip-max: 24rem;
+  --v7-target-min: 40px;
+  --v7-motion-micro: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --v7-motion-standard: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --v7-motion-panel: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --v7-motion-celebrate: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  --v7-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --v7-thread-duration: 220ms;
+  --v7-canvas-dot: #efe3c3;
+  --v7-canvas-dot-strong: #e5d3a8;
+  /* aliases for v7 components: light theme = warm paper, ink */
+  --v7-bg: var(--v7-paper);
+  --v7-surface: var(--v7-paper-raised);
+  --v7-wash: var(--v7-gold-wash);
+  --v7-gold: var(--v7-gold-deep);
+  --v7-text: var(--v7-ink);
+  --v7-muted: var(--v7-ink-muted);
+  --v7-border: var(--border);
+  --v7-focus: var(--v7-gold-deep);
+}
+:root[data-theme='dark'] .v5-app {
+  --v7-bg: var(--v7-night-bg);
+  --v7-surface: var(--v7-night-surface);
+  --v7-wash: #342a18;
+  --v7-gold: var(--v7-night-gold);
+  --v7-text: var(--v7-night-text);
+  --v7-muted: var(--v7-night-muted);
+  --v7-border: var(--v7-night-raised);
+  --v7-focus: var(--v7-night-gold);
+  --v7-canvas-dot: #2a2319;
+  --v7-canvas-dot-strong: #3a3020;
+}
+:root[data-contrast='high'] .v5-app,
+:root[data-contrast='high'][data-theme='dark'] .v5-app {
+  --v7-canvas-dot: transparent;
+  --v7-canvas-dot-strong: transparent;
+}
+
 /* Stage 63: in-app reduced motion, weak-GPU fade fallback and hidden pause */
 @keyframes v6-reduced-fade {
   from { opacity: 0; }

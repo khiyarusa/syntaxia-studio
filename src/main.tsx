@@ -16,6 +16,7 @@ import './styles/tokens.css';
 import './styles/app.css';
 import './styles/v5.css';
 import './v6/kit.css';
+import './v7/v7.css';
 import { App } from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import { initTheme } from './design/theme';
@@ -31,9 +32,12 @@ if (!container) {
   throw new Error('Root element #root was not found');
 }
 
-// Internal token/component sheet, lazy-loaded only for ?kit=1 (never in first paint).
+// Internal token/component sheets, lazy-loaded only for ?kit=1 / ?v7kit=1.
 const KitPage = lazy(() => import('./v6/KitPage'));
-const showKit = new URLSearchParams(window.location.search).get('kit') === '1';
+const V7KitPage = lazy(() => import('./v7/V7KitPage'));
+const params = new URLSearchParams(window.location.search);
+const showKit = params.get('kit') === '1';
+const showV7Kit = params.get('v7kit') === '1';
 
 createRoot(container).render(
   <StrictMode>
@@ -41,6 +45,10 @@ createRoot(container).render(
       {showKit ? (
         <Suspense fallback={<p className="v5-sr-only" role="status">Loading…</p>}>
           <KitPage />
+        </Suspense>
+      ) : showV7Kit ? (
+        <Suspense fallback={<p className="v5-sr-only" role="status">Loading…</p>}>
+          <V7KitPage />
         </Suspense>
       ) : (
         <App />

@@ -38,3 +38,33 @@ mirrored in `src/design/tokens.ts`:
   `--motion-spring-soft`.
 - Legacy v4 tokens remain at `:root` for the lazily reachable expert surface;
   v6 surfaces never read the legacy v3 values directly.
+
+## v7 Stage 71 — Design System 5.0 (white-gold evolved, night workshop)
+
+Additive on top of 4.0 (legacy v4 values stay untouched). Tokens live in
+`src/styles/tokens.css` under `.v5-app` + `:root[data-theme='dark'] .v5-app`
+and are verified by `scripts/v7_contrast.mjs`.
+
+- **Paper / gold / ink:** `--v7-paper #FFFCF5`, `--v7-paper-raised #FFFFFF`,
+  `--v7-gold-wash #FDF4DC`, `--v7-gold-deep #6B4E00` (text/action on paper),
+  `--v7-ink #221D15`, `--v7-ink-muted #5A5044`; semantic `--v7-error #8F2F2F`,
+  `--v7-success #1D5F37`, `--v7-warning #7A4A00`.
+- **Night workshop (dark, first-class):** `--v7-night-bg #17130F`,
+  `--v7-night-surface #221C15`, `--v7-night-raised #2C241B`,
+  `--v7-night-text #F5EBDA`, `--v7-night-muted #CBBCA4`,
+  `--v7-night-gold #F2C94C`; aliases `--v7-bg/surface/wash/gold/text/muted/
+  border/focus` switch under `[data-theme='dark']`.
+- **Slim bar sizes:** `--v7-bar-top: 44px`, `--v7-bar-rail: 56px`,
+  small-window rail `--v7-bar-rail-small: 52px`, beginner target floor
+  `--v7-target-min: 40px`.
+- **Panel/tip floors:** `--v7-panel-min: 22rem`, `--v7-tip-max: 24rem`.
+- **Motion 5.0:** `--v7-motion-micro 140ms`, `--v7-motion-standard 220ms`,
+  `--v7-motion-panel 240ms`, `--v7-motion-celebrate 600ms`,
+  `--v7-ease-spring`, `--v7-thread-duration 220ms` (gold-thread draw).
+- **Canvas background:** `--v7-canvas-dot` / `--v7-canvas-dot-strong` pale
+  gold dots, removed under high contrast and reduced motion.
+- **Contrast (checked by script, 16 pairs):** light text 16.34:1, muted 7.69:1,
+  gold action 7.55:1; dark text 15.64:1, muted 9.92:1, gold 11.65:1 — all AA.
+- **What is unchanged:** font families/weights (Vazirmatn, IBM Plex Sans
+  Arabic, Inter, JetBrains Mono) and payload; type scale 12/14/16/20/28/40;
+  radius family; 8 colour-blind-checked block colours.

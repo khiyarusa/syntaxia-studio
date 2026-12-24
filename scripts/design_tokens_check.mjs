@@ -26,7 +26,7 @@ const palette = new Set(
 const tokensCss = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
 const localProps = new Set(['--confetti-color', '--duration', '--delay', '--drift', '--rotate', '--v5-topbar-h', '--seg-index', '--piece']);
 const css = readFileSync(join(root, 'src/styles/app.css'), 'utf8');
-for (const cssFile of ['src/styles/app.css', 'src/styles/v5.css', 'src/v6/kit.css']) {
+for (const cssFile of ['src/styles/app.css', 'src/styles/v5.css', 'src/v6/kit.css', 'src/v7/v7.css']) {
   const cssSource = readFileSync(join(root, cssFile), 'utf8');
   const cssColors = cssSource.match(/(?:#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/g) ?? [];
   if (cssColors.length > 0) {

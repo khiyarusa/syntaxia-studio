@@ -46,6 +46,9 @@ jobs:
       - name: Design-token lint
         run: npm run lint:tokens
 
+      - name: v7 CSS lint and contrast
+        run: npm run lint:v7
+
       - name: Type-check
         run: npm run typecheck
 

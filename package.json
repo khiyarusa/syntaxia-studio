@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "tauri": "tauri",
     "lint:tokens": "node scripts/design_tokens_check.mjs",
-    "audit:v7": "node scripts/v7_audit.mjs"
+    "audit:v7": "node scripts/v7_audit.mjs",
+    "lint:v7": "node scripts/v7_css_lint.mjs && node scripts/v7_contrast.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.2.6",

@@ -524,3 +524,36 @@ Catalog contract status (row → implementation → test):
 | Language/theme crossfade, focus mode, skeleton | opacity crossfade 200 ms; focus-in; skeleton shimmer paused hidden | `catalog.test.ts`, `motion.test.ts` |
 | Window resize/panels re-anchor | responsive CSS, verified 1024×640 | `v6-census.spec.ts` |
 | Gallery card/export progress | legacy gallery/export panels untouched in stage 63; v6 one-flow exports with checklist animation land in stage 66 (row must be added to this table in that commit) | stage 66 |
+
+## v7 Design System 5.0 primitives (Stage 71)
+
+- **Text primitives** in `src/v7/primitives.tsx` + `src/v7/v7.css`:
+  `Label`, `BodyText`, `PanelTitle`, `ButtonLabel`, `TipText`, `Bdi`,
+  `AutoDir`, `V7Button`, `V7IconButton`, `V7Input`, `V7Select`, `V7Toggle`,
+  `V7Panel`, `V7Tip`, `V7Toast`, `V7CanvasBackground`, `V7GoldThread`.
+  Every prose wrapper uses `overflow-wrap: break-word`, `word-break: normal`,
+  `hyphens: none`, and a `ch`-based `min-inline-size` floor; handles/code go
+  through `<Bdi>`, user names through `dir="auto"`. Icon buttons always carry
+  both `aria-label` and `title`; targets are ≥40px.
+- **CSS lint** (`scripts/v7_css_lint.mjs`, wired in `npm run lint:v7` and CI):
+  bans `word-break: break-all`, `overflow-wrap: anywhere`, vertical writing
+  outside allowlist, non-transform/opacity transitions and keyframes, and
+  unjustified physical `left/right` in `src/v7/`. A unit test proves the lint
+  bites on bad fixtures. Legacy `app.css`/`v5.css` causes from stage 70 are
+  grandfathered and tracked for removal as surfaces move to v7 primitives.
+- **Contrast** (`scripts/v7_contrast.mjs`): 16 light/dark pairs must pass AA
+  (4.5:1 text) in CI.
+- **Component gallery** at `?v7kit=1` (lazy chunk, never first paint): renders
+  every primitive in fa/en, light/dark with the longest catalogue strings in a
+  12ch narrow box; Playwright checks zero vertical-column signatures at 100%
+  and 200% text scale, zero banned computed styles, axe AA clean, and writes
+  `docs/screenshots/v7/stage71-kit-{en,fa}-{light,dark}.png`.
+- **Icon audit:** v7 primitives use plain text glyphs with hidden decoration +
+  accessible label (no emoji as UI icons); directional icons stay marked in
+  components for RTL mirroring, play/search do not mirror. Legacy v5 glyph
+  icons remain on old surfaces and are replaced as those screens move to v7.
+- **"Not a copy":** white paper/gold-thread/ink tokens and tile/pill geometry
+  are Syntaxia's own; no Pythonia palette, shapes, assets or strings exist in
+  this repo. Side-by-side screenshots with Pythonia are not attached because
+  Pythonia assets must not be copied into this repository; comparison is
+  recorded as a written checklist + Syntaxia screenshots.

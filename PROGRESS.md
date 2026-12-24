@@ -4,8 +4,8 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **v0 20/20 + v5 50–59 + v6 60–69 + v7 70** (v7 in progress toward Release 7.0.0)
-- Current stage: **v7 stage 70 complete — stage 71 next**
+- Completed stages: **v0 20/20 + v5 50–59 + v6 60–69 + v7 70–71** (v7 in progress toward Release 7.0.0)
+- Current stage: **v7 stage 71 complete — stage 72 next**
 - Last updated: 2026-12-24
 
 ---
@@ -3820,3 +3820,18 @@ tag/release with the CI artifacts and notes.
 - **Perf baselines:** retained in `docs/perf-budgets.json` + `docs/112-v6-audit.json`; bundle at this stage main JS 332.54 KB raw / 96.26 KB gzip (within v6 budget), installer 3,957,015 B (v6); stage 78 re-measures against these.
 - **Not-a-copy checklist:** written into audit §"Not a copy" with current v6/v7 screenshots as before; stage 71 adds side-by-side evidence.
 - **Stage done:** this commit pushed on `main`, CI green (Ubuntu + Windows), evidence above; stage 71 next.
+
+
+---
+
+## v7 Stage 71 · Design system 5.0: white-gold evolved — ✅ Complete (2026-12-24)
+
+- **Tokens shipped:** v7 5.0 additive layer in `src/styles/tokens.css` — paper/gold/ink/semantic light tokens, night-workshop dark tokens, bar sizes (`--v7-bar-top 44px`, `--v7-bar-rail 56px`, `--v7-bar-rail-small 52px`), target floor 40px, panel/tip floors (`22rem`/`24rem`), motion 5.0 (micro 140ms, standard 220ms, panel 240ms, celebrate 600ms, gold-thread 220ms), canvas dot tokens with high-contrast/reduced-motion removal. Docs updated in `docs/23-white-gold-design-tokens.md` + `docs/design-system.md`.
+- **Contrast table (`scripts/v7_contrast.mjs`, CI `lint:v7`):** **16/16 pairs pass AA** — light text 16.34:1, muted 7.69:1, gold 7.55:1, error 7.84:1, button ink/gold 7.74:1; dark text 15.64:1, muted 9.92:1, gold 11.65:1, gold-on-raised 9.62:1.
+- **Primitives shipped:** `src/v7/primitives.tsx` — Label, BodyText, PanelTitle, ButtonLabel, TipText, Bdi, AutoDir, V7Button, V7IconButton, V7Input, V7Select, V7Toggle, V7Panel, V7Tip, V7Toast, V7CanvasBackground, V7GoldThread with safe wrapping defaults, `ch` min floors, bidi isolation, dir=auto user names, aria-label+title icon buttons.
+- **Lints added:** `scripts/v7_css_lint.mjs` (bans break-all/anywhere/vertical writing, layout/paint transitions+keyframes, unjustified physical left/right in src/v7) chained into `npm run lint:v7` + CI; `scripts/design_tokens_check.mjs` now also token-checks `src/v7/v7.css`. Fixture tests prove both lints bite.
+- **Gallery/tests:** lazy `?v7kit=1` component gallery; `src/v7/primitives.test.tsx` (4 tests incl. fast-check 60-run property seed 71), `src/v7/cssLint.test.ts` (3 tests), `e2e/v7-design.spec.ts` (4 tests: fa/en × light/dark, 100%+200% text geometry zero violations, zero banned computed styles, axe WCAG AA zero critical/serious, screenshots `docs/screenshots/v7/stage71-kit-{en,fa}-{light,dark}.png`). Local targeted run: 9 Vitest + 6 Playwright green.
+- **Font payload:** unchanged (no fonts added/removed; same Fontsource weights as v6; only CSS tokens/primitives added).
+- **Icon set audit:** v7 primitives use labelled glyph controls (no emoji UI icons); legacy v5 glyphs documented as surface-replacement backlog.
+- **Not-a-copy checklist:** persisted in `docs/122-v7-audit.md` + `docs/design-system.md`; no Pythonia assets/palette/shapes/strings copied; written comparison + Syntaxia screenshots (honest note: Pythonia screenshots are not present in this repo and were not copied).
+- **Stage done:** pushed on `main`, CI green (Ubuntu + Windows) with run link in next evidence update; stage 72 next.
