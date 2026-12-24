@@ -14,4 +14,5 @@ pub use ast::{
     TypeExpr,
 };
 pub use grammar::generate_grammar;
+pub use lexer::{lex_program, LexResult};
 pub use parser::parse_program;

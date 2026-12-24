@@ -22,7 +22,7 @@
   - `syntaxia-interpreter/tests/properties.rs` — generated infinite loop honours random step budget 1..40, returns E6008, steps bounded, bilingual diagnostics.
   - `syntaxia-types/tests/properties.rs` (new file) — arbitrary text across all templates never panics, diagnostics have valid code/lines and both languages; typed snippet with random Unicode name.
   - `syntaxia-codegen/tests/codegen_cases.rs` — emitted Rust contains no `todo!`/`unimplemented!`/`panic!`/`dbg!` and always has `fn run()`.
-- Proptest defaults: 256 cases per property (proptest crate default), deterministic CI; shrinking built in. Seeds/case counts recorded honestly here; no custom reduction.
+- Proptest defaults: 256 cases per property (proptest crate default), deterministic CI; shrinking built in. No custom seed was fixed by these tests; the runner chooses and prints a seed when a case fails. The `limit = 1` shrink was retained in the valid input range rather than excluded.
 - `syn` was not added as a dependency: generated Rust is compiled by `rustc` in the existing native/WASM conformance tests, which is a stronger check than parsing alone and avoids a new dependency.
 
 ## Conformance corpus (grew 12 → 15)
@@ -37,3 +37,10 @@ Added fa-keyword ZWNJ program, numeric edges (negative, parentheses, modulo, dec
 ## Security
 
 - Sandbox permissions re-audited by existing `syntaxia-interpreter/tests/security.rs` + host tests; package install path checks in `syntaxia-packages/tests/package_cases.rs`; `scripts/security_checks.py` remains a CI gate. No permission widened.
+
+## Green run and unfinished scope (2026-12-24)
+
+- CI run [`51621611489`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51621611489), verified commit `95a4fc57d9c8de33febf23c9e2bd48c4ec5c41b5`, Ubuntu + Windows green. Real counts: **62 Vitest files, 477 passed + 1 todo (478)**; **114 Playwright passed**; Rust core and full Windows workspace suites green; Windows exe + NSIS installer built.
+- CI repair trail: `efee716` formatting, `ad17f7c` property-test ownership/doc comments, `d92b621` strict-fixture annotations, `ad1944d` correct Pixel `repeat` keyword, `95a4fc5` removed a debug assertion that made an invalid project ID panic. The existing `E3001` error path remains covered.
+- Benchmark gate from that run: loops **78.55× Python**, recursion **17.49×**, strings **3.23×**, JSON **5.57×**, list updates **1.23×**; five binaries **361,784–417,192 bytes**. These are this run's native-vs-Python gates, not a new parse/typecheck latency profile or a general speed claim.
+- **Scope gaps not complete in stage 75:** dedicated parse/typecheck/codegen profiling and a 150 ms typing-latency measurement were not added; no dedicated lexer round-trip property or explicit three-backend error-code conformance case was added. Existing generated-code compilation, parser/type fuzzing, 15-case output conformance and security suites pass, but those are not substitutes for the missing checks. They remain named follow-ups for stage 78 acceptance rather than being marked done here.

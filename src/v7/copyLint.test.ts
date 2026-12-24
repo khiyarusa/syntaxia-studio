@@ -34,6 +34,8 @@ describe('v7 copy lint bites', () => {
     expect(hits).toEqual([]);
     for (const tip of TIP_CATALOGUE) {
       expect(lintCopyText('src/v7/tips.ts', `${tip.en} ${tip.fa}`)).toEqual([]);
+      expect(tip.en.length, `${tip.id} English tip`).toBeLessThanOrEqual(90);
+      expect(tip.fa.length, `${tip.id} Persian tip`).toBeLessThanOrEqual(90);
     }
   });
 });

@@ -4,9 +4,11 @@ Make your own programming language. Type it in plain words, drag blocks, press
 Run, and see it work. Windows 10/11 desktop app, offline, English and Persian
 (right-to-left).
 
-Current release: **7.0.0** ·
-[Release notes](docs/releases/7.0.0.en.md) ·
+Current release: **6.0.0** ·
+[Release notes](docs/releases/6.0.0.en.md) ·
 [فارسی](README.fa.md)
+
+Version 7 is being built on `main`. It is not released yet.
 
 ## What it does
 
@@ -45,8 +47,8 @@ off. A physical Windows 10/11 walkthrough remains an owner checklist item in
 installers are not produced because the app targets Windows 10/11; Ubuntu CI
 runs tests, accessibility, RTL and screenshot checks.
 
-1. Download `syntaxia-studio_7.0.0_x64-setup.exe` or
-   `syntaxia-studio_7.0.0_x64.exe` from the release.
+1. Download `syntaxia-studio_6.0.0_x64-setup.exe` or
+   `syntaxia-studio_6.0.0_x64.exe` from the release.
 2. Check it with `SHA256SUMS.txt` and `release-manifest.json`.
 3. Open the app and pick **Make a new language**.
 4. Follow the five small steps, press **Run**, and read the output.
@@ -85,11 +87,11 @@ Your work saves by itself; Undo and Redo cover edits, fixes and blocks.
 | Topic | Where |
 | --- | --- |
 | Capability matrix | [docs/capability-matrix.md](docs/capability-matrix.md) |
-| Performance budgets and numbers | [docs/perf-budgets.md](docs/perf-budgets.json) |
+| Performance budgets and numbers | [docs/perf-budgets.json](docs/perf-budgets.json) |
 | v7 truth audit | [docs/122-v7-audit.md](docs/122-v7-audit.md) |
 | v7 shell, canvas, motion | [docs/124-v7-shell.md](docs/124-v7-shell.md), [docs/125-v7-canvas.md](docs/125-v7-canvas.md), [docs/126-v7-motion.md](docs/126-v7-motion.md) |
 | Compiler contracts | [docs/127-v7-compiler.md](docs/127-v7-compiler.md) |
-| Acceptance | [docs/123-v7-acceptance.md](docs/123-v7-acceptance.md) |
+| Acceptance plan (stage 78 is pending) | [docs/stages/stage-78.md](docs/stages/stage-78.md) |
 | Decisions | [DECISIONS.md](DECISIONS.md) |
 | Full history | [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md) |
 

@@ -1,5 +1,5 @@
 use proptest::prelude::*;
-use syntaxia_compiler::parse_program;
+use syntaxia_compiler::{lex_program, parse_program};
 use syntaxia_ir::templates::{all_templates, find_template};
 
 proptest! {
@@ -22,6 +22,24 @@ proptest! {
         let pixel = find_template("pixel").unwrap().unwrap();
         let _ = parse_program(&salam, &input);
         let _ = parse_program(&pixel, &input);
+    }
+
+    #[test]
+    fn lexer_preserves_source_spelling_and_roundtrips_tokens(input in "[\\p{L}\\p{N} _0-9+*/=<>!()\\[\\]{},.:;\"'\\n]{0,160}") {
+        let language = find_template("pixel").unwrap().unwrap();
+        let result = lex_program(&language, &input);
+        for token in &result.tokens {
+            prop_assert!(token.line >= 1 && token.column >= 1);
+            prop_assert!(input.contains(&token.text), "token spelling changed: {:?}", token);
+        }
+        for diagnostic in &result.diagnostics {
+            prop_assert!(diagnostic.line >= 1 && diagnostic.column >= 1);
+            prop_assert!(!diagnostic.message.en.trim().is_empty());
+            prop_assert!(!diagnostic.message.fa.trim().is_empty());
+        }
+        let reconstructed = result.tokens.iter().map(|token| token.text.as_str()).collect::<Vec<_>>().join(" ");
+        let reparsed = lex_program(&language, &reconstructed);
+        prop_assert_eq!(result.tokens, reparsed.tokens);
     }
 }
 

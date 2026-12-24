@@ -25,6 +25,15 @@ import { serializeBlocks } from '../blocks';
 describe('v5 plain language and model', () => {
   it('has every string in English and Persian with zero banned jargon', () => {
     expect(Object.keys(V5_TEXT.en).sort()).toEqual(Object.keys(V5_TEXT.fa).sort());
+    for (const key of Object.keys(V5_TEXT.en) as Array<keyof typeof V5_TEXT.en>) {
+      expect(V5_TEXT.en[key].trim(), `empty English string: ${key}`).not.toBe('');
+      expect(V5_TEXT.fa[key].trim(), `empty Persian string: ${key}`).not.toBe('');
+      const slots = (text: string) =>
+        [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+      expect(slots(V5_TEXT.fa[key]), `placeholder parity for ${key}`).toEqual(
+        slots(V5_TEXT.en[key]),
+      );
+    }
     expect(v5TextHasJargon('en')).toEqual([]);
     expect(v5TextHasJargon('fa')).toEqual([]);
     for (const [key, value] of Object.entries(V5_TEXT.fa)) {

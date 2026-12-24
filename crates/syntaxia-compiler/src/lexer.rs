@@ -218,6 +218,27 @@ fn number_value(raw: &str) -> f64 {
     normalized.parse::<f64>().unwrap_or(0.0)
 }
 
+/// Tokens and diagnostics produced by the public lexer boundary.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LexResult {
+    pub tokens: Vec<TokenView>,
+    pub diagnostics: Vec<ParseDiagnostic>,
+}
+
+/// Lex a program using only the Language Definition IR.
+///
+/// requires: any language IR and untrusted UTF-8 source text.
+/// ensures: visible tokens retain their exact source text and valid positions;
+/// diagnostics are bilingual; arbitrary input never panics. A second parse of
+/// the returned tokens preserves every token, including keywords and numbers.
+pub fn lex_program(language: &LanguageDefinition, source: &str) -> LexResult {
+    let (tokens, diagnostics) = lex(language, source);
+    LexResult {
+        tokens: tokens.iter().filter_map(Token::view).collect(),
+        diagnostics,
+    }
+}
+
 pub(crate) fn lex(
     language: &LanguageDefinition,
     source: &str,

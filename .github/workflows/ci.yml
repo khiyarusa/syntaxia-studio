@@ -88,6 +88,9 @@ jobs:
       - name: Run interpreter demo example
         run: cargo run -p syntaxia-interpreter --example run_demo
 
+      - name: Profile Rust compiler pipeline
+        run: cargo run -p syntaxia-codegen --example profile_compiler
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
