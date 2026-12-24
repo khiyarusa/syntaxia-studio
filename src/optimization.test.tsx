@@ -26,6 +26,9 @@ describe('Stage 36 lightness budgets', () => {
     );
     const newButton = await screen.findByRole('button', { name: /Make a new language/i });
     fireEvent.click(newButton);
+    expect(
+      await screen.findByRole('heading', { name: /Let’s make your language/i }),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
     const start = performance.now();
     fireEvent.click(screen.getByRole('button', { name: /Make a new language/i }));
