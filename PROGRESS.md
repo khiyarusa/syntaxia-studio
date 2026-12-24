@@ -4,9 +4,9 @@ Continuous autonomous build log. Stages are completed one at a time; a stage is
 done only when every acceptance criterion passes and CI is green on both
 Ubuntu checks and the Windows Tauri build.
 
-- Completed stages: **20 / 20 v0 stages + v5 fix stages 50–59 complete** (Release 5.0.0 published)
-- Current stage: **Complete — Release 5.0.0 published and verified**
-- Last updated: 2026-12-23
+- Completed stages: **20 / 20 v0 stages + v5 stages 50–59 + v6 stages 60–69 complete** (Release 6.0.0 published)
+- Current stage: **Complete — Release 6.0.0 published and verified**
+- Last updated: 2026-12-24
 
 ---
 
@@ -3770,3 +3770,35 @@ tag/release with the CI artifacts and notes.
 - **Artifacts:** `docs/113-v6-acceptance.md` measured 10-point acceptance table, a11y/RTL/i18n audit, bug sweep fixes, honest known-issues/waivers, milestone summary stages 60–68; screenshots matrix under `docs/screenshots/v6/` (baseline 104 + stage61 20 + stage62 56 + stage63 18 + stage65 8 + stage66 2 = 208 PNGs) plus `docs/screenshots/v6-baseline/`.
 - **Verified:** axe-clean home/studio/inspector/guided/advanced/kit fa+en light/dark; keyboard-only guided + palette + intent + block reorder; RTL zero overflow; fa/en parity + ext. jargon guard; old v4 IR2 fixture lossless; corrupt storage unit tests; reduced-motion guided fa+en; 10k blocks; 48/48 reachability + debugger; perf gates.
 - **Known issues:** listed plainly in docs/113 (engine gaps, inline ask input, panel close fade, legacy export/gallery flows, frame p95, home→studio, Rust parse bench, unsigned Windows + owner VM).
+
+
+---
+
+## v6 Stage 69 · Release 6.0.0: version, changelog, installers, release notes, README — ✅ Complete (2026-12-24)
+
+- **Release commit (green, tagged `v6.0.0`):** `55c47d9` (`test(v6): align version expectations to 6.0.0 and stabilize reduced-motion toggle e2e (fix red CI)`); includes all stage 60–69 code/docs commits (`4d4e562`, `193723d`, `4ba81f6`, `eae67f1`, `f26c7e3`, `faf9173`, `0614890`, `3957842`, `a377b92`, `b5047ed`, `db99368`, `fa76a2f`).
+- **CI green Ubuntu + Windows:** run [`51483365829`](https://github.com/khiyarusa/syntaxia-studio/actions/runs/51483365829) — both jobs success.
+  - Unit/component: **53 test files, 451 passed + 1 todo (452)**; Design-token lint green; typecheck/lint; production build; v4 + v6 bundle/CSS/chunk gates green; security checks; Rust fmt/clippy/core tests; benchmarks; template/parser/interpreter examples.
+  - Playwright E2E/RTL/a11y/screenshots: **94 passed (7.8m)** including v5 acceptance, v6 census, shell, motion (reduced-motion fa+en, frame/heap), blocks (10k virtualisation, keyboard reorder, inspector, fa), depth error/keyword editor, debugger, kit design matrix and gold ratio.
+  - Windows: frontend build, v4+v6 perf gates, Rust fmt/clippy/workspace tests, Tauri build, artifacts, checksums/manifest, upload `windows-app`.
+- **Version alignment:** package.json/package-lock, Cargo.toml/Cargo.lock workspace crates, `src-tauri/tauri.conf.json`, browser `app_info`, CI manifest command all **6.0.0**, covered by `src/release.test.ts` (including Cargo/lock alignment + release notes presence).
+- **GitHub Release published live:** <https://github.com/khiyarusa/syntaxia-studio/releases/tag/v6.0.0> (public, not draft/pre-release), title “Syntaxia Studio 6.0.0 — Calm, Alive, Light, Deep”, bilingual notes. 9 assets:
+  - `syntaxia-studio_6.0.0_x64-setup.exe` (3,957,015 B; sha256 `f4953e249157041ee7082936468ef0be82d30dd989ed6348ebfc8860e5dda4af`)
+  - `syntaxia-studio_6.0.0_x64.exe` (7,891,456 B; sha256 `1a6c139103514064d3d9b46b00c644cf80e2b8dadc677510aed8261e2ff7a02d`)
+  - `SHA256SUMS.txt`, `release-manifest.json` (version 6.0.0, commit `55c47d9`, signing `codeSigned: false`), `LICENSE`, `SECURITY.md`, `RELEASE_NOTES.en.md`, `RELEASE_NOTES.fa.md`, `syntaxia-v6-screenshots.tar.gz` (7,774,117 B; 208 PNGs under `docs/screenshots/v6/` + 104 baseline under `v6-baseline/`).
+- **Docs:** `CHANGELOG.md` 6.0.0 plain en/fa leading calm/alive/light/deep with honest known issues; `docs/releases/6.0.0.{en,fa}.md`; README/README.fa rewritten around v6 with live-verified v6 screenshot links and 6.0.0 download names; `docs/00-vision.md` index links 110–114; `docs/112-v6-audit.md`, `docs/113-v6-acceptance.md`, `docs/114-v6-perf.md`; capability matrix + design-system + block-studio + export-matrix updated to v6 truth; DECISIONS D-0054…D-0057 complete for v6 choices.
+- **Installers:** produced by CI Windows runner (`windows-app` artifact downloaded and attached); unsigned honestly labelled, auto-update off. Installer growth vs v5 3,944,068 B = +0.33% (within 10% gate).
+- **Honest owner-only blockers (not faked):** Authenticode signing / auto-update signing keys absent (owner-only); physical Windows 10/11 clean-VM first-launch walkthrough and NVDA/VoiceOver pass remain owner checklist items in `docs/RELEASE-CHECKLIST.md`; Linux/macOS installers not produced (Windows-only product target, Ubuntu CI verifies tests/a11y/RTL/screenshots).
+- **Final verification:** acceptance §12 re-run across CI matrix (v5 + v6 specs), old v4 IR2/v5 project lossless fixture tests green, section 14 edge register covered or explicitly waived in `docs/113-v6-acceptance.md`, rollback: Release v5.0.0 remains available and projects remain compatible (format unchanged).
+- **Candidate v7 list (not built, clearly parked):** engine depth (closures/classes/async, maybe syntax, break/continue, try/catch blocks), inline `ask` stdin prompt UI, one-flow export wizard checklist animation, hosted gallery/publishing, dedicated Rust parse/typecheck bench, panel close reverse fade, home→studio timing optimization.
+
+---
+
+## Milestone summary — v6 stages 60–69 (Release 6.0.0)
+
+- **Calm:** measured baseline 104 records min canvas **90.6%** (92.5% @1280×800), gates ≥88% across 13 states, max 3 primary actions, zero banned jargon in text/tooltips/aria, one panel invariant, no panel scroll at 1024×640.
+- **Alive:** Design System 4.0 tokens (spacing 4/8/12/16/24/32/48, type 12/14/16/20/28/40, radius 12/16/20/28+pill, 3 elevations, 8 colour-blind-checked block colours, AA contrast pairs); 18 kit component families in lazy sheet; motion catalog with 120/200/320 ms tokens, transform/opacity-only guard, reduced-motion OS + in-app toggle, adaptive fade fallback, hidden pause, fox mascot + skippable celebration, 0 animation-attributable long tasks.
+- **Light:** main JS **332,418 B / 96,233 B gzip**, CSS **70,845 B / 20,170 B gzip**, **24** lazy chunks (KitPage/DebuggerPanel/Advanced/gallery/export/LegacyApp), cold start **129 ms median**, tray click **5.8 ms**, palette **6.2 ms**, Run→output **101 ms**, idle heap **10.6 MB** / PSS **235.7 MB** proxy, 10k-block virtualisation (≤120 DOM nodes), v4+v6 perf gates in both CI jobs; installer 3.96 MB (+0.33% vs v5).
+- **Deep:** floating block inspector, keyboard reorder + live announcements, sentence highlight, undo toast, visual debugger fa/en, Run Stop, TS+Rust Persian ZWNJ keyword normalisation, 48/48 reachability + debugger, old projects lossless, existing 9 stdlib packs / typing / conformance intact.
+- **Honest gaps/waivers:** engine depth list above, inline ask stdin, panel close reverse fade, legacy export/gallery one-flow wizard, frame p95 18.8–33.4 ms on shared 2-core box (0 animation long tasks), home→studio 500 ms, no dedicated Rust parse bench, unsigned Windows artifacts + owner VM checklist.
+- **Release 6.0.0 published:** <https://github.com/khiyarusa/syntaxia-studio/releases/tag/v6.0.0> — **stage 69 complete; v6 update finished.**
