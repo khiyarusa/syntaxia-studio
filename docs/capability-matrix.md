@@ -122,3 +122,23 @@ Both modes map storage, parse, template and unexpected errors to friendly
 bilingual messages. No raw stack traces are shown. Browser localStorage failures
 produce the same `E3002` friendly save error plus a retry button; desktop write
 failures keep the journal for recovery.
+
+## v6 Stage 65 — Hidden language depth truth
+
+- **Persian keyword ZWNJ / letter variants (v6):** both the Rust lexer
+  (`normalize_keyword_word`) and the TypeScript mirror normalise ZWNJ/ZWJ
+  formatting characters and Arabic ي/ك spellings when matching keywords, so
+  `چاپ‌کن` / `چاپ‌كن` resolve to the same keyword role while ZWNJ inside
+  ordinary identifiers stays an identifier. Tested in `src/parser.test.ts` and
+  `crates/syntaxia-compiler/tests/parser_cases.rs`.
+- **Existing depth (verified by existing suites):** numbers (f64), Unicode/
+  Persian text, lists/maps with index assignment, functions/recursion guards,
+  gradual typing (dynamic/inferred/strict), 9 ready stdlib packs (core, math,
+  strings, lists/maps, JSON, dates/Jalali, games 2D, UI descriptors, crypto),
+  plain fa/en error catalog with Show-me-where, block↔text round-trip tests,
+  interpreter/native/WASM conformance, corrupt-file and old-format tests.
+- **Honest gaps (not shipped in 6.0.0; candidate v7):** first-class closures/
+  classes/async, dedicated `maybe`/optional type syntax, `break`/`continue`
+  and try/catch block faces (error handling today is via stdlib `assert`/
+  `error` helpers), automation/SQLite packs, real network pack. These are
+  explicitly listed here and in PROGRESS rather than silently stubbed.

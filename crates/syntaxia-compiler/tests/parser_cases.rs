@@ -324,3 +324,18 @@ fn deep_nesting_reports_diagnostic_without_overflowing() {
     assert!(result.diagnostics.iter().any(|item| item.code == "E5013"));
     assert!(result.diagnostics.len() <= 100);
 }
+
+
+#[test]
+fn stage65_persian_keyword_zwnj_variants_normalise_without_mangling_identifiers() {
+    let mut language = find_template("salam").unwrap().unwrap();
+    language.keywords.get_mut("print").unwrap().fa = "چاپ‌کن".to_string();
+    for source in ["چاپ‌کن(\"سلام\")\n", "چاپ‌كن(\"سلام\")\n"] {
+        let result = parse_program(&language, source);
+        assert!(result.ok, "expected ok for {source:?}: {:?}", result.diagnostics);
+        assert_eq!(result.program.statements.len(), 1);
+    }
+    let variable = parse_program(&language, "بگذار می‌خواهم = 1\nچاپ‌کن(می‌خواهم)\n");
+    assert!(variable.ok, "identifiers with ZWNJ stay identifiers: {:?}", variable.diagnostics);
+    assert_eq!(variable.program.statements.len(), 2);
+}

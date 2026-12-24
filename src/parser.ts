@@ -106,6 +106,15 @@ export function resolvedGrammar(language: LanguageDefinition) {
   return { ...defaultGrammarOptions(), ...(language.grammar ?? {}) };
 }
 
+/** ZWNJ/letter variants: both spellings map to the same keyword role. */
+export function normalizeKeywordWord(word: string): string {
+  return word
+    .replace(/[\u200c\u200e\u200f]/g, '')
+    .replace(/\s+/g, '')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک');
+}
+
 function buildKeywordMap(language: LanguageDefinition): Map<string, string> {
   const map = new Map<string, string>();
   const grammar = resolvedGrammar(language);
@@ -116,7 +125,10 @@ function buildKeywordMap(language: LanguageDefinition): Map<string, string> {
       ? [keyword.en, keyword.fa]
       : [language.keywordLanguage === 'en' ? keyword.en : keyword.fa];
     for (const spelling of spellings) {
-      if (spelling && !map.has(spelling)) map.set(spelling, role);
+      if (!spelling) continue;
+      if (!map.has(spelling)) map.set(spelling, role);
+      const normalized = normalizeKeywordWord(spelling);
+      if (normalized && !map.has(normalized)) map.set(normalized, role);
     }
   }
   return map;
@@ -497,7 +509,7 @@ function lex(language: LanguageDefinition, source: string): LexResult {
         word += chars[pos];
         advance();
       }
-      const role = keywords.get(word);
+      const role = keywords.get(word) ?? keywords.get(normalizeKeywordWord(word));
       if (role !== undefined) {
         pushToken('keyword', word, tokenLine, tokenColumn, { role });
       } else if (word === 'and') {

@@ -121,6 +121,18 @@ pub(crate) fn diagnostic(
     }
 }
 
+/// ZWNJ and Persian letter variants normalise to the same keyword role.
+pub fn normalize_keyword_word(word: &str) -> String {
+    word.chars()
+        .filter(|ch| !matches!(ch, '\u{200c}' | '\u{200e}' | '\u{200f}') && !ch.is_whitespace())
+        .map(|ch| match ch {
+            'ي' => 'ی',
+            'ك' => 'ک',
+            other => other,
+        })
+        .collect()
+}
+
 fn keyword_map(language: &LanguageDefinition) -> HashMap<String, String> {
     let mut map = HashMap::new();
     let mut roles: Vec<&String> = language.keywords.keys().collect();
@@ -138,6 +150,10 @@ fn keyword_map(language: &LanguageDefinition) -> HashMap<String, String> {
         for spelling in spellings {
             if !spelling.is_empty() {
                 map.entry(spelling.clone()).or_insert_with(|| role.clone());
+                let normalized = normalize_keyword_word(spelling);
+                if !normalized.is_empty() {
+                    map.entry(normalized).or_insert_with(|| role.clone());
+                }
             }
         }
     }
@@ -176,7 +192,7 @@ fn is_ident_start(ch: char) -> bool {
 }
 
 fn is_ident_continue(ch: char) -> bool {
-    ch == '_' || unicode_ident::is_xid_continue(ch)
+    ch == '_' || ch == '\u{200c}' || unicode_ident::is_xid_continue(ch)
 }
 
 fn number_value(raw: &str) -> f64 {
@@ -514,7 +530,8 @@ pub(crate) fn lex(
                 word.push(chars[pos]);
                 advance(&mut pos, &mut column);
             }
-            let kind = if let Some(role) = keywords.get(&word) {
+            let normalized_word = normalize_keyword_word(&word);
+            let kind = if let Some(role) = keywords.get(&word).or_else(|| keywords.get(&normalized_word)) {
                 TokenKind::Keyword(role.clone())
             } else {
                 match word.as_str() {

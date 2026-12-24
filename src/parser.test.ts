@@ -7,7 +7,7 @@ import type {
   OperatorKey,
 } from './bridge/types';
 import { TEMPLATES, cloneTemplate } from './templates';
-import { parseProgramLocal, statementKinds } from './parser';
+import { normalizeKeywordWord, parseProgramLocal, statementKinds } from './parser';
 
 interface Patch {
   op: 'setFeature' | 'setOperator' | 'setGrammar';
@@ -100,6 +100,24 @@ describe('shared parser fixtures (parity with Rust compiler)', () => {
       }
     });
   }
+});
+
+describe('stage 65 Persian keyword ZWNJ normalisation', () => {
+  it('accepts ZWNJ / space / Arabic letter variants of a keyword without mangling identifiers', () => {
+    const salam = baseTemplate('salam');
+    const language: LanguageDefinition = cloneTemplate(salam);
+    language.keywords.print.fa = 'چاپ‌کن';
+    const joined = parseProgramLocal(language, 'چاپ‌کن("سلام")\n');
+    expect(joined.ok).toBe(true);
+    expect(statementKinds(joined)).toEqual(['print']);
+    const arabic = parseProgramLocal(language, 'چاپ‌كن("سلام")\n');
+    expect(arabic.ok).toBe(true);
+    expect(normalizeKeywordWord('چاپ‌كن')).toBe('چاپکن');
+    // Ordinary identifiers with Persian letters and ZWNJ stay identifiers.
+    const variable = parseProgramLocal(language, 'بگذار می‌خواهم = 1\nچاپ‌کن(می‌خواهم)\n');
+    expect(variable.ok).toBe(true);
+    expect(statementKinds(variable)).toEqual(['let', 'print']);
+  });
 });
 
 describe('parser local behaviour', () => {
