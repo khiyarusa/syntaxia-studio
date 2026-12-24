@@ -1,0 +1,1718 @@
+{
+  "generatedAt": "2026-12-24T12:49:28.971Z",
+  "stage": 70,
+  "baselineVersion": "6.0.0",
+  "headSha": "see PROGRESS",
+  "method": {
+    "canvas": "visible intersection of .v5-canvas with viewport / window inner area, production build, Playwright Chromium",
+    "matrix": "3 sizes (1024x640, 1280x800, 1920x1080) × en/fa × light/dark × 6 states",
+    "probe": "per-character Range rects: >=8 chars and >=half as many lines as chars means vertical-column signature",
+    "copy": "string/README/template scan against plan §9.2 banned patterns (docs/PROGRESS allowlisted)"
+  },
+  "verticalBugHunt": {
+    "staticCauses": [
+      {
+        "file": "src/styles/app.css",
+        "line": 883,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 1436,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 3159,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 3473,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 3750,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 5879,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 5973,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/app.css",
+        "line": 6220,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      },
+      {
+        "file": "src/styles/v5.css",
+        "line": 710,
+        "rule": "overflow-wrap: anywhere",
+        "code": "overflow-wrap: anywhere;"
+      }
+    ],
+    "narrowTextWidths": [
+      {
+        "file": "src/styles/v5.css",
+        "line": 25,
+        "px": 1,
+        "code": "width: 1px;"
+      },
+      {
+        "file": "src/styles/v5.css",
+        "line": 55,
+        "px": 28,
+        "code": "width: 28px;"
+      },
+      {
+        "file": "src/styles/v5.css",
+        "line": 95,
+        "px": 8,
+        "code": "width: 8px;"
+      },
+      {
+        "file": "src/styles/v5.css",
+        "line": 246,
+        "px": 38,
+        "code": "width: 38px;"
+      },
+      {
+        "file": "src/styles/v5.css",
+        "line": 307,
+        "px": 36,
+        "code": "width: 36px;"
+      },
+      {
+        "file": "src/styles/v5.css",
+        "line": 714,
+        "px": 28,
+        "code": "width: 28px;"
+      }
+    ],
+    "probeFindings": [],
+    "tried": [
+      "Static grep of CSS for break-all, overflow-wrap:anywhere, writing-mode:vertical, text-orientation",
+      "200% root text scale probe on workspace in all 24 language/theme/size combos",
+      "Advanced panel probe in all combos",
+      "Long Persian strings rendered through normal studio flow at 1024x640"
+    ]
+  },
+  "canvasTable": {
+    "floors": {
+      "planFloorPct": 85,
+      "planTargetPct": 90,
+      "v6GatePct": 88
+    },
+    "byState": {
+      "home": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      },
+      "workspace-closed": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      },
+      "panel-palette": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      },
+      "panel-advanced": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      },
+      "panel-allblocks": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      },
+      "panel-run": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      },
+      "panel-examples": {
+        "min": 90.6,
+        "max": 94.4,
+        "samples": 12
+      }
+    },
+    "minCanvasPct": 90.6,
+    "unmeasurableStates": []
+  },
+  "choiceCensus": {
+    "maxPrimaryPerState": 3,
+    "homePrimary": 3,
+    "totals": {
+      "statesMeasured": 84,
+      "minVisibleControls": 7,
+      "maxVisibleControls": 45,
+      "maxWordsHome": 67,
+      "maxWordsWorkspace": 68
+    },
+    "states": [
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "home",
+        "label": "en-light-1024x640-home",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "workspace-closed",
+        "label": "en-light-1024x640-workspace-closed",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-palette",
+        "label": "en-light-1024x640-panel-palette",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 21,
+        "wordsOnScreen": 99,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-advanced",
+        "label": "en-light-1024x640-panel-advanced",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-allblocks",
+        "label": "en-light-1024x640-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 214,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-run",
+        "label": "en-light-1024x640-panel-run",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 74,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-examples",
+        "label": "en-light-1024x640-panel-examples",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 112,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "home",
+        "label": "en-light-1280x800-home",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "workspace-closed",
+        "label": "en-light-1280x800-workspace-closed",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-palette",
+        "label": "en-light-1280x800-panel-palette",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 21,
+        "wordsOnScreen": 99,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-advanced",
+        "label": "en-light-1280x800-panel-advanced",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-allblocks",
+        "label": "en-light-1280x800-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 214,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-run",
+        "label": "en-light-1280x800-panel-run",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 74,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-examples",
+        "label": "en-light-1280x800-panel-examples",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 112,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "home",
+        "label": "en-light-1920x1080-home",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "workspace-closed",
+        "label": "en-light-1920x1080-workspace-closed",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-palette",
+        "label": "en-light-1920x1080-panel-palette",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 19,
+        "wordsOnScreen": 99,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-advanced",
+        "label": "en-light-1920x1080-panel-advanced",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-allblocks",
+        "label": "en-light-1920x1080-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 214,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-run",
+        "label": "en-light-1920x1080-panel-run",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 74,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-examples",
+        "label": "en-light-1920x1080-panel-examples",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 112,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "home",
+        "label": "en-dark-1024x640-home",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "workspace-closed",
+        "label": "en-dark-1024x640-workspace-closed",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-palette",
+        "label": "en-dark-1024x640-panel-palette",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 17,
+        "wordsOnScreen": 99,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-advanced",
+        "label": "en-dark-1024x640-panel-advanced",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-allblocks",
+        "label": "en-dark-1024x640-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 214,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-run",
+        "label": "en-dark-1024x640-panel-run",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 74,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-examples",
+        "label": "en-dark-1024x640-panel-examples",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 112,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "home",
+        "label": "en-dark-1280x800-home",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "workspace-closed",
+        "label": "en-dark-1280x800-workspace-closed",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-palette",
+        "label": "en-dark-1280x800-panel-palette",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 21,
+        "wordsOnScreen": 99,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-advanced",
+        "label": "en-dark-1280x800-panel-advanced",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-allblocks",
+        "label": "en-dark-1280x800-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 214,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-run",
+        "label": "en-dark-1280x800-panel-run",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 74,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-examples",
+        "label": "en-dark-1280x800-panel-examples",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 112,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "home",
+        "label": "en-dark-1920x1080-home",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "workspace-closed",
+        "label": "en-dark-1920x1080-workspace-closed",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 67,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-palette",
+        "label": "en-dark-1920x1080-panel-palette",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 19,
+        "wordsOnScreen": 99,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-advanced",
+        "label": "en-dark-1920x1080-panel-advanced",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-allblocks",
+        "label": "en-dark-1920x1080-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 214,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-run",
+        "label": "en-dark-1920x1080-panel-run",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ Run"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 74,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "en",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-examples",
+        "label": "en-dark-1920x1080-panel-examples",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦Make a new languageThree tiny steps. We stay with",
+          "▶Start from an exampleOpen a little program and pr",
+          "◇Open my projectChoose a saved language file."
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 112,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "home",
+        "label": "fa-light-1024x640-home",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 66,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "workspace-closed",
+        "label": "fa-light-1024x640-workspace-closed",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 68,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-palette",
+        "label": "fa-light-1024x640-panel-palette",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 18,
+        "wordsOnScreen": 109,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-advanced",
+        "label": "fa-light-1024x640-panel-advanced",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-allblocks",
+        "label": "fa-light-1024x640-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 223,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-run",
+        "label": "fa-light-1024x640-panel-run",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 75,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1024x640",
+        "state": "panel-examples",
+        "label": "fa-light-1024x640-panel-examples",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 119,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "home",
+        "label": "fa-light-1280x800-home",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 66,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "workspace-closed",
+        "label": "fa-light-1280x800-workspace-closed",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 68,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-palette",
+        "label": "fa-light-1280x800-panel-palette",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 19,
+        "wordsOnScreen": 109,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-advanced",
+        "label": "fa-light-1280x800-panel-advanced",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-allblocks",
+        "label": "fa-light-1280x800-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 223,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-run",
+        "label": "fa-light-1280x800-panel-run",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 75,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1280x800",
+        "state": "panel-examples",
+        "label": "fa-light-1280x800-panel-examples",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 119,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "home",
+        "label": "fa-light-1920x1080-home",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 66,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "workspace-closed",
+        "label": "fa-light-1920x1080-workspace-closed",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 68,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-palette",
+        "label": "fa-light-1920x1080-panel-palette",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 21,
+        "wordsOnScreen": 109,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-advanced",
+        "label": "fa-light-1920x1080-panel-advanced",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-allblocks",
+        "label": "fa-light-1920x1080-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 223,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-run",
+        "label": "fa-light-1920x1080-panel-run",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 75,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "light",
+        "size": "1920x1080",
+        "state": "panel-examples",
+        "label": "fa-light-1920x1080-panel-examples",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 119,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "home",
+        "label": "fa-dark-1024x640-home",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 66,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "workspace-closed",
+        "label": "fa-dark-1024x640-workspace-closed",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 68,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-palette",
+        "label": "fa-dark-1024x640-panel-palette",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 21,
+        "wordsOnScreen": 109,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-advanced",
+        "label": "fa-dark-1024x640-panel-advanced",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-allblocks",
+        "label": "fa-dark-1024x640-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 223,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-run",
+        "label": "fa-dark-1024x640-panel-run",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 75,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1024x640",
+        "state": "panel-examples",
+        "label": "fa-dark-1024x640-panel-examples",
+        "measurable": true,
+        "canvasPct": 90.6,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 119,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "home",
+        "label": "fa-dark-1280x800-home",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 66,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "workspace-closed",
+        "label": "fa-dark-1280x800-workspace-closed",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 68,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-palette",
+        "label": "fa-dark-1280x800-panel-palette",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 16,
+        "wordsOnScreen": 109,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-advanced",
+        "label": "fa-dark-1280x800-panel-advanced",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-allblocks",
+        "label": "fa-dark-1280x800-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 223,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-run",
+        "label": "fa-dark-1280x800-panel-run",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 75,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1280x800",
+        "state": "panel-examples",
+        "label": "fa-dark-1280x800-panel-examples",
+        "measurable": true,
+        "canvasPct": 92.5,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 119,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "home",
+        "label": "fa-dark-1920x1080-home",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 7,
+        "wordsOnScreen": 66,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "workspace-closed",
+        "label": "fa-dark-1920x1080-workspace-closed",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 12,
+        "wordsOnScreen": 68,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-palette",
+        "label": "fa-dark-1920x1080-panel-palette",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 19,
+        "wordsOnScreen": 109,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-advanced",
+        "label": "fa-dark-1920x1080-panel-advanced",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 45,
+        "wordsOnScreen": 137,
+        "dialogsOpen": 1,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-allblocks",
+        "label": "fa-dark-1920x1080-panel-allblocks",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 35,
+        "wordsOnScreen": 223,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-run",
+        "label": "fa-dark-1920x1080-panel-run",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 1,
+        "primaryLabels": [
+          "▶ اجرا"
+        ],
+        "visibleControls": 22,
+        "wordsOnScreen": 75,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      },
+      {
+        "lang": "fa",
+        "theme": "dark",
+        "size": "1920x1080",
+        "state": "panel-examples",
+        "label": "fa-dark-1920x1080-panel-examples",
+        "measurable": true,
+        "canvasPct": 94.4,
+        "primaryCount": 3,
+        "primaryLabels": [
+          "✦زبان جدید بسازسه قدم کوچک. خودم همراهت می‌آیم.",
+          "▶از نمونه شروع کنیک برنامهٔ کوچک را باز کن و اجرا ",
+          "◇پروژه‌ام را باز کنیک فایل زبان ذخیره‌شده انتخاب ک"
+        ],
+        "visibleControls": 11,
+        "wordsOnScreen": 119,
+        "dialogsOpen": 0,
+        "horizontalOverflow": 0
+      }
+    ]
+  },
+  "copyInventory": {
+    "filesScanned": 20,
+    "userStringSources": [
+      "src/v5/v5Text.ts",
+      "src/i18n/translations.ts",
+      "README.md",
+      "README.fa.md",
+      "src/docs.ts",
+      "docs/error-catalog.md",
+      "docs/releases/0.1.0.en.md",
+      "docs/releases/0.1.0.fa.md",
+      "docs/releases/2.0.0.en.md",
+      "docs/releases/2.0.0.fa.md",
+      "docs/releases/3.0.0.en.md",
+      "docs/releases/3.0.0.fa.md",
+      "docs/releases/4.0.0.en.md",
+      "docs/releases/4.0.0.fa.md",
+      "docs/releases/5.0.0.en.md",
+      "docs/releases/5.0.0.fa.md",
+      "docs/releases/6.0.0.en.md",
+      "docs/releases/6.0.0.fa.md",
+      "crates/syntaxia-docs/src/bin/syntaxia-docs.rs",
+      "crates/syntaxia-docs/src/lib.rs"
+    ],
+    "hitCount": 1,
+    "hitsByTerm": {
+      "unlock": 1
+    },
+    "hits": [
+      {
+        "file": "src/i18n/translations.ts",
+        "term": "unlock",
+        "kind": "en",
+        "index": 1712
+      }
+    ]
+  },
+  "aboutBaseline": {
+    "en": {
+      "hasAbout": true,
+      "text": "About Syntaxia Studio Syntaxia Studio Design your own programming language. Design your own programming language with blocks and plain words — then run it right away. You do not need to know coding. Version 6.0.0 Where it runs Browser preview — the Windows app builds installers Language file Safe file format 1 · language version 2 License MIT OR Apache-2.0 100% offline No account needed English + فارسی Windows 10/11 Everything stays on your computer. Nothing is uploaded, and no telemetry is collected. Done",
+      "hasCreator": false
+    },
+    "fa": {
+      "hasAbout": true,
+      "text": "دربارهٔ سینتاکسیا استودیو سینتاکسیا استودیو زبان برنامه‌نویسی خودت را طراحی کن. زبان برنامه‌نویسی خودت را با بلاک‌ها و واژه‌های ساده بساز — و همان لحظه اجرایش کن. لازم نیست چیزی از برنامه‌نویسی بدانی. نسخه 6.0.0 محل اجرا پیش‌نمایش مرورگر — ساخت نصب‌کننده در برنامهٔ ویندوز فایل زبان قالب فایل امن ۱ · نسخهٔ زبان ۲ مجوز MIT OR Apache-2.0 کاملاً آفلاین بدون نیاز به حساب کاربری انگلیسی + فارسی ویندوز ۱۰/۱۱ همه‌چیز روی رایانهٔ خودت می‌ماند. چیزی آپلود نمی‌شود و هیچ اطلاعات آماری جمع‌آوری نمی‌شود. تمام",
+      "hasCreator": false
+    }
+  },
+  "railRecommendation": {
+    "decision": "mirror-with-dir",
+    "reasons": [
+      "Every other element in the app mirrors with dir, so one logical rail is consistent for Persian beginners.",
+      "Amin said right bar describing the LTR picture; plan §3.1 default is a single slim rail that mirrors.",
+      "No repo user feedback contradicts mirroring; stage 72 implements logical inline-end rail."
+    ]
+  },
+  "notACopyChecklist": {
+    "paletteDiffers": "Syntaxia warm paper/gold/ink tokens (v5/v6) vs Pythonia bar; side-by-side at stage 71/78.",
+    "geometryDiffers": "slanted? no: Syntaxia block tiles + slim logical rail planned stage 72.",
+    "motionSignature": "gold-thread (plan §4.4), catalog at stage 74.",
+    "copyVoice": "workshop language-making voice, human pass at stage 77.",
+    "noCopiedAssets": true,
+    "beforeScreenshots": [
+      "docs/screenshots/v6/stage62-home-en-light-1280x800.png",
+      "docs/screenshots/v7/audit-about-en-light.png"
+    ]
+  }
+}

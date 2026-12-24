@@ -674,7 +674,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         <button
           type="button"
           className="v5-home-card v5-home-card--main"
-          data-v5-primary="true"
+          data-v5-primary="true" data-primary-action
           onClick={startGuide}
         >
           <span className="v5-home-card__icon" aria-hidden="true">✦</span>
@@ -686,7 +686,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         <button
           type="button"
           className="v5-home-card"
-          data-v5-primary="true"
+          data-v5-primary="true" data-primary-action
           onClick={() => {
             setPaletteQuery('');
             setPanelState({ kind: 'examples' });
@@ -699,7 +699,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
         <button
           type="button"
           className="v5-home-card"
-          data-v5-primary="true"
+          data-v5-primary="true" data-primary-action
           onClick={openSaved}
         >
           <span className="v5-home-card__icon" aria-hidden="true">◇</span>
@@ -751,7 +751,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
           {view === 'studio' && project && (
             <button
               type="button"
-              className={`btn btn-primary v5-run-button${studioRunning ? ' is-running' : ''}`}
+              data-primary-action className={`btn btn-primary v5-run-button${studioRunning ? ' is-running' : ''}`}
               aria-busy={studioRunning}
               onClick={() => setAutoRunToken((value) => value + 1)}
             >
@@ -842,7 +842,7 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
           {saveText}
         </p>
       )}
-      <main id="v5-canvas" ref={canvasRef} tabIndex={-1} className="v5-canvas">
+      <main id="v5-canvas" ref={canvasRef} tabIndex={-1} className="v5-canvas" data-canvas>
         {bootState === 'loading' && (
           <div className="v5-home v5-home--loading" aria-busy="true">
             <p className="v5-sr-only" role="status">

@@ -2,7 +2,7 @@
   "name": "syntaxia-studio",
   "private": true,
   "version": "6.0.0",
-  "description": "Syntaxia Studio \u2014 design your own programming language, no compiler knowledge required.",
+  "description": "Syntaxia Studio — design your own programming language, no compiler knowledge required.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "scripts": {
@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "tauri": "tauri",
-    "lint:tokens": "node scripts/design_tokens_check.mjs"
+    "lint:tokens": "node scripts/design_tokens_check.mjs",
+    "audit:v7": "node scripts/v7_audit.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.2.6",
@@ -40,6 +41,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "eslint": "^9.34.0",
     "eslint-plugin-react-hooks": "^5.2.0",
+    "fast-check": "^5.0.1",
     "globals": "^16.3.0",
     "jsdom": "^26.1.0",
     "typescript": "~5.9.2",

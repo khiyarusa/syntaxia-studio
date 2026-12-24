@@ -1387,3 +1387,21 @@ consequences, and how to revisit it.
   edge drops and persistence.
 - **Revisit:** replace the estimate with measured row heights if block heights
   diverge significantly in stage 66.
+
+## D-0058 — v7 side rail follows logical direction and mirrors in RTL (Stage 70)
+
+- **Context:** Plan §3.1 asks whether the slim left/right icon rail should
+  mirror with `dir` for Persian or stay fixed on the right. Amin's phrase
+  "right bar" described the LTR screenshot; the invariant is one slim rail.
+- **Options:** (a) keep the rail physically on one side in both languages;
+  (b) mirror with logical properties so it sits on the inline-end edge in both
+  LTR and RTL; (c) omit the rail in RTL.
+- **Decision:** (b). Every other part of Syntaxia mirrors with `dir`; a fixed
+  physical side in RTL would be the only asymmetric element on screen. No
+  user feedback in the repo contradicts mirroring; stage 72 implements a
+  logical inline-end rail (`inset-inline-end`).
+- **Consequences:** LTR shows the rail on the right as Amin described; RTL
+  shows it on the left, consistently with the rest of the UI. Geometry tests
+  run both languages.
+- **Revisit:** if Persian user testing shows people expect a fixed right rail,
+  change one logical property and record the evidence.
