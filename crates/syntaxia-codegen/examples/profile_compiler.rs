@@ -28,12 +28,20 @@ fn main() {
     let start = Instant::now();
     let checked = check_program(&language, &source);
     let typecheck_ms = start.elapsed().as_secs_f64() * 1_000.0;
-    assert!(checked.ok, "large fixture typechecks: {:?}", checked.diagnostics);
+    assert!(
+        checked.ok,
+        "large fixture typechecks: {:?}",
+        checked.diagnostics
+    );
 
     let start = Instant::now();
     let generated = generate_rust(&language, &source);
     let codegen_ms = start.elapsed().as_secs_f64() * 1_000.0;
-    assert!(generated.ok, "large fixture generates: {:?}", generated.diagnostics);
+    assert!(
+        generated.ok,
+        "large fixture generates: {:?}",
+        generated.diagnostics
+    );
 
     println!(
         "v7 compiler profile: statements=1000 parse_ms={parse_ms:.3} typecheck_dynamic_ms={typecheck_ms:.3} codegen_ms={codegen_ms:.3} generated_bytes={}",
