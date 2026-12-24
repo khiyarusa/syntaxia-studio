@@ -45,7 +45,7 @@ describe('v5 progressive disclosure', () => {
     expect(screen.queryByText(/For experts:/i)).not.toBeInTheDocument();
     expect(document.querySelector('.palette-sidebar')).toBeNull();
     expect(document.querySelectorAll('.v5-tray-block')).toHaveLength(7);
-    expect(screen.getByRole('textbox', { name: /What should your language do/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /What should your language do/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Advanced' }));
     await waitFor(() =>
