@@ -42,7 +42,32 @@ proptest! {
         // lexes "C" at column 2 while "0 C" lexes it at column 3). Compare
         // token kinds and spellings exactly, and check reparsed positions
         // against independently tracked positions in the reconstructed text.
-        let reconstructed = result.tokens.iter().map(|token| token.text.as_str()).collect::<Vec<_>>().join(" ");
+        // String token text holds the decoded value, so re-quote it when
+        // rebuilding source; every other token's text is its source spelling.
+        let pieces = result
+            .tokens
+            .iter()
+            .map(|token| {
+                if token.kind == "string" {
+                    let escaped = token
+                        .text
+                        .chars()
+                        .map(|ch| match ch {
+                            '\\' => "\\\\".to_string(),
+                            '"' => "\\\"".to_string(),
+                            '\n' => "\\n".to_string(),
+                            '\t' => "\\t".to_string(),
+                            '\r' => "\\r".to_string(),
+                            other => other.to_string(),
+                        })
+                        .collect::<String>();
+                    format!("\"{escaped}\"")
+                } else {
+                    token.text.clone()
+                }
+            })
+            .collect::<Vec<_>>();
+        let reconstructed = pieces.join(" ");
         let reparsed = lex_program(&language, &reconstructed);
         prop_assert_eq!(
             reparsed.tokens.iter().map(|t| (&t.kind, &t.text)).collect::<Vec<_>>(),
@@ -50,10 +75,10 @@ proptest! {
         );
         let mut line = 1usize;
         let mut column = 1usize;
-        for token in &reparsed.tokens {
+        for (token, piece) in reparsed.tokens.iter().zip(&pieces) {
             prop_assert_eq!(token.line, line);
             prop_assert_eq!(token.column, column);
-            for ch in token.text.chars() {
+            for ch in piece.chars() {
                 if ch == '\n' {
                     line += 1;
                     column = 1;
