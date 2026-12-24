@@ -80,6 +80,7 @@ export function V5Editor({
   const [running, setRunning] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const [runFailed, setRunFailed] = useState(false);
+  const [stoppedByUser, setStoppedByUser] = useState(false);
   const [copied, setCopied] = useState(false);
   const [guiltyId, setGuiltyId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -181,6 +182,7 @@ export function V5Editor({
     setResult(null);
     setTimedOut(false);
     setRunFailed(false);
+    setStoppedByUser(false);
     setRunning(false);
     setGuiltyId(null);
   }, [source, language]);
@@ -349,6 +351,7 @@ export function V5Editor({
     setResult(null);
     setTimedOut(false);
     setRunFailed(false);
+    setStoppedByUser(false);
     setGuiltyId(null);
     try {
       const timeout = new Promise<never>((_, reject) => {
@@ -379,7 +382,21 @@ export function V5Editor({
   }, [autoRunToken]);
 
   const currentDiagnostic = result?.diagnostics[0];
-  const errorInfo = timedOut
+  const stopRun = useCallback(() => {
+    requestRef.current += 1;
+    setRunning(false);
+    setStoppedByUser(true);
+    setResult(null);
+    setTimedOut(false);
+  }, []);
+
+  const errorInfo = stoppedByUser
+    ? {
+        title: v5Text(lang, 'stoppedTitle'),
+        why: v5Text(lang, 'stoppedWhy'),
+        fix: v5Text(lang, 'stoppedFix'),
+      }
+    : timedOut
     ? plainTimeoutError(lang)
     : currentDiagnostic
       ? plainErrorForDiagnostic(currentDiagnostic, lang)
@@ -894,9 +911,14 @@ export function V5Editor({
               </button>
             </div>
             {running && (
-              <p className="v5-running" role="status">
-                {v5Text(lang, 'running')}
-              </p>
+              <div className="v5-running-row">
+                <p className="v5-running" role="status">
+                  {v5Text(lang, 'running')}
+                </p>
+                <button type="button" className="btn btn-secondary" onClick={stopRun}>
+                  {v5Text(lang, 'runStop')}
+                </button>
+              </div>
             )}
             {errorInfo && (
               <div className="v5-error-card" role="alert">

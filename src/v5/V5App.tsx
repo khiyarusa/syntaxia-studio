@@ -59,6 +59,9 @@ const ShortcutsDialog = lazy(() =>
 const AboutDialog = lazy(() =>
   import('../components/AboutDialog').then((mod) => ({ default: mod.AboutDialog })),
 );
+const V6Debugger = lazy(() =>
+  import('../v6/DebuggerPanel').then((mod) => ({ default: mod.V6Debugger })),
+);
 const QuestCoach = lazy(() =>
   import('../components/QuestCoach').then((mod) => ({ default: mod.QuestCoach })),
 );
@@ -465,6 +468,9 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
       switch (action) {
         case 'settings-quick':
           setPanelState({ kind: 'quickSettings' });
+          break;
+        case 'debugger':
+          if (project) setPanelState({ kind: 'debugger' });
           break;
         case 'new':
           startGuide();
@@ -1126,6 +1132,19 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
               )}
               <p className="v5-hint">{v5Text(lang, 'paletteHint')}</p>
             </section>
+          </div>
+        )}
+
+        {panel.kind === 'debugger' && project && (
+          <div
+            className="v5-panel-layer"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closePanel();
+            }}
+          >
+            <Suspense fallback={<p className="v5-sr-only" role="status">{v5Text(lang, 'loadingInline')}</p>}>
+              <V6Debugger bridge={bridge} project={project} onClose={closePanel} />
+            </Suspense>
           </div>
         )}
 

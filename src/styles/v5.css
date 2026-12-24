@@ -1647,3 +1647,99 @@
   border-radius: var(--radius-small);
   padding: 0 var(--space-half);
 }
+
+/* Stage 66: calm visual debugger */
+.v6-debugger {
+  width: min(720px, 100%);
+}
+.v6-debugger__status {
+  margin: var(--space-1-5) 0;
+  color: var(--color-gold-ink);
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+.v6-debugger__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin: var(--space-1-5) 0;
+}
+.v6-debugger__block {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-surface);
+  transition: transform var(--motion-micro);
+}
+.v6-debugger__block.is-current {
+  border-color: var(--color-gold);
+  background: var(--color-gold-soft);
+  transform: scale(1.01);
+}
+.v6-debugger__dot {
+  color: var(--color-gold-ink);
+  font-size: var(--text-xs);
+}
+.v6-debugger__now {
+  margin-inline-start: auto;
+  color: var(--color-gold-ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.v6-debugger__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  margin: var(--space-2) 0;
+}
+.v6-debugger__speed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half);
+  font-size: var(--text-sm);
+  margin-inline-start: auto;
+}
+.v6-debugger__speed input {
+  accent-color: var(--color-gold);
+  min-height: 40px;
+}
+.v6-debugger__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2);
+}
+.v6-debugger__grid h3 {
+  margin: 0 0 var(--space-half);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+.v6-debugger__values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+.v6-debugger__card {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+.v6-debugger__done {
+  margin: var(--space-1-5) 0 0;
+  color: var(--color-success);
+  font-weight: 700;
+}
+.v5-running-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1-5);
+}

@@ -31,3 +31,24 @@ fake button.
   (`GrammarImportPanel`); readable rules become blocks, comments stay notes, and
   anything unsupported becomes a clearly-marked raw block whose original line
   is preserved — never a silent drop.
+
+## v6 Stage 66 — one-flow exports evidence + honest status
+
+- Legacy Advanced export topics (Native executable, Web widget, VS Code
+  extension, Docs site, Save copy/Open file) remain reachable behind Advanced
+  and Ctrl+K and are covered by existing Rust golden/conformance tests and
+  Playwright flows; browser preview shows honest capability notices instead of
+  dead buttons.
+- v6 adds a calm visual debugger (`src/v6/DebuggerPanel.tsx`, lazy chunk):
+  opens from Ctrl+K / palette «قدم‌به‌قدم برنامه را ببین» / "Step through your
+  program"; steps block-by-block, highlights the current block, shows watched
+  values as plain cards («چیزهایی که یادش مانده» / "Things it remembers"),
+  output so far, speed slider, play/pause/stop, aria-live status, keyboard
+  buttons, Esc closes, works in fa+en. Tested in `e2e/v6-debugger.spec.ts`
+  with screenshot `docs/screenshots/v6/stage66-debugger-{en,fa}.png`.
+- Playground Run now has an explicit **Stop** button while running; stopping
+  shows a plain sentence (no raw timeout jargon) and leaves state clean.
+- Honest gaps recorded for stage 68/v7: inline interactive input prompts
+  (`ask` blocks currently print the question; the interpreter has no blocking
+  stdin), a redesigned step-checklist export wizard (legacy export panels stay
+  functional and tested), and hosted gallery/publishing remain offline-only.
