@@ -58,6 +58,9 @@ jobs:
       - name: v4 performance and size budgets
         run: node scripts/check_v4_perf.mjs
 
+      - name: v6 performance and lightness gates
+        run: node scripts/check_v6_perf.mjs
+
       - name: Security policy checks
         run: python3 scripts/security_checks.py
 
@@ -131,6 +134,9 @@ jobs:
 
       - name: v4 performance and size budgets
         run: node scripts/check_v4_perf.mjs
+
+      - name: v6 performance and lightness gates
+        run: node scripts/check_v6_perf.mjs
 
       - name: Rust formatting
         run: cargo fmt --all -- --check

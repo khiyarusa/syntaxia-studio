@@ -27,6 +27,23 @@
     "installerBaselineBytes": 3944068,
     "dragFrameP95Ms": 16.7,
     "dragFrameThrottle": "4x CPU throttle, CI proxy baseline recorded stage 60 (see docs/112-v6-audit.md)",
-    "notes": "Stage 60 baseline: canvas min 90.6%, primary max 3, jargon 0, cold start median 119ms, home->studio median 500ms (over budget, stage 67), run median 278ms, palette DOM proxy 27.3ms (over, stage 62/67), intent 4.2ms, frame p95 over 16.7ms under 4x throttle (stage 63/67 target)."
+    "notes": "Stage 60 baseline: canvas min 90.6%, primary max 3, jargon 0, cold start median 119ms, home->studio median 500ms (over budget, stage 67), run median 278ms, palette DOM proxy 27.3ms (over, stage 62/67), intent 4.2ms, frame p95 over 16.7ms under 4x throttle (stage 63/67 target).",
+    "mainCssRawBytes": 92160,
+    "mainCssGzipBytes": 30720,
+    "minJsChunks": 20,
+    "stage67Measured": {
+      "mainJsRawBytes": 332418,
+      "mainJsGzipBytes": 96233,
+      "mainCssRawBytes": 70845,
+      "mainCssGzipBytes": 20170,
+      "jsChunks": 24,
+      "coldStartMsMedian": 129,
+      "coldStartMsMax": 875,
+      "idleHeapMb": 10.6,
+      "idleChromiumTreePssMb": 235.7,
+      "trayClickMs": 5.8,
+      "paletteOpenMs": 6.2,
+      "runToOutputMs": 101
+    }
   }
 }
