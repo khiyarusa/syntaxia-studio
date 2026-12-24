@@ -1,136 +1,96 @@
-# Syntaxia Studio 6.0
+# Syntaxia Studio
 
-**Version 6.0.0 (Stages 60–69) — Calm, Alive, Light, Deep.** Plain-language
-notes: [docs/releases/6.0.0.en.md](docs/releases/6.0.0.en.md) ·
-[فارسی](docs/releases/6.0.0.fa.md).
+Make your own programming language. Type it in plain words, drag blocks, press
+Run, and see it work. Windows 10/11 desktop app, offline, English and Persian
+(right-to-left).
 
-**Make your own programming language — no compiler knowledge needed.**
+Current release: **7.0.0** ·
+[Release notes](docs/releases/7.0.0.en.md) ·
+[فارسی](README.fa.md)
 
-Syntaxia Studio is a calm, Scratch-cute Windows 10/11 desktop app for anyone
-who wants to build a real programming language with plain words and blocks, run
-it immediately, fix mistakes with one friendly sentence, and learn by doing —
-offline, in **English and full Persian RTL**.
+## What it does
 
-## v6: calm, alive, light, deep — same one screen, three choices, three minutes
+- **Start in three choices:** make a new language, start from a small example,
+  or open one you saved. The first guide takes about three minutes.
+- **Look at the whole page:** a 44px top bar, a slim side rail with five icons,
+  and a canvas that stays above 93% of the window. Panels float over the
+  canvas and close with Esc.
+- **Teach quietly:** small tips appear one at a time, only where they help.
+  You can close one, or tell it not to come back.
+- **Say what you mean:** every message is written like a person would say it,
+  in English and Persian. Errors say what happened, where, and what to try.
+- **Keep your work:** every edit saves by itself with a journal and backup.
+  Old projects from earlier versions open as they are.
+- **Go deep when you want:** press Ctrl+K or open More for the grammar,
+  type system, helper packs, code view, debugger, exports (Windows app, web
+  widget, VS Code helper, docs), packages, gallery, and settings.
 
-1. Open the app → **one calm screen with exactly three big cards**:
-   **Make a new language**, **Start from an example**, **Open my project**.
-2. Follow the 5-step guide: name your language → pick the word for “say” →
-   drop one clay block → press **Run** → see your language speak.
-3. The tray below the canvas shows **only 7 blocks**. The intent bar asks
-   “What should your language do?” and suggests at most 3 local, offline
-   matches. A live plain sentence says what the program will do.
-4. Press **Ctrl+K** for the command palette, **F** for focus mode, **Esc** to
-   close any floating panel. **Advanced** opens the single vault where all 48
-   v4 features still live — hidden, never deleted.
-5. Everything autosaves with the same crash-safe journal/backup protocol as
-   before; old v3/v4 project files open unchanged.
-
-### v6 screenshots
+### Screenshots
 
 | Screen | English | Persian (RTL) |
 | --- | --- | --- |
-| Home (light, 1280×800) | ![Home EN](docs/screenshots/v6/stage61-home-en-light-1280x800.png) | ![Home FA](docs/screenshots/v6/stage61-home-fa-light-1280x800.png) |
-| Studio (light, 1280×800) | ![Studio EN](docs/screenshots/v6/stage61-studio-en-light-1280x800.png) | ![Studio FA](docs/screenshots/v6/stage61-studio-fa-light-1280x800.png) |
-| Home (dark, 1024×640) | ![Home dark](docs/screenshots/v6/stage61-home-en-dark-1024x640.png) | ![Studio dark FA](docs/screenshots/v6/stage61-studio-fa-dark-1024x640.png) |
-| Panels & debugger | ![Palette EN](docs/screenshots/v6/stage62-palette-en-light-1280x800.png) | ![Debugger FA](docs/screenshots/v6/stage66-debugger-fa.png) |
+| Home (light, 1280×800) | ![Home EN](docs/screenshots/v7/stage72-home-en-light.png) | ![Home FA](docs/screenshots/v7/stage72-home-fa-light.png) |
+| Workspace (light, 1280×800) | ![Workspace EN](docs/screenshots/v7/stage72-workspace-en-light.png) | ![Workspace FA](docs/screenshots/v7/stage72-workspace-fa-light.png) |
+| Workspace (dark, 1280×800) | ![Workspace dark EN](docs/screenshots/v7/stage72-workspace-en-dark.png) | ![Workspace dark FA](docs/screenshots/v7/stage72-workspace-fa-dark.png) |
+| Design primitives (dark, 1280×800) | ![Design EN](docs/screenshots/v7/stage71-kit-en-dark.png) | ![Design FA](docs/screenshots/v7/stage71-kit-fa-dark.png) |
+| About | ![About EN](docs/screenshots/v7/stage76-about-en.png) | ![About FA](docs/screenshots/v7/stage76-about-fa.png) |
 
-Earlier v4/v3 screenshots remain archived under `docs/screenshots/v5-before/`
-and the stage-prefixed files for historical comparison.
+## Install and run
 
-## Install & start
+Windows installers and the portable `.exe` are built by GitHub Actions on
+Windows and attached to the GitHub Release. They are **unsigned** (Authenticode
+and updater keys are owner-only secrets and are not in CI), and auto-update is
+off. A physical Windows 10/11 walkthrough remains an owner checklist item in
+[docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). Linux and macOS
+installers are not produced because the app targets Windows 10/11; Ubuntu CI
+runs tests, accessibility, RTL and screenshot checks.
 
-> **Release honesty:** Windows installers are built and verified by GitHub
-> Actions (Windows CI) and attached to GitHub Release **v6.0.0**. They are
-> **unsigned** because Authenticode signing and updater keys are owner-only
-> secrets not present in CI; auto-update is off. A physical Windows 10/11
-> manual walkthrough remains an owner checklist item in
-> [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). Linux/macOS
-> installers are not produced — the product target is Windows 10/11 and Ubuntu
-> CI runs the test/a11y/RTL/screenshot gates.
+1. Download `syntaxia-studio_7.0.0_x64-setup.exe` or
+   `syntaxia-studio_7.0.0_x64.exe` from the release.
+2. Check it with `SHA256SUMS.txt` and `release-manifest.json`.
+3. Open the app and pick **Make a new language**.
+4. Follow the five small steps, press **Run**, and read the output.
+5. Press **Ctrl+K** or the `⋯` button when you want the rest.
 
-1. Download `syntaxia-studio_6.0.0_x64-setup.exe` (current-user installer) or
-   the portable `syntaxia-studio_6.0.0_x64.exe` from Release **v6.0.0**.
-2. Verify with `SHA256SUMS.txt` / `release-manifest.json`.
-3. Open the app, pick a language for the interface if you like (one tap), and
-   press **Make a new language**.
-4. Finish the five tiny steps, press **Run**, and see output.
-5. Press **Advanced** or **Ctrl+K** whenever you want the full power surface.
+Your work saves by itself; Undo and Redo cover edits, fixes and blocks.
 
-**Your work is safe:** every action autosaves; Undo/Redo covers edits, fixes
-and block changes; errors never block saving.
+## What is inside
 
-## What still works from v4 (behind Advanced / Ctrl+K)
+- **Source of truth:** a versioned Language Definition IR (JSON). Rust crates
+  handle validation, grammar, parsing, types, running, and Rust/WASM/VS Code/docs
+  generation through typed Tauri 2 commands. The browser preview uses lockstep
+  TypeScript mirrors locked by shared fixtures.
+- **One behaviour on every backend:** interpreter, native Rust and WASM run the
+  same 15 conformance programs (Persian keywords, Unicode, numeric edges,
+  stdlib packs).
+- **Accessibility:** WCAG AA contrast checked by script, keyboard paths, visible
+  focus rings, reduced motion, and axe scans in English and Persian, light and
+  dark.
+- **Weak computers:** motion uses transform and opacity only; quality tiers
+  drop shadows and shorten motion when frames run slow; the canvas stays
+  responsive with 200 and 500 blocks.
 
-Everything, with tests: 11 starter languages; identity editor with fa/en words;
-typing strictness, syntax style, operators, features and custom types; word
-rules/grammar import; 13 helper packs and offline package manager; block
-workshop with find/minimap/zoom/big-canvas and 2,000-block virtualization;
-code view/check; trace & debugger with time travel and breakpoints; Windows
-native/Rust build, web widget, VS Code extension, docs generator; word toolbox
-and live sample; expert language file; offline copilot; community gallery,
-ratings and bundles; 13 quests + certificate; 14 examples; share link + embed;
-display settings (theme, numerals, contrast, density, quality, sound);
-keyboard shortcuts and About.
+## Honest limits
 
-## Performance (measured, honest)
+- Some engine pieces are still not built: closures, classes, async, dedicated
+  maybe/optional syntax, break/continue, try/catch blocks, and an interactive
+  `ask` prompt inside the playground. The capability matrix lists every gap.
+- Windows artifacts are unsigned and auto-update is off.
+- The `ask` block prints its question; it does not wait for typed input yet.
+- The legacy export and gallery screens remain inside More; their one-flow
+  wizard is still planned.
 
-See [docs/103-v5-perf.md](docs/103-v5-perf.md) and the raw JSON
-[docs/103-v5-perf.json](docs/103-v5-perf.json): cold start median **144 ms**
-(budget 1500 ms), tray interaction **~6 ms** (budget 50 ms), idle renderer heap
-**11.1 MB**, Chromium process-tree PSS **229 MB** (budget 250 MB; RSS double
-counts shared pages), main JS **305 KB raw / 88 KB gzip** (34 lazy chunks),
-total initial bytes down from v4. No new dependency was added.
-
-## Architecture & docs
-
-Syntaxia is IR-first: a versioned Language Definition IR (JSON) is the single
-source of truth; Rust crates implement validation, grammar/parser, gradual
-types, interpreter, and Rust/WASM/VS Code/docs codegen, exposed through typed
-Tauri 2 commands. The browser preview keeps lockstep TS mirrors locked by
-shared fixtures.
+## Docs and evidence
 
 | Topic | Where |
 | --- | --- |
-| v5 fix plan & acceptance | [docs/100-v5-fix-plan.md](docs/100-v5-fix-plan.md), [docs/104-v5-acceptance.md](docs/104-v5-acceptance.md) |
-| v4 clutter census (before) | [docs/102-clutter-census.md](docs/102-clutter-census.md) |
-| Perf (measured) | [docs/103-v5-perf.md](docs/103-v5-perf.md) |
-| Architecture & IR | [docs/01-architecture.md](docs/01-architecture.md), [docs/03-language-designer.md](docs/03-language-designer.md) |
-| Grammar, parser, types, runtime | [docs/04-grammar-and-parser.md](docs/04-grammar-and-parser.md), [docs/05-type-system.md](docs/05-type-system.md), [docs/06-interpreter-playground.md](docs/06-interpreter-playground.md) |
-| Native, WASM, VS Code, docs | [docs/07-rust-codegen-native.md](docs/07-rust-codegen-native.md), [docs/08-wasm-and-web.md](docs/08-wasm-and-web.md), [docs/13-docs-examples-generator.md](docs/13-docs-examples-generator.md) |
-| Packs, packages, gallery | [docs/stdlib.md](docs/stdlib.md), [docs/12-package-manager-gallery.md](docs/12-package-manager-gallery.md) |
-| Design, a11y, i18n | [docs/design-system.md](docs/design-system.md), [docs/accessibility.md](docs/accessibility.md), [docs/i18n-review.md](docs/i18n-review.md) |
-| Security & capability | [SECURITY.md](SECURITY.md), [docs/capability-matrix.md](docs/capability-matrix.md) |
-| Development & testing | [docs/development.md](docs/development.md) |
-| Release process | [docs/20-deployment-release.md](docs/20-deployment-release.md), [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) |
+| Capability matrix | [docs/capability-matrix.md](docs/capability-matrix.md) |
+| Performance budgets and numbers | [docs/perf-budgets.md](docs/perf-budgets.json) |
+| v7 truth audit | [docs/122-v7-audit.md](docs/122-v7-audit.md) |
+| v7 shell, canvas, motion | [docs/124-v7-shell.md](docs/124-v7-shell.md), [docs/125-v7-canvas.md](docs/125-v7-canvas.md), [docs/126-v7-motion.md](docs/126-v7-motion.md) |
+| Compiler contracts | [docs/127-v7-compiler.md](docs/127-v7-compiler.md) |
+| Acceptance | [docs/123-v7-acceptance.md](docs/123-v7-acceptance.md) |
+| Decisions | [DECISIONS.md](DECISIONS.md) |
+| Full history | [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md) |
 
-### Develop locally
-
-```bash
-npm ci
-npm run dev            # browser preview (Vite)
-npm run lint && npm run lint:tokens && npm run typecheck && npm test
-npm run build && node scripts/check_v4_perf.mjs
-python3 scripts/security_checks.py
-cargo test --workspace
-npx playwright test    # E2E, axe, RTL, screenshots (incl. v5 acceptance)
-```
-
-Heavy Windows builds run in GitHub Actions (`windows-latest`); the 2 GB dev box
-is for light tests only.
-
-## Known limits (honest)
-
-- Release 6.0.0 artifacts are unsigned; signing and auto-update keys are
-  owner-only blockers recorded in `docs/RELEASE-CHECKLIST.md`.
-- Windows 10/11 clean-VM manual walkthrough and NVDA/VoiceOver pass remain
-  owner checklist items.
-- Cloud LLM providers are intentionally not wired; the offline copilot covers
-  local actions only.
-- Live 2D canvas/window renderers, Persian builtin aliases, class/async runtime
-  objects and network packs keep their documented limits in
-  `docs/capability-matrix.md`.
-
-## License
-
-MIT OR Apache-2.0. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
+Made by Amin · Telegram @mozrd · License MIT OR Apache-2.0

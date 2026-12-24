@@ -17,7 +17,7 @@
     "tauri": "tauri",
     "lint:tokens": "node scripts/design_tokens_check.mjs",
     "audit:v7": "node scripts/v7_audit.mjs",
-    "lint:v7": "node scripts/v7_css_lint.mjs && node scripts/v7_contrast.mjs"
+    "lint:v7": "node scripts/v7_css_lint.mjs && node scripts/v7_contrast.mjs && node scripts/v7_copy_lint.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.2.6",
