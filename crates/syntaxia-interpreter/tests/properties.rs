@@ -64,7 +64,7 @@ proptest! {
     #[test]
     fn generated_loop_never_exceeds_step_budget(limit in 1usize..40) {
         let language = syntaxia_ir::templates::find_template("pixel").unwrap().unwrap();
-        let source = "let i = 0\nwhile true {\n  i = i + 1\n}\n";
+        let source = "let i = 0\nrepeat true {\n  i = i + 1\n}\n";
         let result = run_program(
             &language,
             source,
