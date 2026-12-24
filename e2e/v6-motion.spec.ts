@@ -95,11 +95,17 @@ test.describe('v6 stage 63 motion system', () => {
     expect(reduced.animation).toBeLessThanOrEqual(0.11);
     expect(reduced.transition).toBeLessThanOrEqual(0.11);
     await page.keyboard.press('Escape');
+    await expect(page.locator('.v5-panel-layer')).toHaveCount(0);
     await page.keyboard.press('Control+k');
+    await expect(page.locator('.v5-palette-panel')).toBeVisible();
     await page.locator('#v5-palette-input').fill('quick settings');
+    await expect(page.locator('.v5-palette-item').first()).toContainText('Quick settings');
     await page.keyboard.press('Enter');
     const again = page.getByRole('dialog', { name: 'Quick settings' });
-    await again.getByRole('checkbox', { name: /Reduce motion/ }).uncheck();
+    await expect(again).toBeVisible();
+    const uncheckBox = again.getByRole('checkbox', { name: /Reduce motion/ });
+    await expect(uncheckBox).toBeVisible();
+    await uncheckBox.uncheck();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.dataset.motion ?? null))
       .toBeNull();
