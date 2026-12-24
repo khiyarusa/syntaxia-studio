@@ -12,6 +12,7 @@ import type { CategoryId } from '../keywordCategories';
 import type { V5DialogName } from './panel';
 import { V5_FEATURE_ITEMS, V5_GROUPS, type V5FeatureItem } from './model';
 import { v5Text, type V5Key } from './v5Text';
+import { currentQuality } from '../v7/quality';
 
 // These live in the lazy Advanced chunk so the beginner main bundle stays light.
 import { IdentityEditor } from '../components/IdentityEditor';
@@ -330,6 +331,18 @@ export default function V5Advanced({
           <div>
             <h2 id="v5-advanced-title">{v5Text(lang, 'advancedTitle')}</h2>
             <p className="v5-hint">{v5Text(lang, 'advancedHint')}</p>
+            <p className="v5-hint v5-quiet-progress" data-v7-advanced-quality>
+              {v5Text(lang, 'qualityNow', {
+                tier: v5Text(
+                  lang,
+                  currentQuality() === 'full'
+                    ? 'qualityFull'
+                    : currentQuality() === 'light'
+                      ? 'qualityLight'
+                      : 'qualityMinimal',
+                ),
+              })}
+            </p>
           </div>
           <button
             type="button"

@@ -464,3 +464,242 @@
     max-inline-size: calc(100% - 24px);
   }
 }
+
+
+/* v7 stage 73: canvas viewport, zoom controls, minimap */
+.v7-canvas-stage {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  transform-origin: top center;
+  will-change: transform;
+}
+.v7-canvas-stage > * {
+  width: min(720px, 100%);
+}
+.v5-board.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+.v7-zoom-controls {
+  position: absolute;
+  z-index: 13;
+  top: 12px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-half);
+  border: 1px solid var(--v7-border);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
+}
+:root[dir='rtl'] .v7-zoom-controls {
+  transform: translateX(50%);
+}
+.v7-zoom-controls__btn,
+.v7-zoom-controls__value {
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: transform var(--v7-motion-micro), opacity var(--v7-motion-micro);
+}
+.v7-zoom-controls__value {
+  min-inline-size: 52px;
+  font-weight: 600;
+}
+.v7-zoom-controls__btn:hover,
+.v7-zoom-controls__value:hover {
+  background: var(--color-tint);
+  transform: translateY(-1px);
+}
+.v7-zoom-controls__btn:focus-visible,
+.v7-zoom-controls__value:focus-visible,
+.v7-minimap__canvas:focus-visible,
+.v7-minimap__close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.v7-minimap {
+  position: absolute;
+  z-index: 13;
+  inset-inline-start: 16px;
+  bottom: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-half);
+  border: 1px solid var(--v7-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
+}
+.v7-minimap__canvas {
+  position: relative;
+  inline-size: 72px;
+  block-size: 92px;
+  border-radius: var(--radius-small);
+  background: var(--v7-wash);
+  overflow: hidden;
+  cursor: pointer;
+}
+.v7-minimap__view {
+  position: absolute;
+  inset-inline: 18px;
+  inset-block: 10px;
+  border: 1px solid var(--v7-gold);
+  border-radius: var(--radius-small);
+  pointer-events: none;
+}
+.v7-minimap__bar {
+  position: absolute;
+  inset-inline: 8px;
+  block-size: 2px;
+  border-radius: var(--radius-button);
+  background: var(--color-accent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.v7-minimap__close {
+  align-self: flex-end;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+}
+.v7-minimap__close:hover {
+  background: var(--color-tint);
+  color: var(--color-text);
+}
+.v7-status-whisper {
+  top: 52px;
+}
+
+/* v7 stage 74: gold-thread motion catalog (transform/opacity only) */
+.v5-block {
+  position: relative;
+}
+.v7-rail__item.is-active::before {
+  animation: v7-pill-in var(--v7-motion-standard);
+  transform-origin: center;
+}
+.v5-save-whisper--saved .v5-save-dot {
+  animation: v7-dot-pulse var(--v7-motion-celebrate) var(--v7-ease-spring) 1;
+}
+.v5-block.is-flashing::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 2px;
+  border-radius: var(--radius-button);
+  background: var(--v7-gold);
+  transform-origin: inline-start;
+  animation: v7-thread-draw var(--v7-thread-duration) var(--v7-ease-spring) 1;
+  pointer-events: none;
+}
+.v5-run-button.is-running::after {
+  content: '';
+  position: absolute;
+  inset-inline: 12px;
+  inset-block-end: 4px;
+  block-size: 2px;
+  border-radius: var(--radius-button);
+  background: var(--v7-gold);
+  transform-origin: inline-start;
+  animation: v7-run-sweep var(--v7-motion-celebrate) var(--v7-ease-spring) 1;
+  pointer-events: none;
+}
+.v5-app .v5-run-button {
+  position: relative;
+  overflow: hidden;
+}
+.v5-run-panel .v5-error-card {
+  position: relative;
+  overflow: hidden;
+}
+.v5-run-panel .v5-error-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 3px;
+  background: var(--v7-error);
+  animation: v7-error-glow var(--v7-motion-celebrate) ease-out 1;
+  pointer-events: none;
+}
+.v5-run-panel .v5-output {
+  border-block-start: 2px solid var(--v7-gold);
+}
+.v5-guide-celebrate {
+  animation: v7-thread-draw var(--v7-motion-celebrate) var(--v7-ease-spring) 1;
+}
+@keyframes v7-pill-in {
+  from { opacity: 0; transform: scaleY(0.4); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+@keyframes v7-dot-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.5); opacity: 0.85; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes v7-run-sweep {
+  from { opacity: 1; transform: scaleX(0); }
+  60% { opacity: 1; transform: scaleX(1); }
+  to { opacity: 0; transform: scaleX(1); }
+}
+@keyframes v7-error-glow {
+  from { opacity: 0; transform: scaleX(0.2); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+:root[data-motion='reduce'] .v7-rail__item.is-active::before,
+:root[data-motion='reduce'] .v5-save-whisper--saved .v5-save-dot,
+:root[data-motion='reduce'] .v5-block.is-flashing::after,
+:root[data-motion='reduce'] .v5-run-button.is-running::after,
+:root[data-motion='reduce'] .v5-run-panel .v5-error-card::before,
+:root[data-motion='reduce'] .v5-guide-celebrate {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v7-rail__item.is-active::before,
+  .v5-save-whisper--saved .v5-save-dot,
+  .v5-block.is-flashing::after,
+  .v5-run-button.is-running::after,
+  .v5-run-panel .v5-error-card::before,
+  .v5-guide-celebrate {
+    animation: none !important;
+  }
+}
+
+/* v7 stage 74: quality tiers drop paint-heavy effects on weak systems */
+:root[data-v7-quality='light'] .v5-app *,
+:root[data-v7-quality='light'] .v5-app *::before,
+:root[data-v7-quality='light'] .v5-app *::after {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-v7-quality='minimal'] .v5-app *,
+:root[data-v7-quality='minimal'] .v5-app *::before,
+:root[data-v7-quality='minimal'] .v5-app *::after {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  animation-duration: 120ms !important;
+  transition-duration: 80ms !important;
+}
+:root[data-v7-quality='minimal'] .v7-canvas-bg {
+  background-image: none;
+}

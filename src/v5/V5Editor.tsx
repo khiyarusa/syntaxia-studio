@@ -48,6 +48,15 @@ import {
   type TipTrigger,
   type TipsState,
 } from '../v7/tips';
+import {
+  fitViewport,
+  makeViewport,
+  minimapPan,
+  panViewport,
+  viewportTransform,
+  zoomViewport,
+  type Viewport,
+} from '../v7/viewport';
 
 interface V5EditorProps {
   bridge: ProjectBridge;
@@ -126,6 +135,11 @@ export function V5Editor({
   const tipStorageKey = `${TIPS_STORAGE_PREFIX}${project.language.id || 'draft'}`;
   const [tips, setTips] = useState<TipsState>(() => readTips(tipStorageKey));
   const [showWhisper, setShowWhisper] = useState(true);
+  const [viewport, setViewport] = useState<Viewport>(() => fitViewport());
+  const [panning, setPanning] = useState(false);
+  const [minimapDismissed, setMinimapDismissed] = useState(false);
+  const spaceDownRef = useRef(false);
+  const minimapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (dragItem && ghostRef.current) {
@@ -159,6 +173,96 @@ export function V5Editor({
     if (!hasBlocks) offer('first-empty-canvas');
     else offer('first-block', 'first-empty-canvas');
   }, [hasBlocks, offer]);
+
+  // Reset viewport/minimap when the project language changes.
+  useEffect(() => {
+    setViewport(fitViewport());
+    setMinimapDismissed(false);
+  }, [project.language.id]);
+
+  // Keyboard pan/zoom: +/−/0 for zoom/fit, Alt+Arrows to pan, Space toggles pan mode.
+  useEffect(() => {
+    const isTyping = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return Boolean(
+        el &&
+          (el.tagName === 'INPUT' ||
+            el.tagName === 'TEXTAREA' ||
+            el.tagName === 'SELECT' ||
+            el.isContentEditable),
+      );
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Space' && !isTyping(event.target) && !(event.target as HTMLElement | null)?.closest?.('.v5-block')) {
+        spaceDownRef.current = true;
+      }
+      if (isTyping(event.target)) return;
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        setViewport((vp) => zoomViewport(vp, 1));
+      } else if (event.key === '-') {
+        event.preventDefault();
+        setViewport((vp) => zoomViewport(vp, -1));
+      } else if (event.key === '0' && !event.altKey) {
+        setViewport(fitViewport());
+      } else if (event.altKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        const step = 28;
+        setViewport((vp) =>
+          panViewport(
+            vp,
+            event.key === 'ArrowLeft' ? step : event.key === 'ArrowRight' ? -step : 0,
+            event.key === 'ArrowUp' ? step : event.key === 'ArrowDown' ? -step : 0,
+          ),
+        );
+      }
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.code === 'Space') spaceDownRef.current = false;
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, []);
+
+  const startCanvasPan = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('.v5-block, button, input, textarea, select, a, [role="dialog"]')) return;
+    const onEmpty = target === event.currentTarget || Boolean(target.closest('.v5-board-empty'));
+    if (!onEmpty && !spaceDownRef.current) return;
+    event.preventDefault();
+    setPanning(true);
+    let lastX = event.clientX;
+    let lastY = event.clientY;
+    const move = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - lastX;
+      const dy = moveEvent.clientY - lastY;
+      lastX = moveEvent.clientX;
+      lastY = moveEvent.clientY;
+      setViewport((vp) => panViewport(vp, dx, dy));
+    };
+    const up = () => {
+      setPanning(false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }, []);
+
+  const onBoardWheel = useCallback((event: React.WheelEvent<HTMLDivElement>) => {
+    if (!(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    setViewport((vp) => zoomViewport(vp, event.deltaY < 0 ? 1 : -1));
+  }, []);
+
+  const contentOverflows = blocks.length * 64 + 300 > viewportHeight || viewport.zoom > 1.05 || viewport.panX !== 0 || viewport.panY !== 0;
 
   useEffect(() => {
     if (query.trim().length > 0) offer('first-keyword');
@@ -583,7 +687,7 @@ export function V5Editor({
           data-v7-whisper
         >
           {v5Text(lang, 'statusBlocks', { count: blocks.length })} ·{' '}
-          {v5Text(lang, 'statusZoom', { percent: 100 })}
+          {v5Text(lang, 'statusZoom', { percent: Math.round(viewport.zoom * 100) })}
         </div>
       )}
       {!focusMode && activeTipCopy && !dragItem && (
@@ -699,11 +803,107 @@ export function V5Editor({
         {announce}
       </p>
 
+      {!focusMode && (
+        <div className="v7-zoom-controls" role="group" aria-label={v5Text(lang, 'zoomLabel')}>
+          <button
+            type="button"
+            className="v7-zoom-controls__btn"
+            aria-label={v5Text(lang, 'zoomOut')}
+            title={v5Text(lang, 'zoomOut')}
+            onClick={() => setViewport((vp) => zoomViewport(vp, -1))}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            className="v7-zoom-controls__value"
+            aria-label={v5Text(lang, 'zoomFit')}
+            title={v5Text(lang, 'zoomFit')}
+            onClick={() => setViewport(fitViewport())}
+          >
+            {v5Text(lang, 'statusZoom', { percent: Math.round(viewport.zoom * 100) })}
+          </button>
+          <button
+            type="button"
+            className="v7-zoom-controls__btn"
+            aria-label={v5Text(lang, 'zoomIn')}
+            title={v5Text(lang, 'zoomIn')}
+            onClick={() => setViewport((vp) => zoomViewport(vp, 1))}
+          >
+            +
+          </button>
+        </div>
+      )}
+      {!focusMode && contentOverflows && !minimapDismissed && (
+        <div className="v7-minimap" data-v7-minimap aria-label={v5Text(lang, 'minimapLabel')}>
+          <div
+            className="v7-minimap__canvas"
+            ref={minimapRef}
+            role="button"
+            tabIndex={0}
+            aria-label={v5Text(lang, 'minimapHint')}
+            title={v5Text(lang, 'minimapHint')}
+            onPointerDown={(event) => {
+              const el = minimapRef.current;
+              if (!el) return;
+              const rect = el.getBoundingClientRect();
+              const apply = (clientX: number, clientY: number) => {
+                const next = minimapPan(
+                  (clientX - rect.left) / Math.max(1, rect.width),
+                  (clientY - rect.top) / Math.max(1, rect.height),
+                  blocks.length * 64 + 300,
+                );
+                setViewport((vp) => makeViewport(vp.zoom, next.panX, next.panY));
+              };
+              apply(event.clientX, event.clientY);
+              const move = (moveEvent: PointerEvent) => apply(moveEvent.clientX, moveEvent.clientY);
+              const up = () => {
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+              };
+              window.addEventListener('pointermove', move);
+              window.addEventListener('pointerup', up);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setViewport(fitViewport());
+              }
+            }}
+          >
+            <div className="v7-minimap__view" style={{ opacity: 0.9 }} />
+            {Array.from({ length: Math.min(blocks.length, 40) }).map((_, index) => (
+              <span
+                key={index}
+                className="v7-minimap__bar"
+                style={{ insetBlockStart: `${Math.min(94, 4 + (index / Math.max(1, Math.min(blocks.length, 40))) * 92)}%` }}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="v7-minimap__close"
+            aria-label={v5Text(lang, 'minimapClose')}
+            title={v5Text(lang, 'minimapClose')}
+            onClick={() => setMinimapDismissed(true)}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div
-        className={`v5-board${dragItem && boardHover ? ' is-dragover' : ''}`}
+        className={`v5-board${dragItem && boardHover ? ' is-dragover' : ''}${panning ? ' is-panning' : ''}`}
         ref={boardRef}
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+        onPointerDown={startCanvasPan}
+        onWheel={onBoardWheel}
       >
+        <div
+          className="v7-canvas-stage"
+          data-v7-stage
+          style={{ transform: viewportTransform(viewport) }}
+        >
         {blocks.length === 0 ? (
           <div className="v5-board-empty">
             <p>{v5Text(lang, 'emptyCanvas')}</p>
@@ -775,6 +975,7 @@ export function V5Editor({
             )}
           </>
         )}
+        </div>
       </div>
 
       {!focusMode && (

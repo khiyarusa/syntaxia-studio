@@ -22,10 +22,12 @@ import { I18nProvider } from './i18n/I18nProvider';
 import { initTheme } from './design/theme';
 import { initHighContrast } from './design/contrastMode';
 import { initMotion } from './v6/motion';
+import { initQuality } from './v7/quality';
 
 initTheme();
 initHighContrast();
 initMotion();
+initQuality();
 
 const container = document.getElementById('root');
 if (!container) {

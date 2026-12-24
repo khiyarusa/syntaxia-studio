@@ -33,6 +33,13 @@ import type { V5DialogName, V5Panel } from './panel';
 import { v5Text } from './v5Text';
 import { applyMotionPreference, readMotionPreference, saveMotionPreference, type MotionPreference } from '../v6/motion';
 import { readPanelSize, savePanelSize } from '../v7/panelState';
+import {
+  applyQuality,
+  currentQuality,
+  readQualityPreference,
+  saveQualityPreference,
+  type QualityPreference,
+} from '../v7/quality';
 
 const V5Advanced = lazy(() => import('./V5Advanced'));
 const LearnDialog = lazy(() =>
@@ -166,6 +173,10 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
   const [motionPreference, setMotionPreference] = useState<MotionPreference>(() =>
     readMotionPreference(),
   );
+  const [qualityPreference, setQualityPreference] = useState<QualityPreference>(() =>
+    readQualityPreference(),
+  );
+  const resolvedQuality = qualityPreference === 'auto' ? currentQuality() : qualityPreference;
   const [notice, setNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<UserError | null>(null);
   const [questProgress, setQuestProgress] = useState<QuestProgress>(() => readQuestProgress());
@@ -1252,6 +1263,48 @@ export function V5App({ bridge: injectedBridge }: V5AppProps) {
                   <small>{v5Text(lang, 'reduceMotionHint')}</small>
                 </span>
               </label>
+              <fieldset className="v5-setting-row">
+                <legend>{v5Text(lang, 'qualityTitle')}</legend>
+                <div className="v5-choice-row">
+                  {(['auto', 'full', 'light', 'minimal'] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`v5-chip ${qualityPreference === value ? 'is-active' : ''}`}
+                      aria-pressed={qualityPreference === value}
+                      onClick={() => {
+                        setQualityPreference(value);
+                        saveQualityPreference(value);
+                        applyQuality(value);
+                      }}
+                    >
+                      {v5Text(
+                        lang,
+                        value === 'auto'
+                          ? 'qualityAuto'
+                          : value === 'full'
+                            ? 'qualityFull'
+                            : value === 'light'
+                              ? 'qualityLight'
+                              : 'qualityMinimal',
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <small data-v7-quality-now>
+                  {v5Text(lang, 'qualityNow', {
+                    tier: v5Text(
+                      lang,
+                      resolvedQuality === 'full'
+                        ? 'qualityFull'
+                        : resolvedQuality === 'light'
+                          ? 'qualityLight'
+                          : 'qualityMinimal',
+                    ),
+                  })}
+                </small>
+                <small>{v5Text(lang, 'qualityHint')}</small>
+              </fieldset>
               <label className="v5-setting-row v5-check-row">
                 <input
                   type="checkbox"

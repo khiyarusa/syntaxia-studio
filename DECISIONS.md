@@ -1419,3 +1419,15 @@ consequences, and how to revisit it.
   reader names stay stable; old shortcuts work unchanged.
 - **Revisit:** if user testing finds the top bar still busy, fold undo/redo
   into the overflow menu with one extra step.
+
+## D-0060 — v7 ships silent; no new sound layer (Stage 74)
+
+- **Context:** Plan §4.5 allows sound only if default-off, mute-first and tiny
+  synthesized ticks never needed to understand state. Syntaxia already has an
+  optional off-by-default sound preference from v5 and a silent default.
+- **Decision:** ship v7 silent. No new sound synthesis or assets are added;
+  the existing sound toggle stays off by default and never carries meaning.
+- **Consequences:** one fewer weak-system and accessibility risk; nothing to
+  explain in onboarding; sound remains an opt-in experimental toggle only.
+- **Revisit:** only with user demand and a tiny WebAudio tick design under
+  5 KB with a mute-first test.
