@@ -1651,7 +1651,7 @@ test.describe('Stage 25 visual polish & design system', () => {
     const dialog = page.getByRole('dialog', { name: 'About Syntaxia Studio' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Version', { exact: true })).toBeVisible();
-    await expect(dialog.getByText('6.0.0', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('7.0.0', { exact: true })).toBeVisible();
     await expect(dialog.getByText('100% offline', { exact: true })).toBeVisible();
     await expect(dialog.getByText('English + فارسی', { exact: true })).toBeVisible();
     await expect(dialog.getByText(/Nothing is uploaded/i)).toBeVisible();

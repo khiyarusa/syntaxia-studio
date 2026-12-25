@@ -45,5 +45,73 @@
       "paletteOpenMs": 6.2,
       "runToOutputMs": 101
     }
+  },
+  "v7": {
+    "canvasFloorPercent": 85,
+    "canvasTargetPercent": 90,
+    "maxPrimaryActions": 3,
+    "mainJsPlusCssGzipGrowthMaxPercent": 5,
+    "mainJsGzipMaxBytes": 101045,
+    "mainJsRawMaxBytes": 349039,
+    "fontsMaxFiles": 112,
+    "fontMaxBytes": 1850000,
+    "coldStartMs": 1500,
+    "idleHeapMb": 16,
+    "runToOutputMs": 300,
+    "typingLatencyMs": 150,
+    "canvasDragP95Ms": 100,
+    "maxLongTaskMs": 200,
+    "stage78Measured": {
+      "run": "51685193418",
+      "commit": "6f0f6d5",
+      "canvasMinPercent": 93.1,
+      "matrixStates": 336,
+      "beginnerMouseMs": {
+        "en": 1697,
+        "fa": 1699
+      },
+      "beginnerKeyboardMs": {
+        "en": 948,
+        "fa": 935
+      },
+      "typingMedianMs": 31,
+      "typingP95Ms": 37,
+      "coldStartMedianMs": 68,
+      "idleHeapMb": 8.8,
+      "runToOutputMs": 51,
+      "canvas200Block4xP50Ms": 16.7,
+      "canvas200Block4xP95Ms": 16.7,
+      "canvas200BlockMaxLongTaskMs": 0,
+      "mainJsRawBytes": 333490,
+      "mainJsGzipBytes": 96958,
+      "mainCssRawBytes": 86404,
+      "mainCssGzipBytes": 22425,
+      "initialJsCssGzipBytes": 119383,
+      "jsChunks": 28,
+      "fontFiles": 110,
+      "fontBytes": 1805296,
+      "compilerProfile": {
+        "statements": 1000,
+        "parseMs": 11.408,
+        "typecheckDynamicMs": 0.006,
+        "codegenMs": 16.383,
+        "generatedBytes": 118535
+      },
+      "benchmarks": {
+        "loopsVsPython": 108.84,
+        "recursionVsPython": 21.49,
+        "stringsVsPython": 2.47,
+        "jsonParseVsPython": 5.0,
+        "listUpdateVsPython": 0.99,
+        "binariesBytes": [
+          361784,
+          361800,
+          377552,
+          417192,
+          389640
+        ]
+      }
+    },
+    "notes": "v7 gates: initial JS+CSS gzip <= v6 stage67 measured +5% (119,383 <= 122,223), main JS gzip <= 96,233*1.05, font bundle unchanged, lazy chunks >=20; Playwright weak-system gates cold <=1500ms, idle heap <=16MB, run <=300ms, typing <=150ms, 200-block 4x p95 <100ms and max long task <200ms. Stage 78 CI run 51685193418."
   }
 }

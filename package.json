@@ -1,7 +1,7 @@
 {
   "name": "syntaxia-studio",
   "private": true,
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Syntaxia Studio — design your own programming language, no compiler knowledge required.",
   "license": "MIT OR Apache-2.0",
   "type": "module",

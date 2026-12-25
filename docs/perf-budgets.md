@@ -49,3 +49,34 @@ settings offers **Automatic / Full effects / Gentle effects** (persisted in
 `src/prerequisites.ts` and `PrerequisitesPanel` show plain-language readiness
 with progress bars (window engine, saved work, optional build tools). Nothing
 requires a terminal; browser preview and desktop each explain what is needed.
+
+## v7 (7.0.0) Gate Results — Stage 78 (CI run 51685193418, commit 6f0f6d5)
+
+`npm run perf:v7` runs in both Ubuntu and Windows CI jobs and compares the
+initial frontend payload against the v6 stage-67 measured baseline; Playwright
+gates measure cold start, heap, Run latency, typing latency and the 200-block
+4× CPU-throttle trace.
+
+| Metric | v6 measured / gate | v7 gate | v7 CI measured |
+| --- | ---: | ---: | ---: |
+| Initial JS+CSS gzip | 116,403 B (JS 96,233 + CSS 20,170) | ≤ +5% = 122,223 B | **119,383 B (+2.6%)** |
+| Main JS gzip | 96,233 B | ≤ 101,045 B | **96,958 B** (raw 333,490 B) |
+| Main CSS gzip | 20,170 B (absolute budget 30,720) | absolute v6 budget | **22,425 B** (raw 86,404 B) |
+| JS lazy chunks | 24 | ≥20, Advanced/gallery/export/guided split | **28 chunks** |
+| Font payload | 110 files / 1,805,296 B | unchanged (≤112 / 1,850,000 B) | **110 files / 1,805,296 B** |
+| Cold start to home | gate 1,500 ms (local median 129 ms) | ≤1,500 ms | **68 ms median** |
+| Idle JS heap | 10.6 MB local v6 / gate 16 MB | ≤16 MB | **8.8 MB** |
+| Simple Run to output | 101 ms local v6 / plan ≤300 ms | ≤300 ms | **51 ms** |
+| Typing keyword → parse result | plan ≤150 ms | median & p95 ≤150 ms | **31 ms median / 37 ms p95** |
+| 200 blocks, 4× CPU throttle | stage 73 local p50 33.3 / p95 83.4 ms | p95 <100 ms, max long task <200 ms, ≥30 fps target | **p50 16.7 ms / p95 16.7 ms / max long task 0 ms** |
+| Canvas min (12 combos, panels) | stage 70 min 90.6% | ≥85%, target ≥90% | **93.1%** |
+| Compiler profile (1000 statements) | — | recorded honestly | parse 11.408 ms, typecheck dynamic 0.006 ms, codegen 16.383 ms, 118,535 B |
+| Benchmarks vs Python | v6 gates | unchanged gates | loops 108.84×, recursion 21.49×, strings 2.47×, JSON 5.00×, list update 0.99×; binaries 361,784–417,192 B |
+| Installer | v6 3,957,015 B | ≤ +5% = 4,154,866 B | final artifact measured in stage 79 release evidence |
+
+Honest notes: typing latency is a Playwright round-trip from fill event to
+visible parse result (CI 31 ms median; local 91 ms), not an internal microbench.
+The 200-block trace records `requestAnimationFrame` intervals; stage 73's
+earlier run saw p95 33.4 ms while stage 78's run saw 16.7 ms on the same test
+shape. No unmeasured speed claim is made.
+

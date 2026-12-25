@@ -43,3 +43,14 @@ Vision: the hardest craft in software, designing a programming language, made cu
 - [112-v6-audit.md](112-v6-audit.md)
 - [113-v6-acceptance.md](113-v6-acceptance.md)
 - [114-v6-perf.md](114-v6-perf.md)
+
+## v7 documents (stages 70–79)
+
+- [120-v7-mega-plan.md](120-v7-mega-plan.md)
+- [121-auto-continue-v7.md](121-auto-continue-v7.md)
+- [122-v7-audit.md](122-v7-audit.md)
+- [123-v7-acceptance.md](123-v7-acceptance.md)
+- [124-v7-shell.md](124-v7-shell.md)
+- [125-v7-canvas.md](125-v7-canvas.md)
+- [126-v7-motion.md](126-v7-motion.md)
+- [127-v7-compiler.md](127-v7-compiler.md)

@@ -1,5 +1,34 @@
 # Changelog
 
+## 7.0.0 — Canvas first, calm, alive (Stages 70–79)
+
+**English:** v7 makes the block canvas the workspace: 44px top bar, slim
+logical side rail, canvas measured ≥93% of the window, floating one-at-a-time
+panels, contextual tips, pan/zoom 25–400% and a floating minimap. Design System
+5.0 evolves white-gold plus a real dark theme, introduces text primitives and
+a 336-state fa/en light/dark/size/text-scale geometry + axe matrix, adds the
+gold-thread motion catalog with reduced motion and quality tiers, and rewrites
+every English and Persian string under a blocking copy lint. The Rust compiler
+gained requires/ensures contracts, property tests and a three-backend runtime
+error parity test. Initial JS+CSS gzip stays within +2.6% of v6 (main JS 97 KB
+gzip, 28 lazy chunks), old projects still open losslessly, and About carries
+the quiet creator corner (Amin · Telegram @mozrd). Known limits are listed
+honestly in `docs/releases/7.0.0.en.md` and `docs/123-v7-acceptance.md`.
+
+**فارسی:** نسخهٔ ۷ بوم بلاک را به کارگاه اصلی تبدیل می‌کند: نوار بالای ۴۴
+پیکسل، نوار کنار باریک منطقی، بوم اندازه‌گیری‌شده دست‌کم ۹۳٪ پنجره، پنل‌های
+شناور یکی‌یکی، راهنماهای موقعیتی، بزرگ‌نمایی ۲۵ تا ۴۰۰٪ و نقشهٔ کوچک شناور.
+سیستم طراحی ۵٫۰ سفید و طلایی را با یک تم تیرهٔ واقعی جلو می‌برد، اجزای متن و
+ماتریس ۳۳۶ حالتهٔ هندسه و axe (فارسی/انگلیسی، روشن/تیره، سه اندازه و مقیاس
+متن) می‌آورد، کاتالوگ حرکت نخ طلایی با «کم‌کردن حرکت» و رده‌های کیفیت را
+اضافه می‌کند و همهٔ متن‌های انگلیسی و فارسی را زیر لینت اجباری متن بازنویسی
+می‌کند. کامپایلر Rust قراردادهای requires/ensures، آزمون‌های ویژگی و آزمون
+برابری خطای زمان اجرا در سه موتور گرفت. حجم اولیهٔ JS+CSS فشرده ۲٫۶٪ بیشتر از
+نسخهٔ ۶ (جاوااسکریپت اصلی ۹۷ کیلوبایت فشرده، ۲۸ بخش تنبل) است، پروژه‌های قدیمی
+بدون از دست رفتن داده باز می‌شوند و «درباره» گوشهٔ آرام سازنده را دارد
+(امین · تلگرام @mozrd). کمبودها صادقانه در `docs/releases/7.0.0.fa.md` و
+`docs/123-v7-acceptance.md` آمده است.
+
 ## 6.0.0 — Calm, Alive, Light, Deep (Stages 60–69)
 
 **English:** v6 refines the calm one-screen studio of v5 and goes deeper

@@ -25,7 +25,7 @@ describe('stage 25 visual polish — About, splash and brand assets', () => {
         <AboutDialog
           info={{
             name: 'Syntaxia Studio',
-            version: '6.0.0',
+            version: '7.0.0',
             platform: 'web',
             irVersion: 1,
             projectFormatVersion: 1,
@@ -35,7 +35,7 @@ describe('stage 25 visual polish — About, splash and brand assets', () => {
       </I18nProvider>,
     );
     expect(screen.getByRole('heading', { name: 'About Syntaxia Studio' })).toBeInTheDocument();
-    expect(screen.getByText('6.0.0')).toBeInTheDocument();
+    expect(screen.getByText('7.0.0')).toBeInTheDocument();
     expect(screen.getByText(/Browser preview/)).toBeInTheDocument();
     expect(screen.getByText('100% offline')).toBeInTheDocument();
     expect(screen.getByText('English + فارسی')).toBeInTheDocument();

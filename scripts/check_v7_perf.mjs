@@ -9,7 +9,8 @@ import { gzipSync } from 'node:zlib';
 const root = resolve(import.meta.dirname, '..');
 const budgets = JSON.parse(readFileSync(join(root, 'docs/perf-budgets.json'), 'utf8'));
 const v6 = budgets.v6.stage67Measured;
-const jsLimit = Math.round(v6.mainJsGzipBytes * 1.05);
+const v7 = budgets.v7 ?? {};
+const jsLimit = v7.mainJsGzipMaxBytes ?? Math.round(v6.mainJsGzipBytes * 1.05);
 const totalLimit = Math.round((v6.mainJsGzipBytes + v6.mainCssGzipBytes) * 1.05);
 
 const failures = [];
@@ -54,7 +55,7 @@ check(!/assets\/V5Guided-[^"']+\.js/.test(html), 'lazy V5Guided is not preloaded
 const fontFiles = assets.filter((name) => /\.(woff2?|ttf|otf)$/i.test(name));
 const fontBytes = fontFiles.reduce((sum, name) => sum + statSync(join(dist, 'assets', name)).size, 0);
 check(
-  fontFiles.length <= 112 && fontBytes <= 1_850_000,
+  fontFiles.length <= (v7.fontsMaxFiles ?? 112) && fontBytes <= (v7.fontMaxBytes ?? 1_850_000),
   `font asset payload ${fontFiles.length} files / ${fontBytes} B stays at the unchanged v6 Fontsource bundle (baseline 110 files / 1,805,296 B)`,
 );
 

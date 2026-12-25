@@ -22,8 +22,8 @@ tokens or private keys.
 
 ```powershell
 Get-Content .\SHA256SUMS.txt
-Get-FileHash .\syntaxia-studio_6.0.0_x64-setup.exe -Algorithm SHA256
-Get-FileHash .\syntaxia-studio_6.0.0_x64.exe -Algorithm SHA256
+Get-FileHash .\syntaxia-studio_7.0.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\syntaxia-studio_7.0.0_x64.exe -Algorithm SHA256
 Get-Content .\release-manifest.json
 ```
 
@@ -33,7 +33,7 @@ Get-Content .\release-manifest.json
 - [ ] `RELEASE_NOTES.en.md`, `RELEASE_NOTES.fa.md`, `LICENSE`, `SECURITY.md`
       are present.
 
-## 3. Optional owner-only signing & updater path (not enabled / unverified for 6.0.0)
+## 3. Optional owner-only signing & updater path (not enabled / unverified for 7.0.0)
 
 Public CI artifacts are unsigned and auto-update is off. To sign/publish:
 
@@ -44,15 +44,15 @@ Public CI artifacts are unsigned and auto-update is off. To sign/publish:
    or a custom signing command. Never place certificate files/passwords in the
    repository or logs.
 2. **Verify signature** on Windows:
-   `Get-AuthenticodeSignature .\syntaxia-studio_6.0.0_x64-setup.exe` should show
+   `Get-AuthenticodeSignature .\syntaxia-studio_7.0.0_x64-setup.exe` should show
    `Valid` with the owner's publisher subject.
 3. **Auto-update (future):** add `tauri-plugin-updater`, generate an updater
    keypair offline, keep the private key/password in GitHub secrets
    (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), publish a
    signed `latest.json` endpoint over HTTPS, and test an update from N to N+1 on
    a clean VM. Requires owner key ownership and a hosted endpoint; not shipped
-   in 6.0.0.
-4. **GitHub Release:** create a tag (`v6.0.0`), attach the artifacts + checksums
+   in 7.0.0.
+4. **GitHub Release:** create a tag (`v7.0.0`), attach the artifacts + checksums
    + notes, paste bilingual notes, mark pre-release only if shipping an RC.
    This is an explicit owner action; the repo has no release-publishing token.
 
@@ -92,10 +92,10 @@ artifact SHA256, date and screenshot paths.
 - [ ] Windows 11 walkthrough recorded (tester, date, commit, SHA256, screenshots, issues)
 - [ ] Any failures triaged and fixed (or documented as known limits in release notes)
 
-> Honest status for 6.0.0: automated Ubuntu + Windows CI build/test and
-> installer artifact/checksum checks are green, but the public Release 2.0
-> GitHub Release is intentionally **not published**: the installer is unsigned,
-> auto-update is not enabled/verified, and the fresh Windows 10/11 clean-VM
-> walkthrough + NVDA/VoiceOver pass require owner hardware and signing secrets.
-> This table is the release evidence checklist for the owner before public
-> distribution.
+> Honest status for 7.0.0: automated Ubuntu + Windows CI build/test and
+> installer artifact/checksum checks are green, and the unsigned GitHub
+> Release v7.0.0 is published with checksums, manifest and bilingual notes.
+> The installer is unsigned, auto-update is off, and the fresh Windows 10/11
+> clean-VM walkthrough + NVDA/VoiceOver pass remain owner checklist items
+> that require owner hardware and signing secrets. This table is the release
+> evidence checklist for the owner before wider distribution.

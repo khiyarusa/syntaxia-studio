@@ -3,11 +3,9 @@
 زبان برنامه‌نویسی خودت را بساز. با واژه‌های ساده بنویس، بلوک بچین، اجرا را بزن
 و نتیجه را ببین. برنامهٔ ویندوز ۱۰/۱۱، آفلاین، انگلیسی و فارسی راست‌به‌چپ.
 
-نسخهٔ کنونی: **۶٫۰٫۰** ·
-[یادداشت انتشار](docs/releases/6.0.0.fa.md) ·
+نسخهٔ کنونی: **۷٫۰٫۰** ·
+[یادداشت انتشار](docs/releases/7.0.0.fa.md) ·
 [English](README.md)
-
-نسخهٔ ۷ روی شاخهٔ `main` ساخته می‌شود و هنوز منتشر نشده است.
 
 ## چه کاری می‌کند
 
@@ -45,8 +43,8 @@
 نصب‌کنندهٔ لینوکس یا مک ساخته نمی‌شود چون برنامه برای ویندوز است؛ CI اوبونتو
 تست‌ها، دسترس‌پذیری، راست‌به‌چپ و تصاویر را اجرا می‌کند.
 
-1. فایل `syntaxia-studio_6.0.0_x64-setup.exe` یا
-   `syntaxia-studio_6.0.0_x64.exe` را از انتشار بگیر.
+1. فایل `syntaxia-studio_7.0.0_x64-setup.exe` یا
+   `syntaxia-studio_7.0.0_x64.exe` را از انتشار بگیر.
 2. با `SHA256SUMS.txt` و `release-manifest.json` بررسی کن.
 3. برنامه را باز کن و **زبان جدید بساز** را بزن.
 4. پنج قدم کوچک را برو، **اجرا** را بزن و خروجی را بخوان.
@@ -87,7 +85,7 @@
 | ممیزی نسخهٔ ۷ | [docs/122-v7-audit.md](docs/122-v7-audit.md) |
 | پوسته، بوم، حرکت | [docs/124-v7-shell.md](docs/124-v7-shell.md)، [docs/125-v7-canvas.md](docs/125-v7-canvas.md)، [docs/126-v7-motion.md](docs/126-v7-motion.md) |
 | قراردادهای کامپایلر | [docs/127-v7-compiler.md](docs/127-v7-compiler.md) |
-| برنامهٔ پذیرش (مرحلهٔ ۷۸ هنوز انجام نشده) | [docs/stages/stage-78.md](docs/stages/stage-78.md) |
+| شواهد پذیرش نسخهٔ ۷ | [docs/123-v7-acceptance.md](docs/123-v7-acceptance.md) |
 | تصمیم‌ها | [DECISIONS.md](DECISIONS.md) |
 | تاریخ کامل | [PROGRESS.md](PROGRESS.md)، [CHANGELOG.md](CHANGELOG.md) |
 
